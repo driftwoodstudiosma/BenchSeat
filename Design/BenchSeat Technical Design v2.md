@@ -2,11 +2,12 @@
 
 _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.0 (first draft)
+- **Document version:** 1.1 (draft)
 - **Date:** December 8, 2026
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
+- **Change history:** 1.1: TD-07 revised for the iCloud choice and in-place mode switching; new M1 spike and risk.
 
 ## Contents
 
@@ -700,26 +701,53 @@ NEW-03 requires that an untouched new document leaves no record. The editor work
 
 SwiftData mirrors the store to the user's private CloudKit database through NSPersistentCloudKitContainer under the hood. The app does no manual CloudKit record handling.
 
-> **TD-07 · Always configure CloudKit; no sync switch**
+> **TD-07 · Sync on by default, one-time choice, switchable without restart**
 >
-> **Decision:** The ModelContainer is always created with the private CloudKit database configured. When no iCloud account is available the store works locally, and mirroring starts when an account becomes available.
+> **Decision:** Following Apple's iCloud guidance, the app syncs automatically by default. At first launch, if an iCloud account is available, the user chooses once between Use iCloud and Only on this device (SYNC-05). The choice is stored per device and can be changed in Settings. Both modes use the same store file; switching rebuilds the ModelContainer with or without the CloudKit configuration while the app is running.
 >
-> **Why:** SYNC-01 removes v1's switch, which needed a restart and confused users. Local-only and synced data share one store file, so nothing is lost or hidden when the account state changes.
+> **Why:** Apple recommends that iCloud just works, and that any choice be offered once, simply, for all data. v1's switch failed because it needed a restart; rebuilding the container in place removes that. One store file means no data is hidden or lost when the mode or the account changes.
 
 ```swift
+enum SyncMode: String { case iCloud, deviceOnly }      // stored in UserDefaults (device setting)
+
 enum StoreFactory {
-    static func make(inMemory: Bool = false) throws -> ModelContainer {
+    static let storeURL = URL.applicationSupportDirectory.appending(path: "BenchSeat.store")
+
+    static func make(mode: SyncMode, inMemory: Bool = false) throws -> ModelContainer {
         let schema = Schema(versionedSchema: SchemaV1.self)
-        let config = inMemory
-            ? ModelConfiguration(schema: schema, isStoredInMemoryOnly: true,
-                                 cloudKitDatabase: .none)
-            : ModelConfiguration(schema: schema,
-                                 cloudKitDatabase: .private("iCloud.com.<company>.benchseat"))
+        let config: ModelConfiguration
+        if inMemory {
+            config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true,
+                                        cloudKitDatabase: .none)
+        } else {
+            config = ModelConfiguration(schema: schema, url: storeURL,
+                cloudKitDatabase: mode == .iCloud
+                    ? .private("iCloud.com.<company>.benchseat") : .none)
+        }
         return try ModelContainer(for: schema, migrationPlan: BenchSeatMigrationPlan.self,
                                   configurations: config)
     }
 }
+
+@Observable @MainActor
+final class AppModel {
+    private(set) var container: ModelContainer
+    func setSyncMode(_ mode: SyncMode) async throws {
+        try await flushAllEditors()             // SaveScheduler.flush on open editors
+        container = try StoreFactory.make(mode: mode)   // views re-bind via .modelContainer
+        UserDefaults.standard.set(mode.rawValue, forKey: "syncMode")
+    }
+}
 ```
+
+#### Switching modes
+
+- Device only to iCloud: the rebuilt container begins mirroring; existing records upload. Because both modes use the same store file and record identities, existing documents are not duplicated.
+- iCloud to device only: the rebuilt container stops mirroring. Local data stays intact. Copies already in iCloud remain there; Settings explains that they can be removed from iOS Settings > Apple Account > iCloud.
+- While switching, open editors are flushed, sheets are dismissed and a short progress state is shown. Navigation returns to the document list.
+- The first-launch choice is part of the setup flow (PROF-06). If no iCloud account is available, the question is skipped and the mode stays iCloud, so syncing starts automatically if the user signs in later.
+
+> **Note:** Spike in M1 together with the Decimal check: confirm that switching cloudKitDatabase on the same store file in-process is reliable, uploads existing records without duplicates, and survives repeated switching. If it is not reliable, fall back to applying the change on the next launch with a clear message, which still meets the "no surprise" intent.
 
 If container creation fails (a corrupt store, a failed migration), the app shows a recovery screen with the error and an option to send a diagnostic report through the share sheet. It never silently creates a new empty store.
 
@@ -729,7 +757,7 @@ SyncStatusMonitor checks CKContainer.accountStatus at launch and on CKAccountCha
 
 ### 6.3 Sync status
 
-SwiftData does not expose detailed sync progress. SyncStatusMonitor therefore reports what can be known reliably: account status (available, no account, restricted, temporarily unavailable), whether the network is reachable, and the time of the last remote change (from NSPersistentStoreRemoteChange notifications). Settings shows On this iPhone only, Syncing with iCloud, or Up to date as of a time (SYNC-02). The app does not claim a particular document has synced.
+SwiftData does not expose detailed sync progress. SyncStatusMonitor therefore reports what can be known reliably: the user's chosen mode (Only on this device is shown as such), account status (available, no account, restricted, temporarily unavailable), whether the network is reachable, and the time of the last remote change (from NSPersistentStoreRemoteChange notifications). Settings shows On this iPhone only, Syncing with iCloud, or Up to date as of a time (SYNC-02). The app does not claim a particular document has synced.
 
 ### 6.4 Conflicts
 
@@ -1270,7 +1298,7 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | Milestone | Scope | Exit criteria |
 | --- | --- | --- |
 | M0 Project | Repository layout, packages, build settings, CI, palette, String Catalog, privacy manifest | Empty app builds with zero warnings in CI |
-| M1 Domain and spikes | All Domain types and tests; spikes for Decimal through CloudKit, SpeechAnalyzer streaming, Foundation Models typed output | Domain tests pass; spike findings recorded in this document |
+| M1 Domain and spikes | All Domain types and tests; spikes for Decimal through CloudKit, switching sync mode in place, SpeechAnalyzer streaming, Foundation Models typed output | Domain tests pass; spike findings recorded in this document |
 | M2 Persistence | SchemaV1, StoreFactory, DocumentStore operations, profile singleton, search field, purge | Store tests pass on in-memory containers |
 | M3 Document list | List, rows, thumbnails placeholder, search, filters, Owed to you, Mark Paid, New sheet | Scenario rows from LIST requirements pass with fixtures |
 | M4 Layout engine and PDF | TemplateSpec, layout, PDF renderer, three templates, snapshots, thumbnails | Snapshot suite green including multi-page |
@@ -1278,7 +1306,7 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | M6 Lifecycle | Finalize and share, numbering, issued view, estimate and invoice states, revise, void, Recently Deleted, conversion | Scenarios A to D and G pass |
 | M7 Voice | Capture, review sheet, model conversion, parser, error handling, evaluation target | Scenario E passes on eligible and ineligible devices |
 | M8 Settings and profile | Profile, logo cropper, tax, terms, numbering settings, paper and currency | Scenario F passes |
-| M9 Sync and export | CloudKit configuration, remote change coordinator, status, duplicate detection, export | Scenario H passes on two devices |
+| M9 Sync and export | CloudKit configuration, first-launch iCloud choice, mode switching, remote change coordinator, status, duplicate detection, export | Scenario H passes on two devices |
 | M10 Adaptive layout | Split view, inspector sheet, scene storage, keyboard shortcuts, iPhone Duo testing | Scenario I passes |
 | M11 Quality | Accessibility, pseudo-localization, performance work, diagnostics | Scenario J and performance targets pass |
 | M12 Beta | CloudKit production deploy, TestFlight, fixes | Release checklist complete |
@@ -1302,7 +1330,7 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | VOICE | VoiceSheet, SpeechCaptureService, LineSuggestionService, VoicePhraseParser, SuggestionCleaner |
 | PROF | ProfileStore, ProfileView, LogoCropperView, LogoProcessor, CompanySnapshot |
 | SET | SettingsView, CompanyProfile settings fields, @AppStorage device settings |
-| DATA, SYNC | SchemaV1, BenchSeatMigrationPlan, StoreFactory, SyncStatusMonitor, RemoteChangeCoordinator |
+| DATA, SYNC | SchemaV1, BenchSeatMigrationPlan, StoreFactory, AppModel.setSyncMode, first-launch setup, SyncStatusMonitor, RemoteChangeCoordinator |
 | EXP | ExportService, CSVWriter |
 | ADAPT | RootView split view, Router, inspector line sheet, @SceneStorage, BenchSeatCommands |
 | L10N | String Catalog, FormatStyle usage, DecimalInput, Search.fold, per-language parser rules |
@@ -1319,6 +1347,7 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | Risk or question | Impact | Mitigation or next step |
 | --- | --- | --- |
 | Decimal storage through CloudKit may lose precision or fail to sync | High | Spike in M1; fall back to invariant-format strings behind computed properties |
+| Switching sync mode in place may misbehave (duplicates, stalled mirroring) | Medium | Spike in M1; fall back to applying the change on next launch |
 | SpeechAnalyzer and Foundation Models APIs are new and may differ from this document | Medium | Spikes in M1; update sections 7.5 and 9.8 with verified signatures |
 | On-device model quality for trade phrasing | Medium | Typed output, cleaning, evaluation fixture, parser fallback, review step |
 | Page view with overlaid text fields may feel less native than a form | Medium | Prototype in M5 with real users; keep a plain form layout as a fallback for customer fields |
@@ -1340,7 +1369,7 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | TD-04 | SwiftData with CloudKit private database mirroring |
 | TD-05 | Company profile as a fixed-key singleton merged on launch and remote change |
 | TD-06 | Denormalized, case- and accent-folded search field |
-| TD-07 | CloudKit always configured; no sync switch |
+| TD-07 | Sync on by default; one-time iCloud choice; mode switchable in place without restart |
 | TD-08 | One measured layout (PageModel) rendered to both the editor page and the PDF |
 | TD-09 | Stored thumbnails decoded off the main thread with a memory cache |
 | TD-10 | NavigationSplitView with a single Router for all navigation |

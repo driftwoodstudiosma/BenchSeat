@@ -2,12 +2,13 @@
 
 _Version 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.0 (first draft)
+- **Document version:** 1.1 (draft)
 - **Date:** December 8, 2026
 - **Status:** Draft for review
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
-- **Companion documents:** BenchSeat Technical Design v2; BenchSeat v1 code review; BenchSeat design canvas
+- **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
+- **Change history:** 1.1: iCloud sync follows Apple guidance — on by default, one-time choice at first launch, changeable in Settings (SYNC-01, SYNC-05, PROF-06).
 
 ## Contents
 
@@ -1390,11 +1391,11 @@ The logo can be replaced (re-opening the cropper) or removed. Changes affect dra
 
 **Priority:** Should
 
-On first launch, a short optional setup asks for the company name and logo, with Skip. Everything else is reached later from Settings.
+On first launch, a short optional setup asks for the company name and logo, with Skip, and includes the iCloud choice from SYNC-05. Everything else is reached later from Settings.
 
 **Acceptance**
 
-- [ ] Skipping setup goes straight to the document list.
+- [ ] Skipping the company step goes straight to the iCloud choice, then the document list.
 
 ---
 
@@ -1409,7 +1410,7 @@ Settings is reached from the document list toolbar. It is a native grouped list.
 | Numbering | Next estimate number; next invoice number; prefixes | Yes |
 | Tax | Tax on or off; rate; label; categories taxable by default | Yes |
 | Voice | Microphone permission status with link to system Settings; Apple Intelligence status | No (device) |
-| Data | iCloud status; Export; Recently Deleted | Status is per device |
+| Data | iCloud: Use iCloud or Only on this device, with status; Export; Recently Deleted | Choice and status are per device |
 | About | Version, privacy summary, support contact | Not applicable |
 
 #### SET-01 · Synced settings
@@ -1460,12 +1461,25 @@ The schema is declared as a frozen versioned schema with a migration plan from 2
 
 **Priority:** Must
 
-When the user is signed into iCloud, data syncs automatically through their private CloudKit database. There is no sync switch. When iCloud is unavailable, the app works locally and syncs when it becomes available.
+Following Apple's iCloud guidance, sync is on by default: when the user is signed into iCloud and has chosen Use iCloud (SYNC-05), data syncs automatically through their private CloudKit database with no manual steps. When iCloud is unavailable (signed out, turned off for the app in iOS Settings, or no network), the app works locally without alerts and syncs when it becomes available.
 
 **Acceptance**
 
 - [ ] A draft created on iPhone appears on iPad signed into the same Apple Account.
-- [ ] With iCloud signed out, the app works normally and Settings shows On this iPhone only.
+- [ ] With iCloud signed out, the app works normally, shows no alert, and Settings shows On this iPhone only.
+
+#### SYNC-05 · Choosing iCloud
+
+**Priority:** Must
+
+The first time the app opens, it asks once whether to keep documents in iCloud so they are on all the user's devices, with two choices: Use iCloud (default, highlighted) and Only on this iPhone (or iPad). The choice covers all data; there is no per-document choice. If the user is not signed into iCloud, the question is skipped and the app works locally. Settings shows the current choice and lets the user change it at any time without restarting the app.
+
+**Acceptance**
+
+- [ ] A fresh install signed into iCloud shows the choice once; it does not appear on later launches.
+- [ ] Choosing Only on this iPhone keeps all data on the device and nothing reaches CloudKit.
+- [ ] Switching to Use iCloud in Settings starts syncing existing documents without a restart and without duplicates.
+- [ ] Switching to Only on this iPhone keeps every document on the device, stops syncing, and explains that copies already in iCloud stay there until removed from iOS Settings.
 
 #### SYNC-02 · Sync status
 
@@ -1972,7 +1986,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Estimate status | None | Open, Accepted, Declined, Expired |
 | Tax and due dates | None | Optional tax; due dates with default terms |
 | Voice | Beta switch; keyboard dictation; string prices; one error message | Always on; built-in listening; review step; typed output; parser fallback |
-| Sync | Off by default; toggle needs restart | Automatic with iCloud; no toggle |
+| Sync | Off by default; toggle needs restart | On by default; one-time choice at first launch; changeable in Settings without restart |
 | Look | Custom pale blue, forced light mode, gradients | Native iOS 26, Chambray Coastal, dark mode |
 | Devices and languages | iPhone, English, USD | iPhone, iPad, iPhone Duo; built for Spanish |
 | Legacy code | Quote handling, archive import, PDF text matching | None |
@@ -2023,6 +2037,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Deposits | In Notes for now |
 | Numbering | EST-0001 and INV-0001, assigned at finalize, starting number setting |
 | Voice | Review step kept; on-device model, built-in parser fallback, no cloud |
+| iCloud sync | Automatic by default per Apple guidance; one-time choice at first launch; changeable in Settings without restart |
 | Devices | iPhone, iPad and iPhone Duo |
 | Markets | US first, built for Spanish later |
 | Profile | Phone, email, license number, payment instructions; logo cropper; templates |

@@ -2,7 +2,7 @@
 
 _How BenchSeat looks, feels and reads_
 
-- **Document version:** 0.1 (placeholder)
+- **Document version:** 0.2 (placeholder)
 - **Date:** December 8, 2026
 - **Status:** Placeholder; sections marked TO DO will be filled in through design iterations. Section 9 (Never do) is in force now.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
@@ -111,21 +111,22 @@ They are written for two audiences: people designing and reviewing screens, and 
 
 These patterns make an app look machine-made. They are hard rules for every screen, document and string.
 
-- No gradients of any kind, including gradient text and gradient buttons.
-- No cream or beige backgrounds with serif display headlines and terracotta or clay accents.
-- No custom headers that replace the navigation bar; no hidden navigation bar.
-- No hero banners, slogans or marketing taglines inside the app.
-- No stacks of white rounded cards with soft shadows as the default container.
-- No colored left-border stripes on cards, rows or callouts.
-- No emoji used as icons; no sparkle icons for AI or voice features.
+- No gradients in the app interface, including gradient text and gradient buttons. Brand identity work by a designer (app icon, illustrations) is exempt.
+- No cream or beige backgrounds combined with serif display headlines and terracotta or clay accents in the app interface. Serif type is allowed in PDF templates.
+- No custom headers that replace the navigation bar; never hide the navigation bar.
+- No hero banners, slogans or marketing taglines on everyday screens. First-run onboarding and App Store screenshots are exempt.
+- Prefer native list rows. Use a card only when the content is a physical object, such as a document thumbnail. Never use stacks of cards as the default container.
+- Shadows only on things that represent paper: document thumbnails, the editor page and the preview page. No shadows on rows, cards, buttons or containers; sheets and menus use the system's own.
+- Colored stripes or bars only when the color encodes data (for example a category). Never as decoration, and never as a left-border accent on cards or callouts.
+- No emoji used as icons; no sparkle icons for AI or voice features. Emoji typed by users in their own content are fine.
 - No glass or blur effects beyond what the system components already provide.
-- No decorative animation: no fade-in on appear, no pulsing, no bouncing. Motion only where the system provides it or it explains a change.
-- No color literals in views; colors come from the asset catalog.
+- Motion only when it shows a change of state (a status changing, a line being added or removed, moving between screens) or live feedback (the microphone level while listening). No animation on appear, no idle pulsing or bouncing. Always respect Reduce Motion.
+- No color literals in views; interface colors come from the asset catalog. PDF template colors are defined in the template definitions, not in views.
 - No marketing words or exclamation points in interface copy.
 - No placeholder names like John Doe or Acme in samples, previews or screenshots.
-- No settings switches to hide unfinished features.
+- No settings switches that hide unfinished features; unfinished work stays behind build flags in debug and TestFlight builds. Real user preferences (for example tax on or off) are fine.
 
-> **Note:** TO DO: Review this list after the first native mockup pass and add anything new.
+> **Note:** TO DO: Review this list after the first native mockup pass and add anything new. Revised December 8, 2026: rules on gradients, serif, banners, cards, shadows, stripes, motion, color literals and settings clarified.
 
 ---
 

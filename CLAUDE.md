@@ -40,13 +40,18 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 ## UI rules (summary of Styling Guidelines section 9)
 
 - Native iOS 26 components first: navigation bars, lists, toolbars, search, sheets, forms. Never hide the navigation bar to draw a custom header.
-- No gradients, no cream or beige backgrounds with serif headlines and clay accents, no hero banners or slogans.
-- No stacks of white rounded cards with shadows as the default container. No colored left-border stripes.
-- No emoji as icons and no sparkle icons. SF Symbols only. SF Pro with Dynamic Type text styles only.
-- No decorative animation. No color literals in views; use the asset catalog palette (Chambray Coastal).
+- No gradients in the app interface (designer-made identity work is exempt). No cream or beige backgrounds combined with serif headlines and clay accents; serif type is allowed in PDF templates.
+- No hero banners or slogans on everyday screens (onboarding and App Store screenshots are exempt).
+- Prefer native list rows. Cards only for physical objects such as document thumbnails, never as the default container.
+- Shadows only on things that represent paper: document thumbnails, the editor page, the preview page. No shadows on rows, cards, buttons or containers.
+- Colored stripes or bars only when the color encodes data; never decorative left-border accents.
+- No emoji as icons and no sparkle icons. SF Symbols only. SF Pro with Dynamic Type text styles only. No custom glass or blur.
+- Motion only to show a change of state or live feedback (such as the microphone level). No animation on appear, no idle pulsing. Respect Reduce Motion.
+- No color literals in views; use the asset catalog palette (Chambray Coastal). PDF template colors live in the template definitions.
 - Copy is short and plain: "New estimate", "Mark paid", "Owed". No marketing words, no exclamation points, no "Let's get started".
 - Status color always comes with text.
 - Sample and preview data uses realistic trade examples (for example "Ruiz kitchen, 14 Cedar St"), never John Doe or Acme.
+- No settings switches to hide unfinished features; use build flags. Real user preferences are fine.
 
 ## Build and test
 
