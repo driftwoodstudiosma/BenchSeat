@@ -1,0 +1,2035 @@
+# BenchSeat Product Requirements
+
+_Version 2.0 · iPhone, iPad and iPhone Duo_
+
+- **Document version:** 1.0 (first draft)
+- **Date:** December 8, 2026
+- **Status:** Draft for review
+- **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
+- **Companion documents:** BenchSeat Technical Design v2; BenchSeat v1 code review; BenchSeat design canvas
+- **Source of truth:** This Markdown file. The .docx next to it is a review copy.
+
+## Contents
+
+- [1. About this document](#1-about-this-document)
+- [2. Product overview](#2-product-overview)
+- [3. Platforms and technical baseline](#3-platforms-and-technical-baseline)
+- [4. Document list (home)](#4-document-list-home)
+- [5. Creating documents](#5-creating-documents)
+- [6. The editor](#6-the-editor)
+- [7. Money, tax and dates](#7-money-tax-and-dates)
+- [8. Numbering](#8-numbering)
+- [9. Document lifecycle](#9-document-lifecycle)
+- [10. Preview, finalize and share](#10-preview-finalize-and-share)
+- [11. PDF documents](#11-pdf-documents)
+- [12. Voice and text input](#12-voice-and-text-input)
+- [13. Company profile](#13-company-profile)
+- [14. Settings](#14-settings)
+- [15. Data, sync and export](#15-data-sync-and-export)
+- [16. Layout on iPad and iPhone Duo](#16-layout-on-ipad-and-iphone-duo)
+- [17. Language and regions](#17-language-and-regions)
+- [18. Accessibility](#18-accessibility)
+- [19. Visual design](#19-visual-design)
+- [20. Performance](#20-performance)
+- [21. Privacy and security](#21-privacy-and-security)
+- [22. Errors and recovery](#22-errors-and-recovery)
+- [23. Engineering standards](#23-engineering-standards)
+- [24. Acceptance scenarios](#24-acceptance-scenarios)
+- [25. Data model](#25-data-model)
+- [26. Changes from Blue Collar Billing v1](#26-changes-from-blue-collar-billing-v1)
+- [27. Deferred and open items](#27-deferred-and-open-items)
+- [28. Decision log](#28-decision-log)
+
+---
+
+## 1. About this document
+
+This document specifies what BenchSeat 2.0 must do. It replaces the Blue Collar Billing requirements baseline 1.0 and design guide 1.0, which described the unreleased v1 after the fact. This document is written forward, from product decisions made on December 8, 2026, and records the reason for each decision where the reason affects how it should be built.
+
+### 1.1 How to read a requirement
+
+Each requirement has a permanent ID, a short title, a priority, a statement of behavior and acceptance checks. IDs never change once published. A retired requirement keeps its ID and is marked Retired in the change history; a new behavior gets a new ID.
+
+| Priority | Meaning |
+| --- | --- |
+| Must | Required for the 2.0 release. The release does not ship without it. |
+| Should | Expected in 2.0. Can slip to a point release only with an explicit decision. |
+| Could | Desirable. Built if time allows, otherwise deferred without a separate decision. |
+
+Acceptance checks are written as observable outcomes a tester can reproduce on a device. Where a requirement depends on a setting, the check states the setting.
+
+### 1.2 Sources
+
+- Blue Collar Billing requirements baseline 1.0 and design guide 1.0 (December 8, 2026), and the v1 source at commit 22fc1ed.
+- BenchSeat v1 code review (Claude Doc), including the product decisions recorded there.
+- BenchSeat design canvas: document list, editor (sheet option), voice flow and color directions.
+
+### 1.3 Terms
+
+| Term | Meaning |
+| --- | --- |
+| Document | An estimate or an invoice. Both share one model and one editor; the type drives labels, numbering and available actions. |
+| Draft | A document that has not been finalized. Drafts are editable, have no number and autosave. |
+| Finalize | The action that assigns a number, freezes the content and stores the exact PDF. A finalized document is never re-rendered. |
+| Line | One charge on a document: description, category, unit, quantity, price and (when tax is on) a taxable flag. |
+| Page | The editor view that shows the document laid out like its PDF, with no text fields for lines. |
+| Line sheet | The sheet that slides up to edit one line with large fields. |
+| Job details | The collapsible group of optional fields under the customer name: job name, site address, customer phone, customer email. |
+| Revision | An editable copy of a finalized document that keeps its number and adds a revision mark (Rev 2, Rev 3). |
+| Void | The final state of a finalized invoice that was cancelled. It is kept, marked Void and excluded from totals. |
+| Company profile | The business identity printed on documents: name, logo, contact details, license number and payment instructions. |
+| Transcript | The text produced by talking or typing in the voice flow, before it is turned into lines. |
+
+---
+
+## 2. Product overview
+
+### 2.1 What BenchSeat is
+
+BenchSeat is an iPhone and iPad app for tradespeople and one-person businesses to write estimates and invoices, send them as PDFs and see who still owes them money. It is the second version of Blue Collar Billing, rebuilt from the ground up under a new name because the old name is trademarked elsewhere.
+
+### 2.2 Product principles
+
+These principles settle questions this document does not answer. When a proposed feature conflicts with them, the principle wins unless the product owner decides otherwise.
+
+- Document-centric. The app is a stack of documents. There is no customer database, job tracker, price book or inventory to maintain.
+- Bare bones on purpose. The goal is not to out-feature competitors. Every field beyond the customer name and one line is optional, and optional things stay out of sight until wanted.
+- Mobile first. Everything works one-handed on a phone, with work gloves, in a truck. Targets are large, typing is minimized and voice is a first-class way in.
+- What you see is what the customer gets. The editor looks like the PDF, the preview is the exact PDF, and a finalized document never changes.
+- No accounts. Data lives on the device and in the user's private iCloud. Nothing is sent to servers the user did not choose.
+- Never a dead end. If a feature is unavailable (no microphone, no Apple Intelligence, no iCloud), the user can still finish the job another way.
+
+### 2.3 Users
+
+The primary user is a self-employed tradesperson or small contractor: carpenter, plumber, electrician, painter, landscaper, handyman, hauler. They prepare paperwork between jobs, often on site, often on an older iPhone, and they bill a mix of hourly labor, materials and fees. Some charge sales tax and many do not. Some work in Spanish.
+
+### 2.4 Scope of 2.0
+
+| In scope | Out of scope for 2.0 |
+| --- | --- |
+| Estimates and invoices on iPhone, iPad and iPhone Duo | Monetization (subscription, paywall, purchase) |
+| Document list with thumbnails, search and filters | Customer list or contact management |
+| Page-style editor with line sheet | Autocomplete from past customers or lines |
+| Voice and text input with review step | Automatic Sent status or pre-filled recipients |
+| Sequential numbering, revisions, void | Discount feature (a separate discount line type) |
+| Paid, unpaid, overdue tracking and Owed to you | Deposit field (deposits go in Notes) |
+| Estimate accepted, declined and valid-until | Photos attached to documents |
+| Optional sales tax and due dates | Payment processing or payment links |
+| Company profile, logo cropper, PDF templates | Cloud AI or any app-owned server |
+| iCloud sync, export, Recently Deleted | Android, Mac, Apple Watch |
+| English (US) at launch, built for Spanish | Spanish release (planned after 2.0 is stable) |
+
+---
+
+## 3. Platforms and technical baseline
+
+#### PLAT-01 · Supported devices
+
+**Priority:** Must
+
+BenchSeat runs on iPhone, iPad and iPhone Duo from one universal app.
+
+**Acceptance**
+
+- [ ] The app installs and runs on a current iPhone, a current iPad and iPhone Duo.
+- [ ] iPhone Duo shows the phone layout when folded and the regular-width layout when unfolded (see ADAPT).
+
+#### PLAT-02 · Minimum operating system
+
+**Priority:** Must
+
+The minimum version is iOS and iPadOS 26. Features that need newer systems (for example iPhone Duo APIs in iOS 27) are used only when available.
+
+**Acceptance**
+
+- [ ] The app builds with a deployment target of 26.0 and runs on an iOS 26 device without crashing.
+- [ ] Code that uses iOS 27 APIs is guarded by availability checks.
+
+#### PLAT-03 · Native frameworks only
+
+**Priority:** Must
+
+The app uses Apple frameworks: SwiftUI, SwiftData with CloudKit, PDFKit, Foundation Models, the Speech framework, PhotosUI and Core Transferable. No third-party SDKs are included.
+
+**Acceptance**
+
+- [ ] The project has no third-party package dependencies.
+
+#### PLAT-04 · New identity
+
+**Priority:** Must
+
+BenchSeat uses a new bundle identifier and a new iCloud container. Nothing is shared with or imported from Blue Collar Billing, which never shipped.
+
+**Acceptance**
+
+- [ ] The bundle ID and CloudKit container contain no Blue Collar Billing name.
+- [ ] The app contains no legacy import, Quote handling, PDF-text matching or archive indexing code.
+
+#### PLAT-05 · Look and feel
+
+**Priority:** Must
+
+The app uses native iOS 26 components (navigation, toolbars, sheets, lists, search) and adopts the system design language. Custom drawing is limited to the document page, thumbnails and status badges.
+
+**Acceptance**
+
+- [ ] No screen hides the system navigation bar to draw its own header.
+- [ ] The app supports light and dark appearance on every screen except the document page and PDF, which are always white paper.
+
+---
+
+## 4. Document list (home)
+
+The document list is the app's home screen. It merges v1's Home and Documents screens: the app opens straight onto the user's documents, in the thumbnail style of Adobe Scan that v1 users liked.
+
+#### LIST-01 · Home is the document list
+
+**Priority:** Must
+
+Launching the app shows the document list titled Documents, with an Owed to you summary, a search field, type filters, the documents and a New button.
+
+**Acceptance**
+
+- [ ] Cold launch lands on the document list with no intermediate screen.
+- [ ] There is no separate Home screen, hero banner or Recent Documents list.
+
+#### LIST-02 · Row content
+
+**Priority:** Must
+
+Each document appears as a row with: a page thumbnail; the type and number (for example INVOICE · INV-0042, or the type and Draft); the customer name; a second line with job name or site address; the total; a status badge; and a share button.
+
+**Acceptance**
+
+- [ ] A finalized unpaid invoice row shows its thumbnail, INVOICE · INV-0042, the customer, the job line, $820.00, an Unpaid badge and a share button.
+- [ ] A document with no customer shows the type and number as its title, for example Estimate · EST-0019.
+- [ ] A draft row shows Draft in place of the number and a Draft badge.
+
+#### LIST-03 · Thumbnails
+
+**Priority:** Must
+
+Every row shows a thumbnail of the document's first page. Finalized documents use a thumbnail generated once at finalize and stored with the document. Drafts show a thumbnail of their live page, regenerated in the background after edits. Draft thumbnails have a dashed outline.
+
+**Acceptance**
+
+- [ ] Scrolling a list of 1,000 documents performs no PDF parsing or file writes during row rendering.
+- [ ] Editing a draft and returning to the list shows an updated thumbnail within two seconds.
+
+#### LIST-04 · Status badges
+
+**Priority:** Must
+
+Badges use text, not color alone: Draft (gray), Open (estimate, neutral), Accepted (green), Declined (gray), Expired (amber), Unpaid with days since issue (amber), Overdue with days past due (amber, stronger), Paid with date (green, check mark), Void (gray, struck).
+
+**Acceptance**
+
+- [ ] An invoice issued 4 days ago with a due date in the future shows Unpaid · 4 days.
+- [ ] An invoice 12 days past its due date shows Overdue · 12 days.
+- [ ] Every badge is announced by VoiceOver with its full meaning.
+
+#### LIST-05 · Mark Paid from the list
+
+**Priority:** Must
+
+Unpaid and overdue invoice rows have a Mark Paid button. Tapping it marks the invoice paid with today's date. Tapping a Paid badge offers to mark it unpaid again.
+
+**Acceptance**
+
+- [ ] Tapping Mark Paid changes the badge to Paid with today's date and lowers Owed to you by the invoice total, immediately.
+- [ ] Tapping the Paid badge and confirming restores Unpaid or Overdue and the previous total.
+
+#### LIST-06 · Owed to you
+
+**Priority:** Must
+
+The top of the list shows the sum of all unpaid and overdue invoice totals, and the count of those invoices. Drafts, estimates, paid and void invoices are excluded.
+
+**Acceptance**
+
+- [ ] With unpaid invoices of $820 and $640, Owed to you shows $1,460.00 and 2 unpaid invoices.
+- [ ] With no unpaid invoices it shows $0.00 and All invoices paid.
+
+#### LIST-07 · Type filters
+
+**Priority:** Must
+
+A segmented control filters the list: All, Estimates, Invoices, Drafts. Estimates and Invoices show finalized documents of that type in every status, including Void. Drafts shows drafts of both types.
+
+**Acceptance**
+
+- [ ] Each filter shows exactly the documents described, combined with any search text.
+- [ ] The selected filter is remembered on that device between launches.
+
+#### LIST-08 · Live search
+
+**Priority:** Must
+
+Search filters the list as the user types. It matches, in part and ignoring case and accents: customer name, job name, site address, customer phone, customer email and document number.
+
+**Acceptance**
+
+- [ ] For customer Morgan Ruiz at 14 Cedar St, typing morg, CEDAR or 0042 finds the document after each keystroke.
+- [ ] Typing jose finds a customer named José.
+- [ ] Search applies within the selected filter.
+
+#### LIST-09 · Sort order
+
+**Priority:** Must
+
+The list is sorted by most recently changed first. Marking paid, accepted or declined counts as a change.
+
+**Acceptance**
+
+- [ ] Marking an older invoice paid moves it to the top.
+
+#### LIST-10 · Row actions
+
+**Priority:** Must
+
+Tapping a row opens the document: a draft opens in the editor and a finalized document opens its PDF view. A long press or menu offers the actions allowed for that document's state (see section 9).
+
+**Acceptance**
+
+- [ ] Tapping a draft opens the editor; tapping a finalized document opens its PDF view.
+- [ ] The share button shares the finalized PDF without opening the document; on a draft it opens Preview.
+
+#### LIST-11 · Empty states
+
+**Priority:** Must
+
+With no documents the list explains what the app does and points to the New button. With no search or filter results it says No documents found.
+
+**Acceptance**
+
+- [ ] A fresh install shows the first-run empty state, not an empty table.
+
+#### LIST-12 · Scale
+
+**Priority:** Must
+
+The list stays responsive with 5,000 documents.
+
+**Acceptance**
+
+- [ ] With 5,000 documents, search results update within 100 ms of each keystroke on an iPhone 13-class device.
+
+---
+
+## 5. Creating documents
+
+#### NEW-01 · New button
+
+**Priority:** Must
+
+A prominent New button on the document list opens a sheet with three choices: New Estimate, New Invoice and Invoice from an Estimate, plus Cancel.
+
+**Acceptance**
+
+- [ ] Tapping New shows the three choices, each with a one-line explanation.
+- [ ] Cancel closes the sheet and creates nothing.
+
+#### NEW-02 · Blank estimate or invoice
+
+**Priority:** Must
+
+New Estimate and New Invoice open the editor on a new, empty document of that type.
+
+**Acceptance**
+
+- [ ] The editor opens with the company header, an empty customer field and no lines.
+
+#### NEW-03 · No empty records
+
+**Priority:** Must
+
+A new document is saved only once the user enters something meaningful (a customer, a job detail, a note or a line). Leaving a new document untouched creates nothing.
+
+**Acceptance**
+
+- [ ] Opening New Invoice and leaving immediately leaves the document count unchanged.
+- [ ] Entering only a customer name and leaving creates one draft.
+
+#### NEW-04 · Invoice from an Estimate
+
+**Priority:** Must
+
+Invoice from an Estimate opens a Choose an Estimate list with its own live search. It lists estimates in every state except deleted, most recent first, each showing customer, job, number or Draft, total and status. Choosing one creates an invoice draft and opens it.
+
+**Acceptance**
+
+- [ ] The picker lists only estimates and searches them as the user types.
+- [ ] Choosing an estimate opens a new invoice draft in the editor.
+
+#### NEW-05 · What converting copies
+
+**Priority:** Must
+
+The new invoice copies the customer name, all job details, notes and every line (description, category, unit, quantity, price, taxable flag) in order. It gets its own identity, line identities, dates and, at finalize, its own INV number. It records the source estimate.
+
+**Acceptance**
+
+- [ ] Converting an estimate totaling $780.00 produces an invoice draft totaling $780.00 with the same lines in the same order.
+- [ ] Changing a line on the invoice leaves the estimate and its PDF unchanged.
+- [ ] The invoice PDF shows Re: EST-0012 when its source estimate has that number.
+
+#### NEW-06 · Start Invoice from a finalized estimate
+
+**Priority:** Must
+
+A finalized estimate's PDF view has a Start Invoice action that performs the same conversion as NEW-04 and NEW-05.
+
+**Acceptance**
+
+- [ ] Start Invoice and the picker produce identical drafts from the same estimate.
+
+#### NEW-07 · Duplicate
+
+**Priority:** Should
+
+Any document can be duplicated as a new draft of the same type, copying the same fields as NEW-05.
+
+**Acceptance**
+
+- [ ] Duplicate on INV-0042 opens a new invoice draft with the same lines and no number.
+
+---
+
+## 6. The editor
+
+The editor shows the document as a page that looks like its PDF. Lines on the page are read-only text, exactly as the customer will see them. Tapping a line opens the line sheet, where editing happens with large fields. This keeps the document-shaped editor v1 wanted while avoiding cramped inline fields and keyboard problems.
+
+### 6.1 The page
+
+#### EDIT-01 · Page layout
+
+**Priority:** Must
+
+The editor shows a white page containing, in order: the company header; the document type, number (or Draft) and date; Prepared for (estimate) or Billed to (invoice) with the customer name; Job details; the due date (invoice) or valid-until date (estimate); the Description and Amount table of lines; Add line; Subtotal, Tax and Total; and Notes.
+
+**Acceptance**
+
+- [ ] The order and labels on the page match the PDF of the selected template.
+
+#### EDIT-02 · Top bar
+
+**Priority:** Must
+
+The top bar has Back (to Documents), the document type as title and a Preview button.
+
+**Acceptance**
+
+- [ ] Preview is enabled whenever the document has at least one line.
+
+#### EDIT-03 · Customer name
+
+**Priority:** Must
+
+The customer name is typed directly on the page in a single field. It is optional.
+
+**Acceptance**
+
+- [ ] Typing a name updates the page and the list row; leaving it blank is allowed everywhere.
+
+#### EDIT-04 · Job details
+
+**Priority:** Must
+
+Below the customer name, a Job details row is collapsed by default. Collapsed, it shows a one-line summary of the filled-in fields, or None added. Expanded, it shows four optional fields: Job name, Site address, Customer phone and Customer email.
+
+**Acceptance**
+
+- [ ] With job name Kitchen remodel and address 14 Cedar St, the collapsed row reads Kitchen remodel · 14 Cedar St.
+- [ ] Phone uses the phone keyboard and email uses the email keyboard.
+- [ ] Only filled-in fields appear on the PDF.
+
+#### EDIT-05 · Site address entry
+
+**Priority:** Should
+
+The site address field offers address suggestions as the user types, using the system address completer. Choosing one fills the field. Typing a free-form address is always allowed.
+
+**Acceptance**
+
+- [ ] Typing 14 Ced shows suggestions; choosing one fills the full address.
+
+#### EDIT-06 · Company header on the page
+
+**Priority:** Must
+
+The company header shows the current company profile. Tapping it opens the company profile editor. It cannot be edited inline.
+
+**Acceptance**
+
+- [ ] Changing the company name in the profile updates the header on every draft, and on no finalized document.
+
+#### EDIT-07 · Lines on the page
+
+**Priority:** Must
+
+Each line shows its description, a detail line and its amount. The detail line reads Category · quantity unit × price (for example Labor · 3.5 hr × $80.00) or Category · Flat rate. A drag handle sits at the start of each line.
+
+**Acceptance**
+
+- [ ] A 3.5-hour labor line at $80 shows Labor · 3.5 hr × $80.00 and $280.00.
+- [ ] A flat material line of $500 shows Material · Flat rate and $500.00.
+
+#### EDIT-08 · Reorder and delete lines
+
+**Priority:** Must
+
+Lines can be reordered by dragging the handle (or long press and drag) and deleted by swiping or from the line sheet. There is no separate Edit mode.
+
+**Acceptance**
+
+- [ ] Dragging line 3 above line 1 changes the order on the page, the PDF and the reopened draft.
+- [ ] Swiping a line offers Delete; deleting it updates the total immediately.
+
+#### EDIT-09 · Add line
+
+**Priority:** Must
+
+An Add line button below the last line adds a new line and opens it in the line sheet with the description focused.
+
+**Acceptance**
+
+- [ ] Tapping Add line opens the sheet on a new, empty line with the keyboard up.
+
+#### EDIT-10 · New and voice lines are marked
+
+**Priority:** Must
+
+A line added in this session is labeled NEW LINE n in the sheet and tinted on the page until the editor is closed. Lines added by voice are labeled ADDED BY VOICE · CHECK IT and stay tinted until the user opens them or confirms the document at Preview.
+
+**Acceptance**
+
+- [ ] After Add line and Done, the new line remains tinted on the page.
+- [ ] Two voice lines stay tinted until each is opened or Preview is tapped.
+
+#### EDIT-11 · Totals
+
+**Priority:** Must
+
+The page shows Subtotal, Tax (only when tax applies to the document) and Total, recalculated on every change.
+
+**Acceptance**
+
+- [ ] Adding a $500 line raises the total by $500.00 immediately.
+
+#### EDIT-12 · Notes
+
+**Priority:** Must
+
+A Notes field at the bottom of the page holds free text for the customer: terms, deposits received, instructions. It is optional and prints on the PDF only when not blank.
+
+**Acceptance**
+
+- [ ] Whitespace-only notes do not print.
+
+#### EDIT-13 · Autosave
+
+**Priority:** Must
+
+Drafts save automatically. Page fields save within one second after typing stops and when the editor closes; the line sheet saves on Done, + Another line, switching lines and dismissal. Saves never happen on every keystroke.
+
+**Acceptance**
+
+- [ ] Typing a customer name and force-quitting after two seconds preserves the name.
+- [ ] Profiling shows no store save per keystroke while typing.
+
+#### EDIT-14 · Unchanged visits
+
+**Priority:** Must
+
+Opening and closing a draft without changes does not change its modified date or list position.
+
+**Acceptance**
+
+- [ ] Opening an old draft and backing out leaves it in the same list position.
+
+### 6.2 The line sheet
+
+#### LINE-01 · Opening the sheet
+
+**Priority:** Must
+
+Tapping a line on the page opens the line sheet for that line. The line stays highlighted on the page, and the page scrolls so the line sits just above the sheet.
+
+**Acceptance**
+
+- [ ] Tapping a low line scrolls the page so the line remains visible above the sheet.
+
+#### LINE-02 · Sheet fields
+
+**Priority:** Must
+
+The sheet shows: a label (LINE n, NEW LINE n or ADDED BY VOICE); the live line amount; Description; Category as a three-part control (Labor, Material, Other); Unit as five buttons (Hours, Each, Ft, Sq ft, Flat); Quantity; Price; Taxable (only when tax is enabled); and actions Delete, + Another line and Done.
+
+**Acceptance**
+
+- [ ] All fields and buttons are at least 44 points tall, and text inputs at least 52 points.
+
+#### LINE-03 · Units replace flat and unit pricing
+
+**Priority:** Must
+
+Choosing Flat hides Quantity and labels the price Amount. Choosing Hours, Each, Ft or Sq ft shows Quantity (labeled Hours when the unit is Hours) and labels the price Price per hr, Price per ea, Price per ft or Price per sq ft. Changing the unit never changes the entered numbers.
+
+**Acceptance**
+
+- [ ] Switching a line from Hours to Flat hides Quantity and shows Amount with the same number; switching back shows the old quantity.
+
+#### LINE-04 · Category defaults
+
+**Priority:** Should
+
+A new line defaults to Labor and Hours. Choosing a category on a line whose unit the user has not changed sets a default unit: Labor to Hours, Material to Each, Other to Flat.
+
+**Acceptance**
+
+- [ ] On a new line, tapping Other switches the unit to Flat; on a line where the user picked Each, tapping Labor keeps Each.
+
+#### LINE-05 · Live amount
+
+**Priority:** Must
+
+The sheet shows the line amount as the user types, and the page behind it updates live.
+
+**Acceptance**
+
+- [ ] Typing 30 and 35 with unit Each shows $1,050.00 in the sheet and on the page.
+
+#### LINE-06 · Switching lines with the sheet open
+
+**Priority:** Must
+
+While the sheet is open, the page above it stays interactive. Tapping another line saves the current line and switches the sheet to the tapped line.
+
+**Acceptance**
+
+- [ ] With line 1 open, tapping line 2 shows line 2 in the sheet and keeps line 1's edits.
+
+#### LINE-07 · + Another line
+
+**Priority:** Must
+
++ Another line saves the current line and opens a new line in the same sheet with the description focused.
+
+**Acceptance**
+
+- [ ] Entering three lines in a row never closes the sheet.
+
+#### LINE-08 · Done and dismissal
+
+**Priority:** Must
+
+Done saves the line and closes the sheet. Swiping the sheet down also saves. A completely empty new line is discarded when the sheet closes.
+
+**Acceptance**
+
+- [ ] Opening Add line and immediately tapping Done leaves no empty line.
+
+#### LINE-09 · Delete from the sheet
+
+**Priority:** Must
+
+Delete removes the line and closes the sheet. Undo is available through the system shake or three-finger gesture for the last deletion.
+
+**Acceptance**
+
+- [ ] Deleting a line and using Undo restores it in the same position.
+
+#### LINE-10 · Number entry
+
+**Priority:** Must
+
+Quantity and price use the decimal keypad and accept the device locale's decimal separator. Quantity accepts up to 9 whole digits and 3 decimals and must be greater than zero unless the unit is Flat. Price accepts up to 9 whole digits and 3 decimals and may be zero. Grouping separators and currency symbols typed or pasted are ignored. Negative values are not accepted.
+
+**Acceptance**
+
+- [ ] Pasting $1,500.00 into Price stores 1500.
+- [ ] In a Spanish (Mexico) locale, 2,5 hours is accepted as 2.5.
+- [ ] A price of 0 is valid; a quantity of 0 with unit Hours is invalid.
+
+#### LINE-11 · Description
+
+**Priority:** Must
+
+Description is free text of any length, shown on up to five lines in the sheet and in full on the page and PDF.
+
+**Acceptance**
+
+- [ ] A 300-character description wraps fully on the page and PDF.
+
+### 6.3 Validation
+
+#### VAL-01 · Required to preview
+
+**Priority:** Must
+
+A document needs at least one line to preview. Each line needs a description, a valid price and, unless its unit is Flat, a quantity greater than zero. Nothing else is required.
+
+**Acceptance**
+
+- [ ] A document with no customer, no job details and one valid line previews without any warning.
+
+#### VAL-02 · Showing problems
+
+**Priority:** Must
+
+When Preview is tapped with invalid lines, the page scrolls to the first invalid line, marks every invalid line in red with a short reason, and opens the first in the sheet with the problem field highlighted and explained.
+
+**Acceptance**
+
+- [ ] A labor line with hours of 0 shows Enter hours greater than 0 in the sheet.
+- [ ] A line with no price shows Enter a price. Use 0 if free.
+
+#### VAL-03 · No optional-field warnings
+
+**Priority:** Must
+
+The app never warns about a missing customer or job details. v1's Heads up! sheet is not carried forward.
+
+**Acceptance**
+
+- [ ] Previewing without a customer opens the preview directly.
+
+---
+
+## 7. Money, tax and dates
+
+#### MONEY-01 · Exact arithmetic
+
+**Priority:** Must
+
+All money uses decimal arithmetic, never binary floating point.
+
+**Acceptance**
+
+- [ ] Unit tests confirm that 0.1 + 0.2 style sums produce exact cents.
+
+#### MONEY-02 · Line rounding
+
+**Priority:** Must
+
+Each line amount is quantity times price (or the flat amount), rounded half up to the currency's minor unit. The subtotal is the sum of rounded line amounts.
+
+**Acceptance**
+
+- [ ] Two lines of 1 × 1.005 show $1.01 each and a subtotal of $2.02.
+
+#### MONEY-03 · Currency
+
+**Priority:** Must
+
+The currency comes from the device region by default (USD in the United States) and can be changed in Settings. Every document stores its currency; changing the setting affects new documents only.
+
+**Acceptance**
+
+- [ ] A document created with USD still shows USD after the setting changes to MXN.
+
+#### TAX-01 · Tax is off by default
+
+**Priority:** Must
+
+Tax is off on a fresh install. With tax off, no tax field, switch or line appears anywhere in the app or on PDFs.
+
+**Acceptance**
+
+- [ ] A fresh install shows no Taxable switch in the line sheet and no Tax line on the page.
+
+#### TAX-02 · Turning tax on
+
+**Priority:** Must
+
+In Settings, the user turns tax on and enters one rate (up to 3 decimal places, for example 6.625%) and a label (default Sales tax; editable, for example IVA).
+
+**Acceptance**
+
+- [ ] Turning tax on with 6.625% shows the Taxable switch on lines.
+
+#### TAX-03 · Taxable lines
+
+**Priority:** Must
+
+With tax on, each line has a Taxable switch. Settings sets which categories default to taxable for new lines (default: Material only). The user can change any line.
+
+**Acceptance**
+
+- [ ] With the default, a new material line is taxable and a new labor line is not.
+
+#### TAX-04 · Tax calculation
+
+**Priority:** Must
+
+Tax equals the rate times the sum of taxable line amounts, rounded half up once to the minor unit. Total equals subtotal plus tax.
+
+**Acceptance**
+
+- [ ] Taxable lines totaling $500.00 at 6.625% give tax of $33.13 and the total increases by $33.13.
+
+#### TAX-05 · Tax is captured per document
+
+**Priority:** Must
+
+Each document stores the rate and label in effect when tax was last applied. Changing the rate in Settings updates drafts and never changes finalized documents.
+
+**Acceptance**
+
+- [ ] Changing the rate from 6.625% to 7% updates an open draft and leaves INV-0040 at 6.625%.
+
+#### TAX-06 · No tax advice
+
+**Priority:** Must
+
+Tax settings state that the user decides the rate and which lines are taxable, and that rules vary by place and job type. The app does not suggest rates or rules.
+
+**Acceptance**
+
+- [ ] The tax settings screen includes this explanation.
+
+#### DATE-01 · Issue date
+
+**Priority:** Must
+
+A document's date is the creation date while a draft and the finalize date once finalized. The user can change the date on a draft.
+
+**Acceptance**
+
+- [ ] A draft started Monday and finalized Wednesday shows Wednesday's date on the PDF unless the user set a date.
+
+#### DATE-02 · Invoice due date
+
+**Priority:** Must
+
+Invoices have a due date. Settings sets the default terms: Due on receipt, Net 7, Net 15, Net 30 or a custom number of days (default Net 15). The due date is the issue date plus the terms, shown on the page and changeable per invoice.
+
+**Acceptance**
+
+- [ ] With Net 15, an invoice dated March 1 shows Due March 16.
+- [ ] Choosing Due on receipt prints Due on receipt.
+
+#### DATE-03 · Overdue
+
+**Priority:** Must
+
+An unpaid finalized invoice becomes Overdue the day after its due date. Due on receipt invoices become overdue after the issue date.
+
+**Acceptance**
+
+- [ ] An invoice due March 16 is Unpaid on March 16 and Overdue on March 17.
+
+#### DATE-04 · Estimate valid-until date
+
+**Priority:** Must
+
+Estimates have a valid-until date. Settings sets the default: 15, 30 or 60 days, a custom number of days, or none (default 30). An open estimate past its date shows Expired; it can still be accepted or converted.
+
+**Acceptance**
+
+- [ ] An estimate dated March 1 with 30 days shows Valid until March 31 and is Expired on April 1.
+
+---
+
+## 8. Numbering
+
+#### NUM-01 · Format
+
+**Priority:** Must
+
+Estimates are numbered EST-0001, EST-0002 and so on; invoices INV-0001 and so on, with separate counters. Numbers are zero-padded to four digits and continue to five or more digits after 9999.
+
+**Acceptance**
+
+- [ ] The first finalized estimate is EST-0001; the first finalized invoice is INV-0001.
+- [ ] The number after INV-9999 is INV-10000.
+
+#### NUM-02 · Assigned at finalize
+
+**Priority:** Must
+
+Drafts have no number. The number is assigned at the moment of finalizing, as one more than the highest number of that type on the device's synced store, or the configured starting number if higher.
+
+**Acceptance**
+
+- [ ] Finalizing two invoices in a row on one device gives consecutive numbers.
+- [ ] Deleting a draft never consumes a number.
+
+#### NUM-03 · Starting numbers
+
+**Priority:** Must
+
+Settings lets the user set the next estimate number and the next invoice number, for users moving from another system. A starting number lower than an existing number is rejected with an explanation.
+
+**Acceptance**
+
+- [ ] Setting the next invoice number to 215 makes the next finalized invoice INV-0215.
+
+#### NUM-04 · Prefixes
+
+**Priority:** Should
+
+The EST and INV prefixes can be changed in Settings (for example COT and FAC for Spanish users). A prefix change affects documents finalized afterward.
+
+**Acceptance**
+
+- [ ] Changing the invoice prefix to FAC makes the next invoice FAC-0216 and leaves INV-0215 unchanged.
+
+#### NUM-05 · Duplicate numbers from offline devices
+
+**Priority:** Must
+
+If two devices finalize documents offline and later sync with the same number, the app never renumbers either one, since one may already have been sent. Both rows show a Duplicate number warning, and the document with the later finalize time offers Revise with next number to the user.
+
+**Acceptance**
+
+- [ ] Simulating two offline finalizations of INV-0007 shows the warning on both after sync, and neither number changes on its own.
+
+---
+
+## 9. Document lifecycle
+
+Every document is in exactly one state. Some badges (Overdue, Expired) are calculated from dates rather than stored.
+
+### 9.1 States
+
+| Type | State | Badge | How it is reached |
+| --- | --- | --- | --- |
+| Both | Draft | Draft | Creating, duplicating, converting or revising |
+| Estimate | Open | Open, or Expired after valid-until | Finalizing an estimate |
+| Estimate | Accepted | Accepted | Mark Accepted on an open or expired estimate |
+| Estimate | Declined | Declined | Mark Declined on an open or expired estimate |
+| Invoice | Unpaid | Unpaid · n days, or Overdue · n days after the due date | Finalizing an invoice, or Mark Unpaid |
+| Invoice | Paid | Paid with date | Mark Paid |
+| Invoice | Void | Void | Void on an unpaid or paid invoice |
+| Both | Superseded | Not shown in the list | Finalizing a revision of this document |
+| Both | Deleted | Shown only in Recently Deleted | Delete on a draft or estimate |
+
+### 9.2 Actions by state
+
+| State | Actions available |
+| --- | --- |
+| Draft | Edit, Preview, Finalize, Duplicate, Delete |
+| Open or Expired estimate | Share, Start Invoice, Mark Accepted, Mark Declined, Revise, Duplicate, Delete |
+| Accepted or Declined estimate | Share, Start Invoice, Mark Open again, Revise (with confirmation), Duplicate, Delete |
+| Unpaid or Overdue invoice | Share, Mark Paid, Revise, Void, Duplicate |
+| Paid invoice | Share, Mark Unpaid, Revise (with confirmation, returns it to Unpaid), Void (with confirmation), Duplicate |
+| Void invoice | Share (PDF shows VOID), Duplicate |
+
+#### LIFE-01 · Finalize
+
+**Priority:** Must
+
+Finalizing assigns the number (NUM-02), sets the issue date (DATE-01), freezes the content, captures a snapshot of the company profile, template, tax rate and currency, renders the PDF, stores its exact bytes and thumbnail, and sets the state to Open or Unpaid.
+
+**Acceptance**
+
+- [ ] After finalizing, changing the company logo does not change the stored PDF or thumbnail.
+
+#### LIFE-02 · Finalized documents never change
+
+**Priority:** Must
+
+A finalized document's content and PDF are never edited or re-rendered. Status changes (paid, accepted, void) do not alter the stored PDF, except that a void invoice's PDF is shown and shared with a VOID mark added on top.
+
+**Acceptance**
+
+- [ ] The bytes shared for INV-0042 are identical before and after marking it paid.
+
+#### LIFE-03 · Estimate status
+
+**Priority:** Must
+
+Open or expired estimates can be marked Accepted or Declined with one tap from the list or PDF view, recording the date. Either can be set back to Open.
+
+**Acceptance**
+
+- [ ] Mark Accepted shows Accepted with the date; Mark Open again restores Open or Expired.
+
+#### LIFE-04 · Revise
+
+**Priority:** Must
+
+Revise creates an editable copy that keeps the same number and adds the next revision mark (Rev 2, Rev 3). The original stays viewable. When the revision is finalized it replaces the original in the list, and the original becomes Superseded and is reachable from the new document's Previous versions.
+
+**Acceptance**
+
+- [ ] Revising INV-0042 and finalizing it shows one INV-0042 Rev 2 in the list; the original opens from Previous versions.
+- [ ] Abandoning a revision draft leaves the original as it was.
+
+#### LIFE-05 · Revising a paid invoice
+
+**Priority:** Must
+
+Revising a paid invoice or an accepted or declined estimate asks for confirmation. A finalized revision of a paid invoice starts as Unpaid.
+
+**Acceptance**
+
+- [ ] Revising a paid invoice shows a confirmation and the finalized revision shows Unpaid.
+
+#### LIFE-06 · Void
+
+**Priority:** Must
+
+Finalized invoices cannot be deleted. Void asks for confirmation, keeps the invoice and its number, marks it Void, removes it from Owed to you and shows it under Invoices with a Void badge.
+
+**Acceptance**
+
+- [ ] Voiding INV-0007 keeps it in the list as Void and lowers Owed to you by its total.
+- [ ] There is no Delete action on any finalized invoice.
+
+#### LIFE-07 · Delete
+
+**Priority:** Must
+
+Drafts and estimates in any state can be deleted. Deleting asks for confirmation and moves the document to Recently Deleted. Deleting an estimate does not change invoices created from it.
+
+**Acceptance**
+
+- [ ] Deleting EST-0012 leaves its invoice's Re: EST-0012 reference unchanged.
+
+#### LIFE-08 · Recently Deleted
+
+**Priority:** Must
+
+Recently Deleted, reached from Settings, keeps deleted documents for 30 days with Restore and Delete Now. After 30 days they are removed permanently on all synced devices.
+
+**Acceptance**
+
+- [ ] Restoring a deleted draft returns it to the list with its content.
+- [ ] A document deleted 31 days ago no longer appears.
+
+---
+
+## 10. Preview, finalize and share
+
+#### SEND-01 · Preview
+
+**Priority:** Must
+
+Preview shows the exact PDF that will be produced, scaled to fit, with pinch to zoom. For a draft the number area shows the number it will receive, marked as provisional.
+
+**Acceptance**
+
+- [ ] The preview PDF and the finalized PDF are identical apart from the provisional marking of the number.
+
+#### SEND-02 · Finalize and Share
+
+**Priority:** Must
+
+The preview's primary action is Finalize and Share. It confirms once that finalizing locks this version and assigns the number, then finalizes (LIFE-01) and opens the system share sheet with the PDF. Cancelling the share sheet leaves the document finalized.
+
+**Acceptance**
+
+- [ ] From a draft, one confirmation and one tap reach the share sheet.
+- [ ] Cancelling the share sheet leaves the document finalized with its number.
+
+#### SEND-03 · Back to editing
+
+**Priority:** Must
+
+Leaving the preview without finalizing returns to the editor with the draft unchanged.
+
+**Acceptance**
+
+- [ ] Backing out of preview shows the same draft and creates no number.
+
+#### SEND-04 · Sharing later
+
+**Priority:** Must
+
+A finalized document's PDF view and list row offer Share at any time, using the stored PDF.
+
+**Acceptance**
+
+- [ ] Sharing a year-old invoice sends the original bytes.
+
+#### SEND-05 · File name
+
+**Priority:** Must
+
+Shared PDFs are named with the number, revision, customer and type, for example INV-0042 Rev 2 Morgan Ruiz.pdf, using only letters, digits, spaces, dots, hyphens and underscores. Without a customer the name is the number and type.
+
+**Acceptance**
+
+- [ ] A customer named O'Brien & Sons produces INV-0042 OBrien and Sons.pdf.
+
+#### SEND-06 · No send tracking
+
+**Priority:** Must
+
+The app does not record that a document was sent and does not pre-fill recipients.
+
+**Acceptance**
+
+- [ ] Sharing changes no status.
+
+#### SEND-07 · Print
+
+**Priority:** Should
+
+The share sheet's Print option prints the PDF at the document's paper size.
+
+**Acceptance**
+
+- [ ] Printing a Letter document to an AirPrint printer produces a full-scale page.
+
+---
+
+## 11. PDF documents
+
+#### PDF-01 · Templates
+
+**Priority:** Must
+
+The user chooses one of at least three templates in the company profile. Templates differ in layout and typography, share the same content and use the app's accent color. The chosen template is captured at finalize.
+
+**Acceptance**
+
+- [ ] Switching template changes draft previews and leaves finalized PDFs unchanged.
+
+#### PDF-02 · Paper size
+
+**Priority:** Must
+
+Paper size follows the region (US Letter in the US, A4 where customary) and can be changed in Settings. Each document captures its size at finalize.
+
+**Acceptance**
+
+- [ ] With region Mexico and paper set to Automatic, the PDF is Letter; with region Spain, A4.
+
+#### PDF-03 · Content
+
+**Priority:** Must
+
+The PDF contains, when filled in: logo; company name, address, phone, email and license number; document type, number, revision mark and date; due date or valid-until date; Prepared for or Billed to with customer name, job name, site address, phone and email; Re: estimate number; the lines; subtotal, tax with label and rate, and total (Estimated total on estimates, Total due on invoices); payment instructions (invoices only); notes; and page numbers.
+
+**Acceptance**
+
+- [ ] An invoice with every field filled shows each item exactly once.
+- [ ] A document with only a customer name and one line shows no empty labels.
+
+#### PDF-04 · Line table
+
+**Priority:** Must
+
+Lines appear in editor order with Description and Amount columns. Under each description is the detail line from EDIT-07. Long descriptions wrap without overlapping the amount column.
+
+**Acceptance**
+
+- [ ] A 300-character description with a $12,345.67 amount wraps cleanly with the amount beside its first line.
+
+#### PDF-05 · Multiple pages
+
+**Priority:** Must
+
+Long documents continue onto more pages. Continued pages repeat the company name, document type and number, and repeat the column headings while the line table continues. Short lines are not split across pages. Every page shows Page X of Y.
+
+**Acceptance**
+
+- [ ] A 60-line document produces a multi-page PDF with headings and Page X of Y on every page.
+
+#### PDF-06 · Void mark
+
+**Priority:** Must
+
+A void invoice's PDF is displayed and shared with a large VOID mark over every page, added on top of the stored bytes.
+
+**Acceptance**
+
+- [ ] Sharing a void invoice produces a PDF with VOID on each page.
+
+#### PDF-07 · Appearance independent of the device
+
+**Priority:** Must
+
+PDFs are always black and dark text on white, regardless of dark mode, and use embedded fonts.
+
+**Acceptance**
+
+- [ ] A PDF generated in dark mode is identical to one generated in light mode.
+
+#### PDF-08 · Language
+
+**Priority:** Must
+
+PDF labels use the app's language at finalize (English in 2.0; Spanish once released).
+
+**Acceptance**
+
+- [ ] Labels come from the String Catalog, not from code.
+
+---
+
+## 12. Voice and text input
+
+Voice is a headline feature. The user talks (or types) about the job, checks the text, and turns it into lines they can review. v1's version was buggy mostly because the model returned prices as unchecked text; 2.0 fixes the causes and guarantees a path forward on every device.
+
+#### VOICE-01 · Entry point
+
+**Priority:** Must
+
+A large Talk or type lines button sits at the bottom of the editor. It is always visible, not hidden behind a setting.
+
+**Acceptance**
+
+- [ ] A fresh install shows the button in every editor.
+
+#### VOICE-02 · Listening
+
+**Priority:** Must
+
+Tapping the button starts listening and shows the words as they are recognized, with Cancel and Done talking.
+
+**Acceptance**
+
+- [ ] Speaking shows text within about one second of each phrase.
+
+#### VOICE-03 · Review the transcript
+
+**Priority:** Must
+
+Done talking shows Check what you said with the full transcript in an editable box. The user can fix words, type more, or tap Talk more to continue dictating at the end. Nothing changes in the document until Turn into lines.
+
+**Acceptance**
+
+- [ ] Editing two twenty five to 225 in the box changes the resulting line's price.
+- [ ] Cancel at any point leaves the document unchanged.
+
+#### VOICE-04 · Typing instead
+
+**Priority:** Must
+
+The same sheet accepts typed text. If microphone access is denied or unavailable, the sheet opens straight to the text box with the keyboard up and a link to Settings.
+
+**Acceptance**
+
+- [ ] With microphone access denied, tapping the button shows the text box with the keyboard up.
+
+#### VOICE-05 · On-device speech
+
+**Priority:** Must
+
+Speech recognition runs on the device using the system speech framework, needs only microphone permission and does not require Apple Intelligence. Audio is not stored or sent anywhere.
+
+**Acceptance**
+
+- [ ] Dictation works in airplane mode on a device without Apple Intelligence.
+
+#### VOICE-06 · Turning text into lines with Apple Intelligence
+
+**Priority:** Must
+
+When the on-device Apple model is available, the transcript is sent to it with typed output: a list of items, each with description, category (Labor, Material, Other), unit (Hours, Each, Ft, Sq ft, Flat), quantity as a number and price as a number. Output fields carry guide descriptions and constraints.
+
+**Acceptance**
+
+- [ ] The model's output type contains no free-text number fields.
+
+#### VOICE-07 · Interpretation rules
+
+**Priority:** Must
+
+One line per distinct charge, in spoken order. A per-hour or per-item rate is a unit line; a stated total is a Flat line. Prices are never invented and totals are never divided into rates. Quantities stated alongside a flat total go into the description (for example 35 two-by-fours). Missing numbers stay empty for the user to fill.
+
+**Acceptance**
+
+- [ ] 35 hours at 75 an hour gives Labor, Hours, 35 × 75.
+- [ ] $500 for lumber gives Material, Flat, 500.
+- [ ] 35 two-by-fours for 500 total gives Material, Flat, 500, with 35 two-by-fours in the description.
+- [ ] $90 an hour with no hours gives a Labor line with price 90 and an empty quantity.
+
+#### VOICE-08 · Cleaning model output
+
+**Priority:** Must
+
+Before lines reach the editor, code checks and cleans the model output: numbers outside the accepted range are dropped and left empty, descriptions are trimmed, and empty items are removed. No line ever silently shows $0.00 because of a formatting problem.
+
+**Acceptance**
+
+- [ ] An item whose price fails validation arrives with an empty price for the user to fill, not $0.00.
+
+#### VOICE-09 · When Apple Intelligence is turned off
+
+**Priority:** Must
+
+If the device supports Apple Intelligence but it is off, the review screen explains that turning it on gives better results, and Turn into lines uses the built-in parser (VOICE-12).
+
+**Acceptance**
+
+- [ ] With Apple Intelligence off, Turn into lines still produces lines from simple phrases.
+
+#### VOICE-10 · When the model is not ready
+
+**Priority:** Must
+
+If the model is still downloading, the review screen says it is getting ready and to try again in a few minutes, keeps the transcript and offers the built-in parser now.
+
+**Acceptance**
+
+- [ ] The transcript survives closing the sheet and reopening it.
+
+#### VOICE-11 · When the device is not eligible
+
+**Priority:** Must
+
+On devices that cannot run Apple Intelligence, Turn into lines uses the built-in parser with no prompt to upgrade.
+
+**Acceptance**
+
+- [ ] On an iPhone 13, no message about Apple Intelligence appears.
+
+#### VOICE-12 · Built-in parser
+
+**Priority:** Must
+
+A rule-based parser handles common phrasings on any device, offline: N hours at X, N [items] at X each, X for [item], [item] was X, [item] fee X, and spelled-out numbers (two twenty five, thirty five). Parts it cannot parse become description-only lines.
+
+**Acceptance**
+
+- [ ] Thirty sheets of plywood at thirty five each, and the dumpster fee was two twenty five gives Plywood sheets, Each, 30 × 35 and Dumpster fee, Other, Flat, 225.
+- [ ] An unparseable sentence becomes a line with that text as its description and empty numbers.
+
+#### VOICE-13 · Model errors
+
+**Priority:** Must
+
+Each failure has its own message and the transcript is always kept: text too long (suggest splitting), content declined by the system safety filter (suggest rewording, offer the parser), unsupported language, and unexpected error (offer the parser).
+
+**Acceptance**
+
+- [ ] Forcing a context-length error shows the split suggestion and keeps the text.
+
+#### VOICE-14 · Adding the lines
+
+**Priority:** Must
+
+Turn into lines appends the new lines after existing ones (replacing the only line if it is completely empty), closes the sheet, scrolls to the first new line and marks the new lines as voice-added (EDIT-10). It never opens Preview.
+
+**Acceptance**
+
+- [ ] Two lines added by voice appear at the end, tinted, with the page scrolled to the first.
+
+#### VOICE-15 · Last resort
+
+**Priority:** Should
+
+If no lines can be produced, the transcript is pinned at the top of the editor as a dismissible reference card while the user adds lines by hand.
+
+**Acceptance**
+
+- [ ] With the parser and model both producing nothing, the transcript card appears above the lines.
+
+#### VOICE-16 · Warm start
+
+**Priority:** Should
+
+Opening the voice sheet prepares the model session in advance so the first conversion is fast.
+
+**Acceptance**
+
+- [ ] The first conversion after opening the sheet completes noticeably faster than a cold start.
+
+---
+
+## 13. Company profile
+
+#### PROF-01 · One profile
+
+**Priority:** Must
+
+There is exactly one company profile, stored with a fixed identity so iCloud sync never creates duplicates. If duplicates appear, they are merged on launch, keeping the most recently edited value of each field.
+
+**Acceptance**
+
+- [ ] Setting up two new devices before the first sync results in one profile after sync.
+
+#### PROF-02 · Fields
+
+**Priority:** Must
+
+The profile has: company name, address (multi-line), phone, email, contractor license number, logo, payment instructions and template. All are optional.
+
+**Acceptance**
+
+- [ ] Each filled field appears on the PDF as described in PDF-03.
+
+#### PROF-03 · Payment instructions
+
+**Priority:** Must
+
+Payment instructions (for example Zelle to 555-0100, or checks payable to Cedar Line Carpentry) are entered once and printed on every invoice, not on estimates.
+
+**Acceptance**
+
+- [ ] An invoice shows the instructions; an estimate does not.
+
+#### PROF-04 · Logo cropper
+
+**Priority:** Must
+
+Adding a logo from Photos or Files opens a cropper. The user drags and pinches the image inside a fixed frame and chooses Square or Wide. The app saves one standard-size image (PNG when the source has transparency, otherwise JPEG), so every template places the logo consistently.
+
+**Acceptance**
+
+- [ ] A 4000 × 3000 photo is saved as a square or wide image no larger than 1000 pixels on its long side and under 300 KB.
+- [ ] A transparent PNG logo keeps its transparency.
+
+#### PROF-05 · Change and remove logo
+
+**Priority:** Must
+
+The logo can be replaced (re-opening the cropper) or removed. Changes affect drafts and new documents only.
+
+**Acceptance**
+
+- [ ] Removing the logo removes it from draft previews and leaves finalized PDFs unchanged.
+
+#### PROF-06 · First-run setup
+
+**Priority:** Should
+
+On first launch, a short optional setup asks for the company name and logo, with Skip. Everything else is reached later from Settings.
+
+**Acceptance**
+
+- [ ] Skipping setup goes straight to the document list.
+
+---
+
+## 14. Settings
+
+Settings is reached from the document list toolbar. It is a native grouped list.
+
+| Group | Settings | Synced across devices |
+| --- | --- | --- |
+| Company | Company profile (PROF), template | Yes |
+| Documents | Default invoice terms; default estimate validity; currency; paper size | Yes |
+| Numbering | Next estimate number; next invoice number; prefixes | Yes |
+| Tax | Tax on or off; rate; label; categories taxable by default | Yes |
+| Voice | Microphone permission status with link to system Settings; Apple Intelligence status | No (device) |
+| Data | iCloud status; Export; Recently Deleted | Status is per device |
+| About | Version, privacy summary, support contact | Not applicable |
+
+#### SET-01 · Synced settings
+
+**Priority:** Must
+
+Settings marked as synced are stored with the company data and follow the user to every device. Device settings (last filter, permissions) stay on the device.
+
+**Acceptance**
+
+- [ ] Changing the tax rate on iPhone appears on iPad after sync.
+
+---
+
+## 15. Data, sync and export
+
+#### DATA-01 · Storage
+
+**Priority:** Must
+
+Documents, lines, the profile and synced settings are stored with SwiftData. PDF bytes, thumbnails and the logo use external storage attributes. Files written for sharing are temporary and removed after use.
+
+**Acceptance**
+
+- [ ] The app writes no permanent files outside the SwiftData store.
+
+#### DATA-02 · Typed model
+
+**Priority:** Must
+
+Types, states, categories and units are stored as enumerations, quantities and prices as decimals. Raw text is kept only while a field is being edited.
+
+**Acceptance**
+
+- [ ] No stored property holds a number as text.
+
+#### DATA-03 · Schema discipline
+
+**Priority:** Must
+
+The schema is declared as a frozen versioned schema with a migration plan from 2.0 onward, and is compatible with CloudKit: every attribute optional or defaulted, no unique constraints, all relationships optional. The production CloudKit schema is deployed only after the model is final.
+
+**Acceptance**
+
+- [ ] Changing a model property requires a new schema version and a migration stage.
+
+#### SYNC-01 · Automatic iCloud sync
+
+**Priority:** Must
+
+When the user is signed into iCloud, data syncs automatically through their private CloudKit database. There is no sync switch. When iCloud is unavailable, the app works locally and syncs when it becomes available.
+
+**Acceptance**
+
+- [ ] A draft created on iPhone appears on iPad signed into the same Apple Account.
+- [ ] With iCloud signed out, the app works normally and Settings shows On this iPhone only.
+
+#### SYNC-02 · Sync status
+
+**Priority:** Should
+
+Settings shows the iCloud state: syncing, up to date, not signed in, or a problem with a short explanation.
+
+**Acceptance**
+
+- [ ] Signing out of iCloud changes the status within a minute.
+
+#### SYNC-03 · Conflicts
+
+**Priority:** Must
+
+Finalized documents never change, so conflicts are limited to drafts, statuses and settings. The most recent change wins per record. A draft edited on two devices at once keeps the later save.
+
+**Acceptance**
+
+- [ ] Marking the same invoice paid on two devices results in one Paid state.
+
+#### SYNC-04 · Account changes
+
+**Priority:** Must
+
+If the iCloud account changes, the app shows the new account's data and never merges two accounts' documents.
+
+**Acceptance**
+
+- [ ] Signing into a different Apple Account does not show the previous account's documents.
+
+#### EXP-01 · Export
+
+**Priority:** Must
+
+Export lets the user choose a date range (presets: this year, last year, custom) and types, then produces one zip containing every finalized PDF in the range (void invoices marked VOID) and a CSV, shared through the share sheet.
+
+**Acceptance**
+
+- [ ] Exporting last year produces a zip with one PDF per finalized document and a CSV with one row each.
+
+#### EXP-02 · CSV columns
+
+**Priority:** Must
+
+The CSV has: type, number, revision, status, customer, job name, site address, issue date, due or valid-until date, subtotal, tax, total, currency, paid date, voided date and source estimate number. Dates are ISO 8601 and amounts use a dot decimal.
+
+**Acceptance**
+
+- [ ] The CSV opens correctly in Numbers and Excel.
+
+---
+
+## 16. Layout on iPad and iPhone Duo
+
+#### ADAPT-01 · Compact width
+
+**Priority:** Must
+
+On iPhone and folded iPhone Duo, screens stack: list, then document; the line sheet slides up from the bottom.
+
+**Acceptance**
+
+- [ ] All flows in this document work at compact width.
+
+#### ADAPT-02 · Regular width
+
+**Priority:** Must
+
+On iPad and unfolded iPhone Duo, the list and the selected document appear side by side. The line sheet appears as a side panel next to the page.
+
+**Acceptance**
+
+- [ ] Selecting a row on iPad shows the document beside the list.
+- [ ] Editing a line on iPad shows the sheet as a side panel, with the whole page visible.
+
+#### ADAPT-03 · Folding and resizing
+
+**Priority:** Must
+
+Folding or unfolding iPhone Duo, rotating, or resizing a window keeps the open document, scroll position, open line and any typed text.
+
+**Acceptance**
+
+- [ ] Unfolding iPhone Duo while typing a line description keeps the text and the open line.
+
+#### ADAPT-04 · Keyboard and pointer
+
+**Priority:** Should
+
+On iPad with a hardware keyboard, Command-N starts a new document, Command-F focuses search, Return in the line sheet means + Another line, and Escape closes the sheet.
+
+**Acceptance**
+
+- [ ] Each shortcut works with a hardware keyboard attached.
+
+---
+
+## 17. Language and regions
+
+#### L10N-01 · Ready for translation
+
+**Priority:** Must
+
+Every user-facing string, including PDF labels, error messages and plurals, is in a String Catalog. No user-facing text is assembled by joining fragments in code.
+
+**Acceptance**
+
+- [ ] Exporting the catalog lists every visible string in the app.
+
+#### L10N-02 · Locale-aware formatting
+
+**Priority:** Must
+
+Numbers, currency and dates are formatted and parsed using the device locale.
+
+**Acceptance**
+
+- [ ] With region Mexico, totals show MXN formatting and dates use day-month order.
+
+#### L10N-03 · Layout tolerance
+
+**Priority:** Must
+
+Layouts accommodate text 40% longer than English without truncating labels or buttons.
+
+**Acceptance**
+
+- [ ] A pseudo-localized build with 40% longer strings shows no clipped controls.
+
+#### L10N-04 · Spanish release
+
+**Priority:** Could
+
+Spanish (Mexico and Latin America) is released after 2.0 is stable. It includes translated UI and PDF labels, the built-in voice parser's Spanish phrasings and Spanish speech recognition.
+
+**Acceptance**
+
+- [ ] Planned for a later release; 2.0 must not block it.
+
+---
+
+## 18. Accessibility
+
+#### A11Y-01 · Dynamic Type
+
+**Priority:** Must
+
+All screens support every text size up to the largest accessibility size. Side-by-side controls stack at accessibility sizes. The document page scales as a whole and can be zoomed.
+
+**Acceptance**
+
+- [ ] At the largest size, the line sheet's fields stack and nothing is clipped.
+
+#### A11Y-02 · VoiceOver
+
+**Priority:** Must
+
+Every control has a label; rows read as type, number, customer, amount and status; the page reads lines as description, detail and amount; the line sheet announces its label and amount.
+
+**Acceptance**
+
+- [ ] A VoiceOver user can create, finalize and share an invoice without sighted help.
+
+#### A11Y-03 · Targets and contrast
+
+**Priority:** Must
+
+Touch targets are at least 44 by 44 points. Text meets 4.5:1 contrast (3:1 for large text) in light and dark mode. Status is never shown by color alone.
+
+**Acceptance**
+
+- [ ] An accessibility audit in Xcode reports no contrast or target-size issues.
+
+#### A11Y-04 · Reduce Motion
+
+**Priority:** Must
+
+With Reduce Motion on, scroll-to-line, sheet transitions and the listening animation use simple fades or no animation.
+
+**Acceptance**
+
+- [ ] With Reduce Motion on, the listening indicator does not pulse.
+
+---
+
+## 19. Visual design
+
+#### VIS-01 · Palette
+
+**Priority:** Must
+
+The app uses the Chambray Coastal palette: navy ink #0C2437, steel-teal accent #126F9C, pale tint #DFF0F4 and surface #F3F7F8, with matching dark-mode values. Paid and Accepted use green (#15803D); Unpaid, Overdue and Expired use amber (#92400E on #FEF3C7). No gradients.
+
+**Acceptance**
+
+- [ ] Colors are defined once in the asset catalog with light and dark variants; no color literals appear in views.
+
+#### VIS-02 · Type and icons
+
+**Priority:** Must
+
+The interface uses SF Pro (the system font) and SF Symbols.
+
+**Acceptance**
+
+- [ ] No custom fonts or icon images are bundled for the interface.
+
+#### VIS-03 · App icon
+
+**Priority:** Must
+
+The app has a BenchSeat app icon and logo mark, to be designed separately, with light, dark and tinted variants.
+
+**Acceptance**
+
+- [ ] Design is pending; the requirement is a release blocker.
+
+---
+
+## 20. Performance
+
+| ID | Measure | Target on an iPhone 13-class device |
+| --- | --- | --- |
+| PERF-01 | Cold launch to an interactive document list, 1,000 documents | Under 1.5 seconds |
+| PERF-02 | List scrolling, 1,000 documents | Steady 60 frames per second, no file work on the main thread |
+| PERF-03 | Search update per keystroke, 5,000 documents | Under 100 ms |
+| PERF-04 | Typing in any field | No visible lag; no store save per keystroke |
+| PERF-05 | Preview of a three-page document | Under 1 second |
+| PERF-06 | Voice conversion of a 50-word transcript with Apple Intelligence | Under 5 seconds after warm start |
+| PERF-07 | Storage for 1,000 finalized one-page documents | Under 300 MB including PDFs and thumbnails |
+
+All performance targets are Must and are measured with Instruments on a release build.
+
+---
+
+## 21. Privacy and security
+
+#### PRIV-01 · No data collection
+
+**Priority:** Must
+
+The app has no accounts, no analytics, no advertising and no third-party SDKs. Crash information comes only from Apple's built-in reporting for users who opt in through the system. The App Store privacy label is Data Not Collected.
+
+**Acceptance**
+
+- [ ] Network inspection during normal use shows traffic only to Apple services (iCloud, system speech and model assets).
+
+#### PRIV-02 · Microphone use
+
+**Priority:** Must
+
+The microphone is used only while the listening screen is showing. The permission prompt explains that it is for describing jobs out loud.
+
+**Acceptance**
+
+- [ ] The recording indicator appears only while listening.
+
+#### PRIV-03 · On-device processing
+
+**Priority:** Must
+
+Speech recognition and line extraction run on the device. Transcripts are stored only as the draft's working text until lines are created, then cleared.
+
+**Acceptance**
+
+- [ ] After Turn into lines, the transcript is no longer stored.
+
+#### PRIV-04 · Privacy manifest
+
+**Priority:** Must
+
+The app includes an accurate privacy manifest listing required-reason APIs.
+
+**Acceptance**
+
+- [ ] App Store submission validation reports no privacy manifest issues.
+
+---
+
+## 22. Errors and recovery
+
+#### ERR-01 · Saving fails
+
+**Priority:** Must
+
+If a save fails, the app keeps the user's text on screen, shows a short message with Try Again, and never shows a document as finalized unless finalizing fully succeeded.
+
+**Acceptance**
+
+- [ ] A simulated store failure during finalize leaves the document as a draft with no number consumed.
+
+#### ERR-02 · Storage full
+
+**Priority:** Must
+
+If the device is out of space, the app says so and keeps unsaved text on screen.
+
+**Acceptance**
+
+- [ ] Filling the device and finalizing shows the storage message.
+
+#### ERR-03 · PDF unavailable
+
+**Priority:** Must
+
+If a finalized document's PDF has not yet downloaded from iCloud, its row shows Downloading and the PDF opens when it arrives. If it cannot be retrieved, the row says so and offers Try Again.
+
+**Acceptance**
+
+- [ ] On a newly set-up device, older PDFs show Downloading and then open.
+
+#### ERR-04 · Logo import fails
+
+**Priority:** Must
+
+If a chosen image cannot be read, the app says so and keeps the previous logo.
+
+**Acceptance**
+
+- [ ] Choosing a corrupt file keeps the old logo.
+
+---
+
+## 23. Engineering standards
+
+#### ENG-01 · Language and concurrency
+
+**Priority:** Must
+
+Swift 6 language mode with strict concurrency checking and no warnings.
+
+**Acceptance**
+
+- [ ] A clean build reports zero warnings.
+
+#### ENG-02 · Structure
+
+**Priority:** Must
+
+The code is organized in layers: a domain layer of plain types (money, tax, numbering, dates, states, the voice parser) with no UI or storage dependencies; a persistence layer (SwiftData models and store operations); services (PDF rendering, thumbnails, voice, export); and features (SwiftUI views with @Observable view models). Views contain no business rules.
+
+**Acceptance**
+
+- [ ] Domain types compile and test without importing SwiftUI or SwiftData.
+
+#### ENG-03 · One document view
+
+**Priority:** Should
+
+The editor page, preview and PDF share one layout description per template, so the page and the PDF cannot drift apart.
+
+**Acceptance**
+
+- [ ] A snapshot test compares the page and PDF layout for the same document.
+
+#### ENG-04 · Navigation
+
+**Priority:** Must
+
+Navigation uses one value-based approach (navigation paths and split views) owned in one place per window.
+
+**Acceptance**
+
+- [ ] No view dismisses itself to undo an unwanted navigation.
+
+#### ENG-05 · Tests
+
+**Priority:** Must
+
+Swift Testing unit tests cover money and rounding, tax, numbering (including the duplicate case), dates and overdue rules, state transitions, the voice parser's phrase list and model-output cleaning. UI tests cover the acceptance scenarios in section 24. PDF templates have snapshot tests including multi-page cases.
+
+**Acceptance**
+
+- [ ] The test suite runs in continuous integration on every change.
+
+#### ENG-06 · Comments
+
+**Priority:** Must
+
+Comments explain why, not what. Tutorial-style comments explaining Swift syntax are not used.
+
+**Acceptance**
+
+- [ ] Code review rejects comments that restate the code.
+
+---
+
+## 24. Acceptance scenarios
+
+These end-to-end scenarios exercise the decisions most likely to affect a real customer. Run them on a signed build on iPhone, iPad and iPhone Duo.
+
+#### A. Write and send an estimate
+
+From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Add a line Cabinet install, Labor, Hours, 3.5 × 80, then + Another line: Lumber, Material, Flat, 500. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and Share. Expect EST-0001, lines in the new order, a total of $780.00, the note, Valid until 30 days out, and the share sheet. Cancel sharing; the estimate stays EST-0001 with an Open badge. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
+
+#### B. Convert, invoice and get paid
+
+Mark EST-0001 Accepted. Tap New, Invoice from an Estimate, search morg and choose it. Change hours to 4. Expect an invoice draft of $820.00 and EST-0001 still $780.00. Finalize: INV-0001, Due 15 days out, Re: EST-0001 on the PDF, Owed to you $820.00. Mark Paid from the list: Paid with today's date, Owed to you $0.00. (NEW, LIFE, LIST)
+
+#### C. Overdue and void
+
+Finalize a second invoice with terms Due on receipt and advance the device date two days: Overdue · 2 days. Void it: it stays in Invoices as Void, leaves Owed to you, and its shared PDF shows VOID. Confirm no Delete action exists on it. (DATE, LIFE, PDF)
+
+#### D. Revise
+
+Revise INV-0001 (paid): confirm the prompt, change a price, finalize. Expect one INV-0001 Rev 2 in the list showing Unpaid, and the original reachable from Previous versions with its original PDF. (LIFE-04, LIFE-05)
+
+#### E. Voice with and without Apple Intelligence
+
+On an Apple Intelligence device, tap Talk or type lines and say: I had 35 hours at 75 dollars an hour, my helper did 38 hours at 65, 30 sheets of plywood at 35 each, the dumpster fee was 225. Correct any misheard word in the review box, then Turn into lines. Expect four lines ($2,625, $2,470, $1,050, $225), tinted and labeled as voice-added, and no preview. Repeat on a device without Apple Intelligence: the built-in parser produces the same four lines. Repeat with microphone access denied: the sheet opens to typing. (VOICE)
+
+#### F. Tax
+
+Turn tax on at 6.625% with Material taxable by default. Create an invoice with $280 labor and $500 materials. Expect Subtotal $780.00, Sales tax (6.625%) $33.13, Total $813.13. Change the rate to 7%: the draft updates, finalized invoices do not. Turn tax off: no tax appears on new documents. (TAX)
+
+#### G. Numbering edge cases
+
+Set the next invoice number to 215 and finalize: INV-0215. Delete a draft and finalize another: INV-0216 (no gap). With two devices offline, finalize one invoice on each, then reconnect: both show Duplicate number and neither renumbers. (NUM)
+
+#### H. Two devices
+
+On iPhone and iPad with the same Apple Account, create a draft on iPhone with a logo in the profile; open it on iPad and add a line; finalize on iPad; mark paid on iPhone. Expect consistent content and status on both, one company profile, and the original PDF on both. Sign out of iCloud on iPad: the app keeps working locally. (SYNC, PROF-01)
+
+#### I. iPad and iPhone Duo layout
+
+On iPad, select a document and edit a line: the sheet appears as a side panel. On iPhone Duo, start typing a description folded, then unfold: the text, open line and scroll position remain. (ADAPT)
+
+#### J. Accessibility and language readiness
+
+At the largest accessibility text size with VoiceOver on, complete scenario A. Run a pseudo-localized build with 40% longer strings and check for clipped labels. Switch the region to Mexico and check number entry with a comma decimal and MXN formatting. (A11Y, L10N)
+
+---
+
+## 25. Data model
+
+The model below is the starting point for the SwiftData schema. Every attribute is optional or has a default, as CloudKit requires.
+
+#### Document
+
+| Attribute | Type | Notes |
+| --- | --- | --- |
+| id | UUID | Stable identity |
+| type | enum: estimate, invoice |  |
+| state | enum (see 9.1) | Overdue and Expired are calculated, not stored |
+| number | Int, optional | Assigned at finalize |
+| prefix | String, optional | Captured at finalize |
+| revision | Int, default 1 | Rev 2 and later |
+| previousVersion | Document, optional | The superseded original |
+| sourceEstimate | Document, optional | For invoices created from an estimate |
+| customerName, jobName, siteAddress, customerPhone, customerEmail | String | All optional |
+| notes | String | Printed when not blank |
+| transcript | String | Working voice text, cleared after use |
+| issueDate, dueDate, validUntil | Date, optional |  |
+| createdAt, modifiedAt, finalizedAt, paidAt, acceptedAt, declinedAt, voidedAt, deletedAt | Date, optional |  |
+| currencyCode, paperSize, templateID | String | Captured at finalize |
+| taxRate, taxLabel | Decimal and String, optional | Captured per document |
+| companySnapshot | Encoded data, optional | Profile values at finalize |
+| pdfData, thumbnailData | Data, external storage | Finalized only; drafts cache thumbnails locally |
+| lines | to-many LineItem, cascade delete | Ordered by position |
+
+#### LineItem
+
+| Attribute | Type | Notes |
+| --- | --- | --- |
+| id | UUID | Stable while editing; new on copy |
+| position | Int | Zero-based order |
+| itemDescription | String |  |
+| category | enum: labor, material, other |  |
+| unit | enum: hours, each, feet, squareFeet, flat |  |
+| quantity | Decimal, optional | Ignored when unit is flat |
+| price | Decimal, optional |  |
+| isTaxable | Bool, default false |  |
+| addedByVoice | Bool, default false | Cleared when checked |
+| document | Document, optional | Inverse of lines |
+
+#### CompanyProfile (single record, fixed id)
+
+| Attribute | Type | Notes |
+| --- | --- | --- |
+| name, address, phone, email, licenseNumber, paymentInstructions | String | All optional |
+| logoData, logoShape | Data (external), enum: square, wide | From the cropper |
+| templateID, paperSize, currencyCode | String | Defaults for new documents |
+| invoiceTermsDays, estimateValidDays | Int, optional | Nil means Due on receipt or no expiry |
+| taxEnabled, taxRate, taxLabel, taxableCategories | Bool, Decimal, String, set of categories |  |
+| estimatePrefix, invoicePrefix, nextEstimateNumber, nextInvoiceNumber | String, Int |  |
+| editedAt | Date | Used to merge duplicates |
+
+---
+
+## 26. Changes from Blue Collar Billing v1
+
+| Area | v1 | BenchSeat 2.0 |
+| --- | --- | --- |
+| Home | Hero banner, two action cards, Documents card, recent ten | The document list is home, with Owed to you and a New button |
+| Starting an invoice | New Invoice dialog: blank or from an estimate | Kept, inside one New sheet with three choices |
+| Editor | Bordered cards with inline fields and an Edit mode | Page that looks like the PDF; lines edited in a sheet |
+| Pricing | Flat Rate or Unit Price mode plus Labor or Material | One unit choice (Hours, Each, Ft, Sq ft, Flat) and Labor, Material or Other |
+| Job fields | One combined Job Name or Site Address field | Collapsed Job details with job name, site address, phone and email |
+| Missing details | Heads up! sheet with do-not-show-again | Removed; only one line is required |
+| Numbers | EST- plus 12 random hex characters | EST-0001 and INV-0001, assigned at finalize |
+| After finalizing | Frozen; delete allowed | Frozen; Revise, Void, Recently Deleted |
+| Payment status | None | Unpaid, Overdue, Paid; Owed to you |
+| Estimate status | None | Open, Accepted, Declined, Expired |
+| Tax and due dates | None | Optional tax; due dates with default terms |
+| Voice | Beta switch; keyboard dictation; string prices; one error message | Always on; built-in listening; review step; typed output; parser fallback |
+| Sync | Off by default; toggle needs restart | Automatic with iCloud; no toggle |
+| Look | Custom pale blue, forced light mode, gradients | Native iOS 26, Chambray Coastal, dark mode |
+| Devices and languages | iPhone, English, USD | iPhone, iPad, iPhone Duo; built for Spanish |
+| Legacy code | Quote handling, archive import, PDF text matching | None |
+
+---
+
+## 27. Deferred and open items
+
+### 27.1 Deferred to after 2.0
+
+- Monetization: free tier, subscription or purchase, and the paywall.
+- Spanish release for Mexico and Latin America (L10N-04).
+- Deposit field with Total, Deposit paid and Balance due (deposits go in Notes for now).
+- A discount feature.
+- Photos attached to documents.
+- Automatic Sent status and pre-filled recipients.
+- Autocomplete from past customers and lines.
+- A cloud AI fallback for voice.
+- Mac, Apple Watch and Android.
+
+### 27.2 Open items to resolve during design
+
+| Item | Decision needed | Proposed default |
+| --- | --- | --- |
+| PDF templates | Names and designs of the three templates | Classic, Modern, Compact |
+| App icon and logo mark | Design (VIS-03) | Commission after the template designs |
+| Logo frame shapes | Whether Square and Wide are enough | Square and 3:1 Wide |
+| Revise from Previous versions | Whether superseded versions can themselves be shared | Yes, marked Superseded |
+| Number prefixes in Spanish | Default prefixes for Spanish | COT and FAC |
+| Overdue reminders | Whether to add a local notification when an invoice becomes overdue | Not in 2.0 |
+
+---
+
+## 28. Decision log
+
+| Decision | Outcome |
+| --- | --- |
+| Rebuild or refactor v1 | Rebuild; keep money math, frozen PDFs, accessibility habits |
+| Home screen | Thumbnail document list with search and filters is home |
+| Paid tracking | In: Mark Paid, Unpaid and Overdue badges, Owed to you |
+| New flow | One New sheet: New Estimate, New Invoice, Invoice from an Estimate |
+| Editor | Page shaped like the PDF; editing in a sheet |
+| Line model | Units replace flat and unit modes; categories Labor, Material, Other |
+| Job fields | Customer name visible; job details collapsed and optional |
+| Palette | Chambray Coastal |
+| Tax | Optional, off by default, one rate, taxable per line |
+| Due dates | Field with default terms; drives Overdue |
+| Deposits | In Notes for now |
+| Numbering | EST-0001 and INV-0001, assigned at finalize, starting number setting |
+| Voice | Review step kept; on-device model, built-in parser fallback, no cloud |
+| Devices | iPhone, iPad and iPhone Duo |
+| Markets | US first, built for Spanish later |
+| Profile | Phone, email, license number, payment instructions; logo cropper; templates |
+| Estimates | Accepted, Declined, valid-until |
+| Changing finalized documents | Revise with same number and Rev marks |
+| Deleting | Void for finalized invoices; Recently Deleted for 30 days |
+| Not in 2.0 | Sent status, autocomplete, discounts, photos |
+| Export | Zip of PDFs plus CSV |
+| Analytics | None; Apple crash reports only |
+| Monetization | Deferred |

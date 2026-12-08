@@ -1,0 +1,1346 @@
+# BenchSeat Technical Design
+
+_BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
+
+- **Document version:** 1.0 (first draft)
+- **Date:** December 8, 2026
+- **Status:** Draft for review
+- **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
+- **Source of truth:** This Markdown file. The .docx next to it is a review copy.
+
+## Contents
+
+- [1. Introduction](#1-introduction)
+- [2. Architecture overview](#2-architecture-overview)
+- [3. Project setup](#3-project-setup)
+- [4. Domain layer](#4-domain-layer)
+- [5. Persistence](#5-persistence)
+- [6. Sync](#6-sync)
+- [7. Services](#7-services)
+- [8. Concurrency model](#8-concurrency-model)
+- [9. Features layer](#9-features-layer)
+- [10. Design system implementation](#10-design-system-implementation)
+- [11. Localization](#11-localization)
+- [12. Accessibility](#12-accessibility)
+- [13. Errors, logging and diagnostics](#13-errors-logging-and-diagnostics)
+- [14. Testing strategy](#14-testing-strategy)
+- [15. Build, release and operations](#15-build-release-and-operations)
+- [16. Delivery plan](#16-delivery-plan)
+- [17. Requirements traceability](#17-requirements-traceability)
+- [18. Risks and open technical questions](#18-risks-and-open-technical-questions)
+- [19. Design decision record](#19-design-decision-record)
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+This document describes how BenchSeat 2.0 will be built. It turns the behavior specified in BenchSeat Requirements v2 into an architecture, a data model, algorithms, component designs, a test strategy and a delivery plan. A developer should be able to start the Xcode project from this document and know where every requirement lives in code.
+
+### 1.2 Audience
+
+The primary readers are the engineers building the app, including AI coding agents working from this document. The product owner should read sections 2, 3 and 18 to confirm that the plan matches the product.
+
+### 1.3 Related documents
+
+- BenchSeat Requirements v2 (Requirements/BenchSeat Requirements v2.docx). Requirement IDs such as LIST-05 and VOICE-12 refer to it.
+- BenchSeat v1 code review (Claude Doc): what was wrong with v1 and what to keep.
+- BenchSeat design canvas: document list, editor with line sheet, voice flow, color directions.
+
+### 1.4 Conventions
+
+- Design decisions are numbered TD-nn and state the decision and the reason. Changing one requires updating this document.
+- Code is illustrative Swift written for the iOS 26 SDK. It shows shape and intent. Exact API signatures must be checked against the SDK at implementation time, especially for frameworks that are new in iOS 26 (SpeechAnalyzer, Foundation Models).
+- Names in code font are proposed type, file and module names.
+
+### 1.5 Guiding constraints
+
+Five constraints shape almost every decision below.
+
+- No servers and no accounts. Everything runs on the device and in the user's private iCloud database (PRIV-01, SYNC-01).
+- No third-party dependencies (PLAT-03). Every capability comes from Apple frameworks or from code in this repository.
+- Finalized documents are immutable (LIFE-02). This removes most sync conflicts and makes the issued PDF the legal record.
+- The CloudKit production schema can only grow (DATA-03). The model must be right before the first production deploy.
+- v1 failed in specific, known ways: logic in views, string-typed data, saving on every keystroke, file I/O while drawing rows, unchecked model output. Each has a named countermeasure in this design.
+
+---
+
+## 2. Architecture overview
+
+### 2.1 Layers
+
+The app is split into four layers with one-way dependencies. Lower layers never import higher ones.
+
+| Layer | Contents | May depend on | Must not depend on |
+| --- | --- | --- | --- |
+| Domain | Value types and pure logic: money, lines, totals, tax, dates, numbering, document states and transitions, the voice phrase parser, model-output cleaning | Foundation only | SwiftUI, SwiftData, UIKit, PDFKit |
+| Persistence | SwiftData models, schema versions, migration plan, store operations, profile singleton, queries | Domain, SwiftData | SwiftUI, UIKit |
+| Services | PDF layout and rendering, thumbnails, voice capture and conversion, export, logo processing, address completion, sync status | Domain, Persistence, Apple frameworks | SwiftUI views |
+| Features | SwiftUI views, @Observable view models, navigation, design system components | All layers | Nothing above it |
+
+> **TD-01 · Local Swift packages enforce the layers**
+>
+> **Decision:** Domain, Persistence and Services are local Swift packages inside the repository (Packages/BenchSeatDomain and so on). The app target holds the Features layer.
+>
+> **Why:** A package cannot import a module it does not declare, so the compiler enforces the dependency rules. Domain tests run in seconds without a simulator.
+
+### 2.2 Module map
+
+| Module | Key types |
+| --- | --- |
+| BenchSeatDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, VoicePhraseParser, NumberWords, SuggestedLine, SuggestionCleaner, ValidationIssue, LineValidator |
+| BenchSeatPersistence | SchemaV1 (Document, LineItem, CompanyProfile), BenchSeatMigrationPlan, StoreFactory, DocumentStore (@ModelActor), ProfileStore, DocumentQueries, CompanySnapshot, PurgeJob, DuplicateNumberDetector |
+| BenchSeatServices | DocumentLayoutEngine, TemplateSpec, PageModel, PDFRendererService, ThumbnailService, VoidStamper, SpeechCaptureService, LineSuggestionService, ExportService, CSVWriter, LogoProcessor, AddressCompleter, SyncStatusMonitor, FileNamer |
+| BenchSeat (app) | BenchSeatApp, AppModel, Router, DocumentListView, DocumentRowView, NewDocumentSheet, EstimatePickerView, EditorView, DocumentPageView, LineSheet, PreviewView, IssuedDocumentView, VoiceSheet, SettingsView, ProfileView, LogoCropperView, ExportView, RecentlyDeletedView, design system (Palette, Badge, PrimaryButton) |
+
+### 2.3 Data flow for one edit
+
+Following one change end to end shows how the layers cooperate and how v1's per-keystroke saving is avoided.
+
+- The user taps a line on the page. EditorView presents LineSheet with a LineDraft, a plain value copied from the LineItem.
+- The user types a price. LineSheet updates the LineDraft. The page shows the live amount by asking Domain for Totals of the document's lines with the draft substituted. No store write happens.
+- The user taps Done, + Another line, another line on the page, or dismisses the sheet. EditorModel validates the draft and writes it into the LineItem in one change, then schedules a save.
+- SaveScheduler coalesces writes and calls modelContext.save() once after one second of inactivity, and immediately when the editor disappears or the app moves to the background.
+- SwiftData mirrors the change to CloudKit in the background. The list's @Query updates the row. ThumbnailService regenerates the draft thumbnail off the main thread.
+
+### 2.4 Countermeasures for v1 failures
+
+| v1 problem | Countermeasure in this design |
+| --- | --- |
+| Business logic inside views | Domain package with no UI imports; view models call Domain; views only bind (TD-01, section 9) |
+| Numbers and kinds stored as strings | Enums and Decimal in the schema; text only inside input fields (section 5) |
+| Save on every keystroke | LineDraft plus SaveScheduler (section 2.3, 9.6) |
+| File reads and writes while drawing list rows | Thumbnails stored as data and decoded off the main thread with a memory cache (section 7.3) |
+| Model returned prices as unchecked text | Typed @Generable output and SuggestionCleaner (section 7.5) |
+| One error message for every voice failure | Typed errors mapped to specific messages and fallbacks (section 7.5) |
+| Schema not frozen; no migration plan | VersionedSchema from day one; CloudKit deploy checklist (sections 5.5, 15.4) |
+| Duplicate company profiles after sync | Fixed-identity singleton plus merge on launch (section 5.6) |
+| Three navigation styles mixed | One Router with value-based navigation (section 9.2) |
+| Hard-coded colors and forced light mode | Asset-catalog palette with dark variants (section 10) |
+
+---
+
+## 3. Project setup
+
+### 3.1 Repository layout
+
+```text
+benchseat/
+  BenchSeat.xcodeproj
+  BenchSeat/                  App target (Features layer)
+    App/                      BenchSeatApp, AppModel, Router
+    Features/
+      DocumentList/  NewDocument/  Editor/  Preview/  IssuedDocument/
+      Voice/  Settings/  Profile/  Export/  RecentlyDeleted/
+    DesignSystem/             Palette, Badge, buttons, typography helpers
+    Resources/
+      Assets.xcassets         Colors (light/dark), app icon
+      Localizable.xcstrings   String Catalog
+      PrivacyInfo.xcprivacy
+  Packages/
+    BenchSeatDomain/          Sources/, Tests/
+    BenchSeatPersistence/     Sources/, Tests/
+    BenchSeatServices/        Sources/, Tests/
+  BenchSeatUITests/
+  Requirements/               Requirements documents
+  Design/                     This document
+```
+
+### 3.2 Targets and build settings
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| Deployment target | iOS 26.0 (iPhone and iPad) | PLAT-02; SpeechAnalyzer and Foundation Models need iOS 26 |
+| Devices | iPhone, iPad (universal) | PLAT-01; iPhone Duo uses the iPhone slice |
+| Swift language mode | Swift 6 | ENG-01 |
+| Strict concurrency | Complete | ENG-01 |
+| Default actor isolation (app target) | MainActor | UI code is main-actor by default; packages stay nonisolated |
+| Treat warnings as errors | Yes in Release | Keeps the build at zero warnings |
+| Bundle identifier | com.<company>.benchseat | PLAT-04; final value set by the owner |
+| iCloud container | iCloud.com.<company>.benchseat | PLAT-04 |
+
+### 3.3 Capabilities and Info.plist
+
+| Item | Value |
+| --- | --- |
+| iCloud | CloudKit, container iCloud.com.<company>.benchseat |
+| Background Modes | Remote notifications (CloudKit pushes for sync) |
+| NSMicrophoneUsageDescription | BenchSeat uses the microphone only while you describe a job out loud, to turn your words into line items. |
+| NSSpeechRecognitionUsageDescription | Included if the speech framework requires it for the chosen API; text explains on-device recognition. |
+| UIApplicationSupportsMultipleScenes | YES on iPad (two documents side by side in Split View) |
+| Supported orientations | All on iPad; portrait and landscape on iPhone |
+
+### 3.4 Configurations
+
+- Debug: CloudKit development environment, development APNs, extra logging categories enabled, an in-memory store option for UI tests (launch argument -uiTestingInMemoryStore).
+- Release: CloudKit production environment, production APNs, logging at default levels only.
+- A launch argument -seedFixtures loads the fixture set used by acceptance scenarios A to J.
+
+---
+
+## 4. Domain layer
+
+The Domain package is the heart of the app. Everything here is a value type, Sendable, deterministic and covered by unit tests. Nothing here knows about storage or screens.
+
+### 4.1 Money
+
+> **TD-02 · Decimal with explicit rounding, currency carried alongside**
+>
+> **Decision:** All amounts are Foundation Decimal. Rounding uses NSDecimalRound with .plain (half up) at the currency's minor-unit scale. A Money value pairs an amount with a currency code.
+>
+> **Why:** Binary floating point cannot represent cents exactly (MONEY-01). Keeping the currency with the amount prevents mixing currencies after a settings change (MONEY-03).
+
+```swift
+public struct CurrencyCode: Hashable, Codable, Sendable {
+    public let identifier: String            // "USD", "MXN"
+    public var minorUnits: Int {             // 2 for USD and MXN, 0 for JPY
+        // Derived from Locale.Currency / NumberFormatter.maximumFractionDigits
+    }
+}
+
+public struct Money: Hashable, Codable, Sendable {
+    public var amount: Decimal
+    public var currency: CurrencyCode
+
+    public func rounded() -> Money {
+        var value = amount, result = Decimal()
+        NSDecimalRound(&result, &value, currency.minorUnits, .plain)
+        return Money(amount: result, currency: currency)
+    }
+}
+```
+
+### 4.2 Lines
+
+```swift
+public enum LineCategory: String, Codable, CaseIterable, Sendable { case labor, material, other }
+
+public enum LineUnit: String, Codable, CaseIterable, Sendable {
+    case hours, each, feet, squareFeet, flat
+    public var usesQuantity: Bool { self != .flat }
+    public static func defaultUnit(for c: LineCategory) -> LineUnit {
+        switch c { case .labor: .hours; case .material: .each; case .other: .flat }
+    }
+}
+
+public struct LineValues: Hashable, Codable, Sendable {
+    public var description: String
+    public var category: LineCategory
+    public var unit: LineUnit
+    public var quantity: Decimal?     // ignored when unit == .flat
+    public var price: Decimal?
+    public var isTaxable: Bool
+
+    public func amount(in currency: CurrencyCode) -> Money {
+        let q = unit.usesQuantity ? (quantity ?? 0) : 1
+        return Money(amount: q * (price ?? 0), currency: currency).rounded()   // MONEY-02
+    }
+}
+```
+
+LineValues is shared by the editor draft, the persistence model (which converts to and from it), the PDF layout engine and the voice pipeline. One type means one set of rules.
+
+### 4.3 Totals and tax
+
+```swift
+public struct TaxSettings: Hashable, Codable, Sendable {
+    public var isEnabled: Bool
+    public var rate: Decimal            // percent, e.g. 6.625
+    public var label: String            // "Sales tax", "IVA"
+    public var taxableByDefault: Set<LineCategory>
+}
+
+public struct Totals: Equatable, Sendable {
+    public let subtotal: Money
+    public let taxableBase: Money
+    public let tax: Money?              // nil when tax does not apply
+    public let total: Money
+
+    public static func compute(_ lines: [LineValues], currency: CurrencyCode,
+                               taxRate: Decimal?) -> Totals {
+        let amounts = lines.map { $0.amount(in: currency) }
+        let subtotal = amounts.reduce(Decimal(0)) { $0 + $1.amount }
+        let base = zip(lines, amounts).filter { $0.0.isTaxable }
+                                      .reduce(Decimal(0)) { $0 + $1.1.amount }
+        guard let rate = taxRate else {
+            let s = Money(amount: subtotal, currency: currency)
+            return Totals(subtotal: s, taxableBase: Money(amount: 0, currency: currency),
+                          tax: nil, total: s)
+        }
+        let tax = Money(amount: base * rate / 100, currency: currency).rounded() // TAX-04
+        return Totals(subtotal: Money(amount: subtotal, currency: currency),
+                      taxableBase: Money(amount: base, currency: currency),
+                      tax: tax, total: Money(amount: subtotal + tax.amount, currency: currency))
+    }
+}
+```
+
+Tax is rounded once on the taxable base, not per line. A document passes taxRate only when tax was enabled when the document was created or last edited as a draft (TAX-05). Worked check: taxable base 500.00 at 6.625% is 33.125, which rounds half up to 33.13.
+
+### 4.4 Decimal input
+
+Text fields hold strings while the user types (so "2." survives a redraw). DecimalInput converts between field text and Decimal using the user's locale, and implements LINE-10.
+
+```swift
+public enum DecimalInput {
+    /// Accepts the locale's decimal separator, strips grouping separators,
+    /// currency symbols and spaces. Rejects negatives.
+    /// Max 9 integer digits, 3 fraction digits.
+    public static func parse(_ text: String, locale: Locale) -> Decimal?
+    public static func format(_ value: Decimal?, locale: Locale) -> String
+}
+```
+
+- Pasting "$1,500.00" in en_US gives 1500.
+- In es_MX, "2,5" gives 2.5 because the decimal separator comes from the locale.
+- Text with a trailing separator ("2.") parses to 2 for the live amount, and the field keeps the text as typed.
+- A minus sign anywhere makes the value invalid.
+
+### 4.5 Validation
+
+```swift
+public enum ValidationIssue: Hashable, Sendable {
+    case missingDescription
+    case missingPrice
+    case invalidPrice
+    case quantityNotPositive     // unit uses quantity and quantity <= 0 or nil
+}
+
+public enum LineValidator {
+    public static func issues(for line: LineValues) -> [ValidationIssue]
+    public static func documentIssues(_ lines: [LineValues]) -> DocumentIssues
+    // DocumentIssues: .noLines, or [lineIndex: [ValidationIssue]]
+}
+```
+
+Validation runs only when the user taps Preview (VAL-01, VAL-02). Missing customer or job details are never issues (VAL-03). Each issue maps to one localized message, for example quantityNotPositive with unit hours gives "Enter hours greater than 0."
+
+### 4.6 Dates, terms and derived status
+
+```swift
+public enum PaymentTerms: Hashable, Codable, Sendable {
+    case dueOnReceipt
+    case net(days: Int)              // Net 7, 15, 30, custom
+}
+
+public enum ValidityPeriod: Hashable, Codable, Sendable {
+    case none
+    case days(Int)                   // 15, 30, 60, custom
+}
+
+public enum DisplayStatus: Equatable, Sendable {
+    case draft
+    case open, expired, accepted(Date), declined(Date)
+    case unpaid(daysSinceIssue: Int), overdue(daysPastDue: Int), paid(Date)
+    case void, superseded
+}
+```
+
+Overdue and Expired are calculated, never stored (DATE-03, DATE-04). StatusCalculator takes the stored state, issue date, due or valid-until date and "today" in the user's calendar and time zone, and returns a DisplayStatus. "Today" is injected so tests can move the clock. Comparisons use calendar days (startOfDay), so an invoice due March 16 is Unpaid all of March 16 in the user's time zone and Overdue from March 17.
+
+### 4.7 Document states and transitions
+
+```swift
+public enum DocumentKind: String, Codable, Sendable { case estimate, invoice }
+
+public enum DocumentState: String, Codable, Sendable {
+    case draft
+    case open, accepted, declined          // estimates
+    case unpaid, paid, void                 // invoices
+    case superseded, deleted                // both
+}
+
+public enum Transition: Sendable {
+    case finalize, markAccepted, markDeclined, reopen
+    case markPaid, markUnpaid, void
+    case revise                             // creates a new draft; original unchanged
+    case supersede                          // original, when its revision is finalized
+    case delete, restore
+}
+
+public enum StateMachine {
+    public static func canApply(_ t: Transition, kind: DocumentKind,
+                                state: DocumentState) -> Bool
+    public static func apply(_ t: Transition, kind: DocumentKind,
+                             state: DocumentState) throws -> DocumentState
+    public static func needsConfirmation(_ t: Transition, kind: DocumentKind,
+                                         state: DocumentState) -> Bool
+}
+```
+
+| From | Transition | To | Confirm | Requirement |
+| --- | --- | --- | --- | --- |
+| draft | finalize | open / unpaid | Yes | LIFE-01, SEND-02 |
+| open | markAccepted / markDeclined | accepted / declined | No | LIFE-03 |
+| accepted, declined | reopen | open | No | LIFE-03 |
+| unpaid | markPaid | paid | No | LIST-05 |
+| paid | markUnpaid | unpaid | Yes | LIST-05 |
+| unpaid | void | void | Yes | LIFE-06 |
+| paid | void | void | Yes (stronger) | LIFE-06 |
+| open, unpaid | revise | unchanged; new draft | No | LIFE-04 |
+| accepted, declined, paid | revise | unchanged; new draft | Yes | LIFE-05 |
+| any finalized | supersede | superseded | No (automatic) | LIFE-04 |
+| draft, any estimate | delete | deleted | Yes | LIFE-07 |
+| deleted | restore | previous state | No | LIFE-08 |
+
+Every action button in the UI asks StateMachine.canApply before it is shown, so the actions table in Requirements section 9.2 is implemented in one place. Invoices never accept delete, which is how "no Delete on finalized invoices" is guaranteed. Restoring needs the previous state, so Document stores stateBeforeDeletion.
+
+### 4.8 Numbering
+
+```swift
+public struct DocumentNumber: Hashable, Codable, Sendable {
+    public var prefix: String        // "EST", "INV", "FAC"
+    public var value: Int            // 42
+    public var revision: Int         // 1 = original
+    public var display: String {     // "INV-0042", "INV-0042 Rev 2"
+        let digits = String(format: "%04d", value)   // grows past 9999 naturally
+        return revision > 1 ? "\(prefix)-\(digits) Rev \(revision)" : "\(prefix)-\(digits)"
+    }
+}
+
+public enum NumberAllocator {
+    /// highestExisting: max number value of this kind in the store (any state,
+    /// including deleted and void, so numbers are never reused).
+    /// configuredNext: the user's "next number" setting.
+    public static func next(highestExisting: Int?, configuredNext: Int) -> Int {
+        max((highestExisting ?? 0) + 1, configuredNext)
+    }
+}
+```
+
+> **TD-03 · Allocate at finalize from the local store; detect, never fix, cross-device duplicates**
+>
+> **Decision:** The number is computed on the device that finalizes, from the highest number already in its copy of the store. Revisions keep the original number and increase revision. If two offline devices finalize the same number, DuplicateNumberDetector flags both after sync (NUM-05). Nothing renumbers automatically.
+>
+> **Why:** CloudKit gives no atomic counter without a server, and a server is out of scope. Once a PDF has been shared, its number is part of a business record and must not change silently. Duplicates need two devices finalizing the same document type while both are offline, which is rare for a one-person business.
+
+The configured "next number" is stored in the profile. After each finalize, the profile's next number is raised to the allocated value plus one, so the settings screen always shows the true next number. Settings rejects a configured value lower than highestExisting + 1 (NUM-03).
+
+### 4.9 Voice phrase parser
+
+VoicePhraseParser is the built-in fallback for turning a transcript into lines (VOICE-12). It must work offline on every device and be fully predictable, so it is a small rule-based parser, not a model.
+
+#### Pipeline
+
+- Normalize: lowercase for matching (keep the original text for descriptions), unify dollar words ("dollars", "bucks", "$"), and convert spelled numbers with NumberWords ("thirty five" to 35, "two twenty five" to 225, "a hundred and fifty" to 150, "three and a half" to 3.5).
+- Split into clauses on sentence ends, semicolons, and the connectives "and", "plus", "then" when the next words start a new charge (a quantity, a money amount or a charge keyword).
+- Match each clause against patterns in priority order; the first match wins.
+- Build LineValues with a description taken from the clause's noun phrase, capitalized.
+- A clause that matches nothing becomes a description-only line with empty numbers.
+
+#### Patterns
+
+| Pattern (simplified) | Example | Result |
+| --- | --- | --- |
+| N hour(s) [of X] at\|for P [an hour\|per hour\|/hr] | 35 hours at 75 an hour | Labor, Hours, 35 × 75 |
+| [who] did N hours at\|for P | my helper did 38 hours for 65 | Labor, Hours, 38 × 65, description "Helper" |
+| N X at\|for P each\|apiece\|a piece | 30 sheets of plywood at 35 each | Material, Each, 30 × 35 |
+| N ft\|feet\|foot of X at P [a foot] | 120 feet of fence at 18 a foot | Material, Ft, 120 × 18 |
+| N square feet\|sq ft [of X] at P | 400 square feet of tile at 6 | Material, Sq ft, 400 × 6 |
+| P for X \| X was\|were\|came to\|cost P | $500 for lumber; cabinets were 650 | Material, Flat, 500 / 650 |
+| X fee\|charge [was] P | the dumpster fee was 225 | Other, Flat, 225 |
+| P in\|of labor | 3000 in labor | Labor, Flat, 3000 |
+| N X for P total | 35 two by fours for 500 total | Material, Flat, 500, description "35 two-by-fours" |
+| P an hour\|per hour (no hours) | $90 an hour | Labor, Hours, empty × 90 |
+
+Category comes from keywords: labor words (hours, labor, install, helper, crew), fee words (fee, permit, trip, dump, disposal, rental, charge) and otherwise Material. The parser never invents a price and never divides a total into a rate (VOICE-07). Its phrase list and expected outputs are the test fixture for both the parser and the model path.
+
+### 4.10 Model output cleaning
+
+```swift
+public struct SuggestedLine: Sendable {      // produced by the model or the parser
+    public var description: String
+    public var category: LineCategory
+    public var unit: LineUnit
+    public var quantity: Double?
+    public var price: Double?
+}
+
+public enum SuggestionCleaner {
+    /// Trims text, drops empty items, converts Double to Decimal via a
+    /// fixed-format string (no binary artifacts), drops numbers that are
+    /// negative, NaN, or beyond 9 integer / 3 fraction digits (leaving them
+    /// empty), and clears quantity when unit is flat.
+    public static func clean(_ items: [SuggestedLine]) -> [LineValues]
+}
+```
+
+Out-of-range numbers become empty fields, never zero (VOICE-08), so the user sees a blank to fill instead of a silent $0.00.
+
+---
+
+## 5. Persistence
+
+### 5.1 Store choice
+
+> **TD-04 · SwiftData with CloudKit mirroring**
+>
+> **Decision:** Use SwiftData with a ModelConfiguration whose cloudKitDatabase is the private database of the app's container.
+>
+> **Why:** It is the native way to get local storage plus private iCloud sync with no server and no accounts, which is the product's core promise. v1 proved it works for this shape of data.
+
+### 5.2 CloudKit compatibility rules
+
+These rules apply to every model in every schema version. Code review rejects a model change that breaks one.
+
+- Every stored property has a default value or is optional.
+- No @Attribute(.unique) and no #Unique.
+- Every relationship is optional and has an inverse.
+- No .deny delete rules.
+- Enumerations are stored as their String raw value through a backing property, so that unknown future values from a newer app version decode safely.
+- Large binary data (PDFs, thumbnails, logo) uses @Attribute(.externalStorage).
+
+### 5.3 Schema version 1
+
+```swift
+enum SchemaV1: VersionedSchema {
+    static let versionIdentifier = Schema.Version(1, 0, 0)
+    static var models: [any PersistentModel.Type] {
+        [Document.self, LineItem.self, CompanyProfile.self]
+    }
+
+    @Model final class Document {
+        #Index<Document>([\.modifiedAt], [\.kindRaw, \.numberValue], [\.stateRaw])
+
+        var id: UUID = UUID()
+        var kindRaw: String = DocumentKind.estimate.rawValue
+        var stateRaw: String = DocumentState.draft.rawValue
+        var stateBeforeDeletionRaw: String?
+
+        // Numbering (nil while draft)
+        var numberPrefix: String?
+        var numberValue: Int?
+        var revision: Int = 1
+        var duplicateNumberFlag: Bool = false
+
+        // Customer and job (all optional by design)
+        var customerName: String = ""
+        var jobName: String = ""
+        var siteAddress: String = ""
+        var customerPhone: String = ""
+        var customerEmail: String = ""
+        var notes: String = ""
+        var transcript: String = ""          // working voice text (PRIV-03)
+        var searchText: String = ""          // denormalized, folded (section 5.7)
+
+        // Dates
+        var createdAt: Date = Date()
+        var modifiedAt: Date = Date()
+        var issueDate: Date?
+        var dueDate: Date?
+        var validUntil: Date?
+        var termsData: Data?                 // encoded PaymentTerms / ValidityPeriod
+        var finalizedAt: Date?
+        var paidAt: Date?
+        var acceptedAt: Date?
+        var declinedAt: Date?
+        var voidedAt: Date?
+        var deletedAt: Date?
+
+        // Captured settings
+        var currencyCode: String = "USD"
+        var paperSizeRaw: String = "letter"
+        var templateID: String = "classic"
+        var taxRate: Decimal?
+        var taxLabel: String?
+        var companySnapshotData: Data?       // encoded CompanySnapshot at finalize
+
+        // Issued artifacts
+        @Attribute(.externalStorage) var pdfData: Data?
+        @Attribute(.externalStorage) var thumbnailData: Data?
+
+        // Relationships
+        @Relationship(deleteRule: .cascade, inverse: \LineItem.document)
+        var lines: [LineItem]? = []
+        @Relationship(inverse: \Document.revisions) var previousVersion: Document?
+        var revisions: [Document]? = []
+        @Relationship(inverse: \Document.invoicesFromThis) var sourceEstimate: Document?
+        var invoicesFromThis: [Document]? = []
+        var sourceEstimateNumberDisplay: String?   // survives deletion of the estimate
+
+        init() {}
+    }
+
+    @Model final class LineItem {
+        var id: UUID = UUID()
+        var position: Int = 0
+        var itemDescription: String = ""
+        var categoryRaw: String = LineCategory.labor.rawValue
+        var unitRaw: String = LineUnit.hours.rawValue
+        var quantity: Decimal?
+        var price: Decimal?
+        var isTaxable: Bool = false
+        var addedByVoice: Bool = false
+        var document: Document?
+        init() {}
+    }
+
+    @Model final class CompanyProfile {
+        var singletonKey: String = "company"   // fixed identity (section 5.6)
+        var name: String = ""
+        var address: String = ""
+        var phone: String = ""
+        var email: String = ""
+        var licenseNumber: String = ""
+        var paymentInstructions: String = ""
+        @Attribute(.externalStorage) var logoData: Data?
+        var logoShapeRaw: String = "square"
+        var templateID: String = "classic"
+        var paperSizeRaw: String = "automatic"
+        var currencyCode: String?             // nil = follow region
+        var invoiceTermsData: Data?           // PaymentTerms, default Net 15
+        var estimateValidityData: Data?       // ValidityPeriod, default 30 days
+        var taxSettingsData: Data?            // TaxSettings, default disabled
+        var estimatePrefix: String = "EST"
+        var invoicePrefix: String = "INV"
+        var nextEstimateNumber: Int = 1
+        var nextInvoiceNumber: Int = 1
+        var editedAt: Date = Date()
+        init() {}
+    }
+}
+```
+
+> **Note:** Decimal storage with SwiftData and CloudKit must be verified in the first spike (milestone M1). If Decimal does not round-trip exactly through CloudKit, store amounts as String in a fixed invariant format behind a computed Decimal property. The rest of the design is unaffected.
+
+### 5.4 Typed access
+
+Raw backing properties are never used outside the Persistence package. Extensions expose typed values and conversions to Domain types.
+
+```swift
+extension Document {
+    var kind: DocumentKind {
+        get { DocumentKind(rawValue: kindRaw) ?? .estimate }
+        set { kindRaw = newValue.rawValue }
+    }
+    var state: DocumentState { ... }
+    var number: DocumentNumber? { ... }        // nil while draft
+    var orderedLines: [LineItem] { (lines ?? []).sorted { $0.position < $1.position } }
+    var lineValues: [LineValues] { orderedLines.map(\.values) }
+    var currency: CurrencyCode { CurrencyCode(identifier: currencyCode) }
+    var totals: Totals { Totals.compute(lineValues, currency: currency, taxRate: taxRate) }
+}
+```
+
+### 5.5 Versioning and migration
+
+```swift
+enum BenchSeatMigrationPlan: SchemaMigrationPlan {
+    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
+    static var stages: [MigrationStage] { [] }
+}
+```
+
+- Model classes live only inside their SchemaVn enum. Typealiases (typealias Document = SchemaV1.Document) point the rest of the code at the current version, so a future SchemaV2 freezes V1 by construction. This fixes v1's "V4 that silently follows the live models" problem.
+- Every new version adds a migration stage, even a lightweight one, and a test that opens a fixture store from the previous version.
+- Because of CloudKit, new versions may only add optional or defaulted properties and new models. Renames and removals are forbidden after the production schema is deployed.
+
+### 5.6 The company profile singleton
+
+> **TD-05 · Fixed key plus merge on launch**
+>
+> **Decision:** There is one CompanyProfile, found by singletonKey == "company". ProfileStore.current() fetches all profiles; if there are several (two devices created one before syncing), it merges them field by field, preferring non-empty values from the record with the latest editedAt, deletes the extras and saves.
+>
+> **Why:** CloudKit cannot enforce uniqueness, so duplicates are possible on first sync. A deterministic merge on launch and on remote-change notifications keeps exactly one (PROF-01).
+
+### 5.7 Search
+
+Search must match customer, job name, site address, phone, email and number, ignoring case and accents (LIST-08), and stay under 100 ms for 5,000 documents (LIST-12).
+
+> **TD-06 · A denormalized, folded search field**
+>
+> **Decision:** Document.searchText is rebuilt whenever a searchable field changes: the fields and the number display joined with spaces, folded with case and diacritic insensitivity (String.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)). Queries fold the user's text the same way and use a predicate with contains on searchText.
+>
+> **Why:** Predicates over many fields with case- and accent-insensitive comparisons are slow and not fully supported in SwiftData predicates. One pre-folded field makes the query simple and fast.
+
+```swift
+func listDescriptor(filter: ListFilter, query: String) -> FetchDescriptor<Document> {
+    let folded = Search.fold(query)
+    let deleted = DocumentState.deleted.rawValue
+    let superseded = DocumentState.superseded.rawValue
+    var d = FetchDescriptor<Document>(
+        predicate: #Predicate { doc in
+            doc.stateRaw != deleted && doc.stateRaw != superseded &&
+            (folded.isEmpty || doc.searchText.contains(folded))
+            // plus the filter's kind/state condition
+        },
+        sortBy: [SortDescriptor(\.modifiedAt, order: .reverse)])
+    d.propertiesToFetch = [...]   // row fields only; PDF data is never fetched for the list
+    return d
+}
+```
+
+### 5.8 Store operations
+
+All multi-step writes go through DocumentStore, a @ModelActor that owns a background ModelContext. Each operation is one transaction: it either saves completely or rolls back and throws.
+
+| Operation | Steps | Requirement |
+| --- | --- | --- |
+| createDraft(kind) | Create a Document in memory; insert only when first meaningful content is committed | NEW-03 |
+| convertToInvoice(estimateID) | New invoice; copy customer, job fields, notes, lines (new IDs, same order); set sourceEstimate and sourceEstimateNumberDisplay; save | NEW-05 |
+| duplicate(id) | Same copy as conversion, same kind, no source link | NEW-07 |
+| finalize(id, rendered:) | Validate; allocate number; set issue, due or valid-until dates; capture snapshot, template, paper, tax and currency; store PDF and thumbnail bytes; set state; supersede the previous version if this is a revision; raise next number; save | LIFE-01, NUM-02 |
+| transition(id, t) | StateMachine.apply; set the matching date; bump modifiedAt; save | LIFE-03, LIST-05, LIFE-06 |
+| revise(id) | Copy as a draft with same kind, same prefix and number, revision + 1, previousVersion = original | LIFE-04 |
+| softDelete(id) / restore(id) | Record stateBeforeDeletion and deletedAt / restore both | LIFE-07, LIFE-08 |
+| purgeExpired(now) | Hard-delete documents with deletedAt older than 30 days | LIFE-08 |
+
+Finalize is the most sensitive operation. Rendering happens before the transaction (it is slow and pure), and the transaction then writes everything at once. If the save fails, nothing is finalized and no number is consumed (ERR-01).
+
+### 5.9 Empty-document rule
+
+NEW-03 requires that an untouched new document leaves no record. The editor works on an EditorModel that holds an uninserted Document. The first time meaningful content is committed (customer name, any job detail, notes, or a line with any content), EditorModel inserts the Document and its lines into the context. When the editor closes, a draft that is still empty (an existing draft the user emptied out) is kept, which matches v1 behavior and avoids surprise data loss.
+
+---
+
+## 6. Sync
+
+### 6.1 How sync works
+
+SwiftData mirrors the store to the user's private CloudKit database through NSPersistentCloudKitContainer under the hood. The app does no manual CloudKit record handling.
+
+> **TD-07 · Always configure CloudKit; no sync switch**
+>
+> **Decision:** The ModelContainer is always created with the private CloudKit database configured. When no iCloud account is available the store works locally, and mirroring starts when an account becomes available.
+>
+> **Why:** SYNC-01 removes v1's switch, which needed a restart and confused users. Local-only and synced data share one store file, so nothing is lost or hidden when the account state changes.
+
+```swift
+enum StoreFactory {
+    static func make(inMemory: Bool = false) throws -> ModelContainer {
+        let schema = Schema(versionedSchema: SchemaV1.self)
+        let config = inMemory
+            ? ModelConfiguration(schema: schema, isStoredInMemoryOnly: true,
+                                 cloudKitDatabase: .none)
+            : ModelConfiguration(schema: schema,
+                                 cloudKitDatabase: .private("iCloud.com.<company>.benchseat"))
+        return try ModelContainer(for: schema, migrationPlan: BenchSeatMigrationPlan.self,
+                                  configurations: config)
+    }
+}
+```
+
+If container creation fails (a corrupt store, a failed migration), the app shows a recovery screen with the error and an option to send a diagnostic report through the share sheet. It never silently creates a new empty store.
+
+### 6.2 Account changes
+
+SyncStatusMonitor checks CKContainer.accountStatus at launch and on CKAccountChanged notifications. When the account changes from one Apple Account to another, the mirrored store is reset by the system so the new account's data appears (SYNC-04). The app shows a short notice that documents now reflect the current iCloud account.
+
+### 6.3 Sync status
+
+SwiftData does not expose detailed sync progress. SyncStatusMonitor therefore reports what can be known reliably: account status (available, no account, restricted, temporarily unavailable), whether the network is reachable, and the time of the last remote change (from NSPersistentStoreRemoteChange notifications). Settings shows On this iPhone only, Syncing with iCloud, or Up to date as of a time (SYNC-02). The app does not claim a particular document has synced.
+
+### 6.4 Conflicts
+
+- Finalized documents never change content, so their only conflicts are state changes (paid on one device while voided on another). Each state change also sets modifiedAt; the record with the later save wins.
+- Drafts edited on two devices at once: the later save wins for the record. This is acceptable for a single-user app and is documented in the help text.
+- The company profile merge (TD-05) runs on each remote change as well as at launch.
+- DuplicateNumberDetector runs after remote changes: it groups finalized, non-superseded documents by kind, prefix and number value and sets duplicateNumberFlag on any group larger than one (NUM-05).
+
+### 6.5 Remote changes and derived data
+
+A RemoteChangeCoordinator listens for NSPersistentStoreRemoteChange, debounces for one second, then runs the profile merge, duplicate detection and draft thumbnail regeneration for changed drafts on a background actor.
+
+---
+
+## 7. Services
+
+### 7.1 Document layout engine
+
+The editor page, the preview and the PDF must look the same (ENG-03). v1 drew the PDF by hand with Core Text and magic numbers, and the editor was a separate UI. BenchSeat uses one layout description for both.
+
+> **TD-08 · One measured layout, two renderers**
+>
+> **Decision:** DocumentLayoutEngine takes the document content and a TemplateSpec and produces a PageModel: pages, each a list of positioned blocks (text runs, rules, fills, images) with exact frames in points. PDFRendererService draws a PageModel into a PDF with UIGraphicsPDFRenderer. DocumentPageView draws the same PageModel in SwiftUI with a Canvas plus tappable overlay regions for lines and fields.
+>
+> **Why:** Measuring once with the same fonts and widths guarantees that wrapping, pagination and totals match between the page and the PDF. Alternatives were weighed: HTML rendered through WebKit gives free layout but makes page numbering, exact measurement and the interactive page hard; SwiftUI ImageRenderer cannot paginate long tables. A small custom engine is the most predictable.
+
+#### Inputs
+
+```swift
+struct LayoutInput {
+    var kind: DocumentKind
+    var number: DocumentNumber?          // nil = provisional "Draft" or preview number
+    var provisional: Bool
+    var issueDate: Date
+    var dueOrValid: DueLine?             // "Due Mar 16, 2027" / "Due on receipt" / "Valid until"
+    var company: CompanySnapshot
+    var customer: CustomerBlock          // only non-empty fields
+    var sourceEstimate: String?          // "Re: EST-0012"
+    var lines: [LineValues]
+    var totals: Totals
+    var paymentInstructions: String?     // invoices only
+    var notes: String?
+    var paper: PaperSize                 // letter 612x792, a4 595x842 points
+    var locale: Locale                   // labels and formatting
+}
+```
+
+#### Template specification
+
+Templates are data, not code paths. A TemplateSpec declares fonts, sizes, colors, margins, the header arrangement (logo left with metadata right, logo centered, compact single row), and whether the summary band is shown. Three templates ship: Classic, Modern and Compact (names to be confirmed). Adding a template means adding a TemplateSpec and its snapshot tests.
+
+#### Algorithm
+
+- Measure every text block with NSAttributedString.boundingRect(with:options:[.usesLineFragmentOrigin]) using the template's fonts and the block's width, rounding heights up to whole points.
+- Lay out the header (logo, company block, document block) and the customer block on page one.
+- Lay out the line table. Each row is description (wrapping in the description column) plus a detail line, with the amount beside the first description line. A row that fits on the current page is never split. A single row taller than a page is split by text lines.
+- When a row does not fit, start a new page: draw the continuation header (company name, document type and number) and repeat the table headings while inside the table (PDF-05).
+- Lay out totals, payment instructions and notes, keeping the totals block together.
+- After all pages are known, add "Page X of Y" footers (PDF-05).
+
+Text is measured and drawn with the same attributed strings, so measurement cannot disagree with drawing. Emoji, long unbroken words and right-to-left text are part of the snapshot test set.
+
+### 7.2 PDF rendering
+
+```swift
+struct PDFRendererService {
+    func render(_ pages: PageModel) -> Data {
+        let format = UIGraphicsPDFRendererFormat()
+        format.documentInfo = [kCGPDFContextCreator as String: "BenchSeat"]
+        let renderer = UIGraphicsPDFRenderer(bounds: pages.paperRect, format: format)
+        return renderer.pdfData { ctx in
+            for page in pages.pages {
+                ctx.beginPage()
+                page.draw(in: ctx.cgContext)        // shared drawing code with the page view
+            }
+        }
+    }
+}
+```
+
+- Fonts: the system font (SF Pro) is embedded as a subset by the PDF renderer, so the PDF looks the same on any viewer (PDF-07).
+- Colors are fixed per template and never read from the current trait collection, so dark mode cannot affect output.
+- The preview renders with provisional: true and the predicted number from NumberAllocator; finalize re-runs layout with the real number and renders the stored bytes. The two differ only in the number area (SEND-01).
+
+### 7.3 Thumbnails
+
+> **TD-09 · Stored thumbnails, decoded off the main thread**
+>
+> **Decision:** At finalize, ThumbnailService renders page one of the PageModel at 2x the row size (116 by 152 points) as a HEIC or JPEG of about 15 KB and stores it in thumbnailData. Drafts get the same thumbnail regenerated in the background two seconds after the last change and cached in a local file cache keyed by document ID and modifiedAt (not synced). Rows load thumbnails through ThumbnailCache, which decodes on a background task and keeps an NSCache of decoded images.
+>
+> **Why:** v1 opened each PDF with PDFKit while drawing the row, which stutters with many documents (LIST-03, PERF-02). Rendering from the PageModel is faster than parsing a PDF.
+
+### 7.4 Void stamp
+
+VoidStamper takes stored PDF bytes and returns new bytes with a large, rotated, semi-transparent VOID drawn over each page. It opens the PDF with PDFKit, draws each page into a new UIGraphicsPDFRenderer context, and draws the stamp on top. The stored bytes are never modified (LIFE-02, PDF-06). Stamped output is produced at share or display time and cached in memory.
+
+### 7.5 Voice: capture and conversion
+
+#### Capture
+
+SpeechCaptureService uses the iOS 26 SpeechAnalyzer API with a SpeechTranscriber module for on-device, streaming transcription, fed by AVAudioEngine microphone buffers. It publishes volatile (in-progress) and finalized text so the listening screen can show words as they are recognized (VOICE-02).
+
+- Before first use, the service checks that the speech model asset for the user's locale is installed and requests installation through the system asset inventory if needed, showing "Preparing voice" during download.
+- Permission: microphone access is requested the first time the user taps Talk or type lines. If it is denied or restricted, VoiceSheet opens in typing mode (VOICE-04).
+- Audio session: .record category with measurement mode while listening; deactivated as soon as listening stops (PRIV-02).
+- Audio is never written to disk or sent anywhere (VOICE-05).
+- If SpeechAnalyzer is unavailable for the locale, the service reports unavailable and the sheet falls back to typing.
+
+#### Conversion with Foundation Models
+
+```swift
+import FoundationModels
+
+@Generable
+enum GenCategory { case labor, material, other }
+
+@Generable
+enum GenUnit { case hours, each, feet, squareFeet, flat }
+
+@Generable
+struct GenItem {
+    @Guide(description: "What was done or bought, in the speaker's words, without numbers or prices. Example: 'Plywood sheets', 'Cabinet install', 'Dumpster fee'.")
+    var description: String
+    var category: GenCategory
+    @Guide(description: "flat when the speaker states a total for the item; otherwise the unit the rate is per.")
+    var unit: GenUnit
+    @Guide(description: "How many units. Omit for flat items or when not stated.", .range(0...999_999_999))
+    var quantity: Double?
+    @Guide(description: "Price per unit, or the total for flat items. Omit when not stated. Never compute or divide.", .range(0...999_999_999))
+    var price: Double?
+}
+
+@Generable
+struct GenItems {
+    @Guide(description: "One item per distinct charge, in the order spoken.")
+    var items: [GenItem]
+}
+```
+
+The session instructions state the interpretation rules from VOICE-07 and include four to six short, varied examples that are deliberately different from the acceptance-test sentences, to avoid the overfitting seen in v1. Prices and quantities are numbers in the schema, so the model cannot return "$75" or "seventy-five" (the root cause of v1's bugs).
+
+```swift
+final class LineSuggestionService {
+    private var session: LanguageModelSession?
+
+    func prepare() {                                    // VOICE-16
+        guard case .available = SystemLanguageModel.default.availability else { return }
+        let s = LanguageModelSession(instructions: Self.instructions)
+        s.prewarm()
+        session = s
+    }
+
+    func suggest(from transcript: String) async -> SuggestionResult {
+        switch SystemLanguageModel.default.availability {
+        case .available:
+            do {
+                let response = try await session!.respond(to: transcript, generating: GenItems.self)
+                return .lines(SuggestionCleaner.clean(response.content.items.map(SuggestedLine.init)),
+                              source: .model)
+            } catch let error as LanguageModelSession.GenerationError {
+                return .modelFailed(map(error), fallback: parse(transcript))
+            } catch {
+                return .modelFailed(.unexpected, fallback: parse(transcript))
+            }
+        case .unavailable(.appleIntelligenceNotEnabled):
+            return .lines(parse(transcript), source: .parser, notice: .turnOnAppleIntelligence)
+        case .unavailable(.modelNotReady):
+            return .lines(parse(transcript), source: .parser, notice: .modelGettingReady)
+        default: // .deviceNotEligible and anything new
+            return .lines(parse(transcript), source: .parser, notice: nil)
+        }
+    }
+}
+```
+
+| Condition | User sees | Requirement |
+| --- | --- | --- |
+| Context window exceeded | "That's a lot at once. Try splitting it into two." Text kept; parser offered | VOICE-13 |
+| Guardrail violation | "Couldn't read that one. Try rewording, or use the basic reader." Text kept | VOICE-13 |
+| Unsupported language or locale | "This language isn't supported yet." Parser offered | VOICE-13 |
+| Apple Intelligence off | Notice suggesting turning it on; parser result shown | VOICE-09 |
+| Model not ready | "Getting ready, try again in a few minutes." Parser result offered | VOICE-10 |
+| Device not eligible | Parser result, no notice | VOICE-11 |
+| Nothing produced | Transcript pinned in the editor as a reference card | VOICE-15 |
+
+#### Session lifetime
+
+A fresh LanguageModelSession is used per conversion (after prewarming) so earlier transcripts never influence later ones. The transcript is held in Document.transcript only until lines are created, then cleared (PRIV-03).
+
+### 7.6 Logo processing
+
+LogoCropperView presents the chosen image in a fixed frame (square, or 3:1 wide). The user pans and pinches; the view tracks a normalized crop rectangle. LogoProcessor then:
+
+- Loads the original through Core Transferable from PhotosPicker or a file importer, using CGImageSource to downsample very large images without loading full resolution into memory.
+- Crops to the selected rectangle and scales so the long side is at most 1000 pixels.
+- Encodes as PNG when the source has an alpha channel, otherwise JPEG starting at quality 0.85 and stepping down until the result is under 300 KB (PROF-04).
+- Stores the bytes and shape in CompanyProfile. Finalized documents keep their own copy inside companySnapshotData, so a later logo change never affects them (PROF-05).
+
+### 7.7 Address completion
+
+AddressCompleter wraps MKLocalSearchCompleter with resultTypes = .address and a region biased to the device's current region (no location permission is requested). Suggestions appear under the Site address field as the user types; choosing one resolves it with MKLocalSearch and fills the formatted address (EDIT-05). Free text is always accepted.
+
+### 7.8 Export
+
+```swift
+struct ExportService {
+    func export(range: DateInterval, kinds: Set<DocumentKind>) async throws -> URL {
+        // 1. Fetch finalized, non-superseded documents in range (background context).
+        // 2. Write each PDF (void ones stamped) into a temp folder using FileNamer.
+        // 3. Write documents.csv with CSVWriter (RFC 4180 quoting, UTF-8 with BOM for Excel).
+        // 4. Zip the folder using NSFileCoordinator(.forUploading), which produces a
+        //    .zip of a directory with no third-party code.
+        // 5. Return the zip URL for the share sheet; delete temp files afterwards.
+    }
+}
+```
+
+CSV columns follow EXP-02 exactly. Dates are ISO 8601 (yyyy-MM-dd); amounts use a dot decimal and no grouping, regardless of the device locale, so spreadsheets read them as numbers.
+
+### 7.9 File naming
+
+FileNamer builds names from number display, customer name and kind, removes every character outside letters, digits, spaces, dots, hyphens and underscores, replaces "&" with "and", collapses repeated spaces and trims to 80 characters (SEND-05). Example: INV-0042 Rev 2 OBrien and Sons.pdf.
+
+---
+
+## 8. Concurrency model
+
+| Context | Isolation | Used for |
+| --- | --- | --- |
+| Views, view models, Router | @MainActor | All UI state; the main ModelContext for @Query and simple edits |
+| DocumentStore | @ModelActor (background) | Finalize, convert, duplicate, revise, purge, duplicate detection |
+| Layout, rendering, thumbnails | Nonisolated async functions on value types | CPU work off the main thread; inputs and outputs are Sendable |
+| SpeechCaptureService | Own actor | Audio engine and analyzer lifetime |
+| LineSuggestionService | @MainActor class with async calls | Session ownership; model work runs inside the framework |
+
+- Persistent models never cross actors. Code passes PersistentIdentifier between actors and re-fetches on the other side.
+- Domain types are Sendable structs and enums, so they move freely between actors.
+- Long work checks Task.isCancelled; leaving a screen cancels its tasks (for example, a draft thumbnail render).
+- After DocumentStore saves on its background context, the main context picks up changes automatically through the shared container.
+
+---
+
+## 9. Features layer
+
+### 9.1 App structure
+
+```swift
+@main
+struct BenchSeatApp: App {
+    @State private var appModel = AppModel()          // container, services, sync monitor
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(appModel)
+                .modelContainer(appModel.container)
+        }
+        .commands { BenchSeatCommands() }               // ADAPT-04 keyboard shortcuts
+    }
+}
+```
+
+AppModel creates the container once, starts the purge job and the remote-change coordinator, and holds service instances. Views receive services through the environment, which keeps them replaceable in tests and previews.
+
+### 9.2 Navigation
+
+> **TD-10 · NavigationSplitView with a Router**
+>
+> **Decision:** RootView is a two-column NavigationSplitView: the document list in the sidebar column and the selected document in the detail column. On compact width it collapses to a stack automatically. A main-actor Router holds the selection and the detail path; every navigation happens by changing Router state.
+>
+> **Why:** This gives iPhone, iPad and both iPhone Duo postures from one structure (ADAPT-01, ADAPT-02), and one owner for navigation (ENG-04).
+
+```swift
+@Observable @MainActor
+final class Router {
+    var selection: PersistentIdentifier?       // selected document
+    var detailPath: [DetailRoute] = []         // .preview, .previousVersions, ...
+    var sheet: SheetRoute?                     // .newDocument, .estimatePicker, .settings, .voice
+    func open(_ id: PersistentIdentifier) { selection = id; detailPath = [] }
+}
+```
+
+Scene state (selected document, open line, scroll anchor) is saved with @SceneStorage so folding, rotating or Stage Manager resizing restores the same place (ADAPT-03).
+
+### 9.3 Document list
+
+- DocumentListView uses @Query with the descriptor from section 5.7; filter and search text live in the view model; the filter is stored in @AppStorage (LIST-07).
+- The Owed to you header runs a separate lightweight query for unpaid invoices and sums Totals in Domain (LIST-06).
+- DocumentRowView receives a small RowSnapshot (title, number, customer, job line, total, DisplayStatus, has PDF) computed once per row update, and a thumbnail from ThumbnailCache. It does no I/O.
+- The Mark Paid button calls DocumentStore.transition and animates the badge change.
+- Row context menus are built from StateMachine.canApply for the row's state.
+- Search uses the system .searchable modifier; the query is debounced by 150 ms for very large stores only.
+
+### 9.4 New document and estimate picker
+
+NewDocumentSheet shows the three choices (NEW-01). Choosing New Estimate or New Invoice routes to an EditorView holding an uninserted Document (NEW-03). Invoice from an Estimate pushes EstimatePickerView inside the same sheet, which has its own search field and a query limited to estimates; choosing one calls DocumentStore.convertToInvoice and opens the result.
+
+### 9.5 Editor
+
+EditorView combines DocumentPageView (the page) and LineSheet (line editing), coordinated by EditorModel.
+
+```swift
+@Observable @MainActor
+final class EditorModel {
+    let document: Document                      // may be uninserted (NEW-03)
+    var openLineID: UUID?                       // line in the sheet
+    var lineDraft: LineDraft?                   // value copy being edited
+    var sessionNewLineIDs: Set<UUID> = []       // EDIT-10 tint
+    var validation: DocumentIssues?             // set when Preview is tapped
+    private let saver: SaveScheduler
+
+    func openLine(_ id: UUID)                   // commits current draft, opens another
+    func addLine()                              // EDIT-09, LINE-07
+    func commitDraft()                          // Done, swipe down, switch (LINE-08)
+    func deleteLine(_ id: UUID)                 // with UndoManager registration (LINE-09)
+    func moveLines(from: IndexSet, to: Int)     // EDIT-08
+    func setCustomerField(_ field: CustomerField, _ value: String)  // debounced save
+    func previewTapped() -> Bool                // runs validation (VAL-01, VAL-02)
+}
+```
+
+#### The page
+
+- DocumentPageView draws the PageModel for the current draft at the device width (scaled to fit) and places transparent hit regions over lines, the customer name, Job details, dates and notes.
+- Customer name, job detail fields and notes are real SwiftUI text fields laid exactly over their regions while being edited, so typing works with all keyboard features; the PageModel is re-laid out after each change, throttled to every 100 ms.
+- Lines are not editable inline. Tapping a line region calls openLine.
+- Reordering: a long press on a line's handle starts a drag implemented with .draggable and .dropDestination on line regions; dropping calls moveLines. Swipe-to-delete is a horizontal drag gesture on the line region showing a Delete button.
+- Invalid lines get a red outline and reason overlay from EditorModel.validation.
+
+#### The line sheet
+
+- Compact width: a .sheet with detents [.medium, .large], .presentationBackgroundInteraction(.enabled(upThrough: .medium)) so the page above stays tappable (LINE-06), and .interactiveDismissDisabled(false) with commit on dismiss.
+- Regular width: the same LineSheet content in an .inspector beside the page (ADAPT-02).
+- Fields: a multi-line TextField for the description; a segmented Picker for category; five unit buttons in a grid; quantity and price TextFields with the decimal keypad and DecimalInput binding; a Toggle for taxable shown only when tax is enabled; Delete, + Another line and Done.
+- Focus: @FocusState moves to the description on a new line. On iPad, Return triggers + Another line (ADAPT-04).
+- When the sheet opens, the page scrolls the open line to sit above the sheet's top edge (LINE-01) using ScrollViewReader and the measured detent height.
+
+#### Saving
+
+```swift
+@MainActor
+final class SaveScheduler {
+    private var pending: Task<Void, Never>?
+    func schedule(_ context: ModelContext, delay: Duration = .seconds(1)) {
+        pending?.cancel()
+        pending = Task { [weak context] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled, let context, context.hasChanges else { return }
+            try? context.save()                // errors surfaced via ErrorCenter (ERR-01)
+        }
+    }
+    func flush(_ context: ModelContext) { pending?.cancel(); if context.hasChanges { try? context.save() } }
+}
+```
+
+flush runs when the editor disappears and when the scene phase becomes background. modifiedAt is updated only when content actually changes (EDIT-14): field setters compare old and new values before touching the model.
+
+### 9.6 Preview and finalize
+
+- PreviewView shows the provisional PDF in a PDFView (UIViewRepresentable) with zoom.
+- Finalize and Share shows a confirmation dialog naming the number to be assigned. On confirm: render final PDF and thumbnail (background), call DocumentStore.finalize, then present ShareLink or UIActivityViewController with the file written to a temporary URL by FileNamer (SEND-02).
+- Cancelling the share sheet leaves the finalized document open in IssuedDocumentView.
+
+### 9.7 Issued document view
+
+IssuedDocumentView shows the stored PDF (stamped if void) and the actions allowed by StateMachine for its state: Share, Start Invoice, Mark Accepted or Declined, Mark Paid or Unpaid, Revise, Void, Duplicate, Previous versions. Destructive or confirmable transitions use confirmationDialog with the wording from the String Catalog.
+
+### 9.8 Voice sheet
+
+```swift
+enum VoicePhase { case listening, review, converting }
+
+// listening: live text from SpeechCaptureService, buttons Cancel / Done talking
+// review:    editable TextEditor bound to transcript, Talk more, Turn into lines,
+//            notice banner (Apple Intelligence off, model getting ready)
+// converting: progress, sheet not dismissible until done
+```
+
+Talk more resumes capture and appends to the transcript at the end. Turn into lines calls LineSuggestionService, appends the cleaned lines through EditorModel (replacing a single completely empty line), marks them addedByVoice, closes the sheet and scrolls to the first new line. It never navigates to Preview (VOICE-14).
+
+### 9.9 Settings, profile and data screens
+
+SettingsView is a native Form with the groups in Requirements section 14. Each group edits CompanyProfile through ProfileStore, saving on each committed change. Recently Deleted lists soft-deleted documents with swipe actions for Restore and Delete Now. Export presents range and type pickers and then the share sheet with the zip.
+
+---
+
+## 10. Design system implementation
+
+### 10.1 Colors
+
+All colors live in Assets.xcassets as named color sets with Any and Dark appearances, exposed through a Palette enum. Views never use color literals (VIS-01).
+
+| Token | Light | Dark (proposed) | Use |
+| --- | --- | --- | --- |
+| ink | #0C2437 | #E6EEF2 | Primary text, Done buttons, voice button background |
+| accent | #126F9C | #4FB3DD | Tint, New button, links, open-line outline |
+| tint | #DFF0F4 | #123A4D | New and voice-added line tint, PDF summary band |
+| surface | #F3F7F8 | #0B1620 | List background |
+| card | #FFFFFF | #14212C | Rows and grouped content |
+| paid | #15803D on #DCFCE7 | #4ADE80 on #12351F | Paid and Accepted badges |
+| due | #92400E on #FEF3C7 | #FBBF24 on #3A2A0A | Unpaid, Overdue, Expired badges |
+| danger | #B91C1C | #F87171 | Delete, validation errors |
+
+Dark values are starting points and must pass the contrast check in section 12. The document page and PDFs always use the light paper colors (PLAT-05, PDF-07).
+
+### 10.2 Components
+
+- StatusBadge(DisplayStatus): text plus symbol plus color; accessibility label spells out the status (LIST-04).
+- PrimaryActionButton, SecondaryActionButton: minimum 44 points tall, Dynamic Type aware.
+- UnitPicker and CategoryPicker: grids that switch to vertical stacks at accessibility sizes.
+- ThumbnailView: fixed aspect ratio, dashed border for drafts.
+- Typography: system text styles only (.body, .headline, .caption) so Dynamic Type works everywhere (VIS-02).
+
+---
+
+## 11. Localization
+
+- All strings, including PDF labels, live in Localizable.xcstrings with comments for translators. Plurals use the catalog's plural variations (for example "%lld unpaid invoices").
+- PDF labels are looked up with the document's captured locale at finalize, so a document always renders in the language it was issued in (PDF-08).
+- Formatting uses FormatStyle: Decimal.FormatStyle.Currency(code:locale:) for money, Date.FormatStyle for dates; parsing uses DecimalInput (section 4.4).
+- Paper size Automatic resolves from the region: Letter for the United States, Canada, Mexico and other Letter regions; A4 elsewhere (PDF-02).
+- Search folding is diacritic-insensitive, which matters for Spanish names (LIST-08).
+- A pseudo-localization scheme in Xcode (double-length strings and accented characters) runs in UI tests to catch truncation (L10N-03).
+- Spanish later (L10N-04): translations, Spanish phrase patterns and number words for VoicePhraseParser (es), and Spanish examples in the model instructions. The parser is structured as per-language rule sets so Spanish is an addition, not a rewrite.
+
+---
+
+## 12. Accessibility
+
+- Every interactive element has an accessibilityLabel; rows combine children into one element with label "Invoice INV-0042, Morgan Ruiz, $820.00, Unpaid, 4 days" and custom actions for Mark Paid and Share (A11Y-02).
+- DocumentPageView exposes each line region as an accessibility element ("Line 2, Lumber, Material, flat rate, $500.00") with an activate action that opens the sheet.
+- Dynamic Type: all text uses text styles; layouts switch from HStack to VStack with ViewThatFits or dynamicTypeSize checks at accessibility sizes (A11Y-01). The page itself scales as an image-like view and supports zoom.
+- Reduce Motion: scroll-to-line and sheet transitions use .animation(nil) or fades; the listening indicator is static (A11Y-04).
+- Contrast: every token pair in section 10.1 is checked at 4.5:1 for text by a unit test that computes WCAG contrast from the asset catalog values (A11Y-03).
+- Xcode accessibility audits (performAccessibilityAudit in UI tests) run on each main screen.
+
+---
+
+## 13. Errors, logging and diagnostics
+
+### 13.1 Error handling
+
+```swift
+enum AppError: LocalizedError {
+    case saveFailed(underlying: Error)          // ERR-01
+    case storageFull                            // ERR-02
+    case pdfUnavailable                         // ERR-03 (not yet downloaded)
+    case logoUnreadable                         // ERR-04
+    case finalizeValidationFailed(DocumentIssues)
+    case storeOpenFailed(underlying: Error)
+}
+```
+
+An ErrorCenter on the main actor receives errors from view models and stores, de-duplicates them and presents one alert or inline banner at a time with a recovery action (Try Again, Open Settings). Text the user typed is never cleared because of an error.
+
+### 13.2 Logging
+
+Logging uses os.Logger with subsystem com.<company>.benchseat and categories store, sync, layout, voice, export and ui. Customer data is never logged in clear: names, addresses and transcripts use privacy: .private. Signposts (OSSignposter) mark finalize, layout, thumbnail and voice conversion for Instruments.
+
+### 13.3 Diagnostics
+
+Settings > About has a Share Diagnostics action that collects app version, OS version, device model, document counts by state, sync status and recent log entries for the benchseat subsystem (with private values redacted) into a text file shared through the share sheet. Nothing is sent automatically (PRIV-01).
+
+---
+
+## 14. Testing strategy
+
+### 14.1 Test pyramid
+
+| Level | Tool | Scope | Runs |
+| --- | --- | --- | --- |
+| Unit | Swift Testing | Domain (all), Persistence store operations on in-memory containers, layout engine measurements, cleaners, file naming, CSV | Every change |
+| Snapshot | XCTest with custom image comparison | PDF templates (one-page, multi-page, long words, emoji, every optional field on and off), list rows, badges | Every change |
+| UI | XCTest UI tests | Acceptance scenarios A to G and I to J with -seedFixtures and an in-memory store | Every change on main |
+| Performance | XCTest metrics | Launch, list scroll, search with 5,000 documents, preview render | Nightly |
+| Device | Manual matrix | Sync (scenario H), voice on eligible and ineligible devices, iPhone Duo fold, accessibility | Before each TestFlight |
+
+### 14.2 Key unit test suites
+
+- MoneyTests: rounding at half cents, 1 × 1.005 twice equals 2.02, zero prices, large values at the 9-digit limit, currencies with zero minor units.
+- TaxTests: base 500.00 at 6.625% equals 33.13; mixed taxable lines; tax disabled; rate change on draft but not finalized.
+- DecimalInputTests: en_US and es_MX inputs, pasted currency strings, negatives rejected, trailing separators.
+- StateMachineTests: every row of the transition table, every disallowed transition, confirmation flags.
+- NumberAllocatorTests: first numbers, configured next numbers, gaps from deletion not reused, padding past 9999, revisions.
+- StatusCalculatorTests: due today, due yesterday, due on receipt, expired estimates, time zone boundaries.
+- VoicePhraseParserTests: a parameterized table of 60 or more phrases (the fixture shared with model evaluation), including every row in section 4.9 and spelled-out numbers.
+- SuggestionCleanerTests: NaN, negatives, out-of-range numbers, empty descriptions, flat items with quantities.
+- ProfileMergeTests and DuplicateNumberDetectorTests on in-memory containers.
+
+### 14.3 Voice model evaluation
+
+Model output cannot be unit-tested deterministically. A separate evaluation target runs the shared phrase fixture through LineSuggestionService on a device with Apple Intelligence and reports, per phrase, whether category, unit, quantity and price match the expected values. The pass rate is tracked per build; a drop of more than five points blocks release. Instruction changes must be evaluated before merging.
+
+### 14.4 Sync testing
+
+Sync is tested manually on two signed devices per Requirements scenario H, plus these cases: creating profiles on two devices before first sync (merge), offline finalize on two devices (duplicate flag), account sign-out and sign-in, a third device joining with 500 documents (download and thumbnails), and deletion propagating to Recently Deleted on the other device.
+
+---
+
+## 15. Build, release and operations
+
+### 15.1 Continuous integration
+
+Xcode Cloud runs three workflows: Pull Request (build, unit and snapshot tests), Main (adds UI tests and archives a TestFlight build to internal testers) and Nightly (performance tests and the voice evaluation on a physical device if available).
+
+### 15.2 Versioning
+
+Marketing version starts at 2.0.0 to continue from the v1 project lineage; build numbers come from Xcode Cloud. The schema version (section 5.5) is independent of the marketing version.
+
+### 15.3 Privacy deliverables
+
+- PrivacyInfo.xcprivacy declares no tracking, no collected data types, and the required-reason APIs used (UserDefaults for device preferences; file timestamp APIs if used by the export or cache code).
+- App Store privacy label: Data Not Collected (PRIV-01).
+- Data protection: files use the default complete-until-first-user-authentication class.
+
+### 15.4 CloudKit schema deployment checklist
+
+- Schema reviewed against section 5.2 rules.
+- Development environment schema generated by running the app with every model and every property populated at least once (initializeCloudKitSchema equivalent during development).
+- Two-device sync test passed in development.
+- Schema deployed to production in the CloudKit Console before the first TestFlight build that uses the production environment.
+- After deployment: record that the schema is now additive-only, and that every future model change needs a new schema version.
+
+### 15.5 Release checklist
+
+- All Must requirements pass; Should requirements either pass or have a recorded deferral.
+- Acceptance scenarios A to J pass on iPhone, iPad and iPhone Duo.
+- Accessibility audit and contrast tests pass; VoiceOver walkthrough of scenario A done by a person.
+- Performance targets PERF-01 to PERF-07 met on an iPhone 13-class device.
+- Voice evaluation pass rate at or above the agreed threshold.
+- App icon (VIS-03) in place.
+
+---
+
+## 16. Delivery plan
+
+Work is organized as vertical milestones. Each ends with something runnable and a test suite that stays green.
+
+| Milestone | Scope | Exit criteria |
+| --- | --- | --- |
+| M0 Project | Repository layout, packages, build settings, CI, palette, String Catalog, privacy manifest | Empty app builds with zero warnings in CI |
+| M1 Domain and spikes | All Domain types and tests; spikes for Decimal through CloudKit, SpeechAnalyzer streaming, Foundation Models typed output | Domain tests pass; spike findings recorded in this document |
+| M2 Persistence | SchemaV1, StoreFactory, DocumentStore operations, profile singleton, search field, purge | Store tests pass on in-memory containers |
+| M3 Document list | List, rows, thumbnails placeholder, search, filters, Owed to you, Mark Paid, New sheet | Scenario rows from LIST requirements pass with fixtures |
+| M4 Layout engine and PDF | TemplateSpec, layout, PDF renderer, three templates, snapshots, thumbnails | Snapshot suite green including multi-page |
+| M5 Editor | Page view, line sheet, validation, saving, reorder, delete with undo, Job details, address completion | Scenario A to preview works on iPhone |
+| M6 Lifecycle | Finalize and share, numbering, issued view, estimate and invoice states, revise, void, Recently Deleted, conversion | Scenarios A to D and G pass |
+| M7 Voice | Capture, review sheet, model conversion, parser, error handling, evaluation target | Scenario E passes on eligible and ineligible devices |
+| M8 Settings and profile | Profile, logo cropper, tax, terms, numbering settings, paper and currency | Scenario F passes |
+| M9 Sync and export | CloudKit configuration, remote change coordinator, status, duplicate detection, export | Scenario H passes on two devices |
+| M10 Adaptive layout | Split view, inspector sheet, scene storage, keyboard shortcuts, iPhone Duo testing | Scenario I passes |
+| M11 Quality | Accessibility, pseudo-localization, performance work, diagnostics | Scenario J and performance targets pass |
+| M12 Beta | CloudKit production deploy, TestFlight, fixes | Release checklist complete |
+
+---
+
+## 17. Requirements traceability
+
+| Requirement area | Primary components |
+| --- | --- |
+| PLAT | Project setup (section 3), design system (10) |
+| LIST | DocumentListView, DocumentRowView, ThumbnailCache, DocumentQueries, StatusCalculator |
+| NEW | NewDocumentSheet, EstimatePickerView, DocumentStore.convertToInvoice and duplicate, EditorModel (uninserted document) |
+| EDIT, LINE | EditorView, EditorModel, DocumentPageView, LineSheet, SaveScheduler, DecimalInput, AddressCompleter |
+| VAL | LineValidator, EditorModel.previewTapped |
+| MONEY, TAX, DATE | Money, Totals, TaxSettings, PaymentTerms, ValidityPeriod, StatusCalculator |
+| NUM | DocumentNumber, NumberAllocator, DocumentStore.finalize, DuplicateNumberDetector |
+| LIFE | StateMachine, DocumentStore operations, IssuedDocumentView, RecentlyDeletedView, PurgeJob |
+| SEND | PreviewView, PDFRendererService, FileNamer, share presentation |
+| PDF | DocumentLayoutEngine, TemplateSpec, PDFRendererService, VoidStamper |
+| VOICE | VoiceSheet, SpeechCaptureService, LineSuggestionService, VoicePhraseParser, SuggestionCleaner |
+| PROF | ProfileStore, ProfileView, LogoCropperView, LogoProcessor, CompanySnapshot |
+| SET | SettingsView, CompanyProfile settings fields, @AppStorage device settings |
+| DATA, SYNC | SchemaV1, BenchSeatMigrationPlan, StoreFactory, SyncStatusMonitor, RemoteChangeCoordinator |
+| EXP | ExportService, CSVWriter |
+| ADAPT | RootView split view, Router, inspector line sheet, @SceneStorage, BenchSeatCommands |
+| L10N | String Catalog, FormatStyle usage, DecimalInput, Search.fold, per-language parser rules |
+| A11Y, VIS | Design system components, Palette, contrast tests, accessibility audits |
+| PERF | Thumbnails (TD-09), search field (TD-06), SaveScheduler, signposts, performance tests |
+| PRIV | Privacy manifest, audio session handling, transcript clearing, logging privacy |
+| ERR | AppError, ErrorCenter, DocumentStore transactions |
+| ENG | Package structure (TD-01), Router (TD-10), test strategy (section 14) |
+
+---
+
+## 18. Risks and open technical questions
+
+| Risk or question | Impact | Mitigation or next step |
+| --- | --- | --- |
+| Decimal storage through CloudKit may lose precision or fail to sync | High | Spike in M1; fall back to invariant-format strings behind computed properties |
+| SpeechAnalyzer and Foundation Models APIs are new and may differ from this document | Medium | Spikes in M1; update sections 7.5 and 9.8 with verified signatures |
+| On-device model quality for trade phrasing | Medium | Typed output, cleaning, evaluation fixture, parser fallback, review step |
+| Page view with overlaid text fields may feel less native than a form | Medium | Prototype in M5 with real users; keep a plain form layout as a fallback for customer fields |
+| Custom layout engine edge cases (very long text, right-to-left scripts) | Medium | Snapshot suite with hostile inputs; split oversized rows by line |
+| Duplicate numbers from offline devices | Low | Detection and user-driven fix (TD-03) |
+| iPhone Duo behaviors (fold transitions, new size classes) | Low to medium | Use standard split view and scene storage; test on device in M10 |
+| CloudKit schema mistakes after production deploy are permanent | High | Deployment checklist (15.4); review gate on every model change |
+| No server means no remote fix for data problems | Medium | Diagnostics export (13.3); conservative migrations |
+
+---
+
+## 19. Design decision record
+
+| ID | Decision |
+| --- | --- |
+| TD-01 | Local Swift packages enforce the four layers |
+| TD-02 | Decimal money with explicit half-up rounding; currency carried with every amount |
+| TD-03 | Numbers allocated at finalize from the local store; cross-device duplicates detected, never auto-fixed |
+| TD-04 | SwiftData with CloudKit private database mirroring |
+| TD-05 | Company profile as a fixed-key singleton merged on launch and remote change |
+| TD-06 | Denormalized, case- and accent-folded search field |
+| TD-07 | CloudKit always configured; no sync switch |
+| TD-08 | One measured layout (PageModel) rendered to both the editor page and the PDF |
+| TD-09 | Stored thumbnails decoded off the main thread with a memory cache |
+| TD-10 | NavigationSplitView with a single Router for all navigation |
