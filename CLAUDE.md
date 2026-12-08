@@ -33,6 +33,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - Never save the store on every keystroke. Use `LineDraft` and `SaveScheduler` (technical design sections 2.3 and 9.5).
 - Never do file I/O or PDF parsing while drawing list rows.
 - SwiftData models must stay CloudKit-compatible (technical design section 5.2): defaults or optionals on every property, no unique constraints, optional relationships with inverses. Any model change needs a new schema version and a migration stage. After the production CloudKit schema is deployed, only additive changes are allowed.
+- iCloud sync follows Apple's guidance (SYNC-01, SYNC-05, TD-07): on by default, one choice at first launch (Use iCloud or Only on this device), changeable in Settings without restarting the app. Both modes use the same store file; never create a second store, never require a restart, never show an alert just because iCloud is unavailable.
 - One navigation owner: the `Router` (TD-10). Do not mix navigation styles.
 - Write tests with Swift Testing for every Domain change. Comments explain why, never what; no tutorial-style comments.
 - No analytics, tracking or third-party SDKs. Never log customer data in clear text.
