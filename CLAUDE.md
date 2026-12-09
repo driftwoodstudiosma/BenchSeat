@@ -12,7 +12,7 @@ The Markdown files are the source of truth. The `.docx` files next to them are r
 | --- | --- | --- |
 | Requirements | `Requirements/BenchSeat Requirements v2.md` | What the app must do. Every behavior has an ID such as `LIST-05` or `VOICE-12`. |
 | Technical design | `Design/BenchSeat Technical Design v2.md` | How it is built: layers, schema, algorithms, design decisions `TD-01` to `TD-10`, milestones. |
-| Styling guidelines | `Design/BenchSeat Styling Guidelines.md` | How it looks, feels and reads. Section 9 (Never do) is mandatory. |
+| Styling guidelines | `Design/BenchSeat Styling Guidelines.md` | How it looks, feels and reads. Section 11 (Never do) is mandatory; rules marked Hard are never broken. |
 
 If these documents conflict, stop and ask. Do not resolve a conflict by guessing.
 
@@ -38,20 +38,22 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - Write tests with Swift Testing for every Domain change. Comments explain why, never what; no tutorial-style comments.
 - No analytics, tracking or third-party SDKs. Never log customer data in clear text.
 
-## UI rules (summary of Styling Guidelines section 9)
+## UI rules (summary of Styling Guidelines; section 11 lists each rule with its reason and strictness)
 
 - Native iOS 26 components first: navigation bars, lists, toolbars, search, sheets, forms. Never hide the navigation bar to draw a custom header.
-- No gradients in the app interface (designer-made identity work is exempt). No cream or beige backgrounds combined with serif headlines and clay accents; serif type is allowed in PDF templates.
-- No hero banners or slogans on everyday screens (onboarding and App Store screenshots are exempt).
-- Prefer native list rows. Cards only for physical objects such as document thumbnails, never as the default container.
-- Shadows only on things that represent paper: document thumbnails, the editor page, the preview page. No shadows on rows, cards, buttons or containers.
-- Colored stripes or bars only when the color encodes data; never decorative left-border accents.
-- No emoji as icons and no sparkle icons. SF Symbols only. SF Pro with Dynamic Type text styles only. No custom glass or blur.
-- Motion only to show a change of state or live feedback (such as the microphone level). No animation on appear, no idle pulsing. Respect Reduce Motion.
+- The document is the product: customer, job, work and amounts get the best space. No hero banners, slogans, stock photos, illustrations or motivational lines on the document list or editor.
+- No gradients, glowing borders, glass panels or layered shadows on custom controls. No cream or beige backgrounds with serif headlines and clay accents (serif is allowed in PDF templates).
+- Native list rows with thin dividers. No card inside a card; cards only for physical objects such as document thumbnails. No eyebrow labels above screen titles.
+- Shadows only on things that represent paper: document thumbnails, the editor page, the preview page.
+- Status is quiet text on a line under the amount ("Unpaid · Due Dec 18", "Overdue · 17 days", "Paid · Dec 1"). Only the status word is colored. No pills, dots or outlined badges in lists, and no accent color per document type.
+- Amounts are right-aligned with tabular figures.
+- The chambray rule (a thin action-blue line above the totals) appears only on finished documents: PDF, preview and thumbnails.
+- Voice entry is labeled "Describe the job" with a mic symbol. No sparkles, orbs or AI hype.
+- SF Symbols only, SF Pro with Dynamic Type text styles only. No emoji as icons, no decorative icon beside every field, text labels for unfamiliar actions.
+- Motion only to explain a change: lines appear in place, totals update directly (never count up), filter changes swap rows without sliding the list, a live waveform while listening. No confetti, bouncing or idle pulsing. Respect Reduce Motion.
 - No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.
-- Copy is short and plain: "New estimate", "Mark paid", "Owed". No marketing words, no exclamation points, no "Let's get started".
-- Status color always comes with text.
-- Sample and preview data uses realistic trade examples (for example "Ruiz kitchen, 14 Cedar St"), never John Doe or Acme.
+- Copy follows the Styling Guidelines voice table: "New estimate", "Start invoice from estimate", "Remove line item", "Mark paid". No marketing words, no exclamation points, no "Oops".
+- Screenshots, previews, demos and UI tests use the sample job: Cedar Line Carpentry, Morgan Ruiz, Back stair repair, total $820.00 (Styling Guidelines section 9.1). Never John Doe, Acme or arbitrary amounts.
 - No settings switches to hide unfinished features; use build flags. Real user preferences are fine.
 
 ## Build and test

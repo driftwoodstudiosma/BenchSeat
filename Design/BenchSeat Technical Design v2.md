@@ -2,12 +2,12 @@
 
 _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.1 (draft)
+- **Document version:** 1.2 (draft)
 - **Date:** December 8, 2026
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 revised for the iCloud choice and in-place mode switching; new M1 spike and risk; color tokens updated to Coastal Deep (section 10.1).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates.
 
 ## Contents
 
@@ -861,7 +861,7 @@ VoidStamper takes stored PDF bytes and returns new bytes with a large, rotated, 
 SpeechCaptureService uses the iOS 26 SpeechAnalyzer API with a SpeechTranscriber module for on-device, streaming transcription, fed by AVAudioEngine microphone buffers. It publishes volatile (in-progress) and finalized text so the listening screen can show words as they are recognized (VOICE-02).
 
 - Before first use, the service checks that the speech model asset for the user's locale is installed and requests installation through the system asset inventory if needed, showing "Preparing voice" during download.
-- Permission: microphone access is requested the first time the user taps Talk or type lines. If it is denied or restricted, VoiceSheet opens in typing mode (VOICE-04).
+- Permission: microphone access is requested the first time the user taps Describe the job. If it is denied or restricted, VoiceSheet opens in typing mode (VOICE-04).
 - Audio session: .record category with measurement mode while listening; deactivated as soon as listening stops (PRIV-02).
 - Audio is never written to disk or sent anywhere (VOICE-05).
 - If SpeechAnalyzer is unavailable for the locale, the service reports unavailable and the sheet falls back to typing.
@@ -1046,9 +1046,10 @@ Scene state (selected document, open line, scroll anchor) is saved with @SceneSt
 - DocumentListView uses @Query with the descriptor from section 5.7; filter and search text live in the view model; the filter is stored in @AppStorage (LIST-07).
 - The Owed to you header runs a separate lightweight query for unpaid invoices and sums Totals in Domain (LIST-06).
 - DocumentRowView receives a small RowSnapshot (title, number, customer, job line, total, DisplayStatus, has PDF) computed once per row update, and a thumbnail from ThumbnailCache. It does no I/O.
-- The Mark Paid button calls DocumentStore.transition and animates the badge change.
+- The Mark Paid button calls DocumentStore.transition; the status line changes in place (no animated totals).
 - Row context menus are built from StateMachine.canApply for the row's state.
 - Search uses the system .searchable modifier; the query is debounced by 150 ms for very large stores only.
+- View sample estimate (SAMPLE-01) builds the sample job from a bundled fixture in an in-memory value, renders it through the same layout engine and shows it read-only. It never touches the store, so it cannot sync or consume a number. The same fixture feeds UI tests and App Store screenshots.
 
 ### 9.4 New document and estimate picker
 
@@ -1158,10 +1159,9 @@ All colors live in Assets.xcassets as named color sets with Any and Dark appeara
 | card | #FFFFFF | #111D28 | Rows and grouped content |
 | separator | #DEE5EC | #202E3A | Hairlines |
 | secondary | #4A5866 | #98A7B4 | Secondary text |
-| paid | #1E6B47 on #DCEFE4 | #7CC9A0 on #173A2A | Paid and Accepted badges |
-| due | #7A5410 on #F5ECD6 | #E3B964 on #3A2D12 | Unpaid and Expired badges |
-| overdue | #93391C on #F6E2DA | #F0A08A on #3F1E15 | Overdue badges |
-| muted | #46525C on #E6EAED | #B8C2CA on #26313A | Draft, Declined and Void badges |
+| paid | #1E6B47 (fill #DCEFE4) | #7CC9A0 (fill #173A2A) | The words Paid and Accepted; fill only for emphasis |
+| due | #7A5410 (fill #F5ECD6) | #E3B964 (fill #3A2D12) | The words Unpaid and Expired |
+| overdue | #93391C (fill #F6E2DA) | #F0A08A (fill #3F1E15) | The word Overdue; fill on payment-focused detail screens |
 | danger | #B42318 | #F59A8F | Delete, validation errors |
 | segmentSelected | #FFFFFF on #DDE5ED | #6FB2E3 (text #08111A) | Selected filter segment |
 
@@ -1169,7 +1169,9 @@ Values follow the Coastal Deep palette in the Styling Guidelines, which is the s
 
 ### 10.2 Components
 
-- StatusBadge(DisplayStatus): text plus symbol plus color; accessibility label spells out the status (LIST-04).
+- StatusLine(DisplayStatus): the status word in its color plus a detail in secondary text ("Unpaid · Due Dec 18"); no capsule; accessibility label spells out the status (LIST-04). StatusEmphasis adds a fill only on detail screens where the status is the task.
+- AmountText: right-aligned, tabular figures (.monospacedDigit()), so amounts line up in lists.
+- ChambrayRule: drawn only by the PDF layout engine and thumbnails, never in app chrome (PDF-09).
 - PrimaryActionButton, SecondaryActionButton: minimum 44 points tall, Dynamic Type aware.
 - UnitPicker and CategoryPicker: grids that switch to vertical stacks at accessibility sizes.
 - ThumbnailView: fixed aspect ratio, dashed border for drafts.
@@ -1234,7 +1236,7 @@ Settings > About has a Share Diagnostics action that collects app version, OS ve
 | Level | Tool | Scope | Runs |
 | --- | --- | --- | --- |
 | Unit | Swift Testing | Domain (all), Persistence store operations on in-memory containers, layout engine measurements, cleaners, file naming, CSV | Every change |
-| Snapshot | XCTest with custom image comparison | PDF templates (one-page, multi-page, long words, emoji, every optional field on and off), list rows, badges | Every change |
+| Snapshot | XCTest with custom image comparison | PDF templates (one-page, multi-page, long words, emoji, every optional field on and off, grayscale), list rows, status lines | Every change |
 | UI | XCTest UI tests | Acceptance scenarios A to G and I to J with -seedFixtures and an in-memory store | Every change on main |
 | Performance | XCTest metrics | Launch, list scroll, search with 5,000 documents, preview render | Nightly |
 | Device | Manual matrix | Sync (scenario H), voice on eligible and ineligible devices, iPhone Duo fold, accessibility | Before each TestFlight |
@@ -1305,8 +1307,8 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | M0 Project | Repository layout, packages, build settings, CI, palette, String Catalog, privacy manifest | Empty app builds with zero warnings in CI |
 | M1 Domain and spikes | All Domain types and tests; spikes for Decimal through CloudKit, switching sync mode in place, SpeechAnalyzer streaming, Foundation Models typed output | Domain tests pass; spike findings recorded in this document |
 | M2 Persistence | SchemaV1, StoreFactory, DocumentStore operations, profile singleton, search field, purge | Store tests pass on in-memory containers |
-| M3 Document list | List, rows, thumbnails placeholder, search, filters, Owed to you, Mark Paid, New sheet | Scenario rows from LIST requirements pass with fixtures |
-| M4 Layout engine and PDF | TemplateSpec, layout, PDF renderer, three templates, snapshots, thumbnails | Snapshot suite green including multi-page |
+| M3 Document list | List, rows, status lines, thumbnails placeholder, search, filters, Owed to you, Mark Paid, New sheet, empty states, sample estimate | Scenario rows from LIST requirements pass with fixtures |
+| M4 Layout engine and PDF | TemplateSpec, layout, PDF renderer, Classic and Compact templates plus a third, chambray rule, page-one rule, snapshots, thumbnails | Snapshot suite green including multi-page |
 | M5 Editor | Page view, line sheet, validation, saving, reorder, delete with undo, Job details, address completion | Scenario A to preview works on iPhone |
 | M6 Lifecycle | Finalize and share, numbering, issued view, estimate and invoice states, revise, void, Recently Deleted, conversion | Scenarios A to D and G pass |
 | M7 Voice | Capture, review sheet, model conversion, parser, error handling, evaluation target | Scenario E passes on eligible and ineligible devices |

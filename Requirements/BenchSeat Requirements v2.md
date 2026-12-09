@@ -2,13 +2,13 @@
 
 _Version 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.1 (draft)
+- **Document version:** 1.2 (draft)
 - **Date:** December 8, 2026
 - **Status:** Draft for review
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette with custom status colors and a separate Overdue color (VIS-01, LIST-04).
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10.
 
 ## Contents
 
@@ -171,7 +171,7 @@ BenchSeat uses a new bundle identifier and a new iCloud container. Nothing is sh
 
 **Priority:** Must
 
-The app uses native iOS 26 components (navigation, toolbars, sheets, lists, search) and adopts the system design language. Custom drawing is limited to the document page, thumbnails and status badges.
+The app uses native iOS 26 components (navigation, toolbars, sheets, lists, search) and adopts the system design language. Custom drawing is limited to the document page, thumbnails and the status line.
 
 **Acceptance**
 
@@ -199,13 +199,13 @@ Launching the app shows the document list titled Documents, with an Owed to you 
 
 **Priority:** Must
 
-Each document appears as a row with: a page thumbnail; the type and number (for example INVOICE · INV-0042, or the type and Draft); the customer name; a second line with job name or site address; the total; a status badge; and a share button.
+Each document appears as a row with: a page thumbnail; the type and number (for example INVOICE · INV-0042, or the type and Draft); the customer name; a second line with job name or site address; the total, right-aligned with a status line under it (LIST-04); and a share button.
 
 **Acceptance**
 
-- [ ] A finalized unpaid invoice row shows its thumbnail, INVOICE · INV-0042, the customer, the job line, $820.00, an Unpaid badge and a share button.
+- [ ] A finalized unpaid invoice row shows its thumbnail, INVOICE · INV-0042, the customer, the job line, $820.00 with Unpaid · Due Dec 18 under it, and a share button.
 - [ ] A document with no customer shows the type and number as its title, for example Estimate · EST-0019.
-- [ ] A draft row shows Draft in place of the number and a Draft badge.
+- [ ] A draft row shows Draft in place of the number and Draft · Edited today under the amount.
 
 #### LIST-03 · Thumbnails
 
@@ -218,28 +218,28 @@ Every row shows a thumbnail of the document's first page. Finalized documents us
 - [ ] Scrolling a list of 1,000 documents performs no PDF parsing or file writes during row rendering.
 - [ ] Editing a draft and returning to the list shows an updated thumbnail within two seconds.
 
-#### LIST-04 · Status badges
+#### LIST-04 · Status line
 
 **Priority:** Must
 
-Badges use text, not color alone: Draft (gray), Open (estimate, neutral), Accepted (green), Declined (gray), Expired (amber), Unpaid with days since issue (ochre), Overdue with days past due (brick), Paid with date (green, check mark), Void (gray, struck).
+Each row shows one status as quiet text on a line under the amount: the status word in its status color, followed by a detail in secondary text. No pills, dots or outlined badges in lists. The forms are: Draft · Edited (relative date); Open · Valid until (date); Expired · (date); Accepted · (date); Declined · (date); Unpaid · Due (date) or Unpaid · Due on receipt; Overdue · (n) days; Paid · (date); Void · (date). Colors and treatment follow the Styling Guidelines section 7.
 
 **Acceptance**
 
-- [ ] An invoice issued 4 days ago with a due date in the future shows Unpaid · 4 days.
-- [ ] An invoice 12 days past its due date shows Overdue · 12 days.
-- [ ] Every badge is announced by VoiceOver with its full meaning.
+- [ ] An unpaid invoice due December 18 shows Unpaid · Due Dec 18, with only Unpaid in ochre.
+- [ ] An invoice 12 days past its due date shows Overdue · 12 days, with only Overdue in rust.
+- [ ] Every status line is announced by VoiceOver with its full meaning.
 
 #### LIST-05 · Mark Paid from the list
 
 **Priority:** Must
 
-Unpaid and overdue invoice rows have a Mark Paid button. Tapping it marks the invoice paid with today's date. Tapping a Paid badge offers to mark it unpaid again.
+Unpaid and overdue invoice rows have a Mark Paid button. Tapping it marks the invoice paid with today's date. Mark unpaid in the row's menu sets it back.
 
 **Acceptance**
 
-- [ ] Tapping Mark Paid changes the badge to Paid with today's date and lowers Owed to you by the invoice total, immediately.
-- [ ] Tapping the Paid badge and confirming restores Unpaid or Overdue and the previous total.
+- [ ] Tapping Mark Paid changes the status line to Paid · today's date and lowers Owed to you by the invoice total, immediately.
+- [ ] Choosing Mark unpaid and confirming restores Unpaid or Overdue and the previous total.
 
 #### LIST-06 · Owed to you
 
@@ -300,11 +300,22 @@ Tapping a row opens the document: a draft opens in the editor and a finalized do
 
 **Priority:** Must
 
-With no documents the list explains what the app does and points to the New button. With no search or filter results it says No documents found.
+Empty states explain the current view in one line and offer the next action, in the space where content would appear, using the wording in the Styling Guidelines section 9: first launch (No documents yet, with New estimate, New invoice and View sample estimate), no drafts, and no search results (No documents match "text").
 
 **Acceptance**
 
 - [ ] A fresh install shows the first-run empty state, not an empty table.
+- [ ] Searching for text that matches nothing shows No documents match with the search text quoted.
+
+#### SAMPLE-01 · Sample estimate
+
+**Priority:** Could
+
+The first-run empty state and Settings offer View sample estimate, which opens the Styling Guidelines sample job (Cedar Line Carpentry, Morgan Ruiz, Back stair repair, $820.00) as a read-only document with its PDF preview. Sample documents are never added to the user's list, never synced and never numbered.
+
+**Acceptance**
+
+- [ ] View sample estimate opens the sample job; the document count stays unchanged.
 
 #### LIST-12 · Scale
 
@@ -891,17 +902,17 @@ If two devices finalize documents offline and later sync with the same number, t
 
 ## 9. Document lifecycle
 
-Every document is in exactly one state. Some badges (Overdue, Expired) are calculated from dates rather than stored.
+Every document is in exactly one state. Some statuses (Overdue, Expired) are calculated from dates rather than stored.
 
 ### 9.1 States
 
-| Type | State | Badge | How it is reached |
+| Type | State | Status line | How it is reached |
 | --- | --- | --- | --- |
 | Both | Draft | Draft | Creating, duplicating, converting or revising |
 | Estimate | Open | Open, or Expired after valid-until | Finalizing an estimate |
 | Estimate | Accepted | Accepted | Mark Accepted on an open or expired estimate |
 | Estimate | Declined | Declined | Mark Declined on an open or expired estimate |
-| Invoice | Unpaid | Unpaid · n days, or Overdue · n days after the due date | Finalizing an invoice, or Mark Unpaid |
+| Invoice | Unpaid | Unpaid · Due date, or Overdue · n days after the due date | Finalizing an invoice, or Mark Unpaid |
 | Invoice | Paid | Paid with date | Mark Paid |
 | Invoice | Void | Void | Void on an unpaid or paid invoice |
 | Both | Superseded | Not shown in the list | Finalizing a revision of this document |
@@ -973,7 +984,7 @@ Revising a paid invoice or an accepted or declined estimate asks for confirmatio
 
 **Priority:** Must
 
-Finalized invoices cannot be deleted. Void asks for confirmation, keeps the invoice and its number, marks it Void, removes it from Owed to you and shows it under Invoices with a Void badge.
+Finalized invoices cannot be deleted. Void asks for confirmation, keeps the invoice and its number, marks it Void, removes it from Owed to you and shows it under Invoices with the status Void.
 
 **Acceptance**
 
@@ -1084,7 +1095,7 @@ The share sheet's Print option prints the PDF at the document's paper size.
 
 **Priority:** Must
 
-The user chooses one of at least three templates in the company profile. Templates differ in layout and typography, share the same content and use the app's accent color. The chosen template is captured at finalize.
+The user chooses one of at least three templates in the company profile. Templates differ in layout and typography, share the same content and use the app's accent color. At least one template (Classic) uses Description, Qty, Rate and Amount columns, and one (Compact) uses Description and Amount with a detail line, as described in the Styling Guidelines section 10. The chosen template is captured at finalize.
 
 **Acceptance**
 
@@ -1115,7 +1126,7 @@ The PDF contains, when filled in: logo; company name, address, phone, email and 
 
 **Priority:** Must
 
-Lines appear in editor order with Description and Amount columns. Under each description is the detail line from EDIT-07. Long descriptions wrap without overlapping the amount column.
+Lines appear in editor order. The description gets the widest column. In column templates, Qty shows the quantity with its unit, Rate the price, and a flat item shows Flat rate under Rate; in detail-line templates the detail line from EDIT-07 appears under each description. Long descriptions wrap without overlapping the price columns.
 
 **Acceptance**
 
@@ -1151,6 +1162,27 @@ PDFs are always black and dark text on white, regardless of dark mode, and use e
 
 - [ ] A PDF generated in dark mode is identical to one generated in light mode.
 
+#### PDF-09 · The chambray rule
+
+**Priority:** Should
+
+Finished documents show a thin action-blue rule above the totals block, and a pale blue band holding Estimate total or Amount due with the figure. The rule appears in the PDF, the preview and thumbnails, and nowhere else in the app. Totals must read clearly when printed in grayscale.
+
+**Acceptance**
+
+- [ ] A finalized PDF shows the rule above the totals; a draft page in the editor does not.
+- [ ] A grayscale print keeps the total band legible.
+
+#### PDF-10 · Page one shows the job
+
+**Priority:** Must
+
+On a document of up to about ten lines, page one always shows the company header, the customer and job block, the lines and the total. The logo area is small and fixed and never pushes these off page one.
+
+**Acceptance**
+
+- [ ] A five-line estimate with the largest allowed logo fits entirely on page one.
+
 #### PDF-08 · Language
 
 **Priority:** Must
@@ -1171,7 +1203,7 @@ Voice is a headline feature. The user talks (or types) about the job, checks the
 
 **Priority:** Must
 
-A large Talk or type lines button sits at the bottom of the editor. It is always visible, not hidden behind a setting.
+A Describe the job button with a microphone symbol sits at the bottom of the editor. It is always visible, not hidden behind a setting. The voice sheet shows the hint "For example, 6 hours at $85 an hour, plus $240 for lumber."
 
 **Acceptance**
 
@@ -1672,7 +1704,7 @@ With Reduce Motion on, scroll-to-line, sheet transitions and the listening anima
 
 **Priority:** Must
 
-The app uses the Coastal Deep palette defined in the Styling Guidelines: navy ink #0B2033, blue accent #1B5D8C, accent tint #E0EAF3 and background #EEF2F6, with dark-mode values. Status colors are custom: Paid and Accepted green (#1E6B47), Unpaid and Expired ochre (#7A5410), Overdue brick (#93391C), Draft, Declined and Void slate (#46525C). No gradients.
+The app uses the Coastal Deep palette defined in the Styling Guidelines: navy ink #0B2033, blue accent #1B5D8C, accent tint #E0EAF3 and background #EEF2F6, with dark-mode values. Status colors are custom and apply to the status word only: Paid and Accepted green (#1E6B47), Unpaid and Expired ochre (#7A5410), Overdue rust (#93391C); Draft, Open, Declined and Void use secondary text. No gradients.
 
 **Acceptance**
 
@@ -1874,7 +1906,7 @@ These end-to-end scenarios exercise the decisions most likely to affect a real c
 
 #### A. Write and send an estimate
 
-From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Add a line Cabinet install, Labor, Hours, 3.5 × 80, then + Another line: Lumber, Material, Flat, 500. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and Share. Expect EST-0001, lines in the new order, a total of $780.00, the note, Valid until 30 days out, and the share sheet. Cancel sharing; the estimate stays EST-0001 with an Open badge. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
+From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Add a line Cabinet install, Labor, Hours, 3.5 × 80, then + Another line: Lumber, Material, Flat, 500. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and Share. Expect EST-0001, lines in the new order, a total of $780.00, the note, Valid until 30 days out, and the share sheet. Cancel sharing; the estimate stays EST-0001 with the status Open. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
 
 #### B. Convert, invoice and get paid
 
@@ -1890,7 +1922,7 @@ Revise INV-0001 (paid): confirm the prompt, change a price, finalize. Expect one
 
 #### E. Voice with and without Apple Intelligence
 
-On an Apple Intelligence device, tap Talk or type lines and say: I had 35 hours at 75 dollars an hour, my helper did 38 hours at 65, 30 sheets of plywood at 35 each, the dumpster fee was 225. Correct any misheard word in the review box, then Turn into lines. Expect four lines ($2,625, $2,470, $1,050, $225), tinted and labeled as voice-added, and no preview. Repeat on a device without Apple Intelligence: the built-in parser produces the same four lines. Repeat with microphone access denied: the sheet opens to typing. (VOICE)
+On an Apple Intelligence device, tap Describe the job and say: I had 35 hours at 75 dollars an hour, my helper did 38 hours at 65, 30 sheets of plywood at 35 each, the dumpster fee was 225. Correct any misheard word in the review box, then Turn into lines. Expect four lines ($2,625, $2,470, $1,050, $225), tinted and labeled as voice-added, and no preview. Repeat on a device without Apple Intelligence: the built-in parser produces the same four lines. Repeat with microphone access denied: the sheet opens to typing. (VOICE)
 
 #### F. Tax
 
@@ -2026,7 +2058,8 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | --- | --- |
 | Rebuild or refactor v1 | Rebuild; keep money math, frozen PDFs, accessibility habits |
 | Home screen | Thumbnail document list with search and filters is home |
-| Paid tracking | In: Mark Paid, Unpaid and Overdue badges, Owed to you |
+| Paid tracking | In: Mark Paid, Unpaid and Overdue status, Owed to you |
+| Styling | Quiet status text instead of pills; Describe the job label; chambray rule on documents; sample job; external style guide partly adopted (Styling Guidelines 0.4) |
 | New flow | One New sheet: New Estimate, New Invoice, Invoice from an Estimate |
 | Editor | Page shaped like the PDF; editing in a sheet |
 | Line model | Units replace flat and unit modes; categories Labor, Material, Other |
