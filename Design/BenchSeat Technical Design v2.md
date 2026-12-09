@@ -2,12 +2,12 @@
 
 _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.3 (draft)
+- **Document version:** 1.4 (draft)
 - **Date:** December 8, 2026
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button.
 
 ## Contents
 
@@ -215,7 +215,7 @@ public struct Money: Hashable, Codable, Sendable {
 ### 4.2 Lines
 
 ```swift
-public enum LineCategory: String, Codable, CaseIterable, Sendable { case labor, material, other }
+public enum LineCategory: String, Codable, CaseIterable, Sendable { case labor, materials, other }
 
 public enum LineUnit: String, Codable, CaseIterable, Sendable {
     case hours, days, each, feet, squareFeet, flat
@@ -225,12 +225,12 @@ public enum LineUnit: String, Codable, CaseIterable, Sendable {
     public static func choices(for c: LineCategory) -> [LineUnit] {
         switch c {
         case .labor:    [.hours, .days, .flat]
-        case .material: [.each, .feet, .squareFeet, .flat]
+        case .materials: [.each, .feet, .squareFeet, .flat]
         case .other:    [.each, .flat]
         }
     }
     public static func defaultUnit(for c: LineCategory) -> LineUnit {
-        switch c { case .labor: .hours; case .material: .each; case .other: .flat }
+        switch c { case .labor: .hours; case .materials: .each; case .other: .flat }
     }
     /// Keeps the unit when the new category offers it, otherwise the default (LINE-04).
     public func adjusted(for c: LineCategory) -> LineUnit {
@@ -452,17 +452,17 @@ VoicePhraseParser is the built-in fallback for turning a transcript into lines (
 | N hour(s) [of X] at\|for P [an hour\|per hour\|/hr] | 35 hours at 75 an hour | Labor, Hours, 35 × 75 |
 | N day(s) [of X] at\|for P [a day\|per day] | 3 days at 450 a day | Labor, Days, 3 × 450 |
 | [who] did N hours at\|for P | my helper did 38 hours for 65 | Labor, Hours, 38 × 65, description "Helper" |
-| N X at\|for P each\|apiece\|a piece | 30 sheets of plywood at 35 each | Material, Each, 30 × 35 |
-| N ft\|feet\|foot of X at P [a foot] | 120 feet of fence at 18 a foot | Material, Ft, 120 × 18 |
-| N square feet\|sq ft [of X] at P | 400 square feet of tile at 6 | Material, Sq ft, 400 × 6 |
-| P for X \| X was\|were\|came to\|cost P | $500 for lumber; cabinets were 650 | Material, Flat, 500 / 650 |
-| [about] P in X | about sixty bucks in screws and hardware | Material, Flat, 60, with the flat-rate question (VOICE-18) |
+| N X at\|for P each\|apiece\|a piece | 30 sheets of plywood at 35 each | Materials, Each, 30 × 35 |
+| N ft\|feet\|foot of X at P [a foot] | 120 feet of fence at 18 a foot | Materials, Ft, 120 × 18 |
+| N square feet\|sq ft [of X] at P | 400 square feet of tile at 6 | Materials, Sq ft, 400 × 6 |
+| P for X \| X was\|were\|came to\|cost P | $500 for lumber; cabinets were 650 | Materials, Flat, 500 / 650 |
+| [about] P in X | about sixty bucks in screws and hardware | Materials, Flat, 60, with the flat-rate question (VOICE-18) |
 | X fee\|charge [was] P | the dumpster fee was 225 | Other, Flat, 225 |
 | P in\|of labor | 3000 in labor | Labor, Flat, 3000 |
-| N X for P total | 35 two by fours for 500 total | Material, Flat, 500, description "35 two-by-fours" |
+| N X for P total | 35 two by fours for 500 total | Materials, Flat, 500, description "35 two-by-fours" |
 | P an hour\|per hour (no hours) | $90 an hour | Labor, Hours, empty × 90 |
 
-Category comes from keywords: labor words (hours, labor, install, helper, crew), fee words (fee, permit, trip, dump, disposal, rental, charge) and otherwise Material. The parser never invents a price and never divides a total into a rate (VOICE-07). Its phrase list and expected outputs are the test fixture for both the parser and the model path.
+Category comes from keywords: labor words (hours, labor, install, helper, crew), fee words (fee, permit, trip, dump, disposal, rental, charge) and otherwise Materials. The parser never invents a price and never divides a total into a rate (VOICE-07). Its phrase list and expected outputs are the test fixture for both the parser and the model path.
 
 ### 4.10 Model output cleaning
 
@@ -899,7 +899,7 @@ SpeechCaptureService uses the iOS 26 SpeechAnalyzer API with a SpeechTranscriber
 import FoundationModels
 
 @Generable
-enum GenCategory { case labor, material, other }
+enum GenCategory { case labor, materials, other }
 
 @Generable
 enum GenUnit { case hours, days, each, feet, squareFeet, flat }
@@ -1073,7 +1073,7 @@ Scene state (selected document, open line, scroll anchor) is saved with @SceneSt
 - DocumentListView uses @Query with the descriptor from section 5.7; filter and search text live in the view model; the filter is stored in @AppStorage (LIST-07).
 - The Owed to you header runs a separate lightweight query for unpaid invoices and sums Totals in Domain (LIST-06).
 - DocumentRowView receives a small RowSnapshot (title, number, customer, job line, total, DisplayStatus, has PDF) computed once per row update, and a thumbnail from ThumbnailCache. It does no I/O.
-- The Mark Paid button calls DocumentStore.transition; the status line changes in place (no animated totals).
+- Mark Paid in the row's context menu calls DocumentStore.transition; the status line changes in place (no animated totals). There is no Mark Paid button on the row in 2.0 (LIST-05).
 - Row context menus are built from StateMachine.canApply for the row's state.
 - Search uses the system .searchable modifier; the query is debounced by 150 ms for very large stores only.
 - View sample estimate (SAMPLE-01) builds the sample job from a bundled fixture in an in-memory value, renders it through the same layout engine and shows it read-only. It never touches the store, so it cannot sync or consume a number. The same fixture feeds UI tests and App Store screenshots.
@@ -1206,18 +1206,18 @@ All colors live in Assets.xcassets as named color sets with Any and Dark appeara
 
 | Token | Light | Dark (proposed) | Use |
 | --- | --- | --- | --- |
-| ink | #0B2033 | #E6EDF3 | Primary text, Done buttons, voice button background, Owed total |
+| ink | #0B2033 | #E6EDF3 | Primary text, Done buttons, voice button background, Owed to you total |
 | accent | #1B5D8C | #6FB2E3 | Tint, New button, links, open-line outline |
 | tint | #E0EAF3 | #16324A | New and voice-added line tint, PDF summary band |
 | background | #EEF2F6 | #08111A | List and page background |
 | card | #FFFFFF | #111D28 | Rows and grouped content |
-| separator | #DEE5EC | #202E3A | Hairlines |
-| secondary | #4A5866 | #98A7B4 | Secondary text |
-| paid | #1E6B47 (fill #DCEFE4) | #7CC9A0 (fill #173A2A) | The words Paid and Accepted; fill only for emphasis |
-| due | #7A5410 (fill #F5ECD6) | #E3B964 (fill #3A2D12) | The words Unpaid and Expired |
-| overdue | #93391C (fill #F6E2DA) | #F0A08A (fill #3F1E15) | The word Overdue; fill on payment-focused detail screens |
-| danger | #B42318 | #F59A8F | Delete, validation errors |
-| segmentSelected | #FFFFFF on #DDE5ED | #6FB2E3 (text #08111A) | Selected filter segment |
+| separator | #DEE5EC | #1F2D3B | Hairlines |
+| secondary | #4A5866 | #9BAAB8 | Secondary text |
+| paid | #1E6B47 (fill #DCEFE4) | #6FCB98 (fill #173A2A) | The words Paid and Accepted; fill only for emphasis |
+| due | #7A5410 (fill #F5ECD6) | #E0B062 (fill #3A2D12) | The words Unpaid and Expired |
+| overdue | #93391C (fill #F7E8E2) | #EF8B6B (fill #3F1E15) | The word Overdue; fill on payment-focused detail screens |
+| danger | #B42318 | #FF7A6E | Delete, validation errors |
+| segmentSelected | #FFFFFF on #DDE5ED | #2A3B4C (text #E6EDF3) | Selected filter segment |
 
 Values follow the Coastal Deep palette in the Styling Guidelines, which is the source of truth for colors. Dark values must pass the contrast check in section 12. The document page and PDFs always use the light paper colors (PLAT-05, PDF-07).
 
@@ -1248,7 +1248,7 @@ Values follow the Coastal Deep palette in the Styling Guidelines, which is the s
 ## 12. Accessibility
 
 - Every interactive element has an accessibilityLabel; rows combine children into one element with label "Invoice INV-0042, Morgan Ruiz, $820.00, Unpaid, 4 days" and custom actions for Mark Paid and Share (A11Y-02).
-- DocumentPageView exposes each line region as an accessibility element ("Line 2, Lumber, Material, flat rate, $500.00") with an activate action that opens the sheet.
+- DocumentPageView exposes each line region as an accessibility element ("Line 2, Lumber, Materials, flat rate, $500.00") with an activate action that opens the sheet.
 - Dynamic Type: all text uses text styles; layouts switch from HStack to VStack with ViewThatFits or dynamicTypeSize checks at accessibility sizes (A11Y-01). The page itself scales as an image-like view and supports zoom.
 - Reduce Motion: scroll-to-line and sheet transitions use .animation(nil) or fades; the listening indicator is static (A11Y-04).
 - Contrast: every token pair in section 10.1 is checked at 4.5:1 for text by a unit test that computes WCAG contrast from the asset catalog values (A11Y-03).

@@ -2,13 +2,13 @@
 
 _Version 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.3 (draft)
+- **Document version:** 1.4 (draft)
 - **Date:** December 8, 2026
 - **Status:** Draft for review
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19).
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred.
 
 ## Contents
 
@@ -238,11 +238,11 @@ Each row shows one status as quiet text on a line under the job line: the status
 
 **Priority:** Must
 
-Unpaid and overdue invoice rows have a Mark Paid button. Tapping it marks the invoice paid with today's date. Mark unpaid in the row's menu sets it back.
+Unpaid and overdue invoice rows offer Mark Paid in their long-press menu, and the invoice screen has it as its main button. Tapping it marks the invoice paid with today's date. Mark unpaid in the same menu sets it back. A Mark Paid button directly on the row is a possible future enhancement (section 27.1), not part of 2.0.
 
 **Acceptance**
 
-- [ ] Tapping Mark Paid changes the status line to Paid · today's date and lowers Owed to you by the invoice total, immediately.
+- [ ] Choosing Mark Paid from the menu changes the status line to Paid · today's date and lowers Owed to you by the invoice total, immediately.
 - [ ] Choosing Mark unpaid and confirming restores Unpaid or Overdue and the previous total.
 
 #### LIST-06 · Owed to you
@@ -315,7 +315,7 @@ Empty states explain the current view in one line and offer the next action, in 
 
 **Priority:** Could
 
-The first-run empty state and Settings offer View sample estimate, which opens the Styling Guidelines sample job (Cedar Line Carpentry, Morgan Ruiz, Back stair repair, $820.00) as a read-only document with its PDF preview. Sample documents are never added to the user's list, never synced and never numbered.
+The first-run empty state and Settings offer View sample estimate, which opens the Styling Guidelines sample job (Cedar Line Carpentry, Morgan Ruiz, Back stair repair, $820.00) as a read-only document with its PDF preview. Sample documents are never added to the user's list and never synced. A sample may show an example number for display (for example EST-0017), but it never uses or advances the user's numbering; this is the only document that shows a number without being finalized.
 
 **Acceptance**
 
@@ -489,7 +489,7 @@ Each line shows its description, a detail line and its amount. The detail line r
 **Acceptance**
 
 - [ ] A 3.5-hour labor line at $80 shows Labor · 3.5 hr × $80.00 and $280.00.
-- [ ] A flat material line of $500 shows Material · Flat rate and $500.00.
+- [ ] A flat material line of $500 shows Materials · Flat rate and $500.00.
 
 #### EDIT-08 · Reorder and delete lines
 
@@ -594,7 +594,7 @@ Tapping a line on the page opens the line sheet for that line. The line stays hi
 
 **Priority:** Must
 
-The sheet edits an existing line. It shows: a label (LINE n, or ADDED BY VOICE); the live line amount; Description; Category as a three-part control (Labor, Material, Other); Charge by, showing only the choices for the category (LINE-11); the quantity and price fields;  Taxable (only when tax is enabled); and actions Delete, + Another line and Done.
+The sheet edits an existing line. It shows: a label (LINE n, or ADDED BY VOICE); the live line amount; Description; Category as a three-part control (Labor, Materials, Other); Charge by, showing only the choices for the category (LINE-11); the quantity and price fields;  Taxable (only when tax is enabled); and actions Delete and Done.
 
 **Acceptance**
 
@@ -614,22 +614,22 @@ Choosing Flat hides the quantity and shows one Amount field. Other choices show 
 
 **Priority:** Must
 
-A new line defaults to Labor and Hours. Changing the category keeps the charge-by choice when the new category offers it; otherwise it switches to the category's default: Labor to Hours, Material to Each, Other to Flat.
+A new line defaults to Labor and Hours. Changing the category keeps the charge-by choice when the new category offers it; otherwise it switches to the category's default: Labor to Hours, Materials to Each, Other to Flat.
 
 **Acceptance**
 
-- [ ] On a Labor line set to Flat, tapping Material keeps Flat.
-- [ ] On a Labor line set to Hours, tapping Material switches to Each; materials are never charged by the hour.
+- [ ] On a Labor line set to Flat, tapping Materials keeps Flat.
+- [ ] On a Labor line set to Hours, tapping Materials switches to Each; materials are never charged by the hour.
 
 #### LINE-11 · Charge-by choices follow the category
 
 **Priority:** Must
 
-Each category offers only the choices that make sense for it. Labor: Hours, Days, Flat. Material: Each, Ft, Sq ft, Flat. Other: Each, Flat. The control is labeled Charge by and shows only the current category's choices.
+Each category offers only the choices that make sense for it. Labor: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other: Each, Flat. The control is labeled Charge by and shows only the current category's choices.
 
 **Acceptance**
 
-- [ ] A Material line never shows Hours or Days.
+- [ ] A Materials line never shows Hours or Days.
 - [ ] A Labor line shows exactly Hours, Days and Flat.
 - [ ] A line created by voice or an older document with a choice its category does not offer keeps its value and shows it as the selected choice until the user changes it.
 
@@ -796,7 +796,7 @@ In Settings, the user turns tax on and enters one rate (up to 3 decimal places, 
 
 **Priority:** Must
 
-With tax on, each line has a Taxable switch. Settings sets which categories default to taxable for new lines (default: Material only). The user can change any line.
+With tax on, each line has a Taxable switch. Settings sets which categories default to taxable for new lines (default: Materials only). The user can change any line.
 
 **Acceptance**
 
@@ -1287,7 +1287,7 @@ Speech recognition runs on the device using the system speech framework, needs o
 
 **Priority:** Must
 
-When the on-device Apple model is available, the transcript is sent to it with typed output: a list of items, each with description, category (Labor, Material, Other), unit (Hours, Days, Each, Ft, Sq ft, Flat), quantity as a number and price as a number. Output fields carry guide descriptions and constraints.
+When the on-device Apple model is available, the transcript is sent to it with typed output: a list of items, each with description, category (Labor, Materials, Other), unit (Hours, Days, Each, Ft, Sq ft, Flat), quantity as a number and price as a number. Output fields carry guide descriptions and constraints.
 
 **Acceptance**
 
@@ -1302,8 +1302,8 @@ One line per distinct charge, in spoken order. A per-hour or per-item rate is a 
 **Acceptance**
 
 - [ ] 35 hours at 75 an hour gives Labor, Hours, 35 × 75.
-- [ ] $500 for lumber gives Material, Flat, 500.
-- [ ] 35 two-by-fours for 500 total gives Material, Flat, 500, with 35 two-by-fours in the description.
+- [ ] $500 for lumber gives Materials, Flat, 500.
+- [ ] 35 two-by-fours for 500 total gives Materials, Flat, 500, with 35 two-by-fours in the description.
 - [ ] $90 an hour with no hours gives a Labor line with price 90 and an empty quantity.
 
 #### VOICE-08 · Cleaning model output
@@ -1971,11 +1971,11 @@ These end-to-end scenarios exercise the decisions most likely to affect a real c
 
 #### A. Write and send an estimate
 
-From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Tap Add line item and enter Cabinet install, Labor, Hours, 3.5 × 80, then Add + another: Lumber, Material, Flat, 500, then Add line. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and Share. Expect EST-0001, lines in the new order, a total of $780.00, the note, Valid until 30 days out, and the share sheet. Cancel sharing; the estimate stays EST-0001 with the status Open. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
+From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Tap Add line item and enter Cabinet install, Labor, Hours, 3.5 × 80, then Add + another: Lumber, Materials, Flat, 500, then Add line. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and Share. Expect EST-0001, lines in the new order, a total of $780.00, the note, Valid until 30 days out, and the share sheet. Cancel sharing; the estimate stays EST-0001 with the status Open. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
 
 #### B. Convert, invoice and get paid
 
-Mark EST-0001 Accepted. Tap New, Invoice from an Estimate, search morg and choose it. Change hours to 4. Expect an invoice draft of $820.00 and EST-0001 still $780.00. Finalize: INV-0001, Due 15 days out, Re: EST-0001 on the PDF, Owed to you $820.00. Mark Paid from the list: Paid with today's date, Owed to you $0.00. (NEW, LIFE, LIST)
+Mark EST-0001 Accepted. Tap New, Invoice from an Estimate, search morg and choose it. Change hours to 4. Expect an invoice draft of $820.00 and EST-0001 still $780.00. Finalize: INV-0001, Due 15 days out, Re: EST-0001 on the PDF, Owed to you $820.00. Mark Paid from the row's menu: Paid with today's date, Owed to you $0.00. (NEW, LIFE, LIST)
 
 #### C. Overdue and void
 
@@ -1991,7 +1991,7 @@ On an Apple Intelligence device, tap Describe the job and say: I had 35 hours at
 
 #### F. Tax
 
-Turn tax on at 6.625% with Material taxable by default. Create an invoice with $280 labor and $500 materials. Expect Subtotal $780.00, Sales tax (6.625%) $33.13, Total $813.13. Change the rate to 7%: the draft updates, finalized invoices do not. Turn tax off: no tax appears on new documents. (TAX)
+Turn tax on at 6.625% with Materials taxable by default. Create an invoice with $280 labor and $500 materials. Expect Subtotal $780.00, Sales tax (6.625%) $33.13, Total $813.13. Change the rate to 7%: the draft updates, finalized invoices do not. Turn tax off: no tax appears on new documents. (TAX)
 
 #### G. Numbering edge cases
 
@@ -2045,7 +2045,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | id | UUID | Stable while editing; new on copy |
 | position | Int | Zero-based order |
 | itemDescription | String |  |
-| category | enum: labor, material, other |  |
+| category | enum: labor, materials, other |  |
 | unit | enum: hours, days, each, feet, squareFeet, flat | Allowed values depend on category (LINE-11) |
 | quantity | Decimal, optional | Ignored when unit is flat |
 | price | Decimal, optional |  |
@@ -2074,7 +2074,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Home | Hero banner, two action cards, Documents card, recent ten | The document list is home, with Owed to you and a New button |
 | Starting an invoice | New Invoice dialog: blank or from an estimate | Kept, inside one New sheet with three choices |
 | Editor | Bordered cards with inline fields and an Edit mode | Page that looks like the PDF; lines edited in a sheet |
-| Pricing | Flat Rate or Unit Price mode plus Labor or Material | Labor, Material or Other, with charge-by choices for each: Labor Hours, Days, Flat; Material Each, Ft, Sq ft, Flat; Other Each, Flat |
+| Pricing | Flat Rate or Unit Price mode plus Labor or Materials | Labor, Materials or Other, with charge-by choices for each: Labor Hours, Days, Flat; Materials Each, Ft, Sq ft, Flat; Other Each, Flat |
 | Job fields | One combined Job Name or Site Address field | Collapsed Job details with job name, site address, phone and email |
 | Missing details | Heads up! sheet with do-not-show-again | Removed; only one line is required |
 | Numbers | EST- plus 12 random hex characters | EST-0001 and INV-0001, assigned at finalize |
@@ -2103,6 +2103,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 - Autocomplete from past customers and lines.
 - A cloud AI fallback for voice.
 - Mac, Apple Watch and Android.
+- A Mark Paid button directly on unpaid and overdue list rows (LIST-05). Possible future enhancement, only if testing shows the menu and invoice screen are not fast enough; it shortens the space for job names.
 
 ### 27.2 Open items to resolve during design
 
@@ -2127,7 +2128,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Styling | Quiet status text instead of pills; Describe the job label; chambray rule on documents; sample job; external style guide partly adopted (Styling Guidelines 0.4) |
 | New flow | One New sheet: New Estimate, New Invoice, Invoice from an Estimate |
 | Editor | Page shaped like the PDF; editing in a sheet |
-| Line model | Units replace flat and unit modes; categories Labor, Material, Other; charge-by choices follow the category, and labor adds Days |
+| Line model | Units replace flat and unit modes; categories Labor, Materials, Other; charge-by choices follow the category, and labor adds Days |
 | Adding lines | Full-height New line item sheet with a summary line, live line amount and new total, Add + another |
 | Voice flow | Live text with highlighted values and lines building while talking; Check the lines with one clarifying question; Undo after adding |
 | Thumbnails | Adobe Scan style mini pages drawn from the real document, list layout (not grid), status line under the job |

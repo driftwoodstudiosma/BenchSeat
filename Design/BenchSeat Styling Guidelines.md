@@ -2,11 +2,11 @@
 
 _How BenchSeat looks, feels and reads_
 
-- **Document version:** 0.6 (working draft)
+- **Document version:** 0.7 (working draft)
 - **Date:** December 8, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target.
 
 ## Contents
 
@@ -32,7 +32,7 @@ These guidelines describe how BenchSeat looks, feels and reads. The requirements
 
 They are written for two audiences: people designing and reviewing screens, and AI coding agents building them. Section 2 describes the feel and how to check it. Section 11 lists each rule with the reason for it and how strictly to apply it. Rules marked Hard are never broken; rules marked Default apply unless a person decides otherwise for a specific screen.
 
-> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
+> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.7 sets the overdue fill to #F7E8E2, adds drag handles to editor lines, matches dark colors to the golden screens, relaxes the one-primary-button rule and uses Owed to you. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
 
 ---
 
@@ -53,13 +53,13 @@ BenchSeat should feel like a good tool: sturdy, plain and trustworthy, with a wa
 | Fast | Rushed | Fewer taps, smart defaults, autosave. Never hides confirmation for things that cost money or cannot be undone. |
 | Warm | Cute | Plain, kind words and human sample data. No mascots, jokes, emoji or celebration animations. |
 | Plain | Bland | Simple words and layouts, with real craft in the details: aligned numbers, the chambray rule, a well-set PDF. |
-| Confident | Loud | Big, clear numbers where money matters (Owed, Amount due). Everything else stays quiet. |
+| Confident | Loud | Big, clear numbers where money matters (Owed to you, Amount due). Everything else stays quiet. |
 
 ### 2.3 Resolving the tensions
 
 | Tension | How BenchSeat resolves it |
 | --- | --- |
-| Calm and uncluttered vs fast and no-nonsense | Calm is the look; fast is the flow. Screens stay spacious, and speed comes from fewer steps: one-tap Mark paid, + Another line, Describe the job, Start invoice from estimate in the row menu. |
+| Calm and uncluttered vs fast and no-nonsense | Calm is the look; fast is the flow. Screens stay spacious, and speed comes from fewer steps: one-tap Mark paid on the invoice, + Another line, Describe the job, Start invoice from estimate in the row menu. |
 | Older, less technical users vs fast power users | Every action is visible and labeled for the first user, and has a shortcut for the second. Swipe actions, long-press menus and keyboard shortcuts always duplicate a visible button or menu item; nothing is gesture-only. |
 | Warm vs professional | Warmth lives in the words and the sample data, never in decoration. The PDF stays strictly professional. |
 | Distinctive vs native | Native for every control; distinctive only in the documents themselves (thumbnails, the page, the chambray rule) and the big money numbers. |
@@ -81,12 +81,12 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 
 | Area | Target |
 | --- | --- |
-| Glanceability | The most important number on a screen (Owed, Amount due, Estimate total) is the largest text on it and readable in under 2 seconds. |
+| Glanceability | The most important number on a screen (Owed to you, Amount due, Estimate total) is the largest text on it and readable in under 2 seconds. |
 | Density | At default text size, at least 5 document rows visible on a standard iPhone (the larger Adobe Scan style thumbnails trade one row for recognizable pages); at the largest accessibility size, the amount and status of each row are still fully visible (the row grows, nothing truncates the amount). |
 | Color | At most two non-neutral colors visible at once besides status words: action blue plus one status color is the norm. |
-| Actions | Exactly one filled primary button per screen. Every other action is a text button, a toolbar symbol or a menu item. |
+| Actions | Usually one filled primary button per screen; avoid a second where appropriate. Other actions are outlined or text buttons, toolbar symbols or menu items. |
 | Type | At most three text styles per screen region; amounts use tabular figures and right alignment. |
-| Taps | Start invoice from estimate: 2 taps from the list. Mark paid: 1 tap. Share a finished document: 1 tap from the list. New estimate to typing the first line: 3 taps (New, New estimate, Add line item). Add another line: 1 tap (Add + another). |
+| Taps | Start invoice from estimate: 2 taps from the list. Mark paid: 1 tap on the invoice, 2 from the list (long-press menu). Share a finished document: 1 tap from the list. New estimate to typing the first line: 3 taps (New, New estimate, Add line item). Add another line: 1 tap (Add + another). |
 | One hand | Primary actions sit in the bottom half of the screen within thumb reach: New, Describe the job, Preview, Done, Add line, Add + another, Done talking. |
 | Targets | At least 44 by 44 pt everywhere; at least 52 pt tall for primary buttons and line-sheet fields, so they work with work gloves. |
 | Sunlight | Body text and amounts meet 7:1 contrast against their background (WCAG AAA); everything else at least 4.5:1. Status is never color alone. |
@@ -154,7 +154,7 @@ Use the words of the trade: job, labor, materials, amount due, estimate, invoice
 | Line item | Entry, row, record |
 | Labor, Materials, Other | Services, goods, miscellaneous |
 | Amount due, Estimate total | Grand total, balance (on estimates) |
-| Owed | Outstanding receivables |
+| Owed to you | Outstanding receivables |
 | Remove, Delete (drafts and estimates), Void (invoices) | Trash, destroy, discard |
 | Describe the job | AI assistant, smart entry, magic |
 
@@ -166,7 +166,7 @@ Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powere
 
 ## 4. Layout, spacing and native components
 
-Every screen has a clear title, one primary action and a consistent place for amounts.
+Every screen has a clear title, a clear primary action and a consistent place for amounts.
 
 | Use native iOS for | Design for this app |
 | --- | --- |
@@ -201,7 +201,7 @@ The thumbnail keeps the Adobe Scan look v1 users liked. It is a miniature of the
 
 ### 4.3 Editor line
 
-On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge by, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing.
+On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge by, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing. Each line starts with a small six-dot drag handle in light gray (#A9B4BF), so reordering is visible and not gesture-only; the handle is never printed on the PDF.
 
 ### 4.4 Adding a line: the new line sheet
 
@@ -236,23 +236,23 @@ Palette: Coastal Deep, the navy-forward variant of Chambray Coastal (chosen Dece
 
 | Role | Light | Dark | Used for |
 | --- | --- | --- | --- |
-| Ink | #0B2033 | #E6EDF3 | Titles, document names, amounts, body text, the Owed total |
+| Ink | #0B2033 | #E6EDF3 | Titles, document names, amounts, body text, the Owed to you total |
 | Action blue | #1B5D8C | #6FB2E3 | Primary buttons, text links, actionable toolbar and share icons, the open-line outline |
 | Blue tint | #E0EAF3 | #16324A | Brief emphasis for a new or voice-added line, the open line inset, the PDF total band |
 | Background | #EEF2F6 | #08111A | Behind lists, grouped forms and the document page |
 | Surface | #FFFFFF | #111D28 | Document rows, forms, sheets |
-| Separator | #DEE5EC | #202E3A | Hairlines between rows and sections |
-| Secondary text | #4A5866 | #98A7B4 | Labels, dates, document type and number, status details |
-| Paid | #1E6B47 | #7CC9A0 | The words Paid and Accepted |
-| Unpaid | #7A5410 | #E3B964 | The words Unpaid and Expired |
-| Overdue | #93391C | #F0A08A | The word Overdue only |
-| Destructive | #B42318 | #F59A8F | Remove, Delete, Void actions and validation errors |
-| Selected filter | White on #DDE5ED, ink text | #6FB2E3 with #08111A text | The selected segment of the Documents filter |
-| Emphasis fills | Paid #DCEFE4, Unpaid #F5ECD6, Overdue #F6E2DA | Paid #173A2A, Unpaid #3A2D12, Overdue #3F1E15 | Only where the status is the task, for example the Overdue banner on an invoice detail screen |
+| Separator | #DEE5EC | #1F2D3B | Hairlines between rows and sections |
+| Secondary text | #4A5866 | #9BAAB8 | Labels, dates, document type and number, status details |
+| Paid | #1E6B47 | #6FCB98 | The words Paid and Accepted |
+| Unpaid | #7A5410 | #E0B062 | The words Unpaid and Expired |
+| Overdue | #93391C | #EF8B6B | The word Overdue only |
+| Destructive | #B42318 | #FF7A6E | Remove, Delete, Void actions and validation errors |
+| Selected filter | White on #DDE5ED, ink text | #2A3B4C with #E6EDF3 text | The selected segment of the Documents filter |
+| Emphasis fills | Paid #DCEFE4, Unpaid #F5ECD6, Overdue #F7E8E2 | Paid #173A2A, Unpaid #3A2D12, Overdue #3F1E15 | Only where the status is the task, for example the Overdue banner on an invoice detail screen |
 
 ### 5.1 Where blue is allowed
 
-- Solid blue on the one primary action of a screen.
+- Solid blue on the primary action of a screen; avoid more than one solid blue button where appropriate.
 - Blue text or icons on quiet interactive controls.
 - The chambray rule on finished documents.
 - Headers, ordinary dividers, document amounts and row backgrounds stay neutral.
