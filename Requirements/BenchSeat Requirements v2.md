@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid.
 
 ## Contents
 
@@ -250,12 +250,14 @@ Unpaid and overdue invoice rows offer Mark Paid in their long-press menu, and th
 
 **Priority:** Must
 
-The top of the list shows the sum of all unpaid and overdue invoice totals, and the count of those invoices. Drafts, estimates, paid and void invoices are excluded.
+The top of the list shows the sum of all unpaid and overdue invoice totals, and the count of those invoices. Drafts, estimates, paid and void invoices are excluded. The header shows Owed to you, the total, and a line with the count and how many are overdue (2 unpaid invoices · 1 overdue). When nothing is owed, that line reads No invoices yet if the user has not finalized any invoice yet (drafts do not count), or All invoices paid if they have invoices and every one is paid or void. When the list is scrolled, the header folds into the navigation bar as Documents with Owed to you, the total and the overdue count in small text under it, so the list gets the room while the user works; scrolling back to the top restores it.
 
 **Acceptance**
 
 - [ ] With unpaid invoices of $820 and $640, Owed to you shows $1,460.00 and 2 unpaid invoices.
-- [ ] With no unpaid invoices it shows $0.00 and All invoices paid.
+- [ ] Scrolling the list down collapses the header into the navigation bar; scrolling to the top shows it in full again.
+- [ ] With no finalized invoices (drafts do not count), it shows $0.00 and No invoices yet.
+- [ ] With invoices that are all paid or void, it shows $0.00 and All invoices paid.
 
 #### LIST-07 · Type filters
 

@@ -6,7 +6,7 @@ _How BenchSeat looks, feels and reads_
 - **Date:** December 8, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number.
 
 ## Contents
 
@@ -32,7 +32,7 @@ These guidelines describe how BenchSeat looks, feels and reads. The requirements
 
 They are written for two audiences: people designing and reviewing screens, and AI coding agents building them. Section 2 describes the feel and how to check it. Section 11 lists each rule with the reason for it and how strictly to apply it. Rules marked Hard are never broken; rules marked Default apply unless a person decides otherwise for a specific screen.
 
-> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.7 sets the overdue fill to #F7E8E2, adds drag handles to editor lines, matches dark colors to the golden screens, relaxes the one-primary-button rule and uses Owed to you. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
+> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.7 makes Owed to you smaller (28 pt) and collapsing on scroll, sets the overdue fill to #F7E8E2, adds drag handles to editor lines, matches dark colors to the golden screens, relaxes the one-primary-button rule and uses Owed to you. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
 
 ---
 
@@ -81,7 +81,7 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 
 | Area | Target |
 | --- | --- |
-| Glanceability | The most important number on a screen (Owed to you, Amount due, Estimate total) is the largest text on it and readable in under 2 seconds. |
+| Glanceability | The most important number on a screen (Owed to you, Amount due, Estimate total) is the largest number on it and readable in under 2 seconds. |
 | Density | At default text size, at least 5 document rows visible on a standard iPhone (the larger Adobe Scan style thumbnails trade one row for recognizable pages); at the largest accessibility size, the amount and status of each row are still fully visible (the row grows, nothing truncates the amount). |
 | Color | At most two non-neutral colors visible at once besides status words: action blue plus one status color is the norm. |
 | Actions | Usually one filled primary button per screen; avoid a second where appropriate. Other actions are outlined or text buttons, toolbar symbols or menu items. |
@@ -275,6 +275,7 @@ SF Pro through Dynamic Type text styles only, so everything scales with the user
 | Supporting text, metadata, status details | Subheadline or Footnote | Secondary text color |
 | Amounts in lists | Headline, tabular figures | Right-aligned so $820.00 and $1,265.50 line up |
 | Amount due on a detail screen | Title 2, bold, tabular figures | The strongest type on the screen |
+| Owed to you on the Documents list | Title 1 size (28 pt), semibold, tabular figures | Deliberately smaller than the 40 to 44 pt amounts on document screens, so the list starts higher. Label above, count line under it. Folds into the navigation bar as small text when the list scrolls. |
 
 ### 6.1 Icons
 
