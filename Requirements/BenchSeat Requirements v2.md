@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid.
 
 ## Contents
 
@@ -238,12 +238,13 @@ Each row shows one status as quiet text on a line under the job line: the status
 
 **Priority:** Must
 
-Unpaid and overdue invoice rows offer Mark Paid in their long-press menu, and the invoice screen has it as its main button. Tapping it marks the invoice paid with today's date. Mark unpaid in the same menu sets it back. A Mark Paid button directly on the row is a possible future enhancement (section 27.1), not part of 2.0.
+Unpaid and overdue invoice rows offer Mark Paid in their long-press menu, and the invoice screen has it as its main button. Tapping it marks the invoice paid with today's date. After marking paid, a brief message (for example INV-0042 marked paid · Undo) shows for about five seconds; Undo restores the previous status and total. Mark unpaid in the same menu also sets it back. A Mark Paid button directly on the row is a possible future enhancement (section 27.1), not part of 2.0.
 
 **Acceptance**
 
 - [ ] Choosing Mark Paid from the menu changes the status line to Paid · today's date and lowers Owed to you by the invoice total, immediately.
 - [ ] Choosing Mark unpaid and confirming restores Unpaid or Overdue and the previous total.
+- [ ] Tapping Undo on the INV-0042 marked paid message within five seconds restores Unpaid and the previous Owed to you total, with no confirmation.
 
 #### LIST-06 · Owed to you
 

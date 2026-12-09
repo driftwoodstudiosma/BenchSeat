@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button.
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid.
 
 ## Contents
 
@@ -1073,7 +1073,7 @@ Scene state (selected document, open line, scroll anchor) is saved with @SceneSt
 - DocumentListView uses @Query with the descriptor from section 5.7; filter and search text live in the view model; the filter is stored in @AppStorage (LIST-07).
 - The Owed to you header runs a separate lightweight query for unpaid invoices and sums Totals in Domain (LIST-06).
 - DocumentRowView receives a small RowSnapshot (title, number, customer, job line, total, DisplayStatus, has PDF) computed once per row update, and a thumbnail from ThumbnailCache. It does no I/O.
-- Mark Paid in the row's context menu calls DocumentStore.transition; the status line changes in place (no animated totals). There is no Mark Paid button on the row in 2.0 (LIST-05).
+- Mark Paid in the row's context menu calls DocumentStore.transition; the status line changes in place (no animated totals). There is no Mark Paid button on the row in 2.0 (LIST-05). After the transition, DocumentListView shows a five-second Undo toast (the same toast component as VOICE-19); Undo applies the reverse transition and restores the previous paid date.
 - Row context menus are built from StateMachine.canApply for the row's state.
 - Search uses the system .searchable modifier; the query is debounced by 150 ms for very large stores only.
 - View sample estimate (SAMPLE-01) builds the sample job from a bundled fixture in an in-memory value, renders it through the same layout engine and shows it read-only. It never touches the store, so it cannot sync or consume a number. The same fixture feeds UI tests and App Store screenshots.

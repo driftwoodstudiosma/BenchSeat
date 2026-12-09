@@ -6,7 +6,7 @@ _How BenchSeat looks, feels and reads_
 - **Date:** December 8, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions.
 
 ## Contents
 
@@ -315,6 +315,7 @@ Standard iOS navigation, sheet and keyboard transitions. For custom behavior, mo
 - A voice-added line keeps a pale blue background until the user reviews it.
 - While listening, a small live waveform shows the microphone level. No pulsing orb.
 - A checkmark confirms that a PDF was saved. No confetti.
+- Quick, reversible actions (Mark paid, adding voice lines) confirm with a dark toast and Undo for about five seconds instead of a dialog.
 - With Reduce Motion on, custom state changes appear immediately.
 
 ---
