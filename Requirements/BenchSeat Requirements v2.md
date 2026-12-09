@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance — on by default, one-time choice at first launch, changeable in Settings (SYNC-01, SYNC-05, PROF-06).
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette with custom status colors and a separate Overdue color (VIS-01, LIST-04).
 
 ## Contents
 
@@ -222,7 +222,7 @@ Every row shows a thumbnail of the document's first page. Finalized documents us
 
 **Priority:** Must
 
-Badges use text, not color alone: Draft (gray), Open (estimate, neutral), Accepted (green), Declined (gray), Expired (amber), Unpaid with days since issue (amber), Overdue with days past due (amber, stronger), Paid with date (green, check mark), Void (gray, struck).
+Badges use text, not color alone: Draft (gray), Open (estimate, neutral), Accepted (green), Declined (gray), Expired (amber), Unpaid with days since issue (ochre), Overdue with days past due (brick), Paid with date (green, check mark), Void (gray, struck).
 
 **Acceptance**
 
@@ -1672,7 +1672,7 @@ With Reduce Motion on, scroll-to-line, sheet transitions and the listening anima
 
 **Priority:** Must
 
-The app uses the Chambray Coastal palette: navy ink #0C2437, steel-teal accent #126F9C, pale tint #DFF0F4 and surface #F3F7F8, with matching dark-mode values. Paid and Accepted use green (#15803D); Unpaid, Overdue and Expired use amber (#92400E on #FEF3C7). No gradients.
+The app uses the Coastal Deep palette defined in the Styling Guidelines: navy ink #0B2033, blue accent #1B5D8C, accent tint #E0EAF3 and background #EEF2F6, with dark-mode values. Status colors are custom: Paid and Accepted green (#1E6B47), Unpaid and Expired ochre (#7A5410), Overdue brick (#93391C), Draft, Declined and Void slate (#46525C). No gradients.
 
 **Acceptance**
 
@@ -1987,7 +1987,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Tax and due dates | None | Optional tax; due dates with default terms |
 | Voice | Beta switch; keyboard dictation; string prices; one error message | Always on; built-in listening; review step; typed output; parser fallback |
 | Sync | Off by default; toggle needs restart | On by default; one-time choice at first launch; changeable in Settings without restart |
-| Look | Custom pale blue, forced light mode, gradients | Native iOS 26, Chambray Coastal, dark mode |
+| Look | Custom pale blue, forced light mode, gradients | Native iOS 26, Coastal Deep palette, dark mode |
 | Devices and languages | iPhone, English, USD | iPhone, iPad, iPhone Duo; built for Spanish |
 | Legacy code | Quote handling, archive import, PDF text matching | None |
 
@@ -2031,7 +2031,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Editor | Page shaped like the PDF; editing in a sheet |
 | Line model | Units replace flat and unit modes; categories Labor, Material, Other |
 | Job fields | Customer name visible; job details collapsed and optional |
-| Palette | Chambray Coastal |
+| Palette | Coastal Deep (navy-forward Chambray Coastal), custom status colors |
 | Tax | Optional, off by default, one rate, taxable per line |
 | Due dates | Field with default terms; drives Overdue |
 | Deposits | In Notes for now |

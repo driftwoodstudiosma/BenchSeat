@@ -2,10 +2,11 @@
 
 _How BenchSeat looks, feels and reads_
 
-- **Document version:** 0.2 (placeholder)
+- **Document version:** 0.3 (placeholder)
 - **Date:** December 8, 2026
-- **Status:** Placeholder; sections marked TO DO will be filled in through design iterations. Section 9 (Never do) is in force now.
+- **Status:** Placeholder; sections marked TO DO will be filled in through design iterations. Section 5 (Color) and section 9 (Never do) are in force now.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
+- **Change history:** 0.3: Coastal Deep palette with light and dark values, custom status colors, neutral selected filter.
 
 ## Contents
 
@@ -69,20 +70,30 @@ They are written for two audiences: people designing and reviewing screens, and 
 
 ## 5. Color
 
-| Token | Light | Use |
-| --- | --- | --- |
-| ink | #0C2437 | Primary text |
-| accent | #126F9C | Tint for interactive elements; the open line outline |
-| tint | #DFF0F4 | New and voice-added line highlight |
-| surface | #F3F7F8 | Background |
-| paid | #15803D | Paid and Accepted |
-| due | #92400E | Unpaid, Overdue, Expired |
+| Role | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| Ink | #0B2033 | #E6EDF3 | Primary text, totals, the Owed amount, headings |
+| Accent | #1B5D8C | #6FB2E3 | Everything tappable: New, links, toolbar and share icons, the open-line outline |
+| Accent tint | #E0EAF3 | #16324A | New and voice-added lines, PDF total band |
+| Background | #EEF2F6 | #08111A | Screen background behind lists and the document page |
+| Rows and sheets | #FFFFFF | #111D28 | List rows, grouped sections, sheets |
+| Separator | #DEE5EC | #202E3A | Hairlines between rows and sections |
+| Secondary text | #4A5866 | #98A7B4 | Labels, dates, document type and number |
+| Paid | #1E6B47 on #DCEFE4 | #7CC9A0 on #173A2A | Paid and Accepted |
+| Unpaid | #7A5410 on #F5ECD6 | #E3B964 on #3A2D12 | Unpaid and Expired |
+| Overdue | #93391C on #F6E2DA | #F0A08A on #3F1E15 | Overdue only, so it reads as more urgent than Unpaid |
+| Draft and Void | #46525C on #E6EAED | #B8C2CA on #26313A | Draft, Declined, Void |
+| Destructive | #B42318 | #F59A8F | Delete and validation errors only |
+| Selected filter | White on #DDE5ED, ink text | #6FB2E3 with #08111A text | The selected segment in the list filters |
 
-- Palette: Chambray Coastal. No gradients.
+- Palette: Coastal Deep (chosen December 8, 2026), the navy-forward variant of Chambray Coastal. No gradients.
+- Navy is the brand color for text and headings; the deeper blue accent is for everything tappable.
+- Selected filters are neutral in light mode (white on gray) so blue stays on actions; dark mode uses the light accent for visibility.
+- Status colors are custom shades tuned to the palette, not stock web palette values. The Owed total uses ink, not a status color.
 - The accent marks what can be tapped. It is not decoration.
 - Status color always comes with text; color alone never carries meaning.
 
-> **Note:** TO DO: Dark mode values, where each color may and may not appear, contrast pairs.
+> **Note:** TO DO: Verify every pair at 4.5:1 in the app, and have the identity designer confirm the final values.
 
 ---
 

@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 revised for the iCloud choice and in-place mode switching; new M1 spike and risk.
+- **Change history:** 1.1: TD-07 revised for the iCloud choice and in-place mode switching; new M1 spike and risk; color tokens updated to Coastal Deep (section 10.1).
 
 ## Contents
 
@@ -1151,16 +1151,21 @@ All colors live in Assets.xcassets as named color sets with Any and Dark appeara
 
 | Token | Light | Dark (proposed) | Use |
 | --- | --- | --- | --- |
-| ink | #0C2437 | #E6EEF2 | Primary text, Done buttons, voice button background |
-| accent | #126F9C | #4FB3DD | Tint, New button, links, open-line outline |
-| tint | #DFF0F4 | #123A4D | New and voice-added line tint, PDF summary band |
-| surface | #F3F7F8 | #0B1620 | List background |
-| card | #FFFFFF | #14212C | Rows and grouped content |
-| paid | #15803D on #DCFCE7 | #4ADE80 on #12351F | Paid and Accepted badges |
-| due | #92400E on #FEF3C7 | #FBBF24 on #3A2A0A | Unpaid, Overdue, Expired badges |
-| danger | #B91C1C | #F87171 | Delete, validation errors |
+| ink | #0B2033 | #E6EDF3 | Primary text, Done buttons, voice button background, Owed total |
+| accent | #1B5D8C | #6FB2E3 | Tint, New button, links, open-line outline |
+| tint | #E0EAF3 | #16324A | New and voice-added line tint, PDF summary band |
+| background | #EEF2F6 | #08111A | List and page background |
+| card | #FFFFFF | #111D28 | Rows and grouped content |
+| separator | #DEE5EC | #202E3A | Hairlines |
+| secondary | #4A5866 | #98A7B4 | Secondary text |
+| paid | #1E6B47 on #DCEFE4 | #7CC9A0 on #173A2A | Paid and Accepted badges |
+| due | #7A5410 on #F5ECD6 | #E3B964 on #3A2D12 | Unpaid and Expired badges |
+| overdue | #93391C on #F6E2DA | #F0A08A on #3F1E15 | Overdue badges |
+| muted | #46525C on #E6EAED | #B8C2CA on #26313A | Draft, Declined and Void badges |
+| danger | #B42318 | #F59A8F | Delete, validation errors |
+| segmentSelected | #FFFFFF on #DDE5ED | #6FB2E3 (text #08111A) | Selected filter segment |
 
-Dark values are starting points and must pass the contrast check in section 12. The document page and PDFs always use the light paper colors (PLAT-05, PDF-07).
+Values follow the Coastal Deep palette in the Styling Guidelines, which is the source of truth for colors. Dark values must pass the contrast check in section 12. The document page and PDFs always use the light paper colors (PLAT-05, PDF-07).
 
 ### 10.2 Components
 

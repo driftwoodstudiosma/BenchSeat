@@ -48,7 +48,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - Colored stripes or bars only when the color encodes data; never decorative left-border accents.
 - No emoji as icons and no sparkle icons. SF Symbols only. SF Pro with Dynamic Type text styles only. No custom glass or blur.
 - Motion only to show a change of state or live feedback (such as the microphone level). No animation on appear, no idle pulsing. Respect Reduce Motion.
-- No color literals in views; use the asset catalog palette (Chambray Coastal). PDF template colors live in the template definitions.
+- No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.
 - Copy is short and plain: "New estimate", "Mark paid", "Owed". No marketing words, no exclamation points, no "Let's get started".
 - Status color always comes with text.
 - Sample and preview data uses realistic trade examples (for example "Ruiz kitchen, 14 Cedar St"), never John Doe or Acme.
