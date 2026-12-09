@@ -2,13 +2,13 @@
 
 _Version 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.2 (draft)
+- **Document version:** 1.3 (draft)
 - **Date:** December 8, 2026
 - **Status:** Draft for review
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19).
 
 ## Contents
 
@@ -74,7 +74,9 @@ Acceptance checks are written as observable outcomes a tester can reproduce on a
 | Finalize | The action that assigns a number, freezes the content and stores the exact PDF. A finalized document is never re-rendered. |
 | Line | One charge on a document: description, category, unit, quantity, price and (when tax is on) a taxable flag. |
 | Page | The editor view that shows the document laid out like its PDF, with no text fields for lines. |
-| Line sheet | The sheet that slides up to edit one line with large fields. |
+| Line sheet | The sheet that slides up to edit an existing line with large fields. |
+| New line sheet | The full-height sheet that opens from Add line item. It covers the page so a new line is never confused with existing ones. |
+| Charge by | How a line is priced: Hours, Days, Each, Ft, Sq ft or Flat. The choices offered depend on the category. |
 | Job details | The collapsible group of optional fields under the customer name: job name, site address, customer phone, customer email. |
 | Revision | An editable copy of a finalized document that keeps its number and adds a revision mark (Rev 2, Rev 3). |
 | Void | The final state of a finalized invoice that was cancelled. It is kept, marked Void and excluded from totals. |
@@ -199,22 +201,24 @@ Launching the app shows the document list titled Documents, with an Owed to you 
 
 **Priority:** Must
 
-Each document appears as a row with: a page thumbnail; the type and number (for example INVOICE · INV-0042, or the type and Draft); the customer name; a second line with job name or site address; the total, right-aligned with a status line under it (LIST-04); and a share button.
+Each document appears as a row with: a page thumbnail; the type and number (for example INVOICE · INV-0042, or the type and Draft); the customer name; a second line with job name or site address; the status line (LIST-04) under the job line; the total, right-aligned at the top of the row; and a share button. Keeping the amount alone on the right leaves the middle column room for long customer and job names.
 
 **Acceptance**
 
-- [ ] A finalized unpaid invoice row shows its thumbnail, INVOICE · INV-0042, the customer, the job line, $820.00 with Unpaid · Due Dec 18 under it, and a share button.
+- [ ] A finalized unpaid invoice row shows its thumbnail, INVOICE · INV-0042, the customer, the job line with Unpaid · Due Dec 18 under it, $820.00 at the right, and a share button.
 - [ ] A document with no customer shows the type and number as its title, for example Estimate · EST-0019.
-- [ ] A draft row shows Draft in place of the number and Draft · Edited today under the amount.
+- [ ] A draft row shows Draft in place of the number and Draft · Edited today under the job line.
 
 #### LIST-03 · Thumbnails
 
 **Priority:** Must
 
-Every row shows a thumbnail of the document's first page. Finalized documents use a thumbnail generated once at finalize and stored with the document. Drafts show a thumbnail of their live page, regenerated in the background after edits. Draft thumbnails have a dashed outline.
+Every row shows a thumbnail of the document's first page, in the Adobe Scan style: a small white page (about 58 points wide) drawn from the real document, so the company header, customer name, its own line rows, and on finished documents the chambray rule and total band are visible in miniature. Two documents with different numbers of lines look different. The page has a soft layered paper shadow; this is the only shadow in the list. Finalized documents use a thumbnail generated once at finalize and stored with the document. Drafts show a thumbnail of their live page, regenerated in the background after edits. Draft thumbnails have a dashed outline and no chambray rule.
 
 **Acceptance**
 
+- [ ] A six-line estimate and a two-line invoice have visibly different thumbnails.
+- [ ] Only finished documents show the blue rule and total band in their thumbnail.
 - [ ] Scrolling a list of 1,000 documents performs no PDF parsing or file writes during row rendering.
 - [ ] Editing a draft and returning to the list shows an updated thumbnail within two seconds.
 
@@ -222,7 +226,7 @@ Every row shows a thumbnail of the document's first page. Finalized documents us
 
 **Priority:** Must
 
-Each row shows one status as quiet text on a line under the amount: the status word in its status color, followed by a detail in secondary text. No pills, dots or outlined badges in lists. The forms are: Draft · Edited (relative date); Open · Valid until (date); Expired · (date); Accepted · (date); Declined · (date); Unpaid · Due (date) or Unpaid · Due on receipt; Overdue · (n) days; Paid · (date); Void · (date). Colors and treatment follow the Styling Guidelines section 7.
+Each row shows one status as quiet text on a line under the job line: the status word in its status color, followed by a detail in secondary text. No pills, dots or outlined badges in lists. The forms are: Draft · Edited (relative date); Open · Valid until (date); Expired · (date); Accepted · (date); Declined · (date); Unpaid · Due (date) or Unpaid · Due on receipt; Overdue · (n) days; Paid · (date); Void · (date). Colors and treatment follow the Styling Guidelines section 7.
 
 **Acceptance**
 
@@ -502,21 +506,22 @@ Lines can be reordered by dragging the handle (or long press and drag) and delet
 
 **Priority:** Must
 
-An Add line button below the last line adds a new line and opens it in the line sheet with the description focused.
+An Add line item button below the last line opens the new line sheet (EDIT-15) with the description focused. Nothing is added to the page until the user taps Add line.
 
 **Acceptance**
 
-- [ ] Tapping Add line opens the sheet on a new, empty line with the keyboard up.
+- [ ] Tapping Add line item opens the new line sheet with an empty form and the keyboard up.
+- [ ] Cancel closes the sheet and leaves the page unchanged.
 
 #### EDIT-10 · New and voice lines are marked
 
 **Priority:** Must
 
-A line added in this session is labeled NEW LINE n in the sheet and tinted on the page until the editor is closed. Lines added by voice are labeled ADDED BY VOICE · CHECK IT and stay tinted until the user opens them or confirms the document at Preview.
+A line added in this session is tinted on the page until the editor is closed. Lines added by voice are labeled ADDED BY VOICE · CHECK IT and stay tinted until the user opens them or confirms the document at Preview.
 
 **Acceptance**
 
-- [ ] After Add line and Done, the new line remains tinted on the page.
+- [ ] After Add line, the new line appears tinted at the end of the page.
 - [ ] Two voice lines stay tinted until each is opened or Preview is tapped.
 
 #### EDIT-11 · Totals
@@ -543,7 +548,7 @@ A Notes field at the bottom of the page holds free text for the customer: terms,
 
 **Priority:** Must
 
-Drafts save automatically. Page fields save within one second after typing stops and when the editor closes; the line sheet saves on Done, + Another line, switching lines and dismissal. Saves never happen on every keystroke.
+Drafts save automatically. Page fields save within one second after typing stops and when the editor closes; the line sheet saves on Done, switching lines and dismissal; the new line sheet saves on Add line and Add + another. Saves never happen on every keystroke.
 
 **Acceptance**
 
@@ -559,6 +564,19 @@ Opening and closing a draft without changes does not change its modified date or
 **Acceptance**
 
 - [ ] Opening an old draft and backing out leaves it in the same list position.
+
+#### EDIT-15 · New line sheet
+
+**Priority:** Must
+
+Add line item opens a full-height sheet titled New line item that covers the page, so the new line cannot be confused with lines already on the document. At the top, one summary line keeps the user's place: the document type, customer, line count and current total (for example Estimate for Morgan Ruiz · 3 lines · $820.00). Below it are Description, Category, Charge by and the quantity and price fields (LINE-03, LINE-11). The bottom shows This line with the live amount and New estimate total (or New invoice total). Actions: Cancel at the top; Add + another and Add line at the bottom.
+
+**Acceptance**
+
+- [ ] Entering Sand and seal stringers, Labor, Hours, 2 × 85 on an $820.00 estimate shows This line $170.00 and New estimate total $990.00.
+- [ ] Add line adds the line at the end of the page, tinted, and closes the sheet.
+- [ ] Add + another adds the line, clears the form, keeps the sheet open and updates the summary to 4 lines · $990.00.
+- [ ] An empty form with Add line tapped shows Enter a description and does not add a line.
 
 ### 6.2 The line sheet
 
@@ -576,7 +594,7 @@ Tapping a line on the page opens the line sheet for that line. The line stays hi
 
 **Priority:** Must
 
-The sheet shows: a label (LINE n, NEW LINE n or ADDED BY VOICE); the live line amount; Description; Category as a three-part control (Labor, Material, Other); Unit as five buttons (Hours, Each, Ft, Sq ft, Flat); Quantity; Price; Taxable (only when tax is enabled); and actions Delete, + Another line and Done.
+The sheet edits an existing line. It shows: a label (LINE n, or ADDED BY VOICE); the live line amount; Description; Category as a three-part control (Labor, Material, Other); Charge by, showing only the choices for the category (LINE-11); the quantity and price fields;  Taxable (only when tax is enabled); and actions Delete, + Another line and Done.
 
 **Acceptance**
 
@@ -586,7 +604,7 @@ The sheet shows: a label (LINE n, NEW LINE n or ADDED BY VOICE); the live line a
 
 **Priority:** Must
 
-Choosing Flat hides Quantity and labels the price Amount. Choosing Hours, Each, Ft or Sq ft shows Quantity (labeled Hours when the unit is Hours) and labels the price Price per hr, Price per ea, Price per ft or Price per sq ft. Changing the unit never changes the entered numbers.
+Choosing Flat hides the quantity and shows one Amount field. Other choices show two fields joined by ×, labeled for the choice: Hours × Rate per hour; Days × Day rate; Qty × Price each; Feet × Price per ft; Sq ft × Price per sq ft. Changing the charge-by choice never changes the entered numbers.
 
 **Acceptance**
 
@@ -594,13 +612,26 @@ Choosing Flat hides Quantity and labels the price Amount. Choosing Hours, Each, 
 
 #### LINE-04 · Category defaults
 
-**Priority:** Should
+**Priority:** Must
 
-A new line defaults to Labor and Hours. Choosing a category on a line whose unit the user has not changed sets a default unit: Labor to Hours, Material to Each, Other to Flat.
+A new line defaults to Labor and Hours. Changing the category keeps the charge-by choice when the new category offers it; otherwise it switches to the category's default: Labor to Hours, Material to Each, Other to Flat.
 
 **Acceptance**
 
-- [ ] On a new line, tapping Other switches the unit to Flat; on a line where the user picked Each, tapping Labor keeps Each.
+- [ ] On a Labor line set to Flat, tapping Material keeps Flat.
+- [ ] On a Labor line set to Hours, tapping Material switches to Each; materials are never charged by the hour.
+
+#### LINE-11 · Charge-by choices follow the category
+
+**Priority:** Must
+
+Each category offers only the choices that make sense for it. Labor: Hours, Days, Flat. Material: Each, Ft, Sq ft, Flat. Other: Each, Flat. The control is labeled Charge by and shows only the current category's choices.
+
+**Acceptance**
+
+- [ ] A Material line never shows Hours or Days.
+- [ ] A Labor line shows exactly Hours, Days and Flat.
+- [ ] A line created by voice or an older document with a choice its category does not offer keeps its value and shows it as the selected choice until the user changes it.
 
 #### LINE-05 · Live amount
 
@@ -622,25 +653,25 @@ While the sheet is open, the page above it stays interactive. Tapping another li
 
 - [ ] With line 1 open, tapping line 2 shows line 2 in the sheet and keeps line 1's edits.
 
-#### LINE-07 · + Another line
+#### LINE-07 · Add + another
 
 **Priority:** Must
 
-+ Another line saves the current line and opens a new line in the same sheet with the description focused.
+In the new line sheet, Add + another adds the current line and clears the form for the next one with the description focused.
 
 **Acceptance**
 
-- [ ] Entering three lines in a row never closes the sheet.
+- [ ] Entering three new lines in a row never closes the sheet.
 
 #### LINE-08 · Done and dismissal
 
 **Priority:** Must
 
-Done saves the line and closes the sheet. Swiping the sheet down also saves. A completely empty new line is discarded when the sheet closes.
+In the line sheet, Done saves the line and closes the sheet, and swiping the sheet down also saves. In the new line sheet, Cancel or swiping down discards the unsaved line after a confirmation if anything was typed.
 
 **Acceptance**
 
-- [ ] Opening Add line and immediately tapping Done leaves no empty line.
+- [ ] Opening Add line item and immediately tapping Cancel leaves no empty line.
 
 #### LINE-09 · Delete from the sheet
 
@@ -1213,28 +1244,30 @@ A Describe the job button with a microphone symbol sits at the bottom of the edi
 
 **Priority:** Must
 
-Tapping the button starts listening and shows the words as they are recognized, with Cancel and Done talking.
+Tapping the button opens the Describe the job sheet and starts listening. The words appear large as they are recognized. Hours, quantities and prices the app has understood are highlighted with the blue tint; words still being recognized show in gray. A small live waveform and an elapsed-time counter show the microphone is working. Actions: Cancel, Type instead and Done talking.
 
 **Acceptance**
 
 - [ ] Speaking shows text within about one second of each phrase.
+- [ ] Saying six hours at 85 highlights six hours and $85 in the live text.
 
-#### VOICE-03 · Review the transcript
+#### VOICE-03 · Check the lines
 
 **Priority:** Must
 
-Done talking shows Check what you said with the full transcript in an editable box. The user can fix words, type more, or tap Talk more to continue dictating at the end. Nothing changes in the document until Turn into lines.
+Done talking converts the text and shows Check the lines: a What you said card with the transcript (recognized values highlighted) and an Edit button; the lines found, each with a checkmark to include or leave it out and tap to change it in the line sheet; at most one clarifying question (VOICE-18); the amount the lines add to the document; and Talk more and Add n lines. Editing the transcript converts it again. Nothing changes in the document until Add n lines.
 
 **Acceptance**
 
-- [ ] Editing two twenty five to 225 in the box changes the resulting line's price.
+- [ ] Editing two twenty five to 225 in the transcript changes the resulting line's price.
+- [ ] Unticking one of three lines changes the button to Add 2 lines and lowers the added amount.
 - [ ] Cancel at any point leaves the document unchanged.
 
 #### VOICE-04 · Typing instead
 
 **Priority:** Must
 
-The same sheet accepts typed text. If microphone access is denied or unavailable, the sheet opens straight to the text box with the keyboard up and a link to Settings.
+Type instead switches the sheet to a text box with the keyboard up; typed text goes through the same conversion and Check the lines screen. If microphone access is denied or unavailable, the sheet opens straight to the text box with a link to Settings.
 
 **Acceptance**
 
@@ -1254,7 +1287,7 @@ Speech recognition runs on the device using the system speech framework, needs o
 
 **Priority:** Must
 
-When the on-device Apple model is available, the transcript is sent to it with typed output: a list of items, each with description, category (Labor, Material, Other), unit (Hours, Each, Ft, Sq ft, Flat), quantity as a number and price as a number. Output fields carry guide descriptions and constraints.
+When the on-device Apple model is available, the transcript is sent to it with typed output: a list of items, each with description, category (Labor, Material, Other), unit (Hours, Days, Each, Ft, Sq ft, Flat), quantity as a number and price as a number. Output fields carry guide descriptions and constraints.
 
 **Acceptance**
 
@@ -1287,17 +1320,17 @@ Before lines reach the editor, code checks and cleans the model output: numbers 
 
 **Priority:** Must
 
-If the device supports Apple Intelligence but it is off, the review screen explains that turning it on gives better results, and Turn into lines uses the built-in parser (VOICE-12).
+If the device supports Apple Intelligence but it is off, Check the lines explains in one line that turning it on gives better results, and the conversion uses the built-in parser (VOICE-12).
 
 **Acceptance**
 
-- [ ] With Apple Intelligence off, Turn into lines still produces lines from simple phrases.
+- [ ] With Apple Intelligence off, simple phrases still produce lines.
 
 #### VOICE-10 · When the model is not ready
 
 **Priority:** Must
 
-If the model is still downloading, the review screen says it is getting ready and to try again in a few minutes, keeps the transcript and offers the built-in parser now.
+If the model is still downloading, Check the lines says it is getting ready and to try again in a few minutes, keeps the transcript and offers the built-in parser now.
 
 **Acceptance**
 
@@ -1307,7 +1340,7 @@ If the model is still downloading, the review screen says it is getting ready an
 
 **Priority:** Must
 
-On devices that cannot run Apple Intelligence, Turn into lines uses the built-in parser with no prompt to upgrade.
+On devices that cannot run Apple Intelligence, the conversion uses the built-in parser with no prompt to upgrade.
 
 **Acceptance**
 
@@ -1338,7 +1371,7 @@ Each failure has its own message and the transcript is always kept: text too lon
 
 **Priority:** Must
 
-Turn into lines appends the new lines after existing ones (replacing the only line if it is completely empty), closes the sheet, scrolls to the first new line and marks the new lines as voice-added (EDIT-10). It never opens Preview.
+Add n lines appends the included lines after existing ones (replacing the only line if it is completely empty), closes the sheet, scrolls to the first new line, marks the new lines as voice-added (EDIT-10) with the note From your description. Tap each line to check it above them, and shows n lines added · Undo for about five seconds (VOICE-19). It never opens Preview.
 
 **Acceptance**
 
@@ -1363,6 +1396,38 @@ Opening the voice sheet prepares the model session in advance so the first conve
 **Acceptance**
 
 - [ ] The first conversion after opening the sheet completes noticeably faster than a cold start.
+
+#### VOICE-17 · Lines build while talking
+
+**Priority:** Must
+
+While the user talks, a Line items so far tray under the live text shows lines as soon as the built-in parser (VOICE-12) recognizes them, with a running total. The newest line is tinted briefly. The hint reads Keep talking. Lines appear as you name them. The final lines on Check the lines come from the full conversion (VOICE-06 or VOICE-12) and may differ.
+
+**Acceptance**
+
+- [ ] Saying six hours at 85 to rebuild the treads shows a $510.00 line in the tray before Done talking.
+- [ ] The tray works offline and on devices without Apple Intelligence.
+
+#### VOICE-18 · One clarifying question
+
+**Priority:** Should
+
+When a found line is ambiguous in a way that changes the amount, Check the lines asks one plain question under it with two answers, for example Is $60 the total for all the screws and hardware? with Yes, flat rate and No, per box. Answering updates the line. If the user ignores the question, the line keeps the first interpretation. Never more than one question per conversion; lower-priority doubts are left for the user to see on the tinted lines.
+
+**Acceptance**
+
+- [ ] About sixty bucks in screws and hardware produces a Flat $60.00 line and the flat-rate question.
+- [ ] Choosing No, per box turns the line into Each with an empty quantity for the user to fill.
+
+#### VOICE-19 · Undo after adding
+
+**Priority:** Must
+
+After Add n lines, the editor shows n lines added · Undo near the bottom for about five seconds. Undo removes exactly those lines and reopens Check the lines with the same transcript and choices.
+
+**Acceptance**
+
+- [ ] Tapping Undo removes the three added lines and returns the total to its earlier value.
 
 ---
 
@@ -1602,7 +1667,7 @@ Folding or unfolding iPhone Duo, rotating, or resizing a window keeps the open d
 
 **Priority:** Should
 
-On iPad with a hardware keyboard, Command-N starts a new document, Command-F focuses search, Return in the line sheet means + Another line, and Escape closes the sheet.
+On iPad with a hardware keyboard, Command-N starts a new document, Command-F focuses search, Return in the new line sheet means Add + another, and Escape closes the sheet.
 
 **Acceptance**
 
@@ -1778,7 +1843,7 @@ Speech recognition and line extraction run on the device. Transcripts are stored
 
 **Acceptance**
 
-- [ ] After Turn into lines, the transcript is no longer stored.
+- [ ] After the lines are added, the transcript is no longer stored.
 
 #### PRIV-04 · Privacy manifest
 
@@ -1906,7 +1971,7 @@ These end-to-end scenarios exercise the decisions most likely to affect a real c
 
 #### A. Write and send an estimate
 
-From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Add a line Cabinet install, Labor, Hours, 3.5 × 80, then + Another line: Lumber, Material, Flat, 500. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and Share. Expect EST-0001, lines in the new order, a total of $780.00, the note, Valid until 30 days out, and the share sheet. Cancel sharing; the estimate stays EST-0001 with the status Open. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
+From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Tap Add line item and enter Cabinet install, Labor, Hours, 3.5 × 80, then Add + another: Lumber, Material, Flat, 500, then Add line. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and Share. Expect EST-0001, lines in the new order, a total of $780.00, the note, Valid until 30 days out, and the share sheet. Cancel sharing; the estimate stays EST-0001 with the status Open. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
 
 #### B. Convert, invoice and get paid
 
@@ -1922,7 +1987,7 @@ Revise INV-0001 (paid): confirm the prompt, change a price, finalize. Expect one
 
 #### E. Voice with and without Apple Intelligence
 
-On an Apple Intelligence device, tap Describe the job and say: I had 35 hours at 75 dollars an hour, my helper did 38 hours at 65, 30 sheets of plywood at 35 each, the dumpster fee was 225. Correct any misheard word in the review box, then Turn into lines. Expect four lines ($2,625, $2,470, $1,050, $225), tinted and labeled as voice-added, and no preview. Repeat on a device without Apple Intelligence: the built-in parser produces the same four lines. Repeat with microphone access denied: the sheet opens to typing. (VOICE)
+On an Apple Intelligence device, tap Describe the job and say: I had 35 hours at 75 dollars an hour, my helper did 38 hours at 65, 30 sheets of plywood at 35 each, the dumpster fee was 225. Watch the lines build in the tray while talking. On Check the lines, fix any misheard word with Edit, then Add 4 lines. Expect four lines ($2,625, $2,470, $1,050, $225), tinted and marked as voice-added, a 4 lines added · Undo message, and no preview. Repeat on a device without Apple Intelligence: the built-in parser produces the same four lines. Repeat with microphone access denied: the sheet opens to typing. (VOICE)
 
 #### F. Tax
 
@@ -1981,7 +2046,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | position | Int | Zero-based order |
 | itemDescription | String |  |
 | category | enum: labor, material, other |  |
-| unit | enum: hours, each, feet, squareFeet, flat |  |
+| unit | enum: hours, days, each, feet, squareFeet, flat | Allowed values depend on category (LINE-11) |
 | quantity | Decimal, optional | Ignored when unit is flat |
 | price | Decimal, optional |  |
 | isTaxable | Bool, default false |  |
@@ -2009,7 +2074,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Home | Hero banner, two action cards, Documents card, recent ten | The document list is home, with Owed to you and a New button |
 | Starting an invoice | New Invoice dialog: blank or from an estimate | Kept, inside one New sheet with three choices |
 | Editor | Bordered cards with inline fields and an Edit mode | Page that looks like the PDF; lines edited in a sheet |
-| Pricing | Flat Rate or Unit Price mode plus Labor or Material | One unit choice (Hours, Each, Ft, Sq ft, Flat) and Labor, Material or Other |
+| Pricing | Flat Rate or Unit Price mode plus Labor or Material | Labor, Material or Other, with charge-by choices for each: Labor Hours, Days, Flat; Material Each, Ft, Sq ft, Flat; Other Each, Flat |
 | Job fields | One combined Job Name or Site Address field | Collapsed Job details with job name, site address, phone and email |
 | Missing details | Heads up! sheet with do-not-show-again | Removed; only one line is required |
 | Numbers | EST- plus 12 random hex characters | EST-0001 and INV-0001, assigned at finalize |
@@ -2062,7 +2127,10 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Styling | Quiet status text instead of pills; Describe the job label; chambray rule on documents; sample job; external style guide partly adopted (Styling Guidelines 0.4) |
 | New flow | One New sheet: New Estimate, New Invoice, Invoice from an Estimate |
 | Editor | Page shaped like the PDF; editing in a sheet |
-| Line model | Units replace flat and unit modes; categories Labor, Material, Other |
+| Line model | Units replace flat and unit modes; categories Labor, Material, Other; charge-by choices follow the category, and labor adds Days |
+| Adding lines | Full-height New line item sheet with a summary line, live line amount and new total, Add + another |
+| Voice flow | Live text with highlighted values and lines building while talking; Check the lines with one clarifying question; Undo after adding |
+| Thumbnails | Adobe Scan style mini pages drawn from the real document, list layout (not grid), status line under the job |
 | Job fields | Customer name visible; job details collapsed and optional |
 | Palette | Coastal Deep (navy-forward Chambray Coastal), custom status colors |
 | Tax | Optional, off by default, one rate, taxable per line |

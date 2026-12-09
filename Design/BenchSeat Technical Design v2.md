@@ -2,12 +2,12 @@
 
 _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.2 (draft)
+- **Document version:** 1.3 (draft)
 - **Date:** December 8, 2026
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates.
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09).
 
 ## Contents
 
@@ -90,10 +90,10 @@ The app is split into four layers with one-way dependencies. Lower layers never 
 
 | Module | Key types |
 | --- | --- |
-| BenchSeatDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, VoicePhraseParser, NumberWords, SuggestedLine, SuggestionCleaner, ValidationIssue, LineValidator |
+| BenchSeatDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, QuestionPicker, VoicePhraseParser, NumberWords, SuggestedLine, SuggestionCleaner, ValidationIssue, LineValidator |
 | BenchSeatPersistence | SchemaV1 (Document, LineItem, CompanyProfile), BenchSeatMigrationPlan, StoreFactory, DocumentStore (@ModelActor), ProfileStore, DocumentQueries, CompanySnapshot, PurgeJob, DuplicateNumberDetector |
 | BenchSeatServices | DocumentLayoutEngine, TemplateSpec, PageModel, PDFRendererService, ThumbnailService, VoidStamper, SpeechCaptureService, LineSuggestionService, ExportService, CSVWriter, LogoProcessor, AddressCompleter, SyncStatusMonitor, FileNamer |
-| BenchSeat (app) | BenchSeatApp, AppModel, Router, DocumentListView, DocumentRowView, NewDocumentSheet, EstimatePickerView, EditorView, DocumentPageView, LineSheet, PreviewView, IssuedDocumentView, VoiceSheet, SettingsView, ProfileView, LogoCropperView, ExportView, RecentlyDeletedView, design system (Palette, Badge, PrimaryButton) |
+| BenchSeat (app) | BenchSeatApp, AppModel, Router, DocumentListView, DocumentRowView, DocumentThumbnailView, NewDocumentSheet, EstimatePickerView, EditorView, DocumentPageView, LineSheet, NewLineSheet, LineFields, VoiceSheet, VoiceModel, PreviewView, IssuedDocumentView, SettingsView, ProfileView, LogoCropperView, ExportView, RecentlyDeletedView, design system (Palette, Badge, PrimaryButton) |
 
 ### 2.3 Data flow for one edit
 
@@ -218,10 +218,23 @@ public struct Money: Hashable, Codable, Sendable {
 public enum LineCategory: String, Codable, CaseIterable, Sendable { case labor, material, other }
 
 public enum LineUnit: String, Codable, CaseIterable, Sendable {
-    case hours, each, feet, squareFeet, flat
+    case hours, days, each, feet, squareFeet, flat
     public var usesQuantity: Bool { self != .flat }
+
+    /// Charge-by choices offered for a category, in display order (LINE-11).
+    public static func choices(for c: LineCategory) -> [LineUnit] {
+        switch c {
+        case .labor:    [.hours, .days, .flat]
+        case .material: [.each, .feet, .squareFeet, .flat]
+        case .other:    [.each, .flat]
+        }
+    }
     public static func defaultUnit(for c: LineCategory) -> LineUnit {
         switch c { case .labor: .hours; case .material: .each; case .other: .flat }
+    }
+    /// Keeps the unit when the new category offers it, otherwise the default (LINE-04).
+    public func adjusted(for c: LineCategory) -> LineUnit {
+        Self.choices(for: c).contains(self) ? self : Self.defaultUnit(for: c)
     }
 }
 
@@ -239,6 +252,8 @@ public struct LineValues: Hashable, Codable, Sendable {
     }
 }
 ```
+
+The UI only offers LineUnit.choices(for:) for the line's category, and changing the category calls adjusted(for:). The model itself does not reject an unusual pair (for example a material line in hours from an older draft or a voice result): it is displayed and kept until the user changes it, so no data is lost. Field labels come from the unit: hours gives Hours × Rate per hour, days gives Days × Day rate, each gives Qty × Price each, feet gives Feet × Price per ft, squareFeet gives Sq ft × Price per sq ft, flat gives one Amount field (LINE-03).
 
 LineValues is shared by the editor draft, the persistence model (which converts to and from it), the PDF layout engine and the voice pipeline. One type means one set of rules.
 
@@ -435,11 +450,13 @@ VoicePhraseParser is the built-in fallback for turning a transcript into lines (
 | Pattern (simplified) | Example | Result |
 | --- | --- | --- |
 | N hour(s) [of X] at\|for P [an hour\|per hour\|/hr] | 35 hours at 75 an hour | Labor, Hours, 35 × 75 |
+| N day(s) [of X] at\|for P [a day\|per day] | 3 days at 450 a day | Labor, Days, 3 × 450 |
 | [who] did N hours at\|for P | my helper did 38 hours for 65 | Labor, Hours, 38 × 65, description "Helper" |
 | N X at\|for P each\|apiece\|a piece | 30 sheets of plywood at 35 each | Material, Each, 30 × 35 |
 | N ft\|feet\|foot of X at P [a foot] | 120 feet of fence at 18 a foot | Material, Ft, 120 × 18 |
 | N square feet\|sq ft [of X] at P | 400 square feet of tile at 6 | Material, Sq ft, 400 × 6 |
 | P for X \| X was\|were\|came to\|cost P | $500 for lumber; cabinets were 650 | Material, Flat, 500 / 650 |
+| [about] P in X | about sixty bucks in screws and hardware | Material, Flat, 60, with the flat-rate question (VOICE-18) |
 | X fee\|charge [was] P | the dumpster fee was 225 | Other, Flat, 225 |
 | P in\|of labor | 3000 in labor | Labor, Flat, 3000 |
 | N X for P total | 35 two by fours for 500 total | Material, Flat, 500, description "35 two-by-fours" |
@@ -458,6 +475,14 @@ public struct SuggestedLine: Sendable {      // produced by the model or the par
     public var price: Double?
 }
 
+/// At most one per conversion (VOICE-18). Each answer carries the line it produces.
+public struct ClarifyingQuestion: Sendable, Identifiable {
+    public let id: UUID
+    public var lineIndex: Int
+    public var text: String              // "Is $60 the total for all the screws and hardware?"
+    public var answers: [(label: String, line: LineValues)]   // exactly two
+}
+
 public enum SuggestionCleaner {
     /// Trims text, drops empty items, converts Double to Decimal via a
     /// fixed-format string (no binary artifacts), drops numbers that are
@@ -468,6 +493,8 @@ public enum SuggestionCleaner {
 ```
 
 Out-of-range numbers become empty fields, never zero (VOICE-08), so the user sees a blank to fill instead of a silent $0.00.
+
+QuestionPicker runs after cleaning and returns at most one ClarifyingQuestion. Rules, in priority order: a Flat line whose description is plural and has no stated quantity (the price might be per item: Yes, flat rate / No, per box or per item); a unit line with a price but no quantity (How many hours? with two likely values is not used: it returns no question and leaves the empty field). Only the highest-priority match is asked; the rest are left as tinted lines. It is pure Domain code with fixture tests.
 
 ---
 
@@ -846,7 +873,7 @@ struct PDFRendererService {
 
 > **TD-09 · Stored thumbnails, decoded off the main thread**
 >
-> **Decision:** At finalize, ThumbnailService renders page one of the PageModel at 2x the row size (116 by 152 points) as a HEIC or JPEG of about 15 KB and stores it in thumbnailData. Drafts get the same thumbnail regenerated in the background two seconds after the last change and cached in a local file cache keyed by document ID and modifiedAt (not synced). Rows load thumbnails through ThumbnailCache, which decodes on a background task and keeps an NSCache of decoded images.
+> **Decision:** At finalize, ThumbnailService renders page one of the PageModel at 2x the row size (116 by 152 points, for a 58 by 76 point thumbnail), so the thumbnail is a true miniature: company header, customer, one row per line, and on finished documents the chambray rule and total band (LIST-03). The paper shadow and the draft dashed outline are drawn by DocumentThumbnailView in SwiftUI, not baked into the image, so they stay crisp and follow the style tokens. The image is stored as a HEIC or JPEG of about 15 KB in thumbnailData. Drafts get the same thumbnail regenerated in the background two seconds after the last change and cached in a local file cache keyed by document ID and modifiedAt (not synced). Rows load thumbnails through ThumbnailCache, which decodes on a background task and keeps an NSCache of decoded images.
 >
 > **Why:** v1 opened each PDF with PDFKit while drawing the row, which stutters with many documents (LIST-03, PERF-02). Rendering from the PageModel is faster than parsing a PDF.
 
@@ -875,7 +902,7 @@ import FoundationModels
 enum GenCategory { case labor, material, other }
 
 @Generable
-enum GenUnit { case hours, each, feet, squareFeet, flat }
+enum GenUnit { case hours, days, each, feet, squareFeet, flat }
 
 @Generable
 struct GenItem {
@@ -1070,7 +1097,14 @@ final class EditorModel {
     private let saver: SaveScheduler
 
     func openLine(_ id: UUID)                   // commits current draft, opens another
-    func addLine()                              // EDIT-09, LINE-07
+    var newLineDraft: LineDraft?                // New line item sheet (EDIT-15)
+    var lastVoiceAdd: [UUID] = []               // for the Undo toast (VOICE-19)
+
+    func beginNewLine()                         // EDIT-09: presents NewLineSheet
+    func addNewLine(keepOpen: Bool)             // Add line / Add + another (LINE-07)
+    func cancelNewLine()
+    func addVoiceLines(_ lines: [LineValues])   // VOICE-14
+    func undoVoiceAdd()                         // VOICE-19
     func commitDraft()                          // Done, swipe down, switch (LINE-08)
     func deleteLine(_ id: UUID)                 // with UndoManager registration (LINE-09)
     func moveLines(from: IndexSet, to: Int)     // EDIT-08
@@ -1091,9 +1125,17 @@ final class EditorModel {
 
 - Compact width: a .sheet with detents [.medium, .large], .presentationBackgroundInteraction(.enabled(upThrough: .medium)) so the page above stays tappable (LINE-06), and .interactiveDismissDisabled(false) with commit on dismiss.
 - Regular width: the same LineSheet content in an .inspector beside the page (ADAPT-02).
-- Fields: a multi-line TextField for the description; a segmented Picker for category; five unit buttons in a grid; quantity and price TextFields with the decimal keypad and DecimalInput binding; a Toggle for taxable shown only when tax is enabled; Delete, + Another line and Done.
-- Focus: @FocusState moves to the description on a new line. On iPad, Return triggers + Another line (ADAPT-04).
+- Fields: a multi-line TextField for the description; a segmented Picker for category; a Charge by segmented Picker built from LineUnit.choices(for:); quantity and price TextFields with the decimal keypad and DecimalInput binding, labeled per unit; a Toggle for taxable shown only when tax is enabled; Remove and Done.
+- LineSheet edits existing lines only. New lines use NewLineSheet (below).
 - When the sheet opens, the page scrolls the open line to sit above the sheet's top edge (LINE-01) using ScrollViewReader and the measured detent height.
+
+#### The new line sheet
+
+- NewLineSheet is presented with the .large detent only, so it covers the page (EDIT-15). It shares a LineFields subview with LineSheet so both follow the same Charge by rules.
+- Header: Cancel and the title New line item in the toolbar; a summary row computed from the document (kind, customer, line count, current total).
+- Footer, pinned with .safeAreaInset(edge: .bottom): This line (live amount) and New estimate total or New invoice total, then Add + another (bordered) and Add line (borderedProminent).
+- Add line calls addNewLine(keepOpen: false); Add + another calls addNewLine(keepOpen: true), which clears the draft and moves focus to the description. The page behind updates but is not visible until the sheet closes. Cancel with typed content asks once before discarding.
+- Focus: @FocusState moves to the description when the sheet opens. On iPad, Return triggers Add + another (ADAPT-04). Regular width presents NewLineSheet as a form sheet over the split view.
 
 #### Saving
 
@@ -1128,15 +1170,27 @@ IssuedDocumentView shows the stored PDF (stamped if void) and the actions allowe
 ### 9.8 Voice sheet
 
 ```swift
-enum VoicePhase { case listening, review, converting }
+enum VoicePhase { case listening, typing, converting, checking }
 
-// listening: live text from SpeechCaptureService, buttons Cancel / Done talking
-// review:    editable TextEditor bound to transcript, Talk more, Turn into lines,
-//            notice banner (Apple Intelligence off, model getting ready)
-// converting: progress, sheet not dismissible until done
+@Observable @MainActor
+final class VoiceModel {
+    var phase: VoicePhase
+    var finalText: String            // finalized transcript
+    var volatileText: String         // in-progress words, drawn gray
+    var highlights: [Range<String.Index>]   // recognized values, from the parser
+    var liveLines: [LineValues]      // Line items so far tray (VOICE-17)
+    var found: [FoundLine]           // checking: lines with include flags
+    var question: ClarifyingQuestion?
+    var notice: SuggestionNotice?    // Apple Intelligence off, model getting ready
+}
 ```
 
-Talk more resumes capture and appends to the transcript at the end. Turn into lines calls LineSuggestionService, appends the cleaned lines through EditorModel (replacing a single completely empty line), marks them addedByVoice, closes the sheet and scrolls to the first new line. It never navigates to Preview (VOICE-14).
+- Listening (VOICE-02, VOICE-17): each time SpeechCaptureService finalizes a segment, VoiceModel runs VoicePhraseParser on the whole finalized text (a few milliseconds) to refresh highlights and liveLines. The parser, not the model, drives the live view, so it is instant, offline and identical on every device. The waveform reads the audio level from the capture service at about 20 Hz.
+- Type instead switches to typing: capture stops and a TextEditor holds the text (VOICE-04).
+- Done talking (or Done in typing) moves to converting, which runs LineSuggestionService.suggest, then QuestionPicker, and shows checking. Converting shows the transcript with a small progress indicator and is not dismissible.
+- Checking (VOICE-03): the What you said card (highlighted, with Edit returning to typing), the found lines with include toggles, the question with its two answers, the added amount and Add n lines. Tapping a found line opens LineSheet on that suggestion before it is added. Talk more returns to listening and appends.
+- Add n lines calls EditorModel.addVoiceLines with the included lines, closes the sheet, scrolls to the first new line and shows the Undo toast (VOICE-14, VOICE-19). It never navigates to Preview.
+- Undo toast: an overlay in EditorView for five seconds. undoVoiceAdd deletes lastVoiceAdd lines in one save and reopens the voice sheet in checking with the same VoiceModel, which is kept until the toast expires.
 
 ### 9.9 Settings, profile and data screens
 
@@ -1325,16 +1379,16 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | Requirement area | Primary components |
 | --- | --- |
 | PLAT | Project setup (section 3), design system (10) |
-| LIST | DocumentListView, DocumentRowView, ThumbnailCache, DocumentQueries, StatusCalculator |
+| LIST | DocumentListView, DocumentRowView, DocumentThumbnailView, ThumbnailCache, DocumentQueries, StatusCalculator |
 | NEW | NewDocumentSheet, EstimatePickerView, DocumentStore.convertToInvoice and duplicate, EditorModel (uninserted document) |
-| EDIT, LINE | EditorView, EditorModel, DocumentPageView, LineSheet, SaveScheduler, DecimalInput, AddressCompleter |
+| EDIT, LINE | EditorView, EditorModel, DocumentPageView, LineSheet, NewLineSheet, LineFields, LineUnit.choices(for:), SaveScheduler, DecimalInput, AddressCompleter |
 | VAL | LineValidator, EditorModel.previewTapped |
 | MONEY, TAX, DATE | Money, Totals, TaxSettings, PaymentTerms, ValidityPeriod, StatusCalculator |
 | NUM | DocumentNumber, NumberAllocator, DocumentStore.finalize, DuplicateNumberDetector |
 | LIFE | StateMachine, DocumentStore operations, IssuedDocumentView, RecentlyDeletedView, PurgeJob |
 | SEND | PreviewView, PDFRendererService, FileNamer, share presentation |
 | PDF | DocumentLayoutEngine, TemplateSpec, PDFRendererService, VoidStamper |
-| VOICE | VoiceSheet, SpeechCaptureService, LineSuggestionService, VoicePhraseParser, SuggestionCleaner |
+| VOICE | VoiceSheet, VoiceModel, SpeechCaptureService, LineSuggestionService, VoicePhraseParser, SuggestionCleaner, QuestionPicker |
 | PROF | ProfileStore, ProfileView, LogoCropperView, LogoProcessor, CompanySnapshot |
 | SET | SettingsView, CompanyProfile settings fields, @AppStorage device settings |
 | DATA, SYNC | SchemaV1, BenchSeatMigrationPlan, StoreFactory, AppModel.setSyncMode, first-launch setup, SyncStatusMonitor, RemoteChangeCoordinator |
@@ -1380,3 +1434,5 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | TD-08 | One measured layout (PageModel) rendered to both the editor page and the PDF |
 | TD-09 | Stored thumbnails decoded off the main thread with a memory cache |
 | TD-10 | NavigationSplitView with a single Router for all navigation |
+| TD-11 | New lines are entered in a full-height NewLineSheet; existing lines in the shorter LineSheet; both share LineFields |
+| TD-12 | The rule-based parser drives the live voice view; the model (or parser) runs once on Done talking |

@@ -2,11 +2,11 @@
 
 _How BenchSeat looks, feels and reads_
 
-- **Document version:** 0.5 (working draft)
+- **Document version:** 0.6 (working draft)
 - **Date:** December 8, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens.
 
 ## Contents
 
@@ -32,7 +32,7 @@ These guidelines describe how BenchSeat looks, feels and reads. The requirements
 
 They are written for two audiences: people designing and reviewing screens, and AI coding agents building them. Section 2 describes the feel and how to check it. Section 11 lists each rule with the reason for it and how strictly to apply it. Rules marked Hard are never broken; rules marked Default apply unless a person decides otherwise for a specific screen.
 
-> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
+> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
 
 ---
 
@@ -82,12 +82,12 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 | Area | Target |
 | --- | --- |
 | Glanceability | The most important number on a screen (Owed, Amount due, Estimate total) is the largest text on it and readable in under 2 seconds. |
-| Density | At default text size, at least 6 document rows visible on a standard iPhone; at the largest accessibility size, the amount and status of each row are still fully visible (the row grows, nothing truncates the amount). |
+| Density | At default text size, at least 5 document rows visible on a standard iPhone (the larger Adobe Scan style thumbnails trade one row for recognizable pages); at the largest accessibility size, the amount and status of each row are still fully visible (the row grows, nothing truncates the amount). |
 | Color | At most two non-neutral colors visible at once besides status words: action blue plus one status color is the norm. |
 | Actions | Exactly one filled primary button per screen. Every other action is a text button, a toolbar symbol or a menu item. |
 | Type | At most three text styles per screen region; amounts use tabular figures and right alignment. |
-| Taps | Start invoice from estimate: 2 taps from the list. Mark paid: 1 tap. Share a finished document: 1 tap from the list. New estimate to typing the first line: 3 taps (New, New estimate, Add line item). Add another line: 1 tap. |
-| One hand | Primary actions sit in the bottom half of the screen within thumb reach: New, Describe the job, Preview, Done, + Another line. |
+| Taps | Start invoice from estimate: 2 taps from the list. Mark paid: 1 tap. Share a finished document: 1 tap from the list. New estimate to typing the first line: 3 taps (New, New estimate, Add line item). Add another line: 1 tap (Add + another). |
+| One hand | Primary actions sit in the bottom half of the screen within thumb reach: New, Describe the job, Preview, Done, Add line, Add + another, Done talking. |
 | Targets | At least 44 by 44 pt everywhere; at least 52 pt tall for primary buttons and line-sheet fields, so they work with work gloves. |
 | Sunlight | Body text and amounts meet 7:1 contrast against their background (WCAG AAA); everything else at least 4.5:1. Status is never color alone. |
 | Words | Button labels of three words or fewer. One-line empty states. No paragraph of instructions on any working screen. |
@@ -126,7 +126,7 @@ Run on every screen before it is accepted, by a person or an agent, on a device.
 | AI-tells scan | None of the patterns in section 11 appear: gradients, glass, pills everywhere, cards in cards, sparkles, eyebrow labels, hype words, decorative motion. |
 | Golden-screen check | The screen matches the spacing, type and color of the golden screens on the design canvas. |
 
-> **Note:** Golden screens (Documents, Estimate editor, Line sheet, Invoice) and a do/don't mood board are saved as images in Design/Golden Screens/ in the repository; their editable source is the BenchSeat design canvas. When a written rule and a golden screen disagree, raise it; do not guess.
+> **Note:** Golden screens (Documents, Estimate editor, Line sheet, Invoice, New line item for labor and materials, and the three Describe the job steps) and a do/don't mood board are saved as images in Design/Golden Screens/ in the repository; their editable source is the BenchSeat design canvas. When a written rule and a golden screen disagree, raise it; do not guess.
 
 ---
 
@@ -160,7 +160,7 @@ Use the words of the trade: job, labor, materials, amount due, estimate, invoice
 
 Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powered, exclamation points, "Let's get started", "Oops".
 
-> **Note:** Logged idea, not yet a feature: when voice entry is ambiguous, ask a plain question during review, for example "Is $500 the total for all 35 boards?"
+> **Note:** When voice entry is ambiguous, Check the lines asks one plain question with two short answers, for example "Is $60 the total for all the screws and hardware?" with Yes, flat rate and No, per box (Requirements VOICE-18). Never more than one question at a time.
 
 ---
 
@@ -170,7 +170,7 @@ Every screen has a clear title, one primary action and a consistent place for am
 
 | Use native iOS for | Design for this app |
 | --- | --- |
-| Navigation bar and large title, search field, the All / Estimates / Invoices / Drafts segmented control | Document rows with a PDF thumbnail, customer or job name, metadata and a right-aligned amount with status under it |
+| Navigation bar and large title, search field, the All / Estimates / Invoices / Drafts segmented control | Document rows with a page thumbnail, customer and job, the status line, and a right-aligned amount |
 | Keyboard, text fields, date pickers, menus, share sheet | The document page in the editor, and the line sheet |
 | Confirmation dialogs and destructive actions | The running total, the preview and the printed PDF |
 | List editing and reordering conventions | Entry points for new documents (the New sheet) |
@@ -183,18 +183,50 @@ Every screen has a clear title, one primary action and a consistent place for am
 - No card inside a card. Use a divider or a change in spacing.
 - No eyebrow label above a screen title. Documents is enough. An upper label is allowed only when it adds real context, such as INVOICE · INV-0042 above a customer name.
 
-### 4.2 Document row
+### 4.2 Document row and thumbnail
 
-- Left: the page thumbnail (with its paper shadow).
-- Middle: type and number in secondary text, customer or job name in headline weight, job or address in secondary text.
-- Right: the amount, right-aligned with tabular figures, and the status line under it (section 7).
+The list uses rows, not a grid. A grid of large pages was tried on the design canvas and rejected: it shows only four documents and hides the details people scan for.
+
+- Left: the page thumbnail, about 58 pt wide at the page's own proportions.
+- Middle: type and number in secondary text (INVOICE · INV-0042), customer name in headline weight, job or address in secondary text, then the status line (section 7).
+- Right: the amount alone, right-aligned at the top of the row with tabular figures. Keeping it alone gives long names room in the middle column.
 - Trailing: the share button (square.and.arrow.up), 44 by 44 pt.
+
+The thumbnail keeps the Adobe Scan look v1 users liked. It is a miniature of the real first page, not an icon:
+
+- White page with a soft, layered paper shadow: a hairline edge (ink at 10%), a tight contact shadow (ink at 16%, 1 pt down, 1.5 pt blur) and a wider soft shadow below. This is the only shadow on the list.
+- Inside, drawn from the document: the company header as short bars, the customer name, a rule, one row per line (so a six-line job looks fuller than a two-line one), and on finished documents the chambray rule and the pale blue total band.
+- Drafts: the same miniature with a dashed outline and no chambray rule, so finished and unfinished paperwork read differently at a glance.
+- No rounded corners beyond 2 pt; the page should look like paper, not an app icon.
 
 ### 4.3 Editor line
 
-On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, unit, quantity and price. Choosing the Flat unit leaves one amount field. The description and amount stay in the same places in every mode. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing.
+On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge by, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing.
 
-> **Note:** TO DO: Sheet anatomy, iPad and iPhone Duo layouts, density checks at the largest text sizes.
+### 4.4 Adding a line: the new line sheet
+
+Add line item opens a full-height sheet titled New line item that covers the page. Hiding the page means a new line is never confused with the lines already there, and the keyboard would cover most of the page anyway.
+
+- Top: Cancel on the left, New line item as the title. Under it, one summary line on a light gray fill with a small document symbol: Estimate for Morgan Ruiz · 3 lines, and $820.00 at the right. This keeps the user's place.
+- Fields, in order: Description (focused, keyboard up); Category (Labor, Materials, Other); Charge by; then the number fields joined by ×.
+- Charge by shows only the choices for the category. Labor: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other: Each, Flat. Materials are never priced by the hour.
+- Field labels follow the choice: Hours × Rate per hour, Days × Day rate, Qty × Price each, Feet × Price per ft, Sq ft × Price per sq ft. Flat shows one Amount field.
+- Bottom, above the buttons, after a divider: This line with the live amount in the large amount style, and New estimate total in secondary text under it.
+- Buttons: Add + another (outlined) and Add line (filled, the one primary). Both 56 pt tall.
+
+Editing an existing line still uses the shorter line sheet over the page, with the line tinted, because there the user needs to see the line in context. Its Charge by row follows the same category rules.
+
+### 4.5 Describe the job
+
+v1's talk-and-text feature felt basic: a text box, then lines appeared. In 2.0 the user sees it working while they talk and checks the result before anything is added. Three steps:
+
+| Step | What the user sees | Rules |
+| --- | --- | --- |
+| 1. Listening | Sheet over the dimmed editor: Cancel, Describe the job, elapsed time. A small red dot and Listening. The words in large type (about 23 pt). Recognized hours, quantities and prices get a blue-tint highlight in semibold; the words still being recognized are gray. Under it, a Line items so far tray with a running total; the newest line is briefly tinted. A live waveform, then Type instead (text button with a keyboard symbol) and Done talking (filled). | The highlight is the only feedback that the app understood; no sparkles, no orb. Hint under the tray: Keep talking. Lines appear as you name them. |
+| 2. Check the lines | Title Check the lines. A What you said card with the highlighted transcript and Edit. 3 LINE ITEMS with Tap a line to change it. Each line has a filled blue checkmark to include it, its description, detail line and amount. At most one question under the lines, with two outlined answer buttons. Adds to the estimate with the amount. Talk more (outlined, mic) and Add 3 lines (filled). | The question is plain and specific to the job. The button says how many lines will be added. |
+| 3. Lines added | The editor, with the new lines tinted under a small note: From your description. Tap each line to check it. A dark toast near the bottom: 3 lines added · Undo, for about five seconds. | Tint stays until each line is opened or Preview is tapped. Undo is the only action on the toast. |
+
+> **Note:** TO DO: iPad and iPhone Duo layouts, density checks at the largest text sizes.
 
 ---
 
@@ -269,7 +301,7 @@ Status sits on a short line under the amount. Only the status word takes color; 
 | Declined · Dec 7 | Secondary ink, estimates |
 | Void · Dec 7 | Secondary ink; on the detail screen the amount stays legible and is struck through |
 
-Example: the row for Morgan Ruiz shows $820.00 at the upper right in headline weight and Unpaid · Due Dec 18 below it. Where collecting payment is the task (an overdue invoice's detail screen), Overdue may get an emphasis fill from section 5.
+Example: the row for Morgan Ruiz shows $820.00 at the upper right in headline weight, and Unpaid · Due Dec 18 in the middle column under the job line. Where collecting payment is the task (an overdue invoice's detail screen), Overdue may get an emphasis fill from section 5.
 
 ---
 

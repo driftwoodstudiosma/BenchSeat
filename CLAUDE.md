@@ -41,7 +41,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 ## UI rules (summary of Styling Guidelines; section 11 lists each rule with its reason and strictness)
 
 - The feel is "calm at a glance, quick in the hand" (Styling Guidelines section 2): sturdy not heavy, calm not empty, fast not rushed, warm not cute, plain not bland, confident not loud. Borrow from Adobe Scan (documents as objects) and Apple Wallet and Weather (one big glanceable number). Speed comes from fewer taps, never from cramming.
-- Copy the golden screens in `Design/Golden Screens/` (Documents, Estimate editor, Line sheet, Invoice, plus the do/don't mood board) for spacing, type and color. Before calling a screen done, run the review checklist in Styling Guidelines section 2.8 and meet the measurable targets in section 2.5 (6 rows visible, one filled primary button, 7:1 contrast for text and amounts, 52 pt primary targets, actions in thumb reach).
+- Copy the golden screens in `Design/Golden Screens/` (Documents, Estimate editor, Line sheet, Invoice, New line item for labor and materials, the three Describe the job steps, plus the do/don't mood board) for spacing, type and color. Before calling a screen done, run the review checklist in Styling Guidelines section 2.8 and meet the measurable targets in section 2.5 (5 rows visible, one filled primary button, 7:1 contrast for text and amounts, 52 pt primary targets, actions in thumb reach).
 - Native iOS 26 components first: navigation bars, lists, toolbars, search, sheets, forms. Never hide the navigation bar to draw a custom header.
 - The document is the product: customer, job, work and amounts get the best space. No hero banners, slogans, stock photos, illustrations or motivational lines on the document list or editor.
 - No gradients, glowing borders, glass panels or layered shadows on custom controls. No cream or beige backgrounds with serif headlines and clay accents (serif is allowed in PDF templates).
@@ -51,6 +51,9 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - Amounts are right-aligned with tabular figures.
 - The chambray rule (a thin action-blue line above the totals) appears only on finished documents: PDF, preview and thumbnails.
 - Voice entry is labeled "Describe the job" with a mic symbol. No sparkles, orbs or AI hype.
+- Document thumbnails are real miniature pages (Adobe Scan style) drawn from the document, in a list, not a grid. The amount sits alone at the right of the row; the status line goes under the job line.
+- New lines are entered in the full-height New line item sheet; existing lines in the shorter line sheet. Charge by choices follow the category: Labor Hours, Days, Flat; Material Each, Ft, Sq ft, Flat; Other Each, Flat. Never offer Hours for materials.
+- Describe the job shows recognized values highlighted and lines building while the user talks, then Check the lines (at most one question), then the added lines tinted with Undo.
 - SF Symbols only, SF Pro with Dynamic Type text styles only. No emoji as icons, no decorative icon beside every field, text labels for unfamiliar actions.
 - Motion only to explain a change: lines appear in place, totals update directly (never count up), filter changes swap rows without sliding the list, a live waveform while listening. No confetti, bouncing or idle pulsing. Respect Reduce Motion.
 - No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.
