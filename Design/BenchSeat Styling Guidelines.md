@@ -126,7 +126,7 @@ Run on every screen before it is accepted, by a person or an agent, on a device.
 | AI-tells scan | None of the patterns in section 11 appear: gradients, glass, pills everywhere, cards in cards, sparkles, eyebrow labels, hype words, decorative motion. |
 | Golden-screen check | The screen matches the spacing, type and color of the golden screens on the design canvas. |
 
-> **Note:** Golden screens (Documents, Estimate editor, Line sheet, Invoice, New line item for labor and materials, and the three Describe the job steps) and a do/don't mood board are saved as images in Design/Golden Screens/ in the repository; their editable source is the BenchSeat design canvas. When a written rule and a golden screen disagree, raise it; do not guess.
+> **Note:** Golden screens for every screen in the app (01 to 46, numbered in the order a user moves through the app), a color and type key, and a do/don't mood board are saved as images in Design/Golden Screens/ in the repository; their editable source is the BenchSeat design canvas, where each screen carries the same number. When a written rule and a golden screen disagree, raise it; do not guess.
 
 ---
 
