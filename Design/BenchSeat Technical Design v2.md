@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse.
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed.
 
 ## Contents
 
@@ -90,7 +90,7 @@ The app is split into four layers with one-way dependencies. Lower layers never 
 
 | Module | Key types |
 | --- | --- |
-| BenchSeatDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, QuestionPicker, VoicePhraseParser, NumberWords, SuggestedLine, SuggestionCleaner, ValidationIssue, LineValidator |
+| BenchSeatDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, VoicePhraseParser, NumberWords, SuggestedLine, SuggestionCleaner, ValidationIssue, LineValidator |
 | BenchSeatPersistence | SchemaV1 (Document, LineItem, CompanyProfile), BenchSeatMigrationPlan, StoreFactory, DocumentStore (@ModelActor), ProfileStore, DocumentQueries, CompanySnapshot, PurgeJob, DuplicateNumberDetector |
 | BenchSeatServices | DocumentLayoutEngine, TemplateSpec, PageModel, PDFRendererService, ThumbnailService, VoidStamper, SpeechCaptureService, LineSuggestionService, ExportService, CSVWriter, LogoProcessor, AddressCompleter, SyncStatusMonitor, FileNamer |
 | BenchSeat (app) | BenchSeatApp, AppModel, Router, DocumentListView, DocumentRowView, DocumentThumbnailView, NewDocumentSheet, EstimatePickerView, EditorView, DocumentPageView, LineSheet, NewLineSheet, LineFields, VoiceSheet, VoiceModel, PreviewView, IssuedDocumentView, SettingsView, ProfileView, LogoCropperView, ExportView, RecentlyDeletedView, design system (Palette, Badge, PrimaryButton) |
@@ -456,7 +456,7 @@ VoicePhraseParser is the built-in fallback for turning a transcript into lines (
 | N ft\|feet\|foot of X at P [a foot] | 120 feet of fence at 18 a foot | Materials, Ft, 120 × 18 |
 | N square feet\|sq ft [of X] at P | 400 square feet of tile at 6 | Materials, Sq ft, 400 × 6 |
 | P for X \| X was\|were\|came to\|cost P | $500 for lumber; cabinets were 650 | Materials, Flat, 500 / 650 |
-| [about] P in X | about sixty bucks in screws and hardware | Materials, Flat, 60, with the flat-rate question (VOICE-18) |
+| [about] P in X | about sixty bucks in screws and hardware | Materials, Flat, 60 |
 | X fee\|charge [was] P | the dumpster fee was 225 | Other, Flat, 225 |
 | P in\|of labor | 3000 in labor | Labor, Flat, 3000 |
 | N X for P total | 35 two by fours for 500 total | Materials, Flat, 500, description "35 two-by-fours" |
@@ -475,14 +475,6 @@ public struct SuggestedLine: Sendable {      // produced by the model or the par
     public var price: Double?
 }
 
-/// At most one per conversion (VOICE-18). Each answer carries the line it produces.
-public struct ClarifyingQuestion: Sendable, Identifiable {
-    public let id: UUID
-    public var lineIndex: Int
-    public var text: String              // "Is $60 the total for all the screws and hardware?"
-    public var answers: [(label: String, line: LineValues)]   // exactly two
-}
-
 public enum SuggestionCleaner {
     /// Trims text, drops empty items, converts Double to Decimal via a
     /// fixed-format string (no binary artifacts), drops numbers that are
@@ -493,8 +485,6 @@ public enum SuggestionCleaner {
 ```
 
 Out-of-range numbers become empty fields, never zero (VOICE-08), so the user sees a blank to fill instead of a silent $0.00.
-
-QuestionPicker runs after cleaning and returns at most one ClarifyingQuestion. Rules, in priority order: a Flat line whose description is plural and has no stated quantity (the price might be per item: Yes, flat rate / No, per box or per item); a unit line with a price but no quantity (How many hours? with two likely values is not used: it returns no question and leaves the empty field). Only the highest-priority match is asked; the rest are left as tinted lines. It is pure Domain code with fixture tests.
 
 ---
 
@@ -1116,6 +1106,7 @@ final class EditorModel {
 #### The page
 
 - DocumentPageView draws the PageModel for the current draft at the device width (scaled to fit) and places transparent hit regions over lines, the customer name, Job details, dates and notes.
+- The valid-until date (estimates) and due date (invoices) are Buttons styled as action-blue text over their region. Tapping presents a popover (a sheet at compact width when space is short) with a graphical DatePicker and a footer: the default from settings ("30 days, your default" or "Net 15, your default") and one special choice (No end date, or Due on receipt). The chosen value is stored on the document only (DATE-02, DATE-04). The document date in the header is not a control.
 - Customer name, job detail fields and notes are real SwiftUI text fields laid exactly over their regions while being edited, so typing works with all keyboard features; the PageModel is re-laid out after each change, throttled to every 100 ms.
 - Lines are not editable inline. Tapping a line region calls openLine.
 - Reordering: a long press on a line's handle starts a drag implemented with .draggable and .dropDestination on line regions; dropping calls moveLines. Swipe-to-delete is a horizontal drag gesture on the line region showing a Delete button.
@@ -1180,15 +1171,14 @@ final class VoiceModel {
     var highlights: [Range<String.Index>]   // recognized values, from the parser
     var liveLines: [LineValues]      // Line items so far tray (VOICE-17)
     var found: [FoundLine]           // checking: lines with include flags
-    var question: ClarifyingQuestion?
     var notice: SuggestionNotice?    // Apple Intelligence off, model getting ready
 }
 ```
 
 - Listening (VOICE-02, VOICE-17): each time SpeechCaptureService finalizes a segment, VoiceModel runs VoicePhraseParser on the whole finalized text (a few milliseconds) to refresh highlights and liveLines. The parser, not the model, drives the live view, so it is instant, offline and identical on every device. The waveform reads the audio level from the capture service at about 20 Hz.
 - Type instead switches to typing: capture stops and a TextEditor holds the text (VOICE-04).
-- Done talking (or Done in typing) moves to converting, which runs LineSuggestionService.suggest, then QuestionPicker, and shows checking. Converting shows the transcript with a small progress indicator and is not dismissible.
-- Checking (VOICE-03): the What you said card (highlighted, with Edit returning to typing), the found lines with include toggles, the question with its two answers, the added amount and Add n lines. Tapping a found line opens LineSheet on that suggestion before it is added. Talk more returns to listening and appends.
+- Done talking (or Done in typing) moves to converting, which runs LineSuggestionService.suggest and shows checking. Converting shows the transcript with a small progress indicator and is not dismissible.
+- Checking (VOICE-03): the What you said card (highlighted, with Edit returning to typing), the found lines with include toggles, the added amount and Add n lines. Tapping a found line opens LineSheet on that suggestion before it is added. Talk more returns to listening and appends.
 - Add n lines calls EditorModel.addVoiceLines with the included lines, closes the sheet, scrolls to the first new line and shows the Undo toast (VOICE-14, VOICE-19). It never navigates to Preview.
 - Undo toast: an overlay in EditorView for five seconds. undoVoiceAdd deletes lastVoiceAdd lines in one save and reopens the voice sheet in checking with the same VoiceModel, which is kept until the toast expires.
 
@@ -1388,7 +1378,7 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | LIFE | StateMachine, DocumentStore operations, IssuedDocumentView, RecentlyDeletedView, PurgeJob |
 | SEND | PreviewView, PDFRendererService, FileNamer, share presentation |
 | PDF | DocumentLayoutEngine, TemplateSpec, PDFRendererService, VoidStamper |
-| VOICE | VoiceSheet, VoiceModel, SpeechCaptureService, LineSuggestionService, VoicePhraseParser, SuggestionCleaner, QuestionPicker |
+| VOICE | VoiceSheet, VoiceModel, SpeechCaptureService, LineSuggestionService, VoicePhraseParser, SuggestionCleaner |
 | PROF | ProfileStore, ProfileView, LogoCropperView, LogoProcessor, CompanySnapshot |
 | SET | SettingsView, CompanyProfile settings fields, @AppStorage device settings |
 | DATA, SYNC | SchemaV1, BenchSeatMigrationPlan, StoreFactory, AppModel.setSyncMode, first-launch setup, SyncStatusMonitor, RemoteChangeCoordinator |

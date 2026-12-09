@@ -6,7 +6,7 @@ _How BenchSeat looks, feels and reads_
 - **Date:** December 8, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions.
 
 ## Contents
 
@@ -32,7 +32,7 @@ These guidelines describe how BenchSeat looks, feels and reads. The requirements
 
 They are written for two audiences: people designing and reviewing screens, and AI coding agents building them. Section 2 describes the feel and how to check it. Section 11 lists each rule with the reason for it and how strictly to apply it. Rules marked Hard are never broken; rules marked Default apply unless a person decides otherwise for a specific screen.
 
-> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.7 makes Owed to you smaller (28 pt) and collapsing on scroll, sets the overdue fill to #F7E8E2, adds drag handles to editor lines, matches dark colors to the golden screens, relaxes the one-primary-button rule and uses Owed to you. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
+> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.7 adds tappable valid-until and due dates, makes Owed to you smaller (28 pt) and collapsing on scroll, sets the overdue fill to #F7E8E2, adds drag handles to editor lines, matches dark colors to the golden screens, relaxes the one-primary-button rule and uses Owed to you. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
 
 ---
 
@@ -160,7 +160,7 @@ Use the words of the trade: job, labor, materials, amount due, estimate, invoice
 
 Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powered, exclamation points, "Let's get started", "Oops".
 
-> **Note:** When voice entry is ambiguous, Check the lines asks one plain question with two short answers, for example "Is $60 the total for all the screws and hardware?" with Yes, flat rate and No, per box (Requirements VOICE-18). Never more than one question at a time.
+> **Note:** Voice entry never asks the user a question. Check the lines shows how each line was read in its detail line (Flat rate, 6 hr × $85.00), and the user taps a line to change it.
 
 ---
 
@@ -201,7 +201,7 @@ The thumbnail keeps the Adobe Scan look v1 users liked. It is a miniature of the
 
 ### 4.3 Editor line
 
-On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge by, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing. Each line starts with a small six-dot drag handle in light gray (#A9B4BF), so reordering is visible and not gesture-only; the handle is never printed on the PDF.
+On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge by, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing. Each line starts with a small six-dot drag handle in light gray (#A9B4BF), so reordering is visible and not gesture-only; the handle is never printed on the PDF. Dates the user can change on the page (the valid-until date on an estimate and the due date on an invoice) are shown in action blue, with no chevron or icon; tapping one opens a compact calendar over the page whose footer names the default (30 days, your default) and the special choice (No end date, or Due on receipt). The document date in the header is not editable this way.
 
 ### 4.4 Adding a line: the new line sheet
 
@@ -223,7 +223,7 @@ v1's talk-and-text feature felt basic: a text box, then lines appeared. In 2.0 t
 | Step | What the user sees | Rules |
 | --- | --- | --- |
 | 1. Listening | Sheet over the dimmed editor: Cancel, Describe the job, elapsed time. A small red dot and Listening. The words in large type (about 23 pt). Recognized hours, quantities and prices get a blue-tint highlight in semibold; the words still being recognized are gray. Under it, a Line items so far tray with a running total; the newest line is briefly tinted. A live waveform, then Type instead (text button with a keyboard symbol) and Done talking (filled). | The highlight is the only feedback that the app understood; no sparkles, no orb. Hint under the tray: Keep talking. Lines appear as you name them. |
-| 2. Check the lines | Title Check the lines. A What you said card with the highlighted transcript and Edit. 3 LINE ITEMS with Tap a line to change it. Each line has a filled blue checkmark to include it, its description, detail line and amount. At most one question under the lines, with two outlined answer buttons. Adds to the estimate with the amount. Talk more (outlined, mic) and Add 3 lines (filled). | The question is plain and specific to the job. The button says how many lines will be added. |
+| 2. Check the lines | Title Check the lines. A What you said card with the highlighted transcript and Edit. 3 LINE ITEMS with Tap a line to change it. Each line has a filled blue checkmark to include it, its description, detail line and amount. Adds to the estimate with the amount. Talk more (outlined, mic) and Add 3 lines (filled). | No questions: each line's detail (Flat rate, 6 hr × $85.00) shows how it was read, and tapping a line changes it. The button says how many lines will be added. |
 | 3. Lines added | The editor, with the new lines tinted under a small note: From your description. Tap each line to check it. A dark toast near the bottom: 3 lines added · Undo, for about five seconds. | Tint stays until each line is opened or Preview is tapped. Undo is the only action on the toast. |
 
 > **Note:** TO DO: iPad and iPhone Duo layouts, density checks at the largest text sizes.

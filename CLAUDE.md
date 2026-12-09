@@ -53,7 +53,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - Voice entry is labeled "Describe the job" with a mic symbol. No sparkles, orbs or AI hype.
 - Document thumbnails are real miniature pages (Adobe Scan style) drawn from the document, in a list, not a grid. The amount sits alone at the right of the row; the status line goes under the job line.
 - New lines are entered in the full-height New line item sheet; existing lines in the shorter line sheet. Charge by choices follow the category: Labor Hours, Days, Flat; Materials Each, Ft, Sq ft, Flat; Other Each, Flat. Never offer Hours for materials.
-- Describe the job shows recognized values highlighted and lines building while the user talks, then Check the lines (at most one question), then the added lines tinted with Undo.
+- Describe the job shows recognized values highlighted and lines building while the user talks, then Check the lines (no questions; each line shows how it was read), then the added lines tinted with Undo.
 - SF Symbols only, SF Pro with Dynamic Type text styles only. No emoji as icons, no decorative icon beside every field, text labels for unfamiliar actions.
 - Motion only to explain a change: lines appear in place, totals update directly (never count up), filter changes swap rows without sliding the list, a live waveform while listening. No confetti, bouncing or idle pulsing. Respect Reduce Motion.
 - No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.

@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions.
 
 ## Contents
 
@@ -849,12 +849,13 @@ A document's date is the creation date while a draft and the finalize date once 
 
 **Priority:** Must
 
-Invoices have a due date. Settings sets the default terms: Due on receipt, Net 7, Net 15, Net 30 or a custom number of days (default Net 15). The due date is the issue date plus the terms, shown on the page and changeable per invoice.
+Invoices have a due date. Settings sets the default terms: Due on receipt, Net 7, Net 15, Net 30 or a custom number of days (default Net 15). The due date is the issue date plus the terms, shown on the page in action blue and changeable per invoice with the same compact calendar as the valid-until date (DATE-04).
 
 **Acceptance**
 
 - [ ] With Net 15, an invoice dated March 1 shows Due March 16.
 - [ ] Choosing Due on receipt prints Due on receipt.
+- [ ] Tapping the due date on the page opens a compact calendar whose footer reads Net 15, your default, with a Due on receipt choice; picking a date changes only this invoice.
 
 #### DATE-03 · Overdue
 
@@ -870,11 +871,13 @@ An unpaid finalized invoice becomes Overdue the day after its due date. Due on r
 
 **Priority:** Must
 
-Estimates have a valid-until date. Settings sets the default: 15, 30 or 60 days, a custom number of days, or none (default 30). An open estimate past its date shows Expired; it can still be accepted or converted.
+Estimates have a valid-until date. Settings sets the default: 15, 30 or 60 days, a custom number of days, or none (default 30). The default is only the starting value: on a draft, the date is shown in action blue on the page and can be changed for that estimate, including No end date. An open estimate past its date shows Expired; it can still be accepted or converted.
 
 **Acceptance**
 
 - [ ] An estimate dated March 1 with 30 days shows Valid until March 31 and is Expired on April 1.
+- [ ] Tapping the valid-until date on the page opens a compact calendar whose footer reads 30 days, your default, with a No end date choice; picking a date changes only this estimate.
+- [ ] Changing the default in Settings does not change the dates of existing estimates.
 
 ---
 
@@ -1258,7 +1261,7 @@ Tapping the button opens the Describe the job sheet and starts listening. The wo
 
 **Priority:** Must
 
-Done talking converts the text and shows Check the lines: a What you said card with the transcript (recognized values highlighted) and an Edit button; the lines found, each with a checkmark to include or leave it out and tap to change it in the line sheet; at most one clarifying question (VOICE-18); the amount the lines add to the document; and Talk more and Add n lines. Editing the transcript converts it again. Nothing changes in the document until Add n lines.
+Done talking converts the text and shows Check the lines: a What you said card with the transcript (recognized values highlighted) and an Edit button; the lines found, each with a checkmark to include or leave it out and tap to change it in the line sheet; the amount the lines add to the document; and Talk more and Add n lines. Editing the transcript converts it again. Nothing changes in the document until Add n lines. The app asks no questions: each line's detail (for example Materials · Flat rate) shows how it was read, and the user taps the line to change it.
 
 **Acceptance**
 
@@ -1411,16 +1414,15 @@ While the user talks, a Line items so far tray under the live text shows lines a
 - [ ] Saying six hours at 85 to rebuild the treads shows a $510.00 line in the tray before Done talking.
 - [ ] The tray works offline and on devices without Apple Intelligence.
 
-#### VOICE-18 · One clarifying question
+#### VOICE-18 · One clarifying question (retired)
 
-**Priority:** Should
+**Priority:** Retired
 
-When a found line is ambiguous in a way that changes the amount, Check the lines asks one plain question under it with two answers, for example Is $60 the total for all the screws and hardware? with Yes, flat rate and No, per box. Answering updates the line. If the user ignores the question, the line keeps the first interpretation. Never more than one question per conversion; lower-priority doubts are left for the user to see on the tinted lines.
+Retired in 1.4. Asking a question repeated what the line already shows and added a decision to the least certain part of the app. Lines show their interpretation in their detail line, and the user taps a line to change it (VOICE-03). This ID is not reused.
 
 **Acceptance**
 
-- [ ] About sixty bucks in screws and hardware produces a Flat $60.00 line and the flat-rate question.
-- [ ] Choosing No, per box turns the line into Each with an empty quantity for the user to fill.
+- [ ] Check the lines shows no question or answer buttons.
 
 #### VOICE-19 · Undo after adding
 
@@ -2133,7 +2135,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Editor | Page shaped like the PDF; editing in a sheet |
 | Line model | Units replace flat and unit modes; categories Labor, Materials, Other; charge-by choices follow the category, and labor adds Days |
 | Adding lines | Full-height New line item sheet with a summary line, live line amount and new total, Add + another |
-| Voice flow | Live text with highlighted values and lines building while talking; Check the lines with one clarifying question; Undo after adding |
+| Voice flow | Live text with highlighted values and lines building while talking; Check the lines, where each line shows how it was read; Undo after adding |
 | Thumbnails | Adobe Scan style mini pages drawn from the real document, list layout (not grid), status line under the job |
 | Job fields | Customer name visible; job details collapsed and optional |
 | Palette | Coastal Deep (navy-forward Chambray Coastal), custom status colors |
