@@ -14,7 +14,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 | Technical design | `Design/BenchSeat Technical Design v2.md` (+ `.docx`) | v1.4. Same rule. |
 | Styling Guidelines | `Design/BenchSeat Styling Guidelines.md` (+ `.docx`) | v0.7. Sections 2–9 and 11 in force; TO DO sections still to design. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
-| Golden screens | `Design/Golden Screens/` | 55 PNGs, numbered in flow order (see section 5). |
+| Golden screens | `Design/Golden Screens/` | 59 PNGs, numbered in flow order (see section 5). |
 | Design canvas (editable source of every screen) | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | Titled "BenchSeat — Document list with Paid status" for historical reasons. The "Every screen" section at the bottom is the current set; everything above it is exploration history. |
 | Comparison page: screens vs written rules | https://claude.ai/artifact/Rsq45ftRXEPQTSGcfjjaSC | Overdue fill, Mark paid on rows, drag handles, subtotal. Items 2–4 are decided; subtotal is still open. |
 | Comparison page: Owed to you header | https://claude.ai/artifact/QZCAvq4nhoRkDgas55pE9V | Seven options; B + F was chosen and applied. |
@@ -92,7 +92,7 @@ A new session cannot reach them. Until they are copied in, the practical way to 
 - **Notes** stays a simple free-text area.
 - **Valid-until and due dates:**
   - Shown in action blue, and tapping one opens a compact calendar.
-  - The calendar's footer names the default ("30 days (your default)" or "Net 15 (your default)", in gray; it becomes a blue "Reset to 30 days" / "Reset to Net 15" once another date is picked) and offers one special choice ("No end date" or "Due on receipt").
+  - The calendar's footer names the default ("30 days (your default)" or "15 days (your default)", in gray; it becomes a blue "Reset to 30 days" / "Reset to 15 days" once another date is picked) and offers one special choice ("No end date" or "Due on receipt").
   - The Settings value is only the starting value.
   - The **document date in the header is deliberately not editable this way.**
 - **Sales tax:** optional and off by default. The owner questioned whether tax applies at all to these trades. The tax settings screen says only "Off by default", with no claim about which trades charge tax.
@@ -133,7 +133,7 @@ A new session cannot reach them. Until they are copied in, the practical way to 
 
 ## 5. Golden screens
 
-- **01–46 in flow order,** plus **05b** (Documents scrolled, with the total in the top bar), **14b** (picking the valid-until date), **19b** and **20b** (Describe the job with a long description: listening, and check the lines, each capped with Show all), **35b** and **35c** (template picker and full-size template preview), **37b** (logo cropper with Wide selected). Two **00** files: the color and type key, and the Feel mood board.
+- **01–46 in flow order,** plus **05b** (Documents scrolled, with the total in the top bar), **14b** (picking the valid-until date), **19b** and **20b** (Describe the job with a long description: listening, and check the lines, each capped with Show all), **35b** and **35c** (template picker and full-size template preview), **35d**, **35e**, **35f** and **35g** (Invoices due, Estimates valid for, Currency, Paper size), **37b** (logo cropper with Wide selected). Two **00** files: the color and type key, and the Feel mood board.
 - **Sections:**
 
 | Section | Screens |
@@ -171,7 +171,7 @@ A new session cannot reach them. Until they are copied in, the practical way to 
 
 ## 6. Open items
 
-1. **Subtotal on the editor page.** EDIT-11 says to always show Subtotal and Total. With tax off, that repeats the same number. The recommended fix is to show Subtotal and Tax only when tax applies, on the PDF too. The owner asked whether it adds clutter; it does when tax is off. **Not yet decided.**
+1. **Subtotal on the editor page.** Decided Dec 9: Subtotal and Tax show only when tax applies, on the page, the PDF and every template (EDIT-11, PDF-03). **Screens not yet updated:** the PDF on 04, 24–33 and 45 and the template images on 35b and 35c still show Subtotal; update them with the template design work.
 2. **Screen 23 (basic reader notice):** a line with no price is shown unticked by default. No requirement says this. **Not yet decided.**
 3. **Screen 09 title:** the proposal is to retitle it "after Mark paid from the menu", and to add to LIST-05 that marking paid never navigates away. Offered; no answer yet.
 4. **The invoice due date picker** is specified in DATE-02, but no screen shows an invoice being edited. Add one if wanted.

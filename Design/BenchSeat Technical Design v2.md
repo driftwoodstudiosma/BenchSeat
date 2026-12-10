@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6).
 
 ## Contents
 
@@ -337,7 +337,7 @@ Validation runs only when the user taps Preview (VAL-01, VAL-02). Missing custom
 ```swift
 public enum PaymentTerms: Hashable, Codable, Sendable {
     case dueOnReceipt
-    case net(days: Int)              // Net 7, 15, 30, custom
+    case days(Int)                   // 7, 15, 30 or a custom number of days
 }
 
 public enum ValidityPeriod: Hashable, Codable, Sendable {
@@ -608,9 +608,9 @@ enum SchemaV1: VersionedSchema {
         @Attribute(.externalStorage) var logoData: Data?
         var logoShapeRaw: String = "square"
         var templateID: String = "classic"
-        var paperSizeRaw: String = "automatic"
-        var currencyCode: String?             // nil = follow region
-        var invoiceTermsData: Data?           // PaymentTerms, default Net 15
+        var paperSizeRaw: String = "letter"   // set from the region at first launch (PDF-02)
+        var currencyCode: String?             // set from the region at first launch (MONEY-03); nil only before setup
+        var invoiceTermsData: Data?           // PaymentTerms, default 15 days
         var estimateValidityData: Data?       // ValidityPeriod, default 30 days
         var taxSettingsData: Data?            // TaxSettings, default disabled
         var estimatePrefix: String = "EST"
@@ -832,7 +832,7 @@ Templates are data, not code paths. A TemplateSpec declares fonts, sizes, colors
 #### Algorithm
 
 - Measure every text block with NSAttributedString.boundingRect(with:options:[.usesLineFragmentOrigin]) using the template's fonts and the block's width, rounding heights up to whole points.
-- Lay out the header (logo, company block, document block) and the customer block on page one.
+- Lay out the header (logo, company block, document block) and the customer block on page one. The totals block omits the Subtotal and Tax rows when the document has no tax (EDIT-11).
 - Lay out the line table. Each row is description (wrapping in the description column) plus a detail line, with the amount beside the first description line. A row that fits on the current page is never split. A single row taller than a page is split by text lines.
 - When a row does not fit, start a new page: draw the continuation header (company name, document type and number) and repeat the table headings while inside the table (PDF-05).
 - Lay out totals, payment instructions and notes, keeping the totals block together.
@@ -1109,7 +1109,7 @@ final class EditorModel {
 #### The page
 
 - DocumentPageView draws the PageModel for the current draft at the device width (scaled to fit) and places transparent hit regions over lines, the customer name, Job details, dates and notes.
-- The valid-until date (estimates) and due date (invoices) are Buttons styled as action-blue text over their region. Tapping presents a popover (a sheet at compact width when space is short) with a graphical DatePicker and a footer: the default from settings, as secondary text while the date equals the default ("30 days (your default)" or "Net 15 (your default)") and as an action-blue Button once the user has picked another date ("Reset to 30 days" or "Reset to Net 15"), which restores the default date, and one special choice (No end date, or Due on receipt). The chosen value is stored on the document only and sets endDatePickedByUser; Reset clears it (DATE-02, DATE-04, section 4.6). The document date in the header is not a control; on a draft it shows today's date (DATE-01).
+- The valid-until date (estimates) and due date (invoices) are Buttons styled as action-blue text over their region. Tapping presents a popover (a sheet at compact width when space is short) with a graphical DatePicker and a footer: the default from settings, as secondary text while the date equals the default ("30 days (your default)" or "15 days (your default)") and as an action-blue Button once the user has picked another date ("Reset to 30 days" or "Reset to 15 days"), which restores the default date, and one special choice (No end date, or Due on receipt). The chosen value is stored on the document only and sets endDatePickedByUser; Reset clears it (DATE-02, DATE-04, section 4.6). The document date in the header is not a control; on a draft it shows today's date (DATE-01).
 - Customer name, job detail fields and notes are real SwiftUI text fields laid exactly over their regions while being edited, so typing works with all keyboard features; the PageModel is re-laid out after each change, throttled to every 100 ms.
 - Lines are not editable inline. Tapping a line region calls openLine.
 - Reordering: a long press on a line's handle starts a drag implemented with .draggable and .dropDestination on line regions; dropping calls moveLines. Swipe-to-delete is a horizontal drag gesture on the line region showing a Delete button.
@@ -1189,7 +1189,7 @@ final class VoiceModel {
 
 SettingsView is a native Form with the groups in Requirements section 14. Each group edits CompanyProfile through ProfileStore, saving on each committed change. Recently Deleted lists soft-deleted documents with swipe actions for Restore and Delete Now. Export presents range and type pickers and then the share sheet with the zip.
 
-TemplatePickerView (PDF-01) lists the TemplateSpecs with thumbnails from ThumbnailRenderer, laid out from the first that exists of: the most recently finalized non-deleted, non-superseded invoice; the most recently finalized such estimate; the sample job (drafts are never used, and the screens do not name the source); it never renders the stored PDF bytes of a finalized document, so the preview always shows the candidate template. Tapping a thumbnail pushes TemplatePreviewView, which renders the full page at screen scale in a zoomable view; Use writes CompanyProfile.templateID. The template is a Settings row only; CompanyProfileView has no template row, and the Preview screen's template label is static text.
+TemplatePickerView (PDF-01) lists the TemplateSpecs with thumbnails from ThumbnailRenderer, laid out from the first that exists of: the most recently finalized non-deleted, non-superseded invoice; the most recently finalized such estimate; the sample job (drafts are never used, and the screens do not name the source); it never renders the stored PDF bytes of a finalized document, so the preview always shows the candidate template. Tapping anywhere on a row pushes TemplatePreviewView, which renders the full page at the Settings paper size and screen scale in a zoomable view; only Use writes CompanyProfile.templateID, then pops back to the list. The template is a Settings row only; CompanyProfileView has no template row, and the Preview screen's template label is static text.
 
 The Describe the job group (SET-02) is read-only status. Microphone state comes from AVAudioApplication.shared.recordPermission (undetermined shows the system prompt via AVAudioApplication.requestRecordPermission); denied and restricted rows open UIApplication.openSettingsURLString. Apple Intelligence state comes from SystemLanguageModel.default.availability: available is On; unavailable(.appleIntelligenceNotEnabled) is Off; unavailable(.modelNotReady) is Getting ready; unavailable(.deviceNotEligible) is Not on this iPhone. Both are re-read when the scene becomes active, so changes made in the Settings app show on return. No copy names a path inside the Settings app; footer strings live in the String Catalog.
 
@@ -1235,7 +1235,7 @@ Values follow the Coastal Deep palette in the Styling Guidelines, which is the s
 - All strings, including PDF labels, live in Localizable.xcstrings with comments for translators. Plurals use the catalog's plural variations (for example "%lld unpaid invoices").
 - PDF labels are looked up with the document's captured locale at finalize, so a document always renders in the language it was issued in (PDF-08).
 - Formatting uses FormatStyle: Decimal.FormatStyle.Currency(code:locale:) for money, Date.FormatStyle for dates; parsing uses DecimalInput (section 4.4).
-- Paper size Automatic resolves from the region: Letter for the United States, Canada, Mexico and other Letter regions; A4 elsewhere (PDF-02).
+- Paper size is set once at first launch from Locale.current.region: Letter for US, CA, MX, CO, CR, GT, SV, HN, NI, PA, DO and PH; A4 for every other region (PDF-02). There is no automatic value, and later region changes are ignored.
 - Search folding is diacritic-insensitive, which matters for Spanish names (LIST-08).
 - A pseudo-localization scheme in Xcode (double-length strings and accented characters) runs in UI tests to catch truncation (L10N-03).
 - Spanish later (L10N-04): translations, Spanish phrase patterns and number words for VoicePhraseParser (es), and Spanish examples in the model instructions. The parser is structured as per-language rule sets so Spanish is an addition, not a rewrite.

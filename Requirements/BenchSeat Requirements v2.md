@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02).
 
 ## Contents
 
@@ -531,11 +531,12 @@ A line added in this session is tinted on the page until the editor is closed. L
 
 **Priority:** Must
 
-The page shows Subtotal, Tax (only when tax applies to the document) and Total, recalculated on every change.
+The page shows Subtotal and Tax only when tax applies to the document; otherwise it shows the total alone, so the same figure never appears twice. The total is recalculated on every change. The PDF and every template follow the same rule (PDF-03).
 
 **Acceptance**
 
 - [ ] Adding a $500 line raises the total by $500.00 immediately.
+- [ ] With tax off, the page and PDF show only the total; with tax on and a taxable line, they show Subtotal, the tax line and the total.
 
 #### EDIT-12 · Notes
 
@@ -769,7 +770,7 @@ Each line amount is quantity times price (or the flat amount), rounded half up t
 
 **Priority:** Must
 
-The currency comes from the device region by default (USD in the United States) and can be changed in Settings. Every document stores its currency; changing the setting affects new documents only.
+On first launch the currency is set to the device region's currency (USD in the United States); there is no Automatic option, and later region changes do not change it. It can be changed in Settings › Currency: a searchable A to Z list of every currency iOS supports, with the current one pinned in a Selected group at the top. Every document stores its currency at finalize; changing the setting affects drafts and new documents only.
 
 **Acceptance**
 
@@ -851,15 +852,15 @@ A document's date records when it was issued. While a document is a draft, the e
 
 **Priority:** Must
 
-Invoices have a due date. Settings sets the default terms: Due on receipt, Net 7, Net 15, Net 30 or a custom number of days (default Net 15). The due date is the issue date plus the terms, shown on the page in action blue and changeable per invoice with the same compact calendar as the valid-until date (DATE-04), including resetting it to the default. While a draft's due date still follows the terms (the user has not picked a date or Due on receipt), it is worked out from today's date on the draft (DATE-01) and fixed from the finalize date at finalize, so the editor, preview and PDF always agree; a date the user picked is kept as picked.
+Invoices have a due date. Settings sets the default terms: Due on receipt, 7, 15 or 30 days, or a custom number of days (default 15 days). The due date is the issue date plus the terms, shown on the page in action blue and changeable per invoice with the same compact calendar as the valid-until date (DATE-04), including resetting it to the default. While a draft's due date still follows the terms (the user has not picked a date or Due on receipt), it is worked out from today's date on the draft (DATE-01) and fixed from the finalize date at finalize, so the editor, preview and PDF always agree; a date the user picked is kept as picked.
 
 **Acceptance**
 
-- [ ] With Net 15, an invoice dated March 1 shows Due March 16.
+- [ ] With 15 days, an invoice dated March 1 shows Due March 16.
 - [ ] Choosing Due on receipt prints Due on receipt.
-- [ ] Tapping the due date on the page opens a compact calendar whose footer reads Net 15 (your default) in secondary text, with a Due on receipt choice; picking a date changes only this invoice.
-- [ ] After the user picks a different date, the footer label reads Reset to Net 15 in action blue; tapping it sets the due date back to the issue date plus the default terms.
-- [ ] With Net 15, an invoice draft started March 1 and left untouched shows Due March 16 on March 1 and Due March 20 when opened on March 5; finalized March 5, it is issued with Due March 20.
+- [ ] Tapping the due date on the page opens a compact calendar whose footer reads 15 days (your default) in secondary text, with a Due on receipt choice; picking a date changes only this invoice.
+- [ ] After the user picks a different date, the footer label reads Reset to 15 days in action blue; tapping it sets the due date back to the issue date plus the default terms.
+- [ ] With 15 days, an invoice draft started March 1 and left untouched shows Due March 16 on March 1 and Due March 20 when opened on March 5; finalized March 5, it is issued with Due March 20.
 - [ ] If the user picked Due March 31 on that draft, finalizing March 5 keeps Due March 31.
 
 #### DATE-03 · Overdue
@@ -1158,7 +1159,7 @@ The share sheet's Print option prints the PDF at the document's paper size.
 
 **Priority:** Must
 
-The user chooses the template in Settings › Template (it is not on the company profile screen). One template applies to every new estimate and invoice; there is no per-document template choice. The Template screen lists each template with a page thumbnail, its name and a one-line description, with a checkmark on the current one. Tapping a thumbnail opens a full-size preview (pinch to zoom) with a Use (template name) button. Thumbnails and previews are drawn from the first of these that exists: the most recently finalized invoice, otherwise the most recently finalized estimate, otherwise the sample job. Drafts are never used. The screens do not say which document the previews use. Templates differ in layout and typography, share the same content and use the app's accent color. Three templates ship: Classic uses Description, Qty, Rate and Amount columns; Compact uses Description and Amount with a detail line and a one-row header; Statement is Classic's line table with a summary block at the top that shows Amount due (Estimate total on estimates) and the due or valid-until date beside the customer, as described in the Styling Guidelines section 10.1. The chosen template is captured at finalize.
+The user chooses the template in Settings › Template (it is not on the company profile screen). One template applies to every new estimate and invoice; there is no per-document template choice. The Template screen lists each template with a page thumbnail, its name and a one-line description, with a checkmark on the current one. Tapping anywhere on a row opens a full-size preview (pinch to zoom); the template changes only when the user taps Use (template name), which returns to the list with the new checkmark. Previews use the paper size set in Settings (PDF-02). Thumbnails and previews are drawn from the first of these that exists: the most recently finalized invoice, otherwise the most recently finalized estimate, otherwise the sample job. Drafts are never used. The screens do not say which document the previews use. Templates differ in layout and typography, share the same content and use the app's accent color. Three templates ship: Classic uses Description, Qty, Rate and Amount columns; Compact uses Description and Amount with a detail line and a one-row header; Statement is Classic's line table with a summary block at the top that shows Amount due (Estimate total on estimates) and the due or valid-until date beside the customer, as described in the Styling Guidelines section 10.1. The chosen template is captured at finalize.
 
 **Acceptance**
 
@@ -1167,23 +1168,26 @@ The user chooses the template in Settings › Template (it is not on the company
 - [ ] With only finalized estimates and drafts, the previews show the latest finalized estimate.
 - [ ] On a fresh install, or with only drafts, the previews show the sample job.
 - [ ] The Preview screen's template label is not a control.
+- [ ] Tapping a row's name opens its preview and does not change the template.
+- [ ] With paper size A4, the previews are A4 pages.
 - [ ] A Statement invoice shows Amount due $820.00 and the due date in the top block, and the same total in the band above the payment instructions.
 
 #### PDF-02 · Paper size
 
 **Priority:** Must
 
-Paper size follows the region (US Letter in the US, A4 where customary) and can be changed in Settings. Each document captures its size at finalize.
+The paper size is US Letter or A4; there is no Automatic option. On first launch it is set from the device region: US Letter for the United States, Canada, Mexico, Colombia, Costa Rica, Guatemala, El Salvador, Honduras, Nicaragua, Panama, Dominican Republic and the Philippines; A4 everywhere else. Later region changes do not change it. It can be changed in Settings › Paper size, which shows both pages drawn to scale side by side (the selected one outlined in action blue) above a two-row list, US Letter and A4, with no subtitles and the footer Finished documents keep their size. Changes apply to drafts and new documents; each document captures its size at finalize.
 
 **Acceptance**
 
-- [ ] With region Mexico and paper set to Automatic, the PDF is Letter; with region Spain, A4.
+- [ ] A fresh install with region Mexico or Colombia starts on US Letter; with region Spain or Argentina, A4.
+- [ ] Changing the device region after first launch does not change the paper size.
 
 #### PDF-03 · Content
 
 **Priority:** Must
 
-The PDF contains, when filled in: logo; company name, address, phone, email and license number; document type, number, revision mark and date; due date or valid-until date; Prepared for or Billed to with customer name, job name, site address, phone and email; Re: estimate number; the lines; subtotal, tax with label and rate, and total (Estimated total on estimates, Total due on invoices); payment instructions (invoices only); notes; and page numbers.
+The PDF contains, when filled in: logo; company name, address, phone, email and license number; document type, number, revision mark and date; due date or valid-until date; Prepared for or Billed to with customer name, job name, site address, phone and email; Re: estimate number; the lines; subtotal and tax with label and rate, only when tax applies (EDIT-11), and the total (Estimated total on estimates, Total due on invoices); payment instructions (invoices only); notes; and page numbers.
 
 **Acceptance**
 
@@ -1565,6 +1569,24 @@ Settings marked as synced are stored with the company data and follow the user t
 **Acceptance**
 
 - [ ] Changing the tax rate on iPhone appears on iPad after sync.
+
+#### SET-03 · Document defaults
+
+**Priority:** Must
+
+The Documents group in Settings opens native choice lists with a checkmark on the current value:
+
+- Invoices due: Due on receipt, 7 days, 15 days (default), 30 days, Custom (a number of days). Footer: You can change the due date while editing an invoice.
+- Estimates valid for: 15 days, 30 days (default), 60 days, Custom (a number of days), No end date. Footer: You can change the date while editing an estimate.
+- Currency: as in MONEY-03. Footer: Changes apply to drafts and new documents. Finished documents keep their currency.
+- Paper size: US Letter, A4, with the to-scale comparison above the list (PDF-02). Footer: Finished documents keep their size.
+
+The lists show no example dates.
+
+**Acceptance**
+
+- [ ] Choosing 30 days under Invoices due makes the next new invoice due 30 days after its date, and the Settings row reads 30 days.
+- [ ] The Currency screen opens with the current currency in Selected and finds Mexican peso by searching pes.
 
 #### SET-02 · Describe the job status
 
