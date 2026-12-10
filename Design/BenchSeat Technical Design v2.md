@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8).
 
 ## Contents
 
@@ -965,7 +965,7 @@ final class LineSuggestionService {
 
 #### Session lifetime
 
-A fresh LanguageModelSession is used per conversion (after prewarming) so earlier transcripts never influence later ones. The transcript is held in Document.transcript only until lines are created, then cleared (PRIV-03).
+A fresh LanguageModelSession is used per conversion (after prewarming) so earlier transcripts never influence later ones. The transcript is held in Document.transcript only until lines are created, then cleared (PRIV-03). For Undo (VOICE-19), VoiceModel keeps the transcript and the include choices in an in-memory UndoSnapshot, never persisted, released when the Undo toast is dismissed or times out, or when the editor closes.
 
 ### 7.6 Logo processing
 
@@ -1182,7 +1182,7 @@ final class VoiceModel {
 - Type instead switches to typing: capture stops and a TextEditor holds the text (VOICE-04).
 - Done talking (or Done in typing) moves to converting, which runs LineSuggestionService.suggest and shows checking. Converting shows the transcript with a small progress indicator and is not dismissible.
 - Checking (VOICE-03): the What you said card (highlighted, with Edit returning to typing; lineLimit(5) with a Show all button shown only when the text is truncated, detected with ViewThatFits or a measured height, and expanding in place), the found lines with include toggles, the added amount and Add n lines. Tapping a found line opens LineSheet on that suggestion before it is added. Talk more returns to listening and appends.
-- Add n lines calls EditorModel.addVoiceLines with the included lines, closes the sheet, scrolls to the first new line and shows the Undo toast (VOICE-14, VOICE-19). It never navigates to Preview.
+- Add n lines calls EditorModel.addVoiceLines with the included lines, closes the sheet, scrolls to the first new line and shows the Undo toast (VOICE-14, VOICE-19). Undo removes those lines and reopens the sheet in checking from the UndoSnapshot. It never navigates to Preview.
 - Undo toast: an overlay in EditorView for five seconds. undoVoiceAdd deletes lastVoiceAdd lines in one save and reopens the voice sheet in checking with the same VoiceModel, which is kept until the toast expires.
 
 ### 9.9 Settings, profile and data screens
