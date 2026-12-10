@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4).
 
 ## Contents
 
@@ -418,8 +418,8 @@ public struct DocumentNumber: Hashable, Codable, Sendable {
 }
 
 public enum NumberAllocator {
-    /// highestExisting: max number value of this kind in the store (any state,
-    /// including deleted and void, so numbers are never reused).
+    /// highestExisting: the profile's highestXNumberUsed for this kind (NUM-06),
+    /// which survives purged deletions, so numbers are never reused.
     /// configuredNext: the user's "next number" setting.
     public static func next(highestExisting: Int?, configuredNext: Int) -> Int {
         max((highestExisting ?? 0) + 1, configuredNext)
@@ -433,7 +433,7 @@ public enum NumberAllocator {
 >
 > **Why:** CloudKit gives no atomic counter without a server, and a server is out of scope. Once a PDF has been shared, its number is part of a business record and must not change silently. Duplicates need two devices finalizing the same document type while both are offline, which is rare for a one-person business.
 
-The configured "next number" is stored in the profile. After each finalize, the profile's next number is raised to the allocated value plus one, so the settings screen always shows the true next number. Settings rejects a configured value lower than highestExisting + 1 (NUM-03).
+The configured "next number" is stored in the profile. After each finalize, the profile's next number is raised to the allocated value plus one, so the settings screen always shows the true next number. Finalize also raises the profile's highestXNumberUsed to the allocated value. Settings never stores a configured value lower than highestXNumberUsed + 1: on end of editing it resets the field to that value and shows the in-place footer message (NUM-03). Prefixes are validated as 1 to 6 ASCII letters or digits, uppercased, non-empty and different between kinds (NUM-04). When profiles merge (TD-05 and section 6.4), highestXNumberUsed takes the maximum of both values, never the later save.
 
 ### 4.9 Voice phrase parser
 
@@ -617,6 +617,8 @@ enum SchemaV1: VersionedSchema {
         var invoicePrefix: String = "INV"
         var nextEstimateNumber: Int = 1
         var nextInvoiceNumber: Int = 1
+        var highestEstimateNumberUsed: Int = 0   // NUM-06: never decreases, merged by max
+        var highestInvoiceNumberUsed: Int = 0
         var editedAt: Date = Date()
         init() {}
     }
@@ -783,7 +785,7 @@ SwiftData does not expose detailed sync progress. SyncStatusMonitor therefore re
 
 - Finalized documents never change content, so their only conflicts are state changes (paid on one device while voided on another). Each state change also sets modifiedAt; the record with the later save wins, with one exception: void is terminal (LIFE-06). If either side has voidedAt set, the merged record stays void with the earliest voidedAt, whatever the save order. The remote change coordinator reapplies this after each import.
 - Drafts edited on two devices at once: the later save wins for the record. This is acceptable for a single-user app and is documented in the help text.
-- The company profile merge (TD-05) runs on each remote change as well as at launch.
+- The company profile merge (TD-05) runs on each remote change as well as at launch. The highest-number-used fields merge by maximum, never by later save (NUM-06).
 - DuplicateNumberDetector runs after remote changes: it groups finalized, non-superseded documents by kind, prefix and number value and sets duplicateNumberFlag on any group larger than one (NUM-05).
 
 ### 6.5 Remote changes and derived data

@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync.
 
 ## Contents
 
@@ -908,7 +908,7 @@ Estimates are numbered EST-0001, EST-0002 and so on; invoices INV-0001 and so on
 
 **Priority:** Must
 
-Drafts have no number. The number is assigned at the moment of finalizing, as one more than the highest number of that type on the device's synced store, or the configured starting number if higher.
+Drafts have no number. The number is assigned at the moment of finalizing, as one more than the highest number ever used for that type (NUM-06), or the configured next number if higher. Revisions keep their document's number and never consume a new one; the sample estimate never uses or advances numbering (SAMPLE-01).
 
 **Acceptance**
 
@@ -919,21 +919,24 @@ Drafts have no number. The number is assigned at the moment of finalizing, as on
 
 **Priority:** Must
 
-Settings lets the user set the next estimate number and the next invoice number, for users moving from another system. A starting number lower than an existing number is rejected with an explanation.
+Settings › Numbering (screen 39) lets the user set the next estimate number and the next invoice number, for users moving from another system. The Next number field accepts digits only, from the number keypad, 1 to 9 digits, and shows the value padded to four digits (215 shows as 0215). The next number can be raised freely but never set lower than one more than the highest number ever used for that type (NUM-06). If the user enters a lower number, the field returns to the lowest allowed value when editing ends, and the footer under that group explains in place, in the rust error color, with no alert: INV-0042 is already used. The next invoice can't be lower than INV-0043. (screen 39b). The footer under each group shows the full next number (Next invoice will be INV-0043.).
 
 **Acceptance**
 
 - [ ] Setting the next invoice number to 215 makes the next finalized invoice INV-0215.
+- [ ] With INV-0042 used, entering 12 returns the field to 0043 and shows the explanation; no alert appears.
+- [ ] Letters cannot be typed in Next number, and 10 digits are not accepted.
 
 #### NUM-04 · Prefixes
 
 **Priority:** Should
 
-The EST and INV prefixes can be changed in Settings (for example COT and FAC for Spanish users). A prefix change affects documents finalized afterward.
+The EST and INV prefixes can be changed in Settings (for example COT and FAC for Spanish users). A prefix is 1 to 6 letters or digits, saved in capitals; it cannot be empty, and estimates and invoices cannot share the same prefix. A prefix change affects documents finalized afterward, and the counter continues: numbers are counted per type, not per prefix.
 
 **Acceptance**
 
 - [ ] Changing the invoice prefix to FAC makes the next invoice FAC-0216 and leaves INV-0215 unchanged.
+- [ ] Typing fac saves FAC; an empty prefix, a 7-character prefix, a space or a hyphen are not accepted; setting the invoice prefix to EST is refused with an explanation.
 
 #### NUM-05 · Duplicate numbers from offline devices
 
@@ -944,6 +947,18 @@ If two devices finalize documents offline and later sync with the same number, t
 **Acceptance**
 
 - [ ] Simulating two offline finalizations of INV-0007 shows the warning on both after sync, and neither number changes on its own.
+
+#### NUM-06 · Highest number used and gaps
+
+**Priority:** Must
+
+The app keeps, for each type, the highest number ever finalized. It includes void invoices, revised documents and deleted documents, even after Recently Deleted removes them, so a number is never reused. It is stored with the synced settings, and when two devices' values differ, the larger one wins; it never goes down. Gaps in the sequence are expected and acceptable when a finalized estimate is deleted or when the user raises the next number. Finalized invoices cannot be deleted, only voided, so invoice numbers have no gaps unless the user raises the next number.
+
+**Acceptance**
+
+- [ ] Delete finalized EST-0019 and empty Recently Deleted: the next estimate is still EST-0020, and Next number cannot be set to 19.
+- [ ] Voiding INV-0042 does not free 42; the next invoice is INV-0043.
+- [ ] An iPad that was offline with a lower highest number syncs and the iPhone's higher value is kept.
 
 ---
 
@@ -2192,6 +2207,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | invoiceTermsDays, estimateValidDays | Int, optional | Nil means Due on receipt or no expiry |
 | taxEnabled, taxRate, taxLabel, taxableCategories | Bool, Decimal, String, set of categories |  |
 | estimatePrefix, invoicePrefix, nextEstimateNumber, nextInvoiceNumber | String, Int |  |
+| highestEstimateNumberUsed, highestInvoiceNumberUsed | Int, default 0 | Never decreases; merged by taking the larger value (NUM-06) |
 | editedAt | Date | Used to merge duplicates |
 
 ---
