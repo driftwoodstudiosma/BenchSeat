@@ -92,7 +92,7 @@ A new session cannot reach them. Until they are copied in, the practical way to 
 - **Notes** stays a simple free-text area.
 - **Valid-until and due dates:**
   - Shown in action blue, and tapping one opens a compact calendar.
-  - The calendar's footer names the default ("30 days, your default" or "Net 15, your default") and offers one special choice ("No end date" or "Due on receipt").
+  - The calendar's footer names the default ("30 days (your default)" or "Net 15 (your default)", in gray; it becomes a blue "Reset to 30 days" / "Reset to Net 15" once another date is picked) and offers one special choice ("No end date" or "Due on receipt").
   - The Settings value is only the starting value.
   - The **document date in the header is deliberately not editable this way.**
 - **Sales tax:** optional and off by default. The owner questioned whether tax applies at all to these trades. The tax settings screen says only "Off by default", with no claim about which trades charge tax.
