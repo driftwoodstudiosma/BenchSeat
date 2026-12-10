@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1).
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job.
 
 ## Contents
 
@@ -1158,11 +1158,16 @@ The share sheet's Print option prints the PDF at the document's paper size.
 
 **Priority:** Must
 
-The user chooses one of at least three templates in the company profile. Templates differ in layout and typography, share the same content and use the app's accent color. At least one template (Classic) uses Description, Qty, Rate and Amount columns, and one (Compact) uses Description and Amount with a detail line, as described in the Styling Guidelines section 10. The chosen template is captured at finalize.
+The user chooses the template in Settings › Template (it is not on the company profile screen). One template applies to every new estimate and invoice; there is no per-document template choice. The Template screen lists each template with a page thumbnail, its name and a one-line description, with a checkmark on the current one. Tapping a thumbnail opens a full-size preview (pinch to zoom) with a Use (template name) button. Thumbnails and previews are drawn from the first of these that exists: the most recently finalized invoice, otherwise the most recently finalized estimate, otherwise the sample job. Drafts are never used. The screens do not say which document the previews use. Templates differ in layout and typography, share the same content and use the app's accent color. Three templates ship: Classic uses Description, Qty, Rate and Amount columns; Compact uses Description and Amount with a detail line and a one-row header; Statement is Classic's line table with a summary block at the top that shows Amount due (Estimate total on estimates) and the due or valid-until date beside the customer, as described in the Styling Guidelines section 10.1. The chosen template is captured at finalize.
 
 **Acceptance**
 
 - [ ] Switching template changes draft previews and leaves finalized PDFs unchanged.
+- [ ] With INV-0042 as the latest finalized invoice, the Template screen's thumbnails show INV-0042 in each template, even if a newer draft exists; tapping Statement's opens it full size, and Use Statement makes it the checked template.
+- [ ] With only finalized estimates and drafts, the previews show the latest finalized estimate.
+- [ ] On a fresh install, or with only drafts, the previews show the sample job.
+- [ ] The Preview screen's template label is not a control.
+- [ ] A Statement invoice shows Amount due $820.00 and the due date in the top block, and the same total in the band above the payment instructions.
 
 #### PDF-02 · Paper size
 
@@ -1483,7 +1488,7 @@ There is exactly one company profile, stored with a fixed identity so iCloud syn
 
 **Priority:** Must
 
-The profile has: company name, address (multi-line), phone, email, contractor license number, logo, payment instructions and template. All are optional.
+The profile has: company name, address (multi-line), phone, email, contractor license number, logo and payment instructions. All are optional. The template is chosen in Settings (PDF-01).
 
 **Acceptance**
 
@@ -2186,7 +2191,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 
 | Item | Decision needed | Proposed default |
 | --- | --- | --- |
-| PDF templates | Names and designs of the three templates | Classic, Modern, Compact |
+| PDF template specifications | Grid, type scale and footer for Classic, Compact and Statement (directions decided; see decision log) | Follow the comparison page |
 | App icon and logo mark | Design (VIS-03) | Commission after the template designs |
 | Number prefixes in Spanish | Default prefixes for Spanish | COT and FAC |
 | Overdue reminders | Whether to add a local notification when an invoice becomes overdue | Not in 2.0 |
@@ -2197,6 +2202,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 
 | Decision | Outcome |
 | --- | --- |
+| PDF templates | Classic (columns), Compact (detail line, one-row header) and Statement (Amount due and due date at the top); chosen from the template comparison page |
 | Logo shapes | Square and 3:1 Wide, printed at the same 36 pt height (PROF-04) |
 | Centered letterhead header | Not offered in any template; headers keep the logo at the left or in a compact row |
 | Sharing superseded versions | Allowed from Previous versions; the exact stored PDF, never stamped (LIFE-09) |

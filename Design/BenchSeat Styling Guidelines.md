@@ -368,7 +368,7 @@ A finished document should look as considered on the customer's kitchen table as
 | --- | --- | --- |
 | Classic | Description, Qty, Rate, Amount columns; units shown with quantities; a flat item shows Flat rate under Rate | Traditional invoice layout, familiar to customers and bookkeepers |
 | Compact | Description and Amount, with a detail line under each description (Materials · 4 ea × $62.50) | The same reading pattern as the editor page; fits more on one page |
-| Modern | To be designed | To be designed |
+| Statement | Same columns as Classic | Built for getting paid: a pale summary block under the header, topped by the action-blue rule, puts the customer on the left and Amount due (Estimate total on estimates) in large type on the right, with by (due date) or Valid until (date) under it. The totals band still closes the line table. |
 
 > **Note:** TO DO: Full specifications for each template: grid, type scale, header arrangements, footer.
 
