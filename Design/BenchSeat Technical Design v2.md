@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6).
 
 ## Contents
 
@@ -827,7 +827,7 @@ struct LayoutInput {
 
 #### Template specification
 
-Templates are data, not code paths. A TemplateSpec declares fonts, sizes, colors, margins, the header arrangement (logo left with metadata right, logo centered, compact single row), and whether the summary band is shown. Three templates ship: Classic, Modern and Compact (names to be confirmed). Adding a template means adding a TemplateSpec and its snapshot tests.
+Templates are data, not code paths. A TemplateSpec declares fonts, sizes, colors, margins, the header arrangement (logo left with metadata right, or compact single row; no centered letterhead layout, by product decision), and whether the summary band is shown. Three templates ship: Classic, Modern and Compact (names to be confirmed). Adding a template means adding a TemplateSpec and its snapshot tests.
 
 #### Algorithm
 
@@ -969,12 +969,12 @@ A fresh LanguageModelSession is used per conversion (after prewarming) so earlie
 
 ### 7.6 Logo processing
 
-LogoCropperView presents the chosen image in a fixed frame (square, or 3:1 wide). The user pans and pinches; the view tracks a normalized crop rectangle. LogoProcessor then:
+LogoCropperView presents the chosen image in a fixed frame (square, or 3:1 wide), initially aspect-fitted inside it; Fit restores that state. The user pans and pinches; the view tracks a normalized crop rectangle. For VoiceOver the image is an accessibilityAdjustableAction element (increment and decrement zoom) with accessibilityActions to move it, so no gesture is required (PROF-04). Importers accept .jpeg, .png, .heic and .pdf; a PDF's first page is rendered with PDFKit to an image at 1000 px on its long side before cropping; anything else fails with ERR-04. LogoProcessor then:
 
 - Loads the original through Core Transferable from PhotosPicker or a file importer, using CGImageSource to downsample very large images without loading full resolution into memory.
-- Crops to the selected rectangle and scales so the long side is at most 1000 pixels.
+- Crops to the selected rectangle and scales so the long side is at most 1000 pixels. Areas of the frame not covered by the image are transparent; if any exist, the result is encoded as PNG.
 - Encodes as PNG when the source has an alpha channel, otherwise JPEG starting at quality 0.85 and stepping down until the result is under 300 KB (PROF-04).
-- Stores the bytes and shape in CompanyProfile. Finalized documents keep their own copy inside companySnapshotData, so a later logo change never affects them (PROF-05).
+- Stores the bytes and shape in CompanyProfile. Templates draw the logo at a fixed height of 36 pt, so its width follows the shape (36 pt Square, 108 pt Wide); the company block is always drawn beside it (PROF-04). Finalized documents keep their own copy inside companySnapshotData, so a later logo change never affects them (PROF-05).
 
 ### 7.7 Address completion
 

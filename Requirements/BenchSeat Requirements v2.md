@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2).
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1).
 
 ## Contents
 
@@ -1503,22 +1503,27 @@ Payment instructions (for example Zelle to 555-0100, or checks payable to Cedar 
 
 **Priority:** Must
 
-Adding a logo from Photos or Files opens a cropper. The user drags and pinches the image inside a fixed frame and chooses Square or Wide. The app saves one standard-size image (PNG when the source has transparency, otherwise JPEG), so every template places the logo consistently.
+Adding a logo from Photos or Files opens a cropper. Accepted files are JPEG, PNG and HEIC images, and PDF (the first page is drawn as an image); SVG and other formats are not supported (ERR-04). The cropper opens with the whole image fitted inside the frame, so most logos need only Use. The user can drag and pinch to adjust, choose Square or Wide, and tap Fit to return to the fitted view. Pinching is never required: Fit and Square or Wide work by tapping, and with VoiceOver the image is an adjustable element (swipe up or down to zoom) with custom actions to move it. Any part of the frame the image does not cover is transparent, so it prints as white paper, and the logo is then saved as PNG. Only the cropped image is kept; to change the crop, the user chooses the image again. The app saves one standard-size image (PNG when the source has transparency, otherwise JPEG), so every template places the logo consistently. Square is for a symbol or stacked logo, Wide (3:1) for a horizontal logo or wordmark. On the PDF both print at the same height, about half an inch (36 pt): Square about 36 × 36 pt, Wide about 108 × 36 pt. The logo is optional; the company name and details print beside it whenever they are filled in, even if the logo already contains the name.
 
 **Acceptance**
 
 - [ ] A 4000 × 3000 photo is saved as a square or wide image no larger than 1000 pixels on its long side and under 300 KB.
 - [ ] A transparent PNG logo keeps its transparency.
+- [ ] A Square logo and a Wide logo print at the same height in the header, and the company name prints beside either.
+- [ ] A wide logo opened in the Square frame appears fitted, with transparent space above and below; Use saves a PNG.
+- [ ] With VoiceOver on, the user can fit, zoom and choose a shape without pinching.
+- [ ] A one-page PDF logo opens in the cropper as an image.
 
 #### PROF-05 · Change and remove logo
 
 **Priority:** Must
 
-The logo can be replaced (re-opening the cropper) or removed. Changes affect drafts and new documents only.
+Change logo opens a menu with Choose new logo (Photos or Files, then the cropper) and Remove logo. Changes affect drafts and new documents only. With no logo, the company profile shows only an Add logo button, with no placeholder image or initials, and documents show no logo area at all: the company name carries the header.
 
 **Acceptance**
 
 - [ ] Removing the logo removes it from draft previews and leaves finalized PDFs unchanged.
+- [ ] With no logo, the profile shows Add logo and no placeholder, and a new document's header starts with the company name.
 
 #### PROF-06 · First-run setup
 
@@ -1963,7 +1968,7 @@ If a finalized document's PDF has not yet downloaded from iCloud, its row shows 
 
 **Priority:** Must
 
-If a chosen image cannot be read, the app says so and keeps the previous logo.
+If a chosen image cannot be read, or is in a format the app does not support (such as SVG), the app says so, suggests saving the logo as a PNG or JPEG, and keeps the previous logo.
 
 **Acceptance**
 
@@ -2173,6 +2178,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 - Automatic Sent status and pre-filled recipients.
 - Autocomplete from past customers and lines.
 - A cloud AI fallback for voice.
+- Remove background in the logo cropper (lifting the logo off a colored background in a JPEG or photo). Until then such a logo prints with its background as a box; a transparent PNG prints cleanly (PROF-04).
 - Mac, Apple Watch and Android.
 - A Mark Paid button directly on unpaid and overdue list rows (LIST-05). Possible future enhancement, only if testing shows the menu and invoice screen are not fast enough; it shortens the space for job names.
 
@@ -2182,7 +2188,6 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | --- | --- | --- |
 | PDF templates | Names and designs of the three templates | Classic, Modern, Compact |
 | App icon and logo mark | Design (VIS-03) | Commission after the template designs |
-| Logo frame shapes | Whether Square and Wide are enough | Square and 3:1 Wide |
 | Number prefixes in Spanish | Default prefixes for Spanish | COT and FAC |
 | Overdue reminders | Whether to add a local notification when an invoice becomes overdue | Not in 2.0 |
 
@@ -2192,6 +2197,8 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 
 | Decision | Outcome |
 | --- | --- |
+| Logo shapes | Square and 3:1 Wide, printed at the same 36 pt height (PROF-04) |
+| Centered letterhead header | Not offered in any template; headers keep the logo at the left or in a compact row |
 | Sharing superseded versions | Allowed from Previous versions; the exact stored PDF, never stamped (LIFE-09) |
 | Rebuild or refactor v1 | Rebuild; keep money math, frozen PDFs, accessibility habits |
 | Home screen | Thumbnail document list with search and filters is home |
