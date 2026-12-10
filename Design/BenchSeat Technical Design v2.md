@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7).
 
 ## Contents
 
@@ -703,7 +703,7 @@ All multi-step writes go through DocumentStore, a @ModelActor that owns a backgr
 | duplicate(id) | Same copy as conversion, same kind, no source link | NEW-07 |
 | finalize(id, rendered:) | Validate; allocate number; set the issue date; recompute the due or valid-until date from it unless endDatePickedByUser (section 4.6); capture snapshot, template, paper, tax and currency; store PDF and thumbnail bytes; set state; supersede the previous version if this is a revision; raise next number; save | LIFE-01, NUM-02 |
 | transition(id, t) | StateMachine.apply; set the matching date; bump modifiedAt; save | LIFE-03, LIST-05, LIFE-06 |
-| revise(id) | Copy as a draft with same kind, same prefix and number, revision + 1, previousVersion = original | LIFE-04 |
+| revise(id) | If a draft already has previousVersion = original, return it (LIFE-04); otherwise copy as a draft with same kind, same prefix and number, revision + 1, previousVersion = original | LIFE-04 |
 | softDelete(id) / restore(id) | Record stateBeforeDeletion and deletedAt / restore both | LIFE-07, LIFE-08 |
 | purgeExpired(now) | Hard-delete documents with deletedAt older than 30 days | LIFE-08 |
 
@@ -1159,7 +1159,7 @@ flush runs when the editor disappears and when the scene phase becomes backgroun
 
 ### 9.7 Issued document view
 
-IssuedDocumentView shows the stored PDF (stamped if void) and the actions allowed by StateMachine for its state: Share, Start Invoice, Mark Accepted or Declined, Mark Paid or Unpaid, Revise, Void, Duplicate, Previous versions. Destructive or confirmable transitions use confirmationDialog with the wording from the String Catalog.
+IssuedDocumentView shows the stored PDF (stamped if void) and the actions allowed by StateMachine for its state: Share, Start Invoice, Mark Accepted or Declined, Mark Paid or Unpaid, Revise, Void, Duplicate, Previous versions. Destructive or confirmable transitions use confirmationDialog with the wording from the String Catalog. Previous versions appears in the More menu only when previousVersion is set (LIFE-09). PreviousVersionsView walks the previousVersion chain newest first and reuses DocumentRow; share hands over each version's stored pdfData unchanged, with no stamp. Superseded documents are excluded from list queries, search and the Owed to you sum.
 
 ### 9.8 Voice sheet
 

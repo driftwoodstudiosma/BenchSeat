@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2).
 
 ## Contents
 
@@ -1009,12 +1009,16 @@ Open or expired estimates can be marked Accepted or Declined with one tap from t
 
 **Priority:** Must
 
-Revise creates an editable copy that keeps the same number and adds the next revision mark (Rev 2, Rev 3). The original stays viewable. When the revision is finalized it replaces the original in the list, and the original becomes Superseded and is reachable from the new document's Previous versions.
+Revise creates an editable copy that keeps the same number and adds the next revision mark (Rev 2, Rev 3). The original stays viewable. When the revision is finalized it replaces the original in the list, and the original becomes Superseded and is reachable from the new document's Previous versions (LIFE-09).
+
+While the revision is a draft, the original stays in the list exactly as it was, with its status unchanged and still counting toward Owed to you, and the revision shows under Drafts as, for example, INV-0042 Rev 2 · Draft. A document has at most one revision draft: tapping Revise on the original while one exists opens that draft instead of making another.
 
 **Acceptance**
 
 - [ ] Revising INV-0042 and finalizing it shows one INV-0042 Rev 2 in the list; the original opens from Previous versions.
 - [ ] Abandoning a revision draft leaves the original as it was.
+- [ ] While INV-0042 Rev 2 is a draft, INV-0042 still shows Unpaid in the list and Rev 2 shows under Drafts.
+- [ ] Tapping Revise on INV-0042 again opens the existing Rev 2 draft; no second draft is made.
 
 #### LIFE-05 · Revising a paid invoice
 
@@ -1057,6 +1061,19 @@ Recently Deleted, reached from Settings, keeps deleted documents for 30 days wit
 
 - [ ] Restoring a deleted draft returns it to the list with its content.
 - [ ] A document deleted 31 days ago no longer appears.
+
+#### LIFE-09 · Previous versions
+
+**Priority:** Must
+
+A finalized document that has earlier versions shows Previous versions in its More menu; documents with no earlier versions do not show it. The screen explains that each version keeps the exact PDF that was finalized and that only the current version counts toward what you're owed. It lists every version newest first, as document rows with thumbnail, number and revision, customer, amount and share button: the newest is labeled Current version with its live status, earlier revisions Rev n, and the first Original, each earlier one with Superseded · (finalize date). Tapping a row opens that version's PDF. Sharing an earlier version shares its exact stored PDF, unchanged and with no stamp; the screen's Superseded label is the only marking. Superseded versions never count toward Owed to you and never appear in the document list or search.
+
+**Acceptance**
+
+- [ ] INV-0042 Rev 2 shows Previous versions in its More menu; an invoice never revised does not.
+- [ ] Previous versions lists INV-0042 Rev 2 (Current version) above INV-0042 (Original, Superseded · Dec 8).
+- [ ] Sharing the Original sends a PDF byte-for-byte identical to the one first finalized.
+- [ ] Owed to you includes the Rev 2 total and not the original's.
 
 ---
 
@@ -2166,7 +2183,6 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | PDF templates | Names and designs of the three templates | Classic, Modern, Compact |
 | App icon and logo mark | Design (VIS-03) | Commission after the template designs |
 | Logo frame shapes | Whether Square and Wide are enough | Square and 3:1 Wide |
-| Revise from Previous versions | Whether superseded versions can themselves be shared | Yes, marked Superseded |
 | Number prefixes in Spanish | Default prefixes for Spanish | COT and FAC |
 | Overdue reminders | Whether to add a local notification when an invoice becomes overdue | Not in 2.0 |
 
@@ -2176,6 +2192,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 
 | Decision | Outcome |
 | --- | --- |
+| Sharing superseded versions | Allowed from Previous versions; the exact stored PDF, never stamped (LIFE-09) |
 | Rebuild or refactor v1 | Rebuild; keep money math, frozen PDFs, accessibility habits |
 | Home screen | Thumbnail document list with search and filters is home |
 | Paid tracking | In: Mark Paid, Unpaid and Overdue status, Owed to you |
