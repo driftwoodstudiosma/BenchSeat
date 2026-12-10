@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed.
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete.
 
 ## Contents
 
@@ -1116,7 +1116,7 @@ final class EditorModel {
 
 - Compact width: a .sheet with detents [.medium, .large], .presentationBackgroundInteraction(.enabled(upThrough: .medium)) so the page above stays tappable (LINE-06), and .interactiveDismissDisabled(false) with commit on dismiss.
 - Regular width: the same LineSheet content in an .inspector beside the page (ADAPT-02).
-- Fields: a multi-line TextField for the description; a segmented Picker for category; a Charge by segmented Picker built from LineUnit.choices(for:); quantity and price TextFields with the decimal keypad and DecimalInput binding, labeled per unit; a Toggle for taxable shown only when tax is enabled; Remove and Done.
+- Fields: a multi-line TextField for the description; a segmented Picker for category; a Charge by segmented Picker built from LineUnit.choices(for:); quantity and price TextFields with the decimal keypad and DecimalInput binding, labeled per unit; a Toggle for taxable shown only when tax is enabled; Delete and Done.
 - LineSheet edits existing lines only. New lines use NewLineSheet (below).
 - When the sheet opens, the page scrolls the open line to sit above the sheet's top edge (LINE-01) using ScrollViewReader and the measured detent height.
 

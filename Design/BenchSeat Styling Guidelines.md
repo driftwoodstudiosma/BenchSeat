@@ -6,7 +6,7 @@ _How BenchSeat looks, feels and reads_
 - **Date:** December 8, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines.
 
 ## Contents
 
@@ -140,7 +140,7 @@ Use the words of the trade: job, labor, materials, amount due, estimate, invoice
 | Introduce voice entry | Describe the job. Hint: "For example, 6 hours at $85 an hour, plus $240 for lumber." | Tell us about your project and let AI do the heavy lifting. |
 | Review the transcript | Check what you said · Turn into lines | Review your AI-generated results |
 | Use an existing estimate | Start invoice from estimate | Convert your workflow in one tap |
-| Remove a line | Remove line item (Remove inside the line sheet) | Are you sure you want to proceed? |
+| Delete a line | Delete line item (Delete inside the line sheet) | Are you sure you want to proceed? |
 | Record a payment | Mark paid | Celebrate getting paid! |
 | Cancel an invoice | Void invoice. "INV-0042 stays in your records, marked Void, and won't count as owed." | This action cannot be undone. Proceed? |
 | PDF creation fails | "Couldn't create the PDF. Your invoice is saved. Try again." | Oops! Something went wrong. |
@@ -155,7 +155,7 @@ Use the words of the trade: job, labor, materials, amount due, estimate, invoice
 | Labor, Materials, Other | Services, goods, miscellaneous |
 | Amount due, Estimate total | Grand total, balance (on estimates) |
 | Owed to you | Outstanding receivables |
-| Remove, Delete (drafts and estimates), Void (invoices) | Trash, destroy, discard |
+| Delete (lines, drafts and estimates), Void (invoices) | Trash, destroy, discard |
 | Describe the job | AI assistant, smart entry, magic |
 
 Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powered, exclamation points, "Let's get started", "Oops".
@@ -246,7 +246,7 @@ Palette: Coastal Deep, the navy-forward variant of Chambray Coastal (chosen Dece
 | Paid | #1E6B47 | #6FCB98 | The words Paid and Accepted |
 | Unpaid | #7A5410 | #E0B062 | The words Unpaid and Expired |
 | Overdue | #93391C | #EF8B6B | The word Overdue only |
-| Destructive | #B42318 | #FF7A6E | Remove, Delete, Void actions and validation errors |
+| Destructive | #B42318 | #FF7A6E | Delete and Void actions and validation errors |
 | Selected filter | White on #DDE5ED, ink text | #2A3B4C with #E6EDF3 text | The selected segment of the Documents filter |
 | Emphasis fills | Paid #DCEFE4, Unpaid #F5ECD6, Overdue #F7E8E2 | Paid #173A2A, Unpaid #3A2D12, Overdue #3F1E15 | Only where the status is the task, for example the Overdue banner on an invoice detail screen |
 

@@ -57,7 +57,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - SF Symbols only, SF Pro with Dynamic Type text styles only. No emoji as icons, no decorative icon beside every field, text labels for unfamiliar actions.
 - Motion only to explain a change: lines appear in place, totals update directly (never count up), filter changes swap rows without sliding the list, a live waveform while listening. No confetti, bouncing or idle pulsing. Respect Reduce Motion.
 - No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.
-- Copy follows the Styling Guidelines voice table: "New estimate", "Start invoice from estimate", "Remove line item", "Mark paid". No marketing words, no exclamation points, no "Oops".
+- Copy follows the Styling Guidelines voice table: "New estimate", "Start invoice from estimate", "Delete line item", "Mark paid". No marketing words, no exclamation points, no "Oops".
 - Screenshots, previews, demos and UI tests use the sample job: Cedar Line Carpentry, Morgan Ruiz, Back stair repair, total $820.00 (Styling Guidelines section 9.1). Never John Doe, Acme or arbitrary amounts.
 - No settings switches to hide unfinished features; use build flags. Real user preferences are fine.
 
