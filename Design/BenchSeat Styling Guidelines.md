@@ -160,6 +160,8 @@ Use the words of the trade: job, labor, materials, amount due, estimate, invoice
 
 Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powered, exclamation points, "Let's get started", "Oops".
 
+When pointing people to iOS settings, say "the Settings app" and name the feature ("You can turn it on in the Settings app"), never a menu path such as Settings › Apple Intelligence & Siri: Apple renames and moves those pages, and the copy would go stale. Status values in Settings (Allowed, Not allowed, On, Off, Getting ready) are plain secondary text, not status colors. Settings footers explain consequences; they make no privacy promises.
+
 > **Note:** Voice entry never asks the user a question. Check the lines shows how each line was read in its detail line (Flat rate, 6 hr × $85.00), and the user taps a line to change it.
 
 ---

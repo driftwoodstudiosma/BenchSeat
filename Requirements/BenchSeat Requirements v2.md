@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers.
 
 ## Contents
 
@@ -1525,7 +1525,7 @@ Settings is reached from the document list toolbar. It is a native grouped list.
 | Documents | Default invoice terms; default estimate validity; currency; paper size | Yes |
 | Numbering | Next estimate number; next invoice number; prefixes | Yes |
 | Tax | Tax on or off; rate; label; categories taxable by default | Yes |
-| Voice | Microphone permission status with link to system Settings; Apple Intelligence status | No (device) |
+| Describe the job | Microphone permission status with link to system Settings; Apple Intelligence status (SET-02) | No (device) |
 | Data | iCloud: Use iCloud or Only on this device, with status; Export; Recently Deleted | Choice and status are per device |
 | About | Version, privacy summary, support contact | Not applicable |
 
@@ -1538,6 +1538,39 @@ Settings marked as synced are stored with the company data and follow the user t
 **Acceptance**
 
 - [ ] Changing the tax rate on iPhone appears on iPad after sync.
+
+#### SET-02 · Describe the job status
+
+**Priority:** Must
+
+The app cannot turn the microphone or Apple Intelligence on or off; the Describe the job group only reports their state. Values are plain secondary text, never colored.
+
+| Row | State | Value | Tap |
+| --- | --- | --- | --- |
+| Microphone | Allowed | Allowed | Opens BenchSeat's page in the Settings app |
+| Microphone | Denied | Not allowed | Opens BenchSeat's page in the Settings app |
+| Microphone | Not asked yet | Not asked yet | Shows the system permission prompt |
+| Microphone | Restricted | Restricted | Opens BenchSeat's page in the Settings app |
+| Apple Intelligence | Available | On | Nothing (no chevron) |
+| Apple Intelligence | Turned off | Off | Nothing |
+| Apple Intelligence | Model still downloading | Getting ready | Nothing |
+| Apple Intelligence | Device not eligible | Not on this iPhone (Not on this iPad) | Nothing |
+
+The group footer explains the consequence, never a privacy claim, and never names a menu path inside the Settings app, because Apple renames and moves those pages:
+
+- On and Allowed: no footer.
+- Off: Without Apple Intelligence, a basic reader turns what you say into lines. You can turn it on in the Settings app.
+- Getting ready: Apple Intelligence is still downloading. Until it's ready, a basic reader turns what you say into lines.
+- Not on this device: This iPhone can't run Apple Intelligence. A basic reader turns what you say into lines.
+- Microphone Not allowed or Restricted adds: You can still type the job instead.
+
+**Acceptance**
+
+- [ ] With microphone access denied, the row reads Not allowed in gray, tapping it opens BenchSeat's page in the Settings app, and the footer includes You can still type the job instead.
+- [ ] Before the first Describe the job, the row reads Not asked yet and tapping it shows the system prompt.
+- [ ] With Apple Intelligence turned off, the row reads Off with no chevron and the footer says to turn it on in the Settings app, without a menu path.
+- [ ] With everything on and allowed, no footer shows.
+- [ ] Changing either in the Settings app and returning to BenchSeat updates the rows without restarting.
 
 ---
 
