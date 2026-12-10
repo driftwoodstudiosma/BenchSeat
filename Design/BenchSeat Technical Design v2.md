@@ -7,7 +7,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8).
 
 ## Contents
 
@@ -985,12 +985,18 @@ AddressCompleter wraps MKLocalSearchCompleter with resultTypes = .address and a 
 ```swift
 struct ExportService {
     func export(range: DateInterval, kinds: Set<DocumentKind>) async throws -> URL {
-        // 1. Fetch finalized, non-superseded documents in range (background context).
-        // 2. Write each PDF (void ones stamped) into a temp folder using FileNamer.
-        // 3. Write documents.csv with CSVWriter (RFC 4180 quoting, UTF-8 with BOM for Excel).
-        // 4. Zip the folder using NSFileCoordinator(.forUploading), which produces a
-        //    .zip of a directory with no third-party code.
-        // 5. Return the zip URL for the share sheet; delete temp files afterwards.
+        // 1. Fetch finalized, non-superseded, non-deleted documents whose issueDate is in range
+        //    (inclusive, calendar days), sorted by issueDate then number (background context).
+        // 2. Write each PDF (void ones stamped) into a temp folder using FileNamer; on a name
+        //    collision append " (2)", " (3)" before the extension. Report progress; honor cancellation.
+        // 3. Write "<folder name>.csv" with CSVWriter (RFC 4180 quoting, UTF-8 with BOM for Excel),
+        //    one row per exported document in the same order.
+        // 4. Save to Files: hand the folder to UIDocumentPickerViewController(forExporting:)
+        //    (or SwiftUI fileExporter with a directory FileWrapper), so it is written unzipped.
+        // 5. Share as zip: zip the folder with NSFileCoordinator(.forUploading), which produces
+        //    a .zip of a directory with no third-party code, and pass the zip URL to the share sheet.
+        // 6. Delete temp files afterwards, including after cancel or failure; nothing partial is
+        //    handed to the picker or share sheet. An empty selection throws .nothingToExport (EXP-01).
     }
 }
 ```
@@ -1187,7 +1193,7 @@ final class VoiceModel {
 
 ### 9.9 Settings, profile and data screens
 
-SettingsView is a native Form with the groups in Requirements section 14. Each group edits CompanyProfile through ProfileStore, saving on each committed change. Recently Deleted lists soft-deleted documents with swipe actions for Restore and Delete Now. Export presents range and type pickers and then the share sheet with the zip.
+SettingsView is a native Form with the groups in Requirements section 14. Each group edits CompanyProfile through ProfileStore, saving on each committed change. Recently Deleted lists soft-deleted documents with swipe actions for Restore and Delete Now. Export presents range and type pickers, then Save to Files (the folder, through the document picker) or Share as zip (the share sheet) (EXP-01).
 
 TemplatePickerView (PDF-01) lists the TemplateSpecs with thumbnails from ThumbnailRenderer, laid out from the first that exists of: the most recently finalized non-deleted, non-superseded invoice; the most recently finalized such estimate; the sample job (drafts are never used, and the screens do not name the source); it never renders the stored PDF bytes of a finalized document, so the preview always shows the candidate template. Tapping anywhere on a row pushes TemplatePreviewView, which renders the full page at the Settings paper size and screen scale in a zoomable view; only Use writes CompanyProfile.templateID, then pops back to the list. The template is a Settings row only; CompanyProfileView has no template row, and the Preview screen's template label is static text.
 

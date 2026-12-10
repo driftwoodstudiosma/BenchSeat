@@ -14,7 +14,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 | Technical design | `Design/BenchSeat Technical Design v2.md` (+ `.docx`) | v1.4. Same rule. |
 | Styling Guidelines | `Design/BenchSeat Styling Guidelines.md` (+ `.docx`) | v0.7. Sections 2–9 and 11 in force; TO DO sections still to design. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
-| Golden screens | `Design/Golden Screens/` | 60 PNGs, numbered in flow order (see section 5). |
+| Golden screens | `Design/Golden Screens/` | 64 PNGs, numbered in flow order (see section 5). |
 | Design canvas (editable source of every screen) | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | Titled "BenchSeat — Document list with Paid status" for historical reasons. The "Every screen" section at the bottom is the current set; everything above it is exploration history. |
 | Comparison page: screens vs written rules | https://claude.ai/artifact/Rsq45ftRXEPQTSGcfjjaSC | Overdue fill, Mark paid on rows, drag handles, subtotal. Items 2–4 are decided; subtotal is still open. |
 | Comparison page: Owed to you header | https://claude.ai/artifact/QZCAvq4nhoRkDgas55pE9V | Seven options; B + F was chosen and applied. |
@@ -133,7 +133,7 @@ A new session cannot reach them. Until they are copied in, the practical way to 
 
 ## 5. Golden screens
 
-- **01–46 in flow order,** plus **05b** (Documents scrolled, with the total in the top bar), **14b** (picking the valid-until date), **19b** and **20b** (Describe the job with a long description: listening, and check the lines, each capped with Show all), **35b** and **35c** (template picker and full-size template preview), **35d**, **35e**, **35f** and **35g** (Invoices due, Estimates valid for, Currency, Paper size), **33b** (void confirmation for a paid invoice), **37b** (logo cropper with Wide selected). Two **00** files: the color and type key, and the Feel mood board.
+- **01–46 in flow order,** plus **05b** (Documents scrolled, with the total in the top bar), **14b** (picking the valid-until date), **19b** and **20b** (Describe the job with a long description: listening, and check the lines, each capped with Show all), **35b** and **35c** (template picker and full-size template preview), **35d**, **35e**, **35f** and **35g** (Invoices due, Estimates valid for, Currency, Paper size), **33b** (void confirmation for a paid invoice), **37b** (logo cropper with Wide selected), **41b** (Save to Files, an iOS system screen), **41c** (Export with a custom range), **41d** (nothing to export) and **41e** (export preparing). Two **00** files: the color and type key, and the Feel mood board.
 - **Sections:**
 
 | Section | Screens |
@@ -165,6 +165,7 @@ A new session cannot reach them. Until they are copied in, the practical way to 
   - **Editor page, including the valid-until row:** 12, 13, 14, 14b, 18, 21, 22, 44, 46.
   - **Line sheet fields and charge-by rules:** 15, 16, 17, 18, 46.
   - **PDF page header with the Cedar Line logo (Square, transparent):** 04, 24–33, 45; the profile thumbnail on 36 and the cropper on 37 and 37b use the same logo.
+- **iOS system screens:** 26 (Share sheet) and 41b (Save to Files) draw Apple's own UI for context only. Their titles and PNG names say "iOS system screen", a blue sticky under each on the canvas says not to rebuild them, and CLAUDE.md has the rule.
 - **Dark mode:** the document page stays white, because it is what the customer receives. Switches use action blue; green is kept for "Paid".
 
 ---

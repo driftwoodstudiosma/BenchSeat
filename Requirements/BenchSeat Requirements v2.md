@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04).
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order.
 
 ## Contents
 
@@ -1717,21 +1717,43 @@ If the iCloud account changes, the app shows the new account's data and never me
 
 **Priority:** Must
 
-Export lets the user choose a date range (presets: this year, last year, custom) and types, then produces one zip containing every finalized PDF in the range (void invoices marked VOID) and a CSV, shared through the share sheet.
+Export (Settings › Export) lets the user choose a date range and document types, shows what will be produced, and then saves or shares it.
+
+- **Range:** This year, Last year or Custom. Custom shows From and To rows in action blue; each opens the compact calendar (DATE-04), and a To date earlier than the From date cannot be chosen. A document is in the range when its issue date (the finalize date printed on the PDF, DATE-01) falls within it, both ends included.
+- **Types:** Estimates and Invoices switches, both on by default.
+- **What is included:** finalized documents only. Drafts and documents in Recently Deleted are never included. For a revised document only the current version is included; earlier versions stay in Previous versions (LIFE-09). Void invoices are included, with the VOID mark on every page (PDF-06).
+- **Summary:** a card names the folder (BenchSeat 2026 for a full year, BenchSeat Jul 1 – Dec 8, 2026 for a custom range) and says how many PDFs it holds, with a spreadsheet (CSV), and that void invoices are marked VOID. It updates as the range or types change.
+- **Nothing to export:** when the choices match no documents (for example both switches off, or an empty range), the card reads No finished documents in this range, with Turn on Estimates or Invoices, or choose another range under it, and its folder icon turns gray (screen 41d). The buttons stay enabled; tapping either one explains that there is nothing to export instead of writing an empty folder.
+- **Save to Files** (the main button) opens the system Save to Files picker and writes the folder, unzipped, wherever the user chooses (On My iPhone, iCloud Drive or another provider).
+- **Share as zip** (a secondary text button) puts the same contents in one zip, named like the folder, and opens the share sheet for emailing or AirDropping.
+- **Contents and names:** each PDF uses the same file name as when shared (SEND-05, for example INV-0042 Morgan Ruiz.pdf; INV-0042 Rev 2 Morgan Ruiz.pdf for a revision). The CSV is named after the folder (BenchSeat 2026.csv) and follows EXP-02. If two files would get the same name (for example duplicate numbers from offline devices, NUM-05), the later one gets (2), then (3), before the extension.
+- **Progress and failure:** while files are prepared, the two buttons are replaced by a card reading Preparing (n) documents with a progress bar and (done) of (n), and an outlined Cancel button (screen 41e). Cancel, or a failure such as running out of storage, leaves nothing half-written: no partial folder or zip is saved or shared, and a failure shows a plain message saying what happened and to try again. Temporary files are always removed.
 
 **Acceptance**
 
-- [ ] Exporting last year produces a zip with one PDF per finalized document and a CSV with one row each.
+- [ ] Save to Files for last year writes a folder with one PDF per finalized document and a CSV with one row each, with no zip.
+- [ ] Share as zip opens the share sheet with one zip containing the same files.
+- [ ] Choosing Custom shows From and To rows in action blue; each opens the compact calendar, and the summary updates its count and folder name.
+- [ ] A To date earlier than the From date cannot be chosen.
+- [ ] An invoice finalized on Dec 31 is in This year; one drafted on Dec 31 and finalized on Jan 2 is in the next year.
+- [ ] Drafts and documents in Recently Deleted are never exported.
+- [ ] After INV-0042 is revised, the export holds INV-0042 Rev 2 Morgan Ruiz.pdf and not the original.
+- [ ] A void invoice is exported with VOID on every page.
+- [ ] With both switches off, the card reads No finished documents in this range, and tapping Save to Files explains why without opening the picker.
+- [ ] Two documents that would share a file name are saved as name.pdf and name (2).pdf.
+- [ ] Cancelling during Preparing leaves no folder or zip behind.
+- [ ] The CSV in last year's folder is named BenchSeat 2025.csv and its row count equals the number of PDFs.
 
 #### EXP-02 · CSV columns
 
 **Priority:** Must
 
-The CSV has: type, number, revision, status, customer, job name, site address, issue date, due or valid-until date, subtotal, tax, total, currency, paid date, voided date and source estimate number. Dates are ISO 8601 and amounts use a dot decimal.
+The CSV has: type, number, revision, status, customer, job name, site address, issue date, due or valid-until date, subtotal, tax, total, currency, paid date, voided date and source estimate number. Dates are ISO 8601 and amounts use a dot decimal. It has a header row, then one row per exported document (the same set as the PDFs, EXP-01), sorted by issue date, oldest first, then by number. Subtotal and tax are filled whether or not tax applies (tax 0.00 when none), so every row has the same columns.
 
 **Acceptance**
 
 - [ ] The CSV opens correctly in Numbers and Excel.
+- [ ] The CSV rows are in issue-date order and match the PDFs in the folder one to one.
 
 ---
 
@@ -2257,6 +2279,6 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Changing finalized documents | Revise with same number and Rev marks |
 | Deleting | Void for finalized invoices; Recently Deleted for 30 days |
 | Not in 2.0 | Sent status, autocomplete, discounts, photos |
-| Export | Zip of PDFs plus CSV |
+| Export | Folder of PDFs plus CSV saved to Files; Share as zip for sending |
 | Analytics | None; Apple crash reports only |
 | Monetization | Deferred |
