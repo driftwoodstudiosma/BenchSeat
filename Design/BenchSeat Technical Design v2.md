@@ -2,12 +2,12 @@
 
 _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.4 (draft)
-- **Date:** December 8, 2026
+- **Document version:** 1.5 (draft)
+- **Date:** December 9, 2026
 - **Status:** Draft for review
 - **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete.
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8).
 
 ## Contents
 
@@ -355,6 +355,8 @@ public enum DisplayStatus: Equatable, Sendable {
 
 Overdue and Expired are calculated, never stored (DATE-03, DATE-04). StatusCalculator takes the stored state, issue date, due or valid-until date and "today" in the user's calendar and time zone, and returns a DisplayStatus. "Today" is injected so tests can move the clock. Comparisons use calendar days (startOfDay), so an invoice due March 16 is Unpaid all of March 16 in the user's time zone and Overdue from March 17.
 
+The due or valid-until date has two modes, recorded by `endDatePickedByUser` (DATE-02, DATE-04). While it is false, the date follows the document's terms: `EndDateResolver` computes it from the issue date and `termsData`, on the draft (from the creation date) and again at finalize (from the finalize date), so a draft finalized a week late still gives the customer the full period. Picking a date in the calendar, or choosing Due on receipt or No end date, stores that choice and sets the flag to true; finalize then keeps the stored date. Reset sets `termsData` from the current Settings default and the flag back to false. Changing the Settings default never touches existing documents, because each draft keeps its own `termsData`.
+
 ### 4.7 Document states and transitions
 
 ```swift
@@ -549,6 +551,7 @@ enum SchemaV1: VersionedSchema {
         var dueDate: Date?
         var validUntil: Date?
         var termsData: Data?                 // encoded PaymentTerms / ValidityPeriod
+        var endDatePickedByUser: Bool = false // false: due or valid-until date follows termsData and moves at finalize
         var finalizedAt: Date?
         var paidAt: Date?
         var acceptedAt: Date?
@@ -698,7 +701,7 @@ All multi-step writes go through DocumentStore, a @ModelActor that owns a backgr
 | createDraft(kind) | Create a Document in memory; insert only when first meaningful content is committed | NEW-03 |
 | convertToInvoice(estimateID) | New invoice; copy customer, job fields, notes, lines (new IDs, same order); set sourceEstimate and sourceEstimateNumberDisplay; save | NEW-05 |
 | duplicate(id) | Same copy as conversion, same kind, no source link | NEW-07 |
-| finalize(id, rendered:) | Validate; allocate number; set issue, due or valid-until dates; capture snapshot, template, paper, tax and currency; store PDF and thumbnail bytes; set state; supersede the previous version if this is a revision; raise next number; save | LIFE-01, NUM-02 |
+| finalize(id, rendered:) | Validate; allocate number; set the issue date; recompute the due or valid-until date from it unless endDatePickedByUser (section 4.6); capture snapshot, template, paper, tax and currency; store PDF and thumbnail bytes; set state; supersede the previous version if this is a revision; raise next number; save | LIFE-01, NUM-02 |
 | transition(id, t) | StateMachine.apply; set the matching date; bump modifiedAt; save | LIFE-03, LIST-05, LIFE-06 |
 | revise(id) | Copy as a draft with same kind, same prefix and number, revision + 1, previousVersion = original | LIFE-04 |
 | softDelete(id) / restore(id) | Record stateBeforeDeletion and deletedAt / restore both | LIFE-07, LIFE-08 |
@@ -1106,7 +1109,7 @@ final class EditorModel {
 #### The page
 
 - DocumentPageView draws the PageModel for the current draft at the device width (scaled to fit) and places transparent hit regions over lines, the customer name, Job details, dates and notes.
-- The valid-until date (estimates) and due date (invoices) are Buttons styled as action-blue text over their region. Tapping presents a popover (a sheet at compact width when space is short) with a graphical DatePicker and a footer: the default from settings, as secondary text while the date equals the default ("30 days (your default)" or "Net 15 (your default)") and as an action-blue Button once the user has picked another date ("Reset to 30 days" or "Reset to Net 15"), which restores the default date, and one special choice (No end date, or Due on receipt). The chosen value is stored on the document only (DATE-02, DATE-04). The document date in the header is not a control.
+- The valid-until date (estimates) and due date (invoices) are Buttons styled as action-blue text over their region. Tapping presents a popover (a sheet at compact width when space is short) with a graphical DatePicker and a footer: the default from settings, as secondary text while the date equals the default ("30 days (your default)" or "Net 15 (your default)") and as an action-blue Button once the user has picked another date ("Reset to 30 days" or "Reset to Net 15"), which restores the default date, and one special choice (No end date, or Due on receipt). The chosen value is stored on the document only and sets endDatePickedByUser; Reset clears it (DATE-02, DATE-04, section 4.6). The document date in the header is not a control.
 - Customer name, job detail fields and notes are real SwiftUI text fields laid exactly over their regions while being edited, so typing works with all keyboard features; the PageModel is re-laid out after each change, throttled to every 100 ms.
 - Lines are not editable inline. Tapping a line region calls openLine.
 - Reordering: a long press on a line's handle starts a drag implemented with .draggable and .dropDestination on line regions; dropping calls moveLines. Swipe-to-delete is a horizontal drag gesture on the line region showing a Delete button.

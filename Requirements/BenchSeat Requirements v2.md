@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser).
 
 ## Contents
 
@@ -850,7 +850,7 @@ A document's date records when it was issued. It is the creation date while a dr
 
 **Priority:** Must
 
-Invoices have a due date. Settings sets the default terms: Due on receipt, Net 7, Net 15, Net 30 or a custom number of days (default Net 15). The due date is the issue date plus the terms, shown on the page in action blue and changeable per invoice with the same compact calendar as the valid-until date (DATE-04), including resetting it to the default.
+Invoices have a due date. Settings sets the default terms: Due on receipt, Net 7, Net 15, Net 30 or a custom number of days (default Net 15). The due date is the issue date plus the terms, shown on the page in action blue and changeable per invoice with the same compact calendar as the valid-until date (DATE-04), including resetting it to the default. While a draft's due date still follows the terms (the user has not picked a date or Due on receipt), it is worked out again from the issue date at finalize; a date the user picked is kept as picked.
 
 **Acceptance**
 
@@ -858,6 +858,8 @@ Invoices have a due date. Settings sets the default terms: Due on receipt, Net 7
 - [ ] Choosing Due on receipt prints Due on receipt.
 - [ ] Tapping the due date on the page opens a compact calendar whose footer reads Net 15 (your default) in secondary text, with a Due on receipt choice; picking a date changes only this invoice.
 - [ ] After the user picks a different date, the footer label reads Reset to Net 15 in action blue; tapping it sets the due date back to the issue date plus the default terms.
+- [ ] With Net 15, an invoice draft started March 1 and left untouched shows Due March 16; finalized March 5, it is issued with Due March 20.
+- [ ] If the user picked Due March 31 on that draft, finalizing March 5 keeps Due March 31.
 
 #### DATE-03 · Overdue
 
@@ -873,13 +875,16 @@ An unpaid finalized invoice becomes Overdue the day after its due date. Due on r
 
 **Priority:** Must
 
-Estimates have a valid-until date. Settings sets the default: 15, 30 or 60 days, a custom number of days, or none (default 30). The default is only the starting value: on a draft, the date is shown in action blue on the page and can be changed for that estimate, including No end date, and reset to the default. An open estimate past its date shows Expired; it can still be accepted or converted.
+Estimates have a valid-until date. Settings sets the default: 15, 30 or 60 days, a custom number of days, or none (default 30). The default is only the starting value: on a draft, the date is shown in action blue on the page and can be changed for that estimate, including No end date, and reset to the default. While a draft's valid-until date still follows the default (the user has not picked a date or No end date), it is worked out again from the issue date at finalize, so the customer gets the full period; a date the user picked is kept as picked. An open estimate past its date shows Expired; it can still be accepted or converted.
 
 **Acceptance**
 
 - [ ] An estimate dated March 1 with 30 days shows Valid until March 31 and is Expired on April 1.
 - [ ] Tapping the valid-until date on the page opens a compact calendar whose footer reads 30 days (your default) in secondary text, with a No end date choice; picking a date changes only this estimate.
 - [ ] After the user picks a different date or No end date, the footer label reads Reset to 30 days in action blue; tapping it sets the valid-until date back to the document date plus the default.
+- [ ] With 30 days, an estimate draft started December 8 and left untouched shows Valid until January 7; finalized December 15, it is issued Valid until January 14.
+- [ ] If the user picked January 7 on that draft, finalizing December 15 keeps January 7.
+- [ ] After Reset, the date follows the default again and moves at finalize.
 - [ ] Changing the default in Settings does not change the dates of existing estimates.
 
 ---
@@ -2039,6 +2044,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | notes | String | Printed when not blank |
 | transcript | String | Working voice text, cleared after use |
 | issueDate, dueDate, validUntil | Date, optional |  |
+| endDatePickedByUser | Bool, default false | True once the user picks a due or valid-until date or the special choice; Reset sets it back to false. When false, finalize works the date out again from the issue date (DATE-02, DATE-04) |
 | createdAt, modifiedAt, finalizedAt, paidAt, acceptedAt, declinedAt, voidedAt, deletedAt | Date, optional |  |
 | currencyCode, paperSize, templateID | String | Captured at finalize |
 | taxRate, taxLabel | Decimal and String, optional | Captured per document |
