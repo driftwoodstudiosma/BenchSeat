@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit.
 
 ## Contents
 
@@ -201,13 +201,14 @@ Launching the app shows the document list titled Documents, with an Owed to you 
 
 **Priority:** Must
 
-Each document appears as a row with: a page thumbnail; the type and number (for example INVOICE · INV-0042, or the type and Draft); the customer name; a second line with job name or site address; the status line (LIST-04) under the job line; the total, right-aligned at the top of the row; and a share button. Keeping the amount alone on the right leaves the middle column room for long customer and job names.
+Each document appears as a row with: a page thumbnail; the type and number (for example INVOICE · INV-0042, or the type and Draft); the customer name; a second line with job name or site address; the status line (LIST-04) under the job line; the total, right-aligned at the top of the row; and a share button. Keeping the amount alone on the right leaves the middle column room for long customer and job names. When the amount and the customer name do not both fit on one line at the current text size (for example a long foreign-currency amount such as MX$12,500.00), the amount moves under the customer name, left-aligned in the middle column, so the name and job are never cut off for the amount's sake; other rows are unaffected (screen 05c).
 
 **Acceptance**
 
 - [ ] A finalized unpaid invoice row shows its thumbnail, INVOICE · INV-0042, the customer, the job line with Unpaid · Due Dec 18 under it, $820.00 at the right, and a share button.
 - [ ] A document with no customer shows the type and number as its title, for example Estimate · EST-0019.
 - [ ] A draft row shows Draft in place of the number and Draft · Edited today under the job line.
+- [ ] A row for Lucía Ramírez, MX$12,500.00, shows the full name with the amount on the line below it; a $820.00 row keeps its amount on the right.
 
 #### LIST-03 · Thumbnails
 
@@ -252,9 +253,14 @@ Unpaid and overdue invoice rows offer Mark Paid in their long-press menu, and th
 
 The top of the list shows the sum of all unpaid and overdue invoice totals, and the count of those invoices. Drafts, estimates, paid and void invoices are excluded. The header shows Owed to you, the total, and a line with the count and how many are overdue (2 unpaid invoices · 1 overdue). When nothing is owed, that line reads No invoices yet if the user has not finalized any invoice yet (drafts do not count), or All invoices paid if they have invoices and every one is paid or void. When the list is scrolled, the header folds into the navigation bar as Documents with Owed to you, the total and the overdue count in small text under it, so the list gets the room while the user works; scrolling back to the top restores it.
 
+Totals are kept per currency and never converted (MONEY-03). The large total and its count line are for the main currency: the current currency setting if anything is owed in it, otherwise the currency with the most unpaid invoices (ties go to the larger total). When other currencies are also owed, the count line ends with a blue +1 currency (or +2 currencies, and so on). Tapping it expands the header in place with one line per other currency, each showing its total and its count (MX$12,500.00 · 1 unpaid invoice), most invoices first, under a hairline, followed by Show less. The header starts collapsed every time the list opens, and the folded navigation-bar form always shows the main currency only. With one currency, the header is exactly as above.
+
 **Acceptance**
 
 - [ ] With unpaid invoices of $820 and $640, Owed to you shows $1,460.00 and 2 unpaid invoices.
+- [ ] With $1,460.00 owed in USD and one MX$12,500.00 invoice, the header shows $1,460.00 and 2 unpaid invoices · 1 overdue · +1 currency; tapping +1 currency shows MX$12,500.00 · 1 unpaid invoice and Show less; no figure is converted.
+- [ ] With the setting USD, nothing owed in USD, and 2 MXN and 1 EUR unpaid invoices, the large total is the MXN total and the count line ends with +1 currency.
+- [ ] Leaving and returning to the list shows the header collapsed again.
 - [ ] Scrolling the list down collapses the header into the navigation bar; scrolling to the top shows it in full again.
 - [ ] With no finalized invoices (drafts do not count), it shows $0.00 and No invoices yet.
 - [ ] With invoices that are all paid or void, it shows $0.00 and All invoices paid.
@@ -318,7 +324,7 @@ Empty states explain the current view in one line and offer the next action, in 
 
 **Priority:** Could
 
-The first-run empty state and Settings offer View sample estimate, which opens the Styling Guidelines sample job (Cedar Line Carpentry, Morgan Ruiz, Back stair repair, $820.00) as a read-only document with its PDF preview. Sample documents are never added to the user's list and never synced. A sample may show an example number for display (for example EST-0017), but it never uses or advances the user's numbering; this is the only document that shows a number without being finalized.
+The first-run empty state and Settings offer View sample estimate, which opens the Styling Guidelines sample job (Cedar Line Carpentry, Morgan Ruiz, Back stair repair, $820.00) as a read-only document with its PDF preview, shown in the user's current currency with the same figures. Sample documents are never added to the user's list and never synced. A sample may show an example number for display (for example EST-0017), but it never uses or advances the user's numbering; this is the only document that shows a number without being finalized.
 
 **Acceptance**
 
@@ -385,7 +391,7 @@ Invoice from an Estimate opens a Choose an Estimate list with its own live searc
 
 **Priority:** Must
 
-The new invoice copies the customer name, all job details, notes and every line (description, category, unit, quantity, price, taxable flag) in order. It gets its own identity, line identities, dates and, at finalize, its own INV number. It records the source estimate.
+The new invoice copies the customer name, all job details, notes, the currency (MONEY-03) and every line (description, category, unit, quantity, price, taxable flag) in order. It gets its own identity, line identities, dates and, at finalize, its own INV number. It records the source estimate.
 
 **Acceptance**
 
@@ -691,7 +697,7 @@ Delete removes the line and closes the sheet. Undo is available through the syst
 
 **Priority:** Must
 
-Quantity and price use the decimal keypad and accept the device locale's decimal separator. Quantity accepts up to 9 whole digits and 3 decimals and must be greater than zero unless the unit is Flat. Price accepts up to 9 whole digits and 3 decimals and may be zero. Grouping separators and currency symbols typed or pasted are ignored. Negative values are not accepted.
+Quantity and price use the decimal keypad and accept the device locale's decimal separator. Quantity accepts up to 9 whole digits and 3 decimals and must be greater than zero unless the unit is Flat. Price accepts up to 9 whole digits and 3 decimals and may be zero; for a currency with no minor unit (for example CLP or JPY) it accepts whole numbers only. Grouping separators and currency symbols typed or pasted are ignored. Negative values are not accepted.
 
 **Acceptance**
 
@@ -770,11 +776,15 @@ Each line amount is quantity times price (or the flat amount), rounded half up t
 
 **Priority:** Must
 
-On first launch the currency is set to the device region's currency (USD in the United States); there is no Automatic option, and later region changes do not change it. It can be changed in Settings › Currency: a searchable A to Z list of every currency iOS supports, with the current one pinned in a Selected group at the top. Every document stores its currency at finalize; changing the setting affects drafts and new documents only.
+On first launch the currency is set to the device region's currency (USD in the United States); there is no Automatic option, and later region changes do not change it. It can be changed in Settings › Currency: a searchable A to Z list of every currency iOS supports, with the current one pinned in a Selected group at the top. Each document takes the current currency when it is created and keeps it: changing the setting affects new documents only, never existing drafts or finished documents, and amounts are never converted. An invoice made from an estimate, and any revision, keeps the original's currency; a duplicate is a new document and takes the current setting. When a document's currency is not the usual currency of the device region, its PDF shows the ISO code with the total (for example $820.00 USD), so a shared symbol such as $ is never ambiguous; otherwise the symbol alone is used.
 
 **Acceptance**
 
 - [ ] A document created with USD still shows USD after the setting changes to MXN.
+- [ ] A USD draft of $820.00 stays $820.00 USD after the setting changes to MXN; a new estimate made afterwards is in MXN.
+- [ ] An invoice started from a EUR estimate is in EUR whatever the setting; a revision of a USD invoice stays USD; a duplicate of it uses the current setting.
+- [ ] With currency CLP, typing a decimal separator in a price is not accepted.
+- [ ] On a US device, a finalized MXN invoice's PDF total shows MXN; a USD invoice's shows $ alone.
 
 #### TAX-01 · Tax is off by default
 
@@ -1601,7 +1611,7 @@ The Documents group in Settings opens native choice lists with a checkmark on th
 
 - Invoices due: Due on receipt, 7 days, 15 days (default), 30 days, Custom (a number of days). Footer: You can change the due date while editing an invoice.
 - Estimates valid for: 15 days, 30 days (default), 60 days, Custom (a number of days), No end date. Footer: You can change the date while editing an estimate.
-- Currency: as in MONEY-03. Footer: Changes apply to drafts and new documents. Finished documents keep their currency.
+- Currency: as in MONEY-03. Footer: Changes apply to new documents. Existing documents keep their currency.
 - Paper size: US Letter, A4, with the to-scale comparison above the list (PDF-02). Footer: Finished documents keep their size.
 
 The lists show no example dates.
@@ -2180,7 +2190,8 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | issueDate, dueDate, validUntil | Date, optional |  |
 | endDatePickedByUser | Bool, default false | True once the user picks a due or valid-until date or the special choice; Reset sets it back to false. When false, finalize works the date out again from the issue date (DATE-02, DATE-04) |
 | createdAt, modifiedAt, finalizedAt, paidAt, acceptedAt, declinedAt, voidedAt, deletedAt | Date, optional |  |
-| currencyCode, paperSize, templateID | String | Captured at finalize |
+| currencyCode | String | Set when the document is created and never changed (MONEY-03) |
+| paperSize, templateID | String | Captured at finalize |
 | taxRate, taxLabel | Decimal and String, optional | Captured per document |
 | companySnapshot | Encoded data, optional | Profile values at finalize |
 | pdfData, thumbnailData | Data, external storage | Finalized only; drafts cache thumbnails locally |

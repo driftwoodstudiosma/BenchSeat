@@ -191,7 +191,7 @@ The list uses rows, not a grid. A grid of large pages was tried on the design ca
 
 - Left: the page thumbnail, about 58 pt wide at the page's own proportions.
 - Middle: type and number in secondary text (INVOICE · INV-0042), customer name in headline weight, job or address in secondary text, then the status line (section 7).
-- Right: the amount alone, right-aligned at the top of the row with tabular figures. Keeping it alone gives long names room in the middle column.
+- Right: the amount alone, right-aligned at the top of the row with tabular figures. Keeping it alone gives long names room in the middle column. If the amount and the name still don't both fit (a long foreign-currency amount, or large text), the amount moves under the name in the middle column, in the same weight; the name is never truncated to make room for the amount (screen 05c).
 - Trailing: the share button (square.and.arrow.up), 44 by 44 pt.
 
 The thumbnail keeps the Adobe Scan look v1 users liked. It is a miniature of the real first page, not an icon:
@@ -277,7 +277,7 @@ SF Pro through Dynamic Type text styles only, so everything scales with the user
 | Supporting text, metadata, status details | Subheadline or Footnote | Secondary text color |
 | Amounts in lists | Headline, tabular figures | Right-aligned so $820.00 and $1,265.50 line up |
 | Amount due on a detail screen | Title 2, bold, tabular figures | The strongest type on the screen |
-| Owed to you on the Documents list | Title 1 size (28 pt), semibold, tabular figures | Deliberately smaller than the 40 to 44 pt amounts on document screens, so the list starts higher. Label above, count line under it. Folds into the navigation bar as small text when the list scrolls. |
+| Owed to you on the Documents list | Title 1 size (28 pt), semibold, tabular figures | Deliberately smaller than the 40 to 44 pt amounts on document screens, so the list starts higher. Label above, count line under it. Folds into the navigation bar as small text when the list scrolls. With more than one currency owed, the count line ends with a blue +n currency that expands other currencies in place (17 pt totals, secondary counts) with Show less; it never adds a second large number. |
 
 ### 6.1 Icons
 
