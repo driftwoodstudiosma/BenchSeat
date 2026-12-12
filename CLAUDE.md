@@ -15,6 +15,8 @@ The Markdown files are the source of truth. The `.docx` files next to them are r
 | Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` | What the app must do. Every behavior has an ID such as `LIST-05` or `VOICE-12`. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` | How it is built: layers, schema, algorithms, design decisions `TD-01` to `TD-10`, milestones. |
 | Styling guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` | How it looks, feels and reads. Section 11 (Never do) is mandatory; rules marked Hard are never broken. |
+| Handoff note | `HANDOFF.md` | Where everything lives, how the design canvas is organized, decisions and why, how the owner works, open items. Read it before design work. |
+| Requirements still undefined | `Requirements/Requirements still undefined.md` | Gaps waiting for the owner's answers. Do not build these behaviors until they are decided. |
 
 If these documents conflict, stop and ask. Do not resolve a conflict by guessing.
 
