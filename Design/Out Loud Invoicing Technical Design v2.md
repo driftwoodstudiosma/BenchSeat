@@ -7,7 +7,7 @@ _Out Loud Invoicing 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [Out Loud Invoicing Requirements v2](../Requirements/Out%20Loud%20Invoicing%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3); rebrand to Out Loud Invoicing: packages OutLoudDomain, OutLoudPersistence, OutLoudServices; bundle ID com.<company>.outloud; display name Out Loud (sections 2, 3); finalize and share split: FinalizePrompt, FinalizedSheet, share card, navigation reset after finalize, remindMissingCustomer setting (section 9.6); finalized revisions always start Open or Unpaid (section 4.7); Expired is computed only for open estimates; finalizing an invoice marks its source estimate accepted in the same transaction; Undo for Mark Accepted and Declined (section 4.7); unit short labels, amount limit and amountTooLarge (sections 4.2, 4.5); line Undo, Add + another template and duplicateLine (section 9.5); AddressCompleter lists the user's earlier addresses first and degrades silently offline (section 7.7); Document.siteAddress renamed address; customer name suggestions with Choose from Contacts, Check the lines inclusion, Check all, amber Needs hints and Talk more segments (section 9.8); FileNamer drops the kind and keeps accented letters (section 7.8); LineCategory.labor renamed .time (no shipped data, no migration) and parser outputs Time (sections 4.2, 4.9, 5.3, 7.5), phone formatting and the Check this email hint (section 9.5).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3); rebrand to Out Loud Invoicing: packages OutLoudDomain, OutLoudPersistence, OutLoudServices; bundle ID com.<company>.outloud; display name Out Loud (sections 2, 3); finalize and share split: FinalizePrompt, FinalizedSheet, share card, navigation reset after finalize, remindMissingCustomer setting (section 9.6); finalized revisions always start Open or Unpaid (section 4.7); Expired is computed only for open estimates; finalizing an invoice marks its source estimate accepted in the same transaction; Undo for Mark Accepted and Declined (section 4.7); unit short labels, amount limit and amountTooLarge (sections 4.2, 4.5); line Undo, Add + another template and duplicateLine (section 9.5); AddressCompleter lists the user's earlier addresses first and degrades silently offline (section 7.7); Document.siteAddress renamed address; customer name suggestions with Choose from Contacts, Check the lines inclusion, Check all, amber Needs hints and Talk more segments (section 9.8); FileNamer drops the kind and keeps accented letters (section 7.8); tappable vn on replaced versions (section 9.7); revision renamed version in code and UI: version (Int), versions, newVersion, replace and replaced state; display INV-0042 v2 (sections 4.7, 4.8, 5.3, 5.8, 9.7); LineCategory.labor renamed .time (no shipped data, no migration) and parser outputs Time (sections 4.2, 4.9, 5.3, 7.5), phone formatting and the Check this email hint (section 9.5).
 
 ## Contents
 
@@ -351,7 +351,7 @@ public enum DisplayStatus: Equatable, Sendable {
     case draft
     case open, expired, accepted(Date), declined(Date)
     case unpaid(daysSinceIssue: Int), overdue(daysPastDue: Int), paid(Date)
-    case void, superseded
+    case void, replaced
 }
 ```
 
@@ -368,14 +368,14 @@ public enum DocumentState: String, Codable, Sendable {
     case draft
     case open, accepted, declined          // estimates
     case unpaid, paid, void                 // invoices
-    case superseded, deleted                // both
+    case replaced, deleted                // both
 }
 
 public enum Transition: Sendable {
     case finalize, markAccepted, markDeclined, reopen
     case markPaid, markUnpaid, void
-    case revise                             // creates a new draft; original unchanged
-    case supersede                          // original, when its revision is finalized
+    case newVersion                           // creates a new draft; original unchanged
+    case replace                            // original, when its new version is finalized
     case delete, restore
 }
 
@@ -391,7 +391,7 @@ public enum StateMachine {
 
 | From | Transition | To | Confirm | Requirement |
 | --- | --- | --- | --- | --- |
-| draft (including a revision draft, whatever the status of the version it replaces) | finalize | open / unpaid | Yes | LIFE-01, LIFE-05, SEND-02 |
+| draft (including a version draft, whatever the status of the version it replaces) | finalize | open / unpaid | Yes | LIFE-01, LIFE-05, SEND-02 |
 | open (including expired) | markAccepted / markDeclined | accepted / declined | No (Undo message) | LIFE-03 |
 | open, declined (source estimate) | markAccepted, automatic when an invoice with this sourceEstimate is finalized; applied to the current version of the estimate's chain inside the same finalize transaction; skipped if already accepted or deleted | accepted | No | LIFE-10 |
 | accepted, declined | reopen | open (shown Expired if past valid-until) | No | LIFE-03 |
@@ -399,9 +399,9 @@ public enum StateMachine {
 | paid | markUnpaid | unpaid | Yes | LIST-05 |
 | unpaid | void | void | Yes | LIFE-06 |
 | paid | void | void | Yes (stronger) | LIFE-06 |
-| open, unpaid | revise | unchanged; new draft | No | LIFE-04 |
-| accepted, declined, paid | revise | unchanged; new draft | Yes | LIFE-05 |
-| any finalized | supersede | superseded | No (automatic) | LIFE-04 |
+| open, unpaid | newVersion | unchanged; new draft | No | LIFE-04 |
+| accepted, declined, paid | newVersion | unchanged; new draft | Yes | LIFE-05 |
+| any finalized | replace | replaced | No (automatic) | LIFE-04 |
 | draft, any estimate | delete | deleted | Yes | LIFE-07 |
 | deleted | restore | previous state | No | LIFE-08 |
 
@@ -413,10 +413,10 @@ Every action button in the UI asks StateMachine.canApply before it is shown, so 
 public struct DocumentNumber: Hashable, Codable, Sendable {
     public var prefix: String        // "EST", "INV", "FAC"
     public var value: Int            // 42
-    public var revision: Int         // 1 = original
-    public var display: String {     // "INV-0042", "INV-0042 Rev 2"
+    public var version: Int          // 1 = original, shown with no label
+    public var display: String {     // "INV-0042", "INV-0042 v2"
         let digits = String(format: "%04d", value)   // grows past 9999 naturally
-        return revision > 1 ? "\(prefix)-\(digits) Rev \(revision)" : "\(prefix)-\(digits)"
+        return version > 1 ? "\(prefix)-\(digits) v\(version)" : "\(prefix)-\(digits)"
     }
 }
 
@@ -432,7 +432,7 @@ public enum NumberAllocator {
 
 > **TD-03 · Allocate at finalize from the local store; detect, never fix, cross-device duplicates**
 >
-> **Decision:** The number is computed on the device that finalizes, from the highest number already in its copy of the store. Revisions keep the original number and increase revision. If two offline devices finalize the same number, DuplicateNumberDetector flags both after sync (NUM-05). Nothing renumbers automatically.
+> **Decision:** The number is computed on the device that finalizes, from the highest number already in its copy of the store. New versions keep the original number and increase version. If two offline devices finalize the same number, DuplicateNumberDetector flags both after sync (NUM-05). Nothing renumbers automatically.
 >
 > **Why:** CloudKit gives no atomic counter without a server, and a server is out of scope. Once a PDF has been shared, its number is part of a business record and must not change silently. Duplicates need two devices finalizing the same document type while both are offline, which is rare for a one-person business.
 
@@ -534,7 +534,7 @@ enum SchemaV1: VersionedSchema {
         // Numbering (nil while draft)
         var numberPrefix: String?
         var numberValue: Int?
-        var revision: Int = 1
+        var version: Int = 1
         var duplicateNumberFlag: Bool = false
 
         // Customer and job (all optional by design)
@@ -563,7 +563,7 @@ enum SchemaV1: VersionedSchema {
         var deletedAt: Date?
 
         // Captured settings
-        var currencyCode: String = "USD"       // set from the profile when created, never changed (MONEY-03); copied by convert and revise
+        var currencyCode: String = "USD"       // set from the profile when created, never changed (MONEY-03); copied by convert and newVersion
         var paperSizeRaw: String = "letter"
         var templateID: String = "classic"
         var taxRate: Decimal?
@@ -577,8 +577,8 @@ enum SchemaV1: VersionedSchema {
         // Relationships
         @Relationship(deleteRule: .cascade, inverse: \LineItem.document)
         var lines: [LineItem]? = []
-        @Relationship(inverse: \Document.revisions) var previousVersion: Document?
-        var revisions: [Document]? = []
+        @Relationship(inverse: \Document.versions) var previousVersion: Document?
+        var versions: [Document]? = []
         @Relationship(inverse: \Document.invoicesFromThis) var sourceEstimate: Document?
         var invoicesFromThis: [Document]? = []
         var sourceEstimateNumberDisplay: String?   // survives deletion of the estimate
@@ -684,10 +684,10 @@ Search must match customer, job name, address, phone, email and number, ignoring
 func listDescriptor(filter: ListFilter, query: String) -> FetchDescriptor<Document> {
     let folded = Search.fold(query)
     let deleted = DocumentState.deleted.rawValue
-    let superseded = DocumentState.superseded.rawValue
+    let replaced = DocumentState.replaced.rawValue
     var d = FetchDescriptor<Document>(
         predicate: #Predicate { doc in
-            doc.stateRaw != deleted && doc.stateRaw != superseded &&
+            doc.stateRaw != deleted && doc.stateRaw != replaced &&
             (folded.isEmpty || doc.searchText.contains(folded))
             // plus the filter's kind/state condition
         },
@@ -706,9 +706,9 @@ All multi-step writes go through DocumentStore, a @ModelActor that owns a backgr
 | createDraft(kind) | Create a Document in memory; insert only when first meaningful content is committed | NEW-03 |
 | convertToInvoice(estimateID) | New invoice; copy customer, job fields, notes, lines (new IDs, same order); set sourceEstimate and sourceEstimateNumberDisplay; save | NEW-05 |
 | duplicate(id) | Same copy as conversion, same kind, no source link | NEW-07 |
-| finalize(id, rendered:) | Validate; allocate number; set the issue date; recompute the due or valid-until date from it unless endDatePickedByUser (section 4.6); capture snapshot, template, paper, tax and currency; store PDF and thumbnail bytes; set state; supersede the previous version if this is a revision; raise next number; save | LIFE-01, NUM-02 |
+| finalize(id, rendered:) | Validate; allocate number; set the issue date; recompute the due or valid-until date from it unless endDatePickedByUser (section 4.6); capture snapshot, template, paper, tax and currency; store PDF and thumbnail bytes; set state; mark the previous version replaced if this is a new version; raise next number; save | LIFE-01, NUM-02 |
 | transition(id, t) | StateMachine.apply; set the matching date; bump modifiedAt; save | LIFE-03, LIST-05, LIFE-06 |
-| revise(id) | If a draft already has previousVersion = original, return it (LIFE-04); otherwise copy as a draft with same kind, same prefix and number, revision + 1, previousVersion = original | LIFE-04 |
+| newVersion(id) | If a draft already has previousVersion = original, return it (LIFE-04); otherwise copy as a draft with same kind, same prefix and number, version + 1, previousVersion = original | LIFE-04 |
 | softDelete(id) / restore(id) | Record stateBeforeDeletion and deletedAt / restore both | LIFE-07, LIFE-08 |
 | purgeExpired(now) | Hard-delete documents with deletedAt older than 30 days | LIFE-08 |
 
@@ -789,7 +789,7 @@ SwiftData does not expose detailed sync progress. SyncStatusMonitor therefore re
 - Finalized documents never change content, so their only conflicts are state changes (paid on one device while voided on another). Each state change also sets modifiedAt; the record with the later save wins, with one exception: void is terminal (LIFE-06). If either side has voidedAt set, the merged record stays void with the earliest voidedAt, whatever the save order. The remote change coordinator reapplies this after each import.
 - Drafts edited on two devices at once: the later save wins for the record. This is acceptable for a single-user app and is documented in the help text.
 - The company profile merge (TD-05) runs on each remote change as well as at launch. The highest-number-used fields merge by maximum, never by later save (NUM-06).
-- DuplicateNumberDetector runs after remote changes: it groups finalized, non-superseded documents by kind, prefix and number value and sets duplicateNumberFlag on any group larger than one (NUM-05).
+- DuplicateNumberDetector runs after remote changes: it groups finalized, non-replaced documents by kind, prefix and number value and sets duplicateNumberFlag on any group larger than one (NUM-05).
 
 ### 6.5 Remote changes and derived data
 
@@ -990,7 +990,7 @@ AddressCompleter wraps MKLocalSearchCompleter with resultTypes = .address and a 
 ```swift
 struct ExportService {
     func export(range: DateInterval, kinds: Set<DocumentKind>) async throws -> URL {
-        // 1. Fetch finalized, non-superseded, non-deleted documents whose issueDate is in range
+        // 1. Fetch finalized, non-replaced, non-deleted documents whose issueDate is in range
         //    (inclusive, calendar days), sorted by issueDate then number (background context).
         // 2. Write each PDF (void ones stamped) into a temp folder using FileNamer; on a name
         //    collision append " (2)", " (3)" before the extension. Report progress; honor cancellation.
@@ -1010,7 +1010,7 @@ CSV columns follow EXP-02 exactly. Dates are ISO 8601 (yyyy-MM-dd); amounts use 
 
 ### 7.9 File naming
 
-FileNamer builds names from the number display (with revision) and the customer name, never the kind, and uses the number alone when there is no customer. It replaces "&" with "and", keeps Unicode letters (CharacterSet.letters, so accented names survive) and digits, spaces, dots, hyphens and underscores, removes every other character, collapses repeated spaces and trims to 80 characters (SEND-05). Example: INV-0042 Rev 2 OBrien and Sons.pdf.
+FileNamer builds names from the number display (with its version label) and the customer name, never the kind, and uses the number alone when there is no customer. It replaces "&" with "and", keeps Unicode letters (CharacterSet.letters, so accented names survive) and digits, spaces, dots, hyphens and underscores, removes every other character, collapses repeated spaces and trims to 80 characters (SEND-05). Example: INV-0042 v2 OBrien and Sons.pdf.
 
 ---
 
@@ -1019,7 +1019,7 @@ FileNamer builds names from the number display (with revision) and the customer 
 | Context | Isolation | Used for |
 | --- | --- | --- |
 | Views, view models, Router | @MainActor | All UI state; the main ModelContext for @Query and simple edits |
-| DocumentStore | @ModelActor (background) | Finalize, convert, duplicate, revise, purge, duplicate detection |
+| DocumentStore | @ModelActor (background) | Finalize, convert, duplicate, newVersion, purge, duplicate detection |
 | Layout, rendering, thumbnails | Nonisolated async functions on value types | CPU work off the main thread; inputs and outputs are Sendable |
 | SpeechCaptureService | Own actor | Audio engine and analyzer lifetime |
 | LineSuggestionService | @MainActor class with async calls | Session ownership; model work runs inside the framework |
@@ -1173,7 +1173,7 @@ flush runs when the editor disappears and when the scene phase becomes backgroun
 ### 9.6 Preview and finalize
 
 - PreviewView shows the provisional PDF in a PDFView (UIViewRepresentable) with zoom. Its toolbar menu holds only Delete draft (SEND-01). The row menu's Finalize pushes PreviewView; nothing else calls DocumentStore.finalize.
-- Finalize shows a confirmationDialog built by FinalizePrompt, a pure function of the draft, today, the terms and settings that returns the title, message, optional notes and buttons (SEND-02, SEND-10): missingCustomer when the customer name is empty and settings.remindMissingCustomer is true; pastEndDate when endDatePickedByUser is true and the end date is before today's issue date; revision wording when revision > 1, with the Paid and Unpaid sentence when the current version is a paid invoice, and the Accepted or Declined and Open sentence when it is an accepted or declined estimate. When both notes apply, only the date buttons are returned. FinalizePrompt is unit-tested for every combination.
+- Finalize shows a confirmationDialog built by FinalizePrompt, a pure function of the draft, today, the terms and settings that returns the title, message, optional notes and buttons (SEND-02, SEND-10): missingCustomer when the customer name is empty and settings.remindMissingCustomer is true; pastEndDate when endDatePickedByUser is true and the end date is before today's issue date; new-version wording when version > 1, with the Paid and Unpaid sentence when the current version is a paid invoice, and the Accepted or Declined and Open sentence when it is an accepted or declined estimate. When both notes apply, only the date buttons are returned. FinalizePrompt is unit-tested for every combination.
 - On confirm: apply the chosen date action (resetEndDateToDefault or keep), set remindMissingCustomer = false if that button was chosen, render the final PDF and thumbnail (background), call DocumentStore.finalize, then replace the navigation path so the stack is Documents → IssuedDocumentView (SEND-11) and present FinalizedSheet (SEND-08). The share sheet is never presented automatically.
 - FinalizedSheet (.presentationDetents([.medium])) offers Share (UIActivityViewController with the stored bytes written to a temporary URL by FileNamer) and Done. IssuedDocumentView takes a showsShareCard flag, set when FinalizedSheet closes by Done or swipe and cleared when the card's share sheet closes or the view disappears; it is view state only and never stored or synced (SEND-09).
 - FinalizePrompt also returns zeroTotal when the document total is 0 (SEND-10).
@@ -1186,7 +1186,7 @@ flush runs when the editor disappears and when the scene phase becomes backgroun
 
 ### 9.7 Issued document view
 
-IssuedDocumentView shows the stored PDF (stamped if void) and the actions allowed by StateMachine for its state: Share, Start Invoice, Mark Accepted or Declined, Mark Paid or Unpaid, Revise, Void, Duplicate, Previous versions. Destructive or confirmable transitions use confirmationDialog with the wording from the String Catalog. Previous versions appears in the More menu only when previousVersion is set (LIFE-09). PreviousVersionsView walks the previousVersion chain newest first and reuses DocumentRow; share hands over each version's stored pdfData unchanged, with no stamp. Superseded documents are excluded from list queries, search and the Owed to you sum. Opening a superseded version shows IssuedDocumentView in read-only mode: a Superseded · Replaced by Rev n on (date) line, Share, and Duplicate only; Revise is offered only on the newest version. softDelete and restore act on the whole previousVersion chain of an estimate together; void sets voidedAt on the current version only.
+IssuedDocumentView shows the stored PDF (stamped if void) and the actions allowed by StateMachine for its state: Share, Start Invoice, Mark Accepted or Declined, Mark Paid or Unpaid, New version, Void, Duplicate, Previous versions. Destructive or confirmable transitions use confirmationDialog with the wording from the String Catalog. Previous versions appears in the More menu only when previousVersion is set (LIFE-09). PreviousVersionsView walks the previousVersion chain newest first and reuses DocumentRow; share hands over each version's stored pdfData unchanged, with no stamp. Replaced documents are excluded from list queries, search and the Owed to you sum. Opening a replaced version shows IssuedDocumentView in read-only mode: a Replaced · by vn on (date) line (the label in action blue; the whole line is a Button that pops the navigation path back to the current version, which is always the screen beneath Previous versions), Share, and Duplicate only; New version is offered only on the newest version. softDelete and restore act on the whole previousVersion chain of an estimate together; void sets voidedAt on the current version only.
 
 ### 9.8 Voice sheet
 
@@ -1219,7 +1219,7 @@ final class VoiceModel {
 
 SettingsView is a native Form with the groups in Requirements section 14. Each group edits CompanyProfile through ProfileStore, saving on each committed change. Recently Deleted lists soft-deleted documents with swipe actions for Restore and Delete Now. Export presents range and type pickers, then Save to Files (the folder, through the document picker) or Share as zip (the share sheet) (EXP-01).
 
-TemplatePickerView (PDF-01) lists the TemplateSpecs with thumbnails from ThumbnailRenderer, laid out from the first that exists of: the most recently finalized non-deleted, non-superseded invoice; the most recently finalized such estimate; the sample job (drafts are never used, and the screens do not name the source); it never renders the stored PDF bytes of a finalized document, so the preview always shows the candidate template. Tapping anywhere on a row pushes TemplatePreviewView, which renders the full page at the Settings paper size and screen scale in a zoomable view; only Use writes CompanyProfile.templateID, then pops back to the list. The template is a Settings row only; CompanyProfileView has no template row, and the Preview screen's template label is static text.
+TemplatePickerView (PDF-01) lists the TemplateSpecs with thumbnails from ThumbnailRenderer, laid out from the first that exists of: the most recently finalized non-deleted, non-replaced invoice; the most recently finalized such estimate; the sample job (drafts are never used, and the screens do not name the source); it never renders the stored PDF bytes of a finalized document, so the preview always shows the candidate template. Tapping anywhere on a row pushes TemplatePreviewView, which renders the full page at the Settings paper size and screen scale in a zoomable view; only Use writes CompanyProfile.templateID, then pops back to the list. The template is a Settings row only; CompanyProfileView has no template row, and the Preview screen's template label is static text.
 
 The Describe the job group (SET-02) is read-only status. Microphone state comes from AVAudioApplication.shared.recordPermission (undetermined shows the system prompt via AVAudioApplication.requestRecordPermission); denied and restricted rows open UIApplication.openSettingsURLString. Apple Intelligence state comes from SystemLanguageModel.default.availability: available is On; unavailable(.appleIntelligenceNotEnabled) is Off; unavailable(.modelNotReady) is Getting ready; unavailable(.deviceNotEligible) is Not on this iPhone. Both are re-read when the scene becomes active, so changes made in the Settings app show on return. No copy names a path inside the Settings app; footer strings live in the String Catalog.
 
@@ -1328,7 +1328,7 @@ Settings > About has a Share Diagnostics action that collects app version, OS ve
 - TaxTests: base 500.00 at 6.625% equals 33.13; mixed taxable lines; tax disabled; rate change on draft but not finalized.
 - DecimalInputTests: en_US and es_MX inputs, pasted currency strings, negatives rejected, trailing separators.
 - StateMachineTests: every row of the transition table, every disallowed transition, confirmation flags.
-- NumberAllocatorTests: first numbers, configured next numbers, gaps from deletion not reused, padding past 9999, revisions.
+- NumberAllocatorTests: first numbers, configured next numbers, gaps from deletion not reused, padding past 9999, versions.
 - StatusCalculatorTests: due today, due yesterday, due on receipt, expired estimates, accepted and declined estimates past valid-until stay accepted or declined, time zone boundaries.
 - VoicePhraseParserTests: a parameterized table of 60 or more phrases (the fixture shared with model evaluation), including every row in section 4.9 and spelled-out numbers.
 - SuggestionCleanerTests: NaN, negatives, out-of-range numbers, empty descriptions, flat items with quantities.
@@ -1391,7 +1391,7 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | M3 Document list | List, rows, status lines, thumbnails placeholder, search, filters, Owed to you, Mark Paid, New sheet, empty states, sample estimate | Scenario rows from LIST requirements pass with fixtures |
 | M4 Layout engine and PDF | TemplateSpec, layout, PDF renderer, Classic and Compact templates plus a third, chambray rule, page-one rule, snapshots, thumbnails | Snapshot suite green including multi-page |
 | M5 Editor | Page view, line sheet, validation, saving, reorder, delete with undo, Job details, address completion | Scenario A to preview works on iPhone |
-| M6 Lifecycle | Finalize, Finalized sheet and share card, numbering, issued view, estimate and invoice states, revise, void, Recently Deleted, conversion | Scenarios A to D and G pass |
+| M6 Lifecycle | Finalize, Finalized sheet and share card, numbering, issued view, estimate and invoice states, new version, void, Recently Deleted, conversion | Scenarios A to D and G pass |
 | M7 Voice | Capture, review sheet, model conversion, parser, error handling, evaluation target | Scenario E passes on eligible and ineligible devices |
 | M8 Settings and profile | Profile, logo cropper, tax, terms, numbering settings, paper and currency | Scenario F passes |
 | M9 Sync and export | CloudKit configuration, first-launch iCloud choice, mode switching, remote change coordinator, status, duplicate detection, export | Scenario H passes on two devices |
