@@ -81,7 +81,7 @@ A new session cannot reach them. Until they are copied in, the practical way to 
 - **New lines:** a full-height New line item sheet that hides the page (option B), so a new line is never confused with existing ones. Option A dimmed the page and was rejected.
 - **Existing lines:** a shorter sheet over the page, with that line tinted.
 - **Charge by depends on the category:**
-  - Labor: Hours, Days, Flat.
+  - Time (was Labor): Hours, Days, Flat.
   - Materials: Each, Ft, Sq ft, Flat.
   - Other: Each, Flat.
   - Materials are never priced by the hour. "Days" was added at the owner's request.

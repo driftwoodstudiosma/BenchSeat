@@ -6,7 +6,7 @@ _How Out Loud Invoicing looks, feels and reads_
 - **Date:** December 12, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8).
 
 ## Contents
 
@@ -149,7 +149,7 @@ Run on every screen before it is accepted, by a person or an agent, on a device.
 
 ## 3. Voice and tone
 
-Use the words of the trade: job, labor, materials, amount due, estimate, invoice. Name the action on the button. When something goes wrong, say what happened and what the person can do next, in one or two short sentences. Use sentence case for titles and actions.
+Use plain working words: job, time, materials, amount due, estimate, invoice. Name the action on the button. When something goes wrong, say what happened and what the person can do next, in one or two short sentences. Use sentence case for titles and actions.
 
 | Moment | Use | Avoid |
 | --- | --- | --- |
@@ -169,7 +169,7 @@ Use the words of the trade: job, labor, materials, amount due, estimate, invoice
 | --- | --- |
 | Job | Project, engagement |
 | Line item | Entry, row, record |
-| Labor, Materials, Other | Services, goods, miscellaneous |
+| Time, Materials, Other | Labor, services, goods, miscellaneous |
 | Amount due, Estimate total | Grand total, balance (on estimates) |
 | Owed to you | Outstanding receivables |
 | Delete (lines, drafts and estimates), Void (invoices) | Trash, destroy, discard |
@@ -227,8 +227,8 @@ On the page, a line reads like the PDF: Pressure-treated treads, then Materials 
 Add line item opens a full-height sheet titled New line item that covers the page. Hiding the page means a new line is never confused with the lines already there, and the keyboard would cover most of the page anyway.
 
 - Top: Cancel on the left, New line item as the title. Under it, one summary line on a light gray fill with a small document symbol: Estimate for Morgan Ruiz · 3 lines, and $820.00 at the right. This keeps the user's place.
-- Fields, in order: Description (focused, keyboard up); Category (Labor, Materials, Other); Charge by; then the number fields joined by ×.
-- Charge by shows only the choices for the category. Labor: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other: Each, Flat. Materials are never priced by the hour.
+- Fields, in order: Description (focused, keyboard up); Category (Time, Materials, Other); Charge by; then the number fields joined by ×.
+- Charge by shows only the choices for the category. Time: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other: Each, Flat. Materials are never priced by the hour.
 - Field labels follow the choice: Hours × Rate per hour, Days × Day rate, Qty × Price each, Feet × Price per ft, Sq ft × Price per sq ft. Flat shows one Amount field.
 - Bottom, above the buttons, after a divider: This line with the live amount in the large amount style, and New estimate total in secondary text under it.
 - Buttons: Add + another (outlined) and Add line (filled, the one primary). Both 56 pt tall.
@@ -357,7 +357,7 @@ Every screenshot, preview, demo and test fixture uses one coherent job, and the 
 
 | Line | Category and unit | Qty × price | Amount |
 | --- | --- | --- | --- |
-| Remove and rebuild lower stair treads | Labor, hours | 6 × $85.00 | $510.00 |
+| Remove and rebuild lower stair treads | Time, hours | 6 × $85.00 | $510.00 |
 | Pressure-treated treads | Materials, each | 4 × $62.50 | $250.00 |
 | Exterior screws and hardware | Materials, flat | Flat rate | $60.00 |
 | Total |  |  | $820.00 |

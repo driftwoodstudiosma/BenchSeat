@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** Out Loud Invoicing Technical Design v2; Out Loud Invoicing Styling Guidelines; v1 code review (Claude Doc titled “BenchSeat v1 code review”); the design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated. Finalize and share split: SEND-02 is Finalize only; new SEND-08 Finalized sheet, SEND-09 share card, SEND-10 confirmation notes (no customer, passed date, revision), SEND-11 Back goes to Documents; SET-03 Remind if no customer switch (screen 35); LIFE-05: a finalized revision of an accepted or declined estimate starts as Open; SEND-10 zero-total note; SEND-01 preview redraws on a synced change and closes the confirmation; SEND-02 finalize failure alert; SEND-08 iPad presentation; SAMPLE-01 no Finalize; A11Y-02 VoiceOver starts on the Finalized heading and the share card; LIFE-03: Undo after Mark Accepted or Declined, today's date only, Mark Open again in the More menu, accepted and declined never expire, later change wins (screen 27b); new LIFE-10: finalizing an invoice marks its estimate Accepted; NEW-04: declined estimates ask before invoicing; LINE-11: Other described, screens 16b and 16c; category naming added to 27.2; Description renumbered LINE-12 (it shared LINE-11); EDIT-07 unit abbreviations; EDIT-08, LINE-09 Line deleted · Undo; LINE-07 Add + another keeps category and charge-by; new LINE-13 Duplicate a line (screens 17, 18, 46); LINE-10 amount limit; EDIT-03 customer name suggestions fill phone and email (not address), with Choose from Contacts first (screen 12b); EDIT-04 phone formatting and Check this email; Site address renamed Address everywhere (screens 12, 13); EDIT-05 suggests the user's earlier addresses first, then Apple's; works offline without suggestions from Apple; Preview More menu is Delete draft only and row-menu Finalize opens Preview (SEND-01); screens 24b and 25b to 25f.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated. Finalize and share split: SEND-02 is Finalize only; new SEND-08 Finalized sheet, SEND-09 share card, SEND-10 confirmation notes (no customer, passed date, revision), SEND-11 Back goes to Documents; SET-03 Remind if no customer switch (screen 35); LIFE-05: a finalized revision of an accepted or declined estimate starts as Open; SEND-10 zero-total note; SEND-01 preview redraws on a synced change and closes the confirmation; SEND-02 finalize failure alert; SEND-08 iPad presentation; SAMPLE-01 no Finalize; A11Y-02 VoiceOver starts on the Finalized heading and the share card; LIFE-03: Undo after Mark Accepted or Declined, today's date only, Mark Open again in the More menu, accepted and declined never expire, later change wins (screen 27b); new LIFE-10: finalizing an invoice marks its estimate Accepted; NEW-04: declined estimates ask before invoicing; LINE-11: Other described, screens 16b and 16c; category naming added to 27.2; Description renumbered LINE-12 (it shared LINE-11); EDIT-07 unit abbreviations; EDIT-08, LINE-09 Line deleted · Undo; LINE-07 Add + another keeps category and charge-by; new LINE-13 Duplicate a line (screens 17, 18, 46); LINE-10 amount limit; Labor renamed Time everywhere (LINE-02, LINE-04, LINE-11, EDIT-07, TAX, VOICE, data model; screens 14 to 22, 38, 44, 46); category-name open item closed; EDIT-03 customer name suggestions fill phone and email (not address), with Choose from Contacts first (screen 12b); EDIT-04 phone formatting and Check this email; Site address renamed Address everywhere (screens 12, 13); EDIT-05 suggests the user's earlier addresses first, then Apple's; works offline without suggestions from Apple; Preview More menu is Delete draft only and row-menu Finalize opens Preview (SEND-01); screens 24b and 25b to 25f.
 
 ## Contents
 
@@ -125,7 +125,7 @@ These principles settle questions this document does not answer. When a proposed
 
 The users are small business owners and sole proprietors who need to quote, estimate and invoice with ease and do not want to maintain a CRM.
 
-The app is first geared to tradespeople and people who work with their hands: carpenter, plumber, electrician, painter, landscaper, handyman, hauler. They prepare paperwork between jobs, often on site, often on an older iPhone, and they bill a mix of hourly labor, materials and fees. Some charge sales tax and many do not. Some work in Spanish. Designing for them (gloves, glare, one hand, little time) keeps the app simple for everyone.
+The app is first geared to tradespeople and people who work with their hands: carpenter, plumber, electrician, painter, landscaper, handyman, hauler. They prepare paperwork between jobs, often on site, often on an older iPhone, and they bill a mix of hourly time, materials and fees. Some charge sales tax and many do not. Some work in Spanish. Designing for them (gloves, glare, one hand, little time) keeps the app simple for everyone.
 
 Describe the job is meant to widen that audience to any small business or sole proprietor who bills for their time and materials. Nothing in the app should assume the user is in a trade: wording, examples and defaults stay general enough for, say, a dog groomer, a tutor or a photographer.
 
@@ -524,13 +524,13 @@ The company header shows the current company profile. Tapping it opens the compa
 
 **Priority:** Must
 
-Each line shows its description, a detail line and its amount. The detail line reads Category · quantity unit × price (for example Labor · 3.5 hr × $80.00) or Category · Flat rate. Units are written the same way on the page, the PDF and the thumbnails: hr, days, ea, ft and sq ft (3.5 hr, 2 days, 8 ea, 12 ft, 120 sq ft); there are no singular forms. Where a unit stands without a quantity, such as the unit column of the export spreadsheet, it is written hr, day(s), ea, ft and sq ft. A drag handle sits at the start of each line.
+Each line shows its description, a detail line and its amount. The detail line reads Category · quantity unit × price (for example Time · 3.5 hr × $80.00) or Category · Flat rate. Units are written the same way on the page, the PDF and the thumbnails: hr, days, ea, ft and sq ft (3.5 hr, 2 days, 8 ea, 12 ft, 120 sq ft); there are no singular forms. Where a unit stands without a quantity, such as the unit column of the export spreadsheet, it is written hr, day(s), ea, ft and sq ft. A drag handle sits at the start of each line.
 
 **Acceptance**
 
-- [ ] A 3.5-hour labor line at $80 shows Labor · 3.5 hr × $80.00 and $280.00.
+- [ ] A 3.5-hour time line at $80 shows Time · 3.5 hr × $80.00 and $280.00.
 - [ ] A flat material line of $500 shows Materials · Flat rate and $500.00.
-- [ ] A 2-day labor line at $520 shows Labor · 2 days × $520.00; a permit line of 2 at $75 shows Other · 2 ea × $75.00.
+- [ ] A 2-day time line at $520 shows Time · 2 days × $520.00; a permit line of 2 at $75 shows Other · 2 ea × $75.00.
 
 #### EDIT-08 · Reorder and delete lines
 
@@ -616,7 +616,7 @@ Add line item opens a full-height sheet titled New line item that covers the pag
 
 **Acceptance**
 
-- [ ] Entering Sand and seal stringers, Labor, Hours, 2 × 85 on an $820.00 estimate shows This line $170.00 and New estimate total $990.00.
+- [ ] Entering Sand and seal stringers, Time, Hours, 2 × 85 on an $820.00 estimate shows This line $170.00 and New estimate total $990.00.
 - [ ] Add line adds the line at the end of the page, tinted, and closes the sheet.
 - [ ] Add + another adds the line, clears the form, keeps the sheet open and updates the summary to 4 lines · $990.00.
 - [ ] An empty form with Add line tapped shows Enter a description and does not add a line.
@@ -637,7 +637,7 @@ Tapping a line on the page opens the line sheet for that line. The line stays hi
 
 **Priority:** Must
 
-The sheet edits an existing line. It shows: a label (LINE n, or ADDED BY VOICE); the live line amount; Description; Category as a three-part control (Labor, Materials, Other); Charge by, showing only the choices for the category (LINE-11); the quantity and price fields;  Taxable (only when tax is enabled); and actions Delete, Duplicate and Done (screens 17 and 18; on iPad, the line panel on screen 46).
+The sheet edits an existing line. It shows: a label (LINE n, or ADDED BY VOICE); the live line amount; Description; Category as a three-part control (Time, Materials, Other); Charge by, showing only the choices for the category (LINE-11); the quantity and price fields;  Taxable (only when tax is enabled); and actions Delete, Duplicate and Done (screens 17 and 18; on iPad, the line panel on screen 46).
 
 **Acceptance**
 
@@ -657,23 +657,23 @@ Choosing Flat hides the quantity and shows one Amount field. Other choices show 
 
 **Priority:** Must
 
-A new line defaults to Labor and Hours. Changing the category keeps the charge-by choice when the new category offers it; otherwise it switches to the category's default: Labor to Hours, Materials to Each, Other to Flat.
+A new line defaults to Time and Hours. Changing the category keeps the charge-by choice when the new category offers it; otherwise it switches to the category's default: Time to Hours, Materials to Each, Other to Flat.
 
 **Acceptance**
 
-- [ ] On a Labor line set to Flat, tapping Materials keeps Flat.
-- [ ] On a Labor line set to Hours, tapping Materials switches to Each; materials are never charged by the hour.
+- [ ] On a Time line set to Flat, tapping Materials keeps Flat.
+- [ ] On a Time line set to Hours, tapping Materials switches to Each; materials are never charged by the hour.
 
 #### LINE-11 · Charge-by choices follow the category
 
 **Priority:** Must
 
-Each category offers only the choices that make sense for it. Labor: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other, for charges that are neither labor nor materials (fees, rentals, trip charges, disposal): Each, Flat, starting on Flat (screens 16b and 16c). The control is labeled Charge by and shows only the current category's choices.
+Each category offers only the choices that make sense for it. Time: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other, for charges that are neither time nor materials (fees, rentals, trip charges, disposal): Each, Flat, starting on Flat (screens 16b and 16c). The control is labeled Charge by and shows only the current category's choices.
 
 **Acceptance**
 
 - [ ] A Materials line never shows Hours or Days.
-- [ ] A Labor line shows exactly Hours, Days and Flat.
+- [ ] A Time line shows exactly Hours, Days and Flat.
 - [ ] A line created by voice or an older document with a choice its category does not offer keeps its value and shows it as the selected choice until the user changes it.
 
 #### LINE-05 · Live amount
@@ -781,7 +781,7 @@ When Preview is tapped with invalid lines, the page scrolls to the first invalid
 
 **Acceptance**
 
-- [ ] A labor line with hours of 0 shows Enter hours greater than 0 in the sheet.
+- [ ] A time line with hours of 0 shows Enter hours greater than 0 in the sheet.
 - [ ] A line with no price shows Enter a price. Use 0 if free.
 
 #### VAL-03 · No optional-field warnings
@@ -860,7 +860,7 @@ With tax on, each line has a Taxable switch. Settings sets which categories defa
 
 **Acceptance**
 
-- [ ] With the default, a new material line is taxable and a new labor line is not.
+- [ ] With the default, a new material line is taxable and a new time line is not.
 
 #### TAX-04 · Tax calculation
 
@@ -1500,7 +1500,7 @@ Speech recognition runs on the device using the system speech framework, needs o
 
 **Priority:** Must
 
-When the on-device Apple model is available, the transcript is sent to it with typed output: a list of items, each with description, category (Labor, Materials, Other), unit (Hours, Days, Each, Ft, Sq ft, Flat), quantity as a number and price as a number. Output fields carry guide descriptions and constraints.
+When the on-device Apple model is available, the transcript is sent to it with typed output: a list of items, each with description, category (Time, Materials, Other; spoken words such as labor, hours or an hour mean Time), unit (Hours, Days, Each, Ft, Sq ft, Flat), quantity as a number and price as a number. Output fields carry guide descriptions and constraints.
 
 **Acceptance**
 
@@ -1514,10 +1514,10 @@ One line per distinct charge, in spoken order. A per-hour or per-item rate is a 
 
 **Acceptance**
 
-- [ ] 35 hours at 75 an hour gives Labor, Hours, 35 × 75.
+- [ ] 35 hours at 75 an hour gives Time, Hours, 35 × 75.
 - [ ] $500 for lumber gives Materials, Flat, 500.
 - [ ] 35 two-by-fours for 500 total gives Materials, Flat, 500, with 35 two-by-fours in the description.
-- [ ] $90 an hour with no hours gives a Labor line with price 90 and an empty quantity.
+- [ ] $90 an hour with no hours gives a Time line with price 90 and an empty quantity.
 
 #### VOICE-08 · Cleaning model output
 
@@ -2266,7 +2266,7 @@ These end-to-end scenarios exercise the decisions most likely to affect a real c
 
 #### A. Write and send an estimate
 
-From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Tap Add line item and enter Cabinet install, Labor, Hours, 3.5 × 80, then Add + another: Lumber, Materials, Flat, 500, then Add line. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and confirm. Expect EST-0001 is finalized, then tap Share estimate: the share sheet, with EST-0001, lines in the new order, a total of $780.00, the note and Valid until 30 days out. Cancel sharing; the estimate screen shows EST-0001 with the status Open, and Back goes to Documents. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
+From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Tap Add line item and enter Cabinet install, Time, Hours, 3.5 × 80, then Add + another: Lumber, Materials, Flat, 500, then Add line. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and confirm. Expect EST-0001 is finalized, then tap Share estimate: the share sheet, with EST-0001, lines in the new order, a total of $780.00, the note and Valid until 30 days out. Cancel sharing; the estimate screen shows EST-0001 with the status Open, and Back goes to Documents. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
 
 #### B. Convert, invoice and get paid
 
@@ -2286,7 +2286,7 @@ On an Apple Intelligence device, tap Describe the job and say: I had 35 hours at
 
 #### F. Tax
 
-Turn tax on at 6.625% with Materials taxable by default. Create an invoice with $280 labor and $500 materials. Expect Subtotal $780.00, Sales tax (6.625%) $33.13, Total $813.13. Change the rate to 7%: the draft updates, finalized invoices do not. Turn tax off: no tax appears on new documents. (TAX)
+Turn tax on at 6.625% with Materials taxable by default. Create an invoice with $280 of time and $500 of materials. Expect Subtotal $780.00, Sales tax (6.625%) $33.13, Total $813.13. Change the rate to 7%: the draft updates, finalized invoices do not. Turn tax off: no tax appears on new documents. (TAX)
 
 #### G. Numbering edge cases
 
@@ -2342,7 +2342,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | id | UUID | Stable while editing; new on copy |
 | position | Int | Zero-based order |
 | itemDescription | String |  |
-| category | enum: labor, materials, other |  |
+| category | enum: time, materials, other |  |
 | unit | enum: hours, days, each, feet, squareFeet, flat | Allowed values depend on category (LINE-11) |
 | quantity | Decimal, optional | Ignored when unit is flat |
 | price | Decimal, optional |  |
@@ -2372,7 +2372,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Home | Hero banner, two action cards, Documents card, recent ten | The document list is home, with Owed to you and a New button |
 | Starting an invoice | New Invoice dialog: blank or from an estimate | Kept, inside one New sheet with three choices |
 | Editor | Bordered cards with inline fields and an Edit mode | Page that looks like the PDF; lines edited in a sheet |
-| Pricing | Flat Rate or Unit Price mode plus Labor or Materials | Labor, Materials or Other, with charge-by choices for each: Labor Hours, Days, Flat; Materials Each, Ft, Sq ft, Flat; Other Each, Flat |
+| Pricing | Flat Rate or Unit Price mode plus Labor or Materials | Time, Materials or Other, with charge-by choices for each: Time Hours, Days, Flat; Materials Each, Ft, Sq ft, Flat; Other Each, Flat |
 | Job fields | One combined Job Name or Site Address field | Collapsed Job details with job name, address, phone and email |
 | Missing details | Heads up! sheet with do-not-show-again | Removed; only one line is required |
 | Numbers | EST- plus 12 random hex characters | EST-0001 and INV-0001, assigned at finalize |
@@ -2412,7 +2412,6 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | App icon and logo mark | Design (VIS-03) | Commission after the template designs |
 | Number prefixes in Spanish | Default prefixes for Spanish | COT and FAC |
 | Overdue reminders | Whether to add a local notification when an invoice becomes overdue | Not in 2.0 |
-| Category names for a wider audience | Whether Labor still fits non-trade users (a tutor, a dog groomer), or the categories get more general names | Keep Labor, Materials, Other for now; revisit later |
 
 ---
 
@@ -2432,7 +2431,8 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Estimate acceptance | Marked by the user, or automatically when an invoice made from the estimate is finalized (LIFE-10); accepted and declined estimates never expire |
 | Finalize and share | Separate steps: Finalize with one confirmation, then a Finalized sheet (Share or Done), then a share card on the document after Done; the share sheet never opens on its own (SEND-02, SEND-08, SEND-09) |
 | Editor | Page shaped like the PDF; editing in a sheet |
-| Line model | Units replace flat and unit modes; categories Labor, Materials, Other; charge-by choices follow the category, and labor adds Days |
+| Line categories | Time, Materials, Other: Time replaces Labor so the app reads naturally for any small business, not just trades |
+| Line model | Units replace flat and unit modes; categories Time, Materials, Other; charge-by choices follow the category, and time adds Days |
 | Adding lines | Full-height New line item sheet with a summary line, live line amount and new total, Add + another |
 | Voice flow | Live text with highlighted values and lines building while talking; Check the lines, where each line shows how it was read; Undo after adding |
 | Thumbnails | Adobe Scan style mini pages drawn from the real document, list layout (not grid), status line under the job |

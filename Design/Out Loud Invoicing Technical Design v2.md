@@ -7,7 +7,7 @@ _Out Loud Invoicing 2.0 · iPhone, iPad and iPhone Duo_
 - **Status:** Draft for review
 - **Implements:** [Out Loud Invoicing Requirements v2](../Requirements/Out%20Loud%20Invoicing%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3); rebrand to Out Loud Invoicing: packages OutLoudDomain, OutLoudPersistence, OutLoudServices; bundle ID com.<company>.outloud; display name Out Loud (sections 2, 3); finalize and share split: FinalizePrompt, FinalizedSheet, share card, navigation reset after finalize, remindMissingCustomer setting (section 9.6); finalized revisions always start Open or Unpaid (section 4.7); Expired is computed only for open estimates; finalizing an invoice marks its source estimate accepted in the same transaction; Undo for Mark Accepted and Declined (section 4.7); unit short labels, amount limit and amountTooLarge (sections 4.2, 4.5); line Undo, Add + another template and duplicateLine (section 9.5); AddressCompleter lists the user's earlier addresses first and degrades silently offline (section 7.7); Document.siteAddress renamed address; customer name suggestions with Choose from Contacts, phone formatting and the Check this email hint (section 9.5).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3); rebrand to Out Loud Invoicing: packages OutLoudDomain, OutLoudPersistence, OutLoudServices; bundle ID com.<company>.outloud; display name Out Loud (sections 2, 3); finalize and share split: FinalizePrompt, FinalizedSheet, share card, navigation reset after finalize, remindMissingCustomer setting (section 9.6); finalized revisions always start Open or Unpaid (section 4.7); Expired is computed only for open estimates; finalizing an invoice marks its source estimate accepted in the same transaction; Undo for Mark Accepted and Declined (section 4.7); unit short labels, amount limit and amountTooLarge (sections 4.2, 4.5); line Undo, Add + another template and duplicateLine (section 9.5); AddressCompleter lists the user's earlier addresses first and degrades silently offline (section 7.7); Document.siteAddress renamed address; customer name suggestions with Choose from Contacts, LineCategory.labor renamed .time (no shipped data, no migration) and parser outputs Time (sections 4.2, 4.9, 5.3, 7.5), phone formatting and the Check this email hint (section 9.5).
 
 ## Contents
 
@@ -216,7 +216,7 @@ public struct Money: Hashable, Codable, Sendable {
 ### 4.2 Lines
 
 ```swift
-public enum LineCategory: String, Codable, CaseIterable, Sendable { case labor, materials, other }
+public enum LineCategory: String, Codable, CaseIterable, Sendable { case time, materials, other }
 
 public enum LineUnit: String, Codable, CaseIterable, Sendable {
     case hours, days, each, feet, squareFeet, flat
@@ -225,13 +225,13 @@ public enum LineUnit: String, Codable, CaseIterable, Sendable {
     /// Charge-by choices offered for a category, in display order (LINE-11).
     public static func choices(for c: LineCategory) -> [LineUnit] {
         switch c {
-        case .labor:    [.hours, .days, .flat]
+        case .time:     [.hours, .days, .flat]
         case .materials: [.each, .feet, .squareFeet, .flat]
         case .other:    [.each, .flat]
         }
     }
     public static func defaultUnit(for c: LineCategory) -> LineUnit {
-        switch c { case .labor: .hours; case .materials: .each; case .other: .flat }
+        switch c { case .time: .hours; case .materials: .each; case .other: .flat }
     }
     /// Keeps the unit when the new category offers it, otherwise the default (LINE-04).
     public func adjusted(for c: LineCategory) -> LineUnit {
@@ -454,20 +454,20 @@ VoicePhraseParser is the built-in fallback for turning a transcript into lines (
 
 | Pattern (simplified) | Example | Result |
 | --- | --- | --- |
-| N hour(s) [of X] at\|for P [an hour\|per hour\|/hr] | 35 hours at 75 an hour | Labor, Hours, 35 × 75 |
-| N day(s) [of X] at\|for P [a day\|per day] | 3 days at 450 a day | Labor, Days, 3 × 450 |
-| [who] did N hours at\|for P | my helper did 38 hours for 65 | Labor, Hours, 38 × 65, description "Helper" |
+| N hour(s) [of X] at\|for P [an hour\|per hour\|/hr] | 35 hours at 75 an hour | Time, Hours, 35 × 75 |
+| N day(s) [of X] at\|for P [a day\|per day] | 3 days at 450 a day | Time, Days, 3 × 450 |
+| [who] did N hours at\|for P | my helper did 38 hours for 65 | Time, Hours, 38 × 65, description "Helper" |
 | N X at\|for P each\|apiece\|a piece | 30 sheets of plywood at 35 each | Materials, Each, 30 × 35 |
 | N ft\|feet\|foot of X at P [a foot] | 120 feet of fence at 18 a foot | Materials, Ft, 120 × 18 |
 | N square feet\|sq ft [of X] at P | 400 square feet of tile at 6 | Materials, Sq ft, 400 × 6 |
 | P for X \| X was\|were\|came to\|cost P | $500 for lumber; cabinets were 650 | Materials, Flat, 500 / 650 |
 | [about] P in X | about sixty bucks in screws and hardware | Materials, Flat, 60 |
 | X fee\|charge [was] P | the dumpster fee was 225 | Other, Flat, 225 |
-| P in\|of labor | 3000 in labor | Labor, Flat, 3000 |
+| P in\|of labor | 3000 in labor | Time, Flat, 3000 |
 | N X for P total | 35 two by fours for 500 total | Materials, Flat, 500, description "35 two-by-fours" |
-| P an hour\|per hour (no hours) | $90 an hour | Labor, Hours, empty × 90 |
+| P an hour\|per hour (no hours) | $90 an hour | Time, Hours, empty × 90 |
 
-Category comes from keywords: labor words (hours, labor, install, helper, crew), fee words (fee, permit, trip, dump, disposal, rental, charge) and otherwise Materials. The parser never invents a price and never divides a total into a rate (VOICE-07). Its phrase list and expected outputs are the test fixture for both the parser and the model path.
+Category comes from keywords: time words (hours, labor, install, helper, crew) give Time, fee words (fee, permit, trip, dump, disposal, rental, charge) and otherwise Materials. The parser never invents a price and never divides a total into a rate (VOICE-07). Its phrase list and expected outputs are the test fixture for both the parser and the model path.
 
 ### 4.10 Model output cleaning
 
@@ -590,7 +590,7 @@ enum SchemaV1: VersionedSchema {
         var id: UUID = UUID()
         var position: Int = 0
         var itemDescription: String = ""
-        var categoryRaw: String = LineCategory.labor.rawValue
+        var categoryRaw: String = LineCategory.time.rawValue
         var unitRaw: String = LineUnit.hours.rawValue
         var quantity: Decimal?
         var price: Decimal?
@@ -897,7 +897,7 @@ SpeechCaptureService uses the iOS 26 SpeechAnalyzer API with a SpeechTranscriber
 import FoundationModels
 
 @Generable
-enum GenCategory { case labor, materials, other }
+enum GenCategory { case time, materials, other }
 
 @Generable
 enum GenUnit { case hours, days, each, feet, squareFeet, flat }
