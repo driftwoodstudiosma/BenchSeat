@@ -1,14 +1,14 @@
-# BenchSeat Product Requirements
+# Out Loud Invoicing Product Requirements
 
 _Version 2.0 · iPhone, iPad and iPhone Duo_
 
 - **Document version:** 1.5 (draft)
-- **Date:** December 9, 2026
+- **Date:** December 12, 2026
 - **Status:** Draft for review
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
-- **Companion documents:** BenchSeat Technical Design v2; BenchSeat Styling Guidelines; BenchSeat v1 code review; BenchSeat design canvas
+- **Companion documents:** Out Loud Invoicing Technical Design v2; Out Loud Invoicing Styling Guidelines; v1 code review (Claude Doc titled “BenchSeat v1 code review”); the design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated.
 
 ## Contents
 
@@ -45,7 +45,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 
 ## 1. About this document
 
-This document specifies what BenchSeat 2.0 must do. It replaces the Blue Collar Billing requirements baseline 1.0 and design guide 1.0, which described the unreleased v1 after the fact. This document is written forward, from product decisions made on December 8, 2026, and records the reason for each decision where the reason affects how it should be built.
+This document specifies what Out Loud Invoicing 2.0 must do. It replaces the Blue Collar Billing requirements baseline 1.0 and design guide 1.0, which described the unreleased v1 after the fact. This document is written forward, from product decisions made on December 8, 2026, and records the reason for each decision where the reason affects how it should be built.
 
 ### 1.1 How to read a requirement
 
@@ -62,8 +62,8 @@ Acceptance checks are written as observable outcomes a tester can reproduce on a
 ### 1.2 Sources
 
 - Blue Collar Billing requirements baseline 1.0 and design guide 1.0 (December 8, 2026), and the v1 source at commit 22fc1ed.
-- BenchSeat v1 code review (Claude Doc), including the product decisions recorded there.
-- BenchSeat design canvas: document list, editor (sheet option), voice flow and color directions.
+- v1 code review (Claude Doc titled “BenchSeat v1 code review”), including the product decisions recorded there.
+- the design canvas: document list, editor (sheet option), voice flow and color directions.
 
 ### 1.3 Terms
 
@@ -87,15 +87,34 @@ Acceptance checks are written as observable outcomes a tester can reproduce on a
 
 ## 2. Product overview
 
-### 2.1 What BenchSeat is
+### 2.1 What Out Loud Invoicing is
 
-BenchSeat is an iPhone and iPad app for tradespeople and one-person businesses to write estimates and invoices, send them as PDFs and see who still owes them money. It is the second version of Blue Collar Billing, rebuilt from the ground up under a new name because the old name is trademarked elsewhere.
+Out Loud Invoicing is a mobile-first, document-focused invoicing app for iPhone and iPad, where **the document is the product**. Small business owners and sole proprietors use it to write estimates and invoices, send them from their phone and see who still owes them money, without maintaining a customer database.
+
+**The document is the product.** In practice that means:
+
+- **Documents are home.** The app opens on a list of the user's estimates and invoices, and each row shows a thumbnail drawn from the real page, so the user recognizes a job at a glance. The thumbnails are a key differentiator (LIST-03).
+- **Owed to you comes from the documents.** What the user is owed is worked out from their unpaid invoices and shown at the top of the list (LIST-06), so the app works as their complete professional invoicing tool with nothing else to keep up to date.
+- **The documents leave with the user.** Everything can be shared one document at a time or exported as PDFs plus a spreadsheet (SEND, EXP).
+- **No CRM and no tedious data entry.** There are no customer records, price books or job trackers to maintain. A new invoice can be started straight from an estimate (NEW-04 to NEW-06).
+
+**What makes it different:**
+
+- **Describe the job.** The user says, or types, what they did, and the app turns it into line items on the document for them to check before anything is added (VOICE). This is the modern edge and the lead feature: it should be the easiest, most comfortable way anyone has ever written an invoice, and it is what opens the app to people well beyond the trades.
+- **The editor looks like the document.** The user edits on a page that looks like the PDF their customer will receive, so they see exactly what they are making as they make it (EDIT, ENG-03). Screen 14 shows this:
+
+  ![Screen 14: the estimate editor, which looks like the finished document](../Design/Golden%20Screens/14%20Estimate%20editor.png)
+
+- **Native sharing.** Documents go out through the iPhone's own share sheet, by email, text or any app the user already has set up, using their existing iPhone preferences (SEND).
+- **Simple and intuitive creation.** A new document needs only a customer name and one line; everything else is optional and out of the way until wanted.
+
+**Name.** The product is Out Loud Invoicing (three words). Its short name, used on the Home Screen, in iOS Settings and in the app's own text, is Out Loud (PLAT-04). It is the second version of an unreleased app first called Blue Collar Billing and then BenchSeat, rebuilt from the ground up; the earlier names are not used anywhere in the product.
 
 ### 2.2 Product principles
 
 These principles settle questions this document does not answer. When a proposed feature conflicts with them, the principle wins unless the product owner decides otherwise.
 
-- Document-centric. The app is a stack of documents. There is no customer database, job tracker, price book or inventory to maintain.
+- The document is the product. The app is a stack of documents, and everything (what is owed, what was sent, what can be exported) comes from them. There is no customer database, job tracker, price book or inventory to maintain.
 - Bare bones on purpose. The goal is not to out-feature competitors. Every field beyond the customer name and one line is optional, and optional things stay out of sight until wanted.
 - Mobile first. Everything works one-handed on a phone, with work gloves, in a truck. Targets are large, typing is minimized and voice is a first-class way in.
 - What you see is what the customer gets. The editor looks like the PDF, the preview is the exact PDF, and a finalized document never changes.
@@ -104,7 +123,11 @@ These principles settle questions this document does not answer. When a proposed
 
 ### 2.3 Users
 
-The primary user is a self-employed tradesperson or small contractor: carpenter, plumber, electrician, painter, landscaper, handyman, hauler. They prepare paperwork between jobs, often on site, often on an older iPhone, and they bill a mix of hourly labor, materials and fees. Some charge sales tax and many do not. Some work in Spanish.
+The users are small business owners and sole proprietors who need to quote, estimate and invoice with ease and do not want to maintain a CRM.
+
+The app is first geared to tradespeople and people who work with their hands: carpenter, plumber, electrician, painter, landscaper, handyman, hauler. They prepare paperwork between jobs, often on site, often on an older iPhone, and they bill a mix of hourly labor, materials and fees. Some charge sales tax and many do not. Some work in Spanish. Designing for them (gloves, glare, one hand, little time) keeps the app simple for everyone.
+
+Describe the job is meant to widen that audience to any small business or sole proprietor who bills for their time and materials. Nothing in the app should assume the user is in a trade: wording, examples and defaults stay general enough for, say, a dog groomer, a tutor or a photographer.
 
 ### 2.4 Scope of 2.0
 
@@ -130,7 +153,7 @@ The primary user is a self-employed tradesperson or small contractor: carpenter,
 
 **Priority:** Must
 
-BenchSeat runs on iPhone, iPad and iPhone Duo from one universal app.
+Out Loud Invoicing runs on iPhone, iPad and iPhone Duo from one universal app.
 
 **Acceptance**
 
@@ -162,11 +185,12 @@ The app uses Apple frameworks: SwiftUI, SwiftData with CloudKit, PDFKit, Foundat
 
 **Priority:** Must
 
-BenchSeat uses a new bundle identifier and a new iCloud container. Nothing is shared with or imported from Blue Collar Billing, which never shipped.
+Out Loud Invoicing uses a new bundle identifier and a new iCloud container. Its display name, shown on the Home Screen and in iOS Settings, is Out Loud, because the full name is longer than iOS shows under an app icon; the App Store name is Out Loud Invoicing. Nothing is shared with or imported from Blue Collar Billing or BenchSeat, neither of which shipped.
 
 **Acceptance**
 
-- [ ] The bundle ID and CloudKit container contain no Blue Collar Billing name.
+- [ ] The bundle ID and CloudKit container contain no Blue Collar Billing or BenchSeat name.
+- [ ] The Home Screen shows the app as Out Loud, untruncated, and no screen, PDF or file name says BenchSeat.
 - [ ] The app contains no legacy import, Quote handling, PDF-text matching or archive indexing code.
 
 #### PLAT-05 · Look and feel
@@ -1629,10 +1653,10 @@ The app cannot turn the microphone or Apple Intelligence on or off; the Describe
 
 | Row | State | Value | Tap |
 | --- | --- | --- | --- |
-| Microphone | Allowed | Allowed | Opens BenchSeat's page in the Settings app |
-| Microphone | Denied | Not allowed | Opens BenchSeat's page in the Settings app |
+| Microphone | Allowed | Allowed | Opens Out Loud's page in the Settings app |
+| Microphone | Denied | Not allowed | Opens Out Loud's page in the Settings app |
 | Microphone | Not asked yet | Not asked yet | Shows the system permission prompt |
-| Microphone | Restricted | Restricted | Opens BenchSeat's page in the Settings app |
+| Microphone | Restricted | Restricted | Opens Out Loud's page in the Settings app |
 | Apple Intelligence | Available | On | Nothing (no chevron) |
 | Apple Intelligence | Turned off | Off | Nothing |
 | Apple Intelligence | Model still downloading | Getting ready | Nothing |
@@ -1648,11 +1672,11 @@ The group footer explains the consequence, never a privacy claim, and never name
 
 **Acceptance**
 
-- [ ] With microphone access denied, the row reads Not allowed in gray, tapping it opens BenchSeat's page in the Settings app, and the footer includes You can still type the job instead.
+- [ ] With microphone access denied, the row reads Not allowed in gray, tapping it opens Out Loud's page in the Settings app, and the footer includes You can still type the job instead.
 - [ ] Before the first Describe the job, the row reads Not asked yet and tapping it shows the system prompt.
 - [ ] With Apple Intelligence turned off, the row reads Off with no chevron and the footer says to turn it on in the Settings app, without a menu path.
 - [ ] With everything on and allowed, no footer shows.
-- [ ] Changing either in the Settings app and returning to BenchSeat updates the rows without restarting.
+- [ ] Changing either in the Settings app and returning to Out Loud updates the rows without restarting.
 
 ---
 
@@ -1751,11 +1775,11 @@ Export (Settings › Export) lets the user choose a date range and document type
 - **Range:** This year, Last year or Custom. Custom shows From and To rows in action blue; each opens the compact calendar (DATE-04), and a To date earlier than the From date cannot be chosen. A document is in the range when its issue date (the finalize date printed on the PDF, DATE-01) falls within it, both ends included.
 - **Types:** Estimates and Invoices switches, both on by default.
 - **What is included:** finalized documents only. Drafts and documents in Recently Deleted are never included. For a revised document only the current version is included; earlier versions stay in Previous versions (LIFE-09). Void invoices are included, with the VOID mark on every page (PDF-06).
-- **Summary:** a card names the folder (BenchSeat 2026 for a full year, BenchSeat Jul 1 – Dec 8, 2026 for a custom range) and says how many PDFs it holds, with a spreadsheet (CSV), and that void invoices are marked VOID. It updates as the range or types change.
+- **Summary:** a card names the folder (Out Loud Invoicing 2026 for a full year, Out Loud Invoicing Jul 1 – Dec 8, 2026 for a custom range) and says how many PDFs it holds, with a spreadsheet (CSV), and that void invoices are marked VOID. It updates as the range or types change.
 - **Nothing to export:** when the choices match no documents (for example both switches off, or an empty range), the card reads No finished documents in this range, with Turn on Estimates or Invoices, or choose another range under it, and its folder icon turns gray (screen 41d). The buttons stay enabled; tapping either one explains that there is nothing to export instead of writing an empty folder.
 - **Save to Files** (the main button) opens the system Save to Files picker and writes the folder, unzipped, wherever the user chooses (On My iPhone, iCloud Drive or another provider).
 - **Share as zip** (a secondary text button) puts the same contents in one zip, named like the folder, and opens the share sheet for emailing or AirDropping.
-- **Contents and names:** each PDF uses the same file name as when shared (SEND-05, for example INV-0042 Morgan Ruiz.pdf; INV-0042 Rev 2 Morgan Ruiz.pdf for a revision). The CSV is named after the folder (BenchSeat 2026.csv) and follows EXP-02. If two files would get the same name (for example duplicate numbers from offline devices, NUM-05), the later one gets (2), then (3), before the extension.
+- **Contents and names:** each PDF uses the same file name as when shared (SEND-05, for example INV-0042 Morgan Ruiz.pdf; INV-0042 Rev 2 Morgan Ruiz.pdf for a revision). The CSV is named after the folder (Out Loud Invoicing 2026.csv) and follows EXP-02. If two files would get the same name (for example duplicate numbers from offline devices, NUM-05), the later one gets (2), then (3), before the extension.
 - **Progress and failure:** while files are prepared, the two buttons are replaced by a card reading Preparing (n) documents with a progress bar and (done) of (n), and an outlined Cancel button (screen 41e). Cancel, or a failure such as running out of storage, leaves nothing half-written: no partial folder or zip is saved or shared, and a failure shows a plain message saying what happened and to try again. Temporary files are always removed.
 
 **Acceptance**
@@ -1771,7 +1795,7 @@ Export (Settings › Export) lets the user choose a date range and document type
 - [ ] With both switches off, the card reads No finished documents in this range, and tapping Save to Files explains why without opening the picker.
 - [ ] Two documents that would share a file name are saved as name.pdf and name (2).pdf.
 - [ ] Cancelling during Preparing leaves no folder or zip behind.
-- [ ] The CSV in last year's folder is named BenchSeat 2025.csv and its row count equals the number of PDFs.
+- [ ] The CSV in last year's folder is named Out Loud Invoicing 2025.csv and its row count equals the number of PDFs.
 
 #### EXP-02 · CSV columns
 
@@ -1945,7 +1969,7 @@ The interface uses SF Pro (the system font) and SF Symbols.
 
 **Priority:** Must
 
-The app has a BenchSeat app icon and logo mark, to be designed separately, with light, dark and tinted variants.
+The app has an Out Loud Invoicing app icon and logo mark, to be designed separately, with light, dark and tinted variants.
 
 **Acceptance**
 
@@ -2229,7 +2253,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 
 ## 26. Changes from Blue Collar Billing v1
 
-| Area | v1 | BenchSeat 2.0 |
+| Area | v1 | Out Loud Invoicing 2.0 |
 | --- | --- | --- |
 | Home | Hero banner, two action cards, Documents card, recent ten | The document list is home, with Owed to you and a New button |
 | Starting an invoice | New Invoice dialog: blank or from an estimate | Kept, inside one New sheet with three choices |

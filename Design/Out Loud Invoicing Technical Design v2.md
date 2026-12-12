@@ -1,13 +1,13 @@
-# BenchSeat Technical Design
+# Out Loud Invoicing Technical Design
 
-_BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
+_Out Loud Invoicing 2.0 · iPhone, iPad and iPhone Duo_
 
 - **Document version:** 1.5 (draft)
-- **Date:** December 9, 2026
+- **Date:** December 12, 2026
 - **Status:** Draft for review
-- **Implements:** [BenchSeat Requirements v2](../Requirements/BenchSeat%20Requirements%20v2.md)
+- **Implements:** [Out Loud Invoicing Requirements v2](../Requirements/Out%20Loud%20Invoicing%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3); rebrand to Out Loud Invoicing: packages OutLoudDomain, OutLoudPersistence, OutLoudServices; bundle ID com.<company>.outloud; display name Out Loud (sections 2, 3).
 
 ## Contents
 
@@ -37,7 +37,7 @@ _BenchSeat 2.0 · iPhone, iPad and iPhone Duo_
 
 ### 1.1 Purpose
 
-This document describes how BenchSeat 2.0 will be built. It turns the behavior specified in BenchSeat Requirements v2 into an architecture, a data model, algorithms, component designs, a test strategy and a delivery plan. A developer should be able to start the Xcode project from this document and know where every requirement lives in code.
+This document describes how Out Loud Invoicing 2.0 will be built. What the product is and why (the document is the product; Describe the job as the lead feature) is set out in Requirements section 2.1; this document only follows it. It turns the behavior specified in Out Loud Invoicing Requirements v2 into an architecture, a data model, algorithms, component designs, a test strategy and a delivery plan. A developer should be able to start the Xcode project from this document and know where every requirement lives in code.
 
 ### 1.2 Audience
 
@@ -45,9 +45,9 @@ The primary readers are the engineers building the app, including AI coding agen
 
 ### 1.3 Related documents
 
-- BenchSeat Requirements v2 (Requirements/BenchSeat Requirements v2.docx). Requirement IDs such as LIST-05 and VOICE-12 refer to it.
-- BenchSeat v1 code review (Claude Doc): what was wrong with v1 and what to keep.
-- BenchSeat design canvas: document list, editor with line sheet, voice flow, color directions.
+- Out Loud Invoicing Requirements v2 (Requirements/Out Loud Invoicing Requirements v2.docx). Requirement IDs such as LIST-05 and VOICE-12 refer to it.
+- v1 code review (Claude Doc titled “BenchSeat v1 code review”): what was wrong with v1 and what to keep.
+- the design canvas: document list, editor with line sheet, voice flow, color directions.
 
 ### 1.4 Conventions
 
@@ -82,7 +82,7 @@ The app is split into four layers with one-way dependencies. Lower layers never 
 
 > **TD-01 · Local Swift packages enforce the layers**
 >
-> **Decision:** Domain, Persistence and Services are local Swift packages inside the repository (Packages/BenchSeatDomain and so on). The app target holds the Features layer.
+> **Decision:** Domain, Persistence and Services are local Swift packages inside the repository (Packages/OutLoudDomain and so on). The app target holds the Features layer.
 >
 > **Why:** A package cannot import a module it does not declare, so the compiler enforces the dependency rules. Domain tests run in seconds without a simulator.
 
@@ -90,10 +90,10 @@ The app is split into four layers with one-way dependencies. Lower layers never 
 
 | Module | Key types |
 | --- | --- |
-| BenchSeatDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, VoicePhraseParser, NumberWords, SuggestedLine, SuggestionCleaner, ValidationIssue, LineValidator |
-| BenchSeatPersistence | SchemaV1 (Document, LineItem, CompanyProfile), BenchSeatMigrationPlan, StoreFactory, DocumentStore (@ModelActor), ProfileStore, DocumentQueries, CompanySnapshot, PurgeJob, DuplicateNumberDetector |
-| BenchSeatServices | DocumentLayoutEngine, TemplateSpec, PageModel, PDFRendererService, ThumbnailService, VoidStamper, SpeechCaptureService, LineSuggestionService, ExportService, CSVWriter, LogoProcessor, AddressCompleter, SyncStatusMonitor, FileNamer |
-| BenchSeat (app) | BenchSeatApp, AppModel, Router, DocumentListView, DocumentRowView, DocumentThumbnailView, NewDocumentSheet, EstimatePickerView, EditorView, DocumentPageView, LineSheet, NewLineSheet, LineFields, VoiceSheet, VoiceModel, PreviewView, IssuedDocumentView, SettingsView, ProfileView, LogoCropperView, ExportView, RecentlyDeletedView, design system (Palette, Badge, PrimaryButton) |
+| OutLoudDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, VoicePhraseParser, NumberWords, SuggestedLine, SuggestionCleaner, ValidationIssue, LineValidator |
+| OutLoudPersistence | SchemaV1 (Document, LineItem, CompanyProfile), OutLoudMigrationPlan, StoreFactory, DocumentStore (@ModelActor), ProfileStore, DocumentQueries, CompanySnapshot, PurgeJob, DuplicateNumberDetector |
+| OutLoudServices | DocumentLayoutEngine, TemplateSpec, PageModel, PDFRendererService, ThumbnailService, VoidStamper, SpeechCaptureService, LineSuggestionService, ExportService, CSVWriter, LogoProcessor, AddressCompleter, SyncStatusMonitor, FileNamer |
+| OutLoud (app) | OutLoudApp, AppModel, Router, DocumentListView, DocumentRowView, DocumentThumbnailView, NewDocumentSheet, EstimatePickerView, EditorView, DocumentPageView, LineSheet, NewLineSheet, LineFields, VoiceSheet, VoiceModel, PreviewView, IssuedDocumentView, SettingsView, ProfileView, LogoCropperView, ExportView, RecentlyDeletedView, design system (Palette, Badge, PrimaryButton) |
 
 ### 2.3 Data flow for one edit
 
@@ -127,10 +127,10 @@ Following one change end to end shows how the layers cooperate and how v1's per-
 ### 3.1 Repository layout
 
 ```text
-benchseat/
-  BenchSeat.xcodeproj
-  BenchSeat/                  App target (Features layer)
-    App/                      BenchSeatApp, AppModel, Router
+outloud-invoicing/
+  OutLoud.xcodeproj
+  OutLoud/                    App target (Features layer)
+    App/                      OutLoudApp, AppModel, Router
     Features/
       DocumentList/  NewDocument/  Editor/  Preview/  IssuedDocument/
       Voice/  Settings/  Profile/  Export/  RecentlyDeleted/
@@ -140,10 +140,10 @@ benchseat/
       Localizable.xcstrings   String Catalog
       PrivacyInfo.xcprivacy
   Packages/
-    BenchSeatDomain/          Sources/, Tests/
-    BenchSeatPersistence/     Sources/, Tests/
-    BenchSeatServices/        Sources/, Tests/
-  BenchSeatUITests/
+    OutLoudDomain/          Sources/, Tests/
+    OutLoudPersistence/     Sources/, Tests/
+    OutLoudServices/        Sources/, Tests/
+  OutLoudUITests/
   Requirements/               Requirements documents
   Design/                     This document
 ```
@@ -158,16 +158,17 @@ benchseat/
 | Strict concurrency | Complete | ENG-01 |
 | Default actor isolation (app target) | MainActor | UI code is main-actor by default; packages stay nonisolated |
 | Treat warnings as errors | Yes in Release | Keeps the build at zero warnings |
-| Bundle identifier | com.<company>.benchseat | PLAT-04; final value set by the owner |
-| iCloud container | iCloud.com.<company>.benchseat | PLAT-04 |
+| Bundle identifier | com.<company>.outloud | PLAT-04; final value set by the owner |
+| Display name (CFBundleDisplayName) | Out Loud | PLAT-04; the full name, Out Loud Invoicing, is too long for the Home Screen. The App Store name is Out Loud Invoicing |
+| iCloud container | iCloud.com.<company>.outloud | PLAT-04 |
 
 ### 3.3 Capabilities and Info.plist
 
 | Item | Value |
 | --- | --- |
-| iCloud | CloudKit, container iCloud.com.<company>.benchseat |
+| iCloud | CloudKit, container iCloud.com.<company>.outloud |
 | Background Modes | Remote notifications (CloudKit pushes for sync) |
-| NSMicrophoneUsageDescription | BenchSeat uses the microphone only while you describe a job out loud, to turn your words into line items. |
+| NSMicrophoneUsageDescription | Out Loud uses the microphone only while you describe a job out loud, to turn your words into line items. |
 | NSSpeechRecognitionUsageDescription | Included if the speech framework requires it for the chosen API; text explains on-device recognition. |
 | UIApplicationSupportsMultipleScenes | YES on iPad (two documents side by side in Split View) |
 | Supported orientations | All on iPad; portrait and landscape on iPhone |
@@ -649,7 +650,7 @@ extension Document {
 ### 5.5 Versioning and migration
 
 ```swift
-enum BenchSeatMigrationPlan: SchemaMigrationPlan {
+enum OutLoudMigrationPlan: SchemaMigrationPlan {
     static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
     static var stages: [MigrationStage] { [] }
 }
@@ -733,7 +734,7 @@ SwiftData mirrors the store to the user's private CloudKit database through NSPe
 enum SyncMode: String { case iCloud, deviceOnly }      // stored in UserDefaults (device setting)
 
 enum StoreFactory {
-    static let storeURL = URL.applicationSupportDirectory.appending(path: "BenchSeat.store")
+    static let storeURL = URL.applicationSupportDirectory.appending(path: "OutLoud.store")
 
     static func make(mode: SyncMode, inMemory: Bool = false) throws -> ModelContainer {
         let schema = Schema(versionedSchema: SchemaV1.self)
@@ -744,9 +745,9 @@ enum StoreFactory {
         } else {
             config = ModelConfiguration(schema: schema, url: storeURL,
                 cloudKitDatabase: mode == .iCloud
-                    ? .private("iCloud.com.<company>.benchseat") : .none)
+                    ? .private("iCloud.com.<company>.outloud") : .none)
         }
-        return try ModelContainer(for: schema, migrationPlan: BenchSeatMigrationPlan.self,
+        return try ModelContainer(for: schema, migrationPlan: OutLoudMigrationPlan.self,
                                   configurations: config)
     }
 }
@@ -798,7 +799,7 @@ A RemoteChangeCoordinator listens for NSPersistentStoreRemoteChange, debounces f
 
 ### 7.1 Document layout engine
 
-The editor page, the preview and the PDF must look the same (ENG-03). v1 drew the PDF by hand with Core Text and magic numbers, and the editor was a separate UI. BenchSeat uses one layout description for both.
+The editor page, the preview and the PDF must look the same (ENG-03). v1 drew the PDF by hand with Core Text and magic numbers, and the editor was a separate UI. Out Loud Invoicing uses one layout description for both.
 
 > **TD-08 · One measured layout, two renderers**
 >
@@ -848,7 +849,7 @@ Text is measured and drawn with the same attributed strings, so measurement cann
 struct PDFRendererService {
     func render(_ pages: PageModel) -> Data {
         let format = UIGraphicsPDFRendererFormat()
-        format.documentInfo = [kCGPDFContextCreator as String: "BenchSeat"]
+        format.documentInfo = [kCGPDFContextCreator as String: "Out Loud Invoicing"]
         let renderer = UIGraphicsPDFRenderer(bounds: pages.paperRect, format: format)
         return renderer.pdfData { ctx in
             for page in pages.pages {
@@ -1034,7 +1035,7 @@ FileNamer builds names from number display, customer name and kind, removes ever
 
 ```swift
 @main
-struct BenchSeatApp: App {
+struct OutLoudApp: App {
     @State private var appModel = AppModel()          // container, services, sync monitor
     var body: some Scene {
         WindowGroup {
@@ -1042,7 +1043,7 @@ struct BenchSeatApp: App {
                 .environment(appModel)
                 .modelContainer(appModel.container)
         }
-        .commands { BenchSeatCommands() }               // ADAPT-04 keyboard shortcuts
+        .commands { OutLoudCommands() }               // ADAPT-04 keyboard shortcuts
     }
 }
 ```
@@ -1280,11 +1281,11 @@ An ErrorCenter on the main actor receives errors from view models and stores, de
 
 ### 13.2 Logging
 
-Logging uses os.Logger with subsystem com.<company>.benchseat and categories store, sync, layout, voice, export and ui. Customer data is never logged in clear: names, addresses and transcripts use privacy: .private. Signposts (OSSignposter) mark finalize, layout, thumbnail and voice conversion for Instruments.
+Logging uses os.Logger with subsystem com.<company>.outloud and categories store, sync, layout, voice, export and ui. Customer data is never logged in clear: names, addresses and transcripts use privacy: .private. Signposts (OSSignposter) mark finalize, layout, thumbnail and voice conversion for Instruments.
 
 ### 13.3 Diagnostics
 
-Settings > About has a Share Diagnostics action that collects app version, OS version, device model, document counts by state, sync status and recent log entries for the benchseat subsystem (with private values redacted) into a text file shared through the share sheet. Nothing is sent automatically (PRIV-01).
+Settings > About has a Share Diagnostics action that collects app version, OS version, device model, document counts by state, sync status and recent log entries for the outloud subsystem (with private values redacted) into a text file shared through the share sheet. Nothing is sent automatically (PRIV-01).
 
 ---
 
@@ -1396,9 +1397,9 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | VOICE | VoiceSheet, VoiceModel, SpeechCaptureService, LineSuggestionService, VoicePhraseParser, SuggestionCleaner |
 | PROF | ProfileStore, ProfileView, LogoCropperView, LogoProcessor, CompanySnapshot |
 | SET | SettingsView, CompanyProfile settings fields, @AppStorage device settings |
-| DATA, SYNC | SchemaV1, BenchSeatMigrationPlan, StoreFactory, AppModel.setSyncMode, first-launch setup, SyncStatusMonitor, RemoteChangeCoordinator |
+| DATA, SYNC | SchemaV1, OutLoudMigrationPlan, StoreFactory, AppModel.setSyncMode, first-launch setup, SyncStatusMonitor, RemoteChangeCoordinator |
 | EXP | ExportService, CSVWriter |
-| ADAPT | RootView split view, Router, inspector line sheet, @SceneStorage, BenchSeatCommands |
+| ADAPT | RootView split view, Router, inspector line sheet, @SceneStorage, OutLoudCommands |
 | L10N | String Catalog, FormatStyle usage, DecimalInput, Search.fold, per-language parser rules |
 | A11Y, VIS | Design system components, Palette, contrast tests, accessibility audits |
 | PERF | Thumbnails (TD-09), search field (TD-06), SaveScheduler, signposts, performance tests |

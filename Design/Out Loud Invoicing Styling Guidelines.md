@@ -1,12 +1,12 @@
-# BenchSeat Styling Guidelines
+# Out Loud Invoicing Styling Guidelines
 
-_How BenchSeat looks, feels and reads_
+_How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.7 (working draft)
-- **Date:** December 8, 2026
+- **Document version:** 0.8 (working draft)
+- **Date:** December 12, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency.
 
 ## Contents
 
@@ -28,7 +28,7 @@ _How BenchSeat looks, feels and reads_
 
 ## 1. About these guidelines
 
-These guidelines describe how BenchSeat looks, feels and reads. The requirements say what the app does; the technical design says how it is built; this document says how it should come across to a tradesperson holding a phone in a truck, and to the customer reading the estimate at their kitchen table.
+These guidelines describe how Out Loud Invoicing looks, feels and reads. The requirements say what the app does; the technical design says how it is built; this document says how it should come across to a small business owner holding a phone (often a tradesperson in a truck), and to the customer reading the estimate at their kitchen table.
 
 They are written for two audiences: people designing and reviewing screens, and AI coding agents building them. Section 2 describes the feel and how to check it. Section 11 lists each rule with the reason for it and how strictly to apply it. Rules marked Hard are never broken; rules marked Default apply unless a person decides otherwise for a specific screen.
 
@@ -38,15 +38,32 @@ They are written for two audiences: people designing and reviewing screens, and 
 
 ## 2. Feel and principles
 
+### The document is the product
+
+Out Loud Invoicing is a mobile-first, document-focused invoicing app. Every design decision serves the documents themselves:
+
+- The Documents list is a good place to land. Its page thumbnails, drawn from the real documents, are a signature of the app and should always look like real paper (section 4.2).
+- What the user is owed is shown from their documents at the top of that list, quietly and never dominating it (section 9).
+- The editor looks like the document. The user edits on the page the customer will see, never on a form that only becomes a document later. Screen 14 is the reference:
+
+  ![Screen 14: the estimate editor looks like the finished document](Golden%20Screens/14%20Estimate%20editor.png)
+
+- Documents leave through the iPhone's own share sheet, by email, text or whatever the user already uses. The app never builds its own sending flow.
+- There is no customer database to look after and no data entry that a document doesn't need.
+
+Describe the job is the modern edge and the feature that opens the app beyond the trades. It must be the easiest, most comfortable screen in the app for anyone: plain words, large type, clear feedback and nothing to learn first. The current Describe the job golden screens (19 to 23, 19b, 20b) set that bar. Copy and examples stay general enough for any small business, not only tradespeople.
+
+The name is Out Loud Invoicing. The short name, used on the Home Screen, in iOS Settings and in the app's own text, is Out Loud.
+
 ### 2.1 The feel in one line
 
-Calm at a glance, quick in the hand. A BenchSeat screen looks uncluttered the moment it opens, and the work gets done in very few taps. Speed comes from removing steps, never from cramming more onto the screen.
+Calm at a glance, quick in the hand. An Out Loud Invoicing screen looks uncluttered the moment it opens, and the work gets done in very few taps. Speed comes from removing steps, never from cramming more onto the screen.
 
 ### 2.2 Personality
 
-BenchSeat should feel like a good tool: sturdy, plain and trustworthy, with a warm, human voice. Each pair below names the quality and the version of it that goes too far.
+Out Loud Invoicing should feel like a good tool: sturdy, plain and trustworthy, with a warm, human voice. Each pair below names the quality and the version of it that goes too far.
 
-| BenchSeat is | But not | In practice |
+| Out Loud Invoicing is | But not | In practice |
 | --- | --- | --- |
 | Sturdy | Heavy | Solid type, clear edges, generous targets. No thick borders, dark slabs or industrial clichés (diamond plate, stencil fonts, caution tape). |
 | Calm | Empty | Room to breathe, one focal point per screen. Still shows enough documents to be useful (section 2.5). |
@@ -57,7 +74,7 @@ BenchSeat should feel like a good tool: sturdy, plain and trustworthy, with a wa
 
 ### 2.3 Resolving the tensions
 
-| Tension | How BenchSeat resolves it |
+| Tension | How Out Loud Invoicing resolves it |
 | --- | --- |
 | Calm and uncluttered vs fast and no-nonsense | Calm is the look; fast is the flow. Screens stay spacious, and speed comes from fewer steps: one-tap Mark paid on the invoice, + Another line, Describe the job, Start invoice from estimate in the row menu. |
 | Older, less technical users vs fast power users | Every action is visible and labeled for the first user, and has a shortcut for the second. Swipe actions, long-press menus and keyboard shortcuts always duplicate a visible button or menu item; nothing is gesture-only. |
@@ -96,7 +113,7 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 
 ### 2.6 Designing for the hardest users
 
-| User | What they need | How BenchSeat provides it |
+| User | What they need | How Out Loud Invoicing provides it |
 | --- | --- | --- |
 | Older, less technical | Obvious labels, few choices, nothing hidden, reassurance that nothing is lost | Text labels on actions, native controls, no gesture-only actions, autosave, plain confirmations that say what will happen, large text supported everywhere |
 | On a job site | Gloves, bright sun, one hand, constant interruptions, poor signal | Large targets, 7:1 contrast, bottom-half actions, voice entry, autosave, full offline use |
@@ -106,7 +123,7 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 
 - Native first. Search, sharing, text fields, menus and navigation behave exactly as an iPhone user expects. Spend design effort on what a contractor looks at all day: documents, line items and totals.
 - The document is the product. Customer names, job details, work descriptions and amounts get the best space on every screen and every page.
-- One distinctive idea: the chambray rule. A thin chambray-blue line sits above the totals on finished documents. It appears on the PDF, in the in-app preview and in document thumbnails, and nowhere else. It gives BenchSeat paperwork a recognizable detail.
+- One distinctive idea: the chambray rule. A thin chambray-blue line sits above the totals on finished documents. It appears on the PDF, in the in-app preview and in document thumbnails, and nowhere else. It gives Out Loud Invoicing paperwork a recognizable detail.
 - Quiet by default. Color, weight and motion are spent only where they carry meaning: an action, a total, a status that needs attention.
 - Plainspoken. The app talks the way someone would explain the job to a customer, not like a marketing page.
 
@@ -126,7 +143,7 @@ Run on every screen before it is accepted, by a person or an agent, on a device.
 | AI-tells scan | None of the patterns in section 11 appear: gradients, glass, pills everywhere, cards in cards, sparkles, eyebrow labels, hype words, decorative motion. |
 | Golden-screen check | The screen matches the spacing, type and color of the golden screens on the design canvas. |
 
-> **Note:** Golden screens for every screen in the app (01 to 46, numbered in the order a user moves through the app), a color and type key, and a do/don't mood board are saved as images in Design/Golden Screens/ in the repository; their editable source is the BenchSeat design canvas, where each screen carries the same number. When a written rule and a golden screen disagree, raise it; do not guess.
+> **Note:** Golden screens for every screen in the app (01 to 46, numbered in the order a user moves through the app), a color and type key, and a do/don't mood board are saved as images in Design/Golden Screens/ in the repository; their editable source is the the design canvas, where each screen carries the same number. When a written rule and a golden screen disagree, raise it; do not guess.
 
 ---
 
@@ -376,7 +393,7 @@ A finished document should look as considered on the customer's kitchen table as
 
 ## 11. Never do
 
-These rules keep BenchSeat from looking machine-made and keep the work in front of the user. Hard means never broken. Default means it applies unless a person decides otherwise for a specific screen. Home, onboarding and App Store screenshots have more room for brand expression than the document list and editor.
+These rules keep Out Loud Invoicing from looking machine-made and keep the work in front of the user. Hard means never broken. Default means it applies unless a person decides otherwise for a specific screen. Home, onboarding and App Store screenshots have more room for brand expression than the document list and editor.
 
 | Rule | Why it exists | Strictness |
 | --- | --- | --- |
@@ -410,7 +427,7 @@ Inputs for the identity designer: the Coastal Deep palette, the chambray rule as
 
 ## 13. Sources and decisions
 
-- BenchSeat Requirements v2 (Requirements/), especially PLAT-05, LIST-04, VOICE-01, PDF-09, PDF-10, SAMPLE-01 and VIS-01 to VIS-03.
-- BenchSeat Technical Design v2 (Design/), section 10 Design system implementation.
+- Out Loud Invoicing Requirements v2 (Requirements/), especially PLAT-05, LIST-04, VOICE-01, PDF-09, PDF-10, SAMPLE-01 and VIS-01 to VIS-03.
+- Out Loud Invoicing Technical Design v2 (Design/), section 10 Design system implementation.
 - Apple Human Interface Guidelines for iOS and iPadOS.
 - External Chambray Coastal style guide, reviewed December 8, 2026. Adopted: the chambray rule, voice and tone table, "Describe the job", quiet status text, amount alignment, motion rules, empty states, the sample job, the PDF specification and the rule-by-rule rationale. Adjusted: fixed point sizes became text styles; Qty, Rate and Amount columns became the Classic template. Rejected: a photograph on Home, a missing-details warning at Preview, a Save draft button, a tab bar and E-1042 style numbers.

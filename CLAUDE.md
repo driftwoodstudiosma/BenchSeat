@@ -1,6 +1,8 @@
-# BenchSeat
+# Out Loud Invoicing
 
-BenchSeat is an iPhone, iPad and iPhone Duo app for tradespeople and one-person businesses to write estimates and invoices, send them as PDFs, and see who still owes them money. It is bare bones on purpose and document-centric: no customer database, no accounts, no servers. Data lives on the device and in the user's private iCloud.
+Out Loud Invoicing is a mobile-first, document-focused invoicing app for iPhone, iPad and iPhone Duo, where the document is the product. Small business owners and sole proprietors (first of all tradespeople) use it to write estimates and invoices, send them through the iPhone share sheet, and see who still owes them money. Describe the job, turning spoken or typed words into line items to check, is the lead feature. It is bare bones on purpose: no customer database, no accounts, no servers. Data lives on the device and in the user's private iCloud.
+
+The short name, used on the Home Screen, in iOS Settings and in the app's own text, is Out Loud. Earlier names (Blue Collar Billing, BenchSeat) must never appear in code, UI, PDFs or file names, except for this repository's folder name.
 
 This is version 2.0, a ground-up rebuild of an unreleased v1 called Blue Collar Billing. Do not reuse v1 code or carry over its legacy behavior.
 
@@ -10,9 +12,9 @@ The Markdown files are the source of truth. The `.docx` files next to them are r
 
 | Document | Path | Use it for |
 | --- | --- | --- |
-| Requirements | `Requirements/BenchSeat Requirements v2.md` | What the app must do. Every behavior has an ID such as `LIST-05` or `VOICE-12`. |
-| Technical design | `Design/BenchSeat Technical Design v2.md` | How it is built: layers, schema, algorithms, design decisions `TD-01` to `TD-10`, milestones. |
-| Styling guidelines | `Design/BenchSeat Styling Guidelines.md` | How it looks, feels and reads. Section 11 (Never do) is mandatory; rules marked Hard are never broken. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` | What the app must do. Every behavior has an ID such as `LIST-05` or `VOICE-12`. |
+| Technical design | `Design/Out Loud Invoicing Technical Design v2.md` | How it is built: layers, schema, algorithms, design decisions `TD-01` to `TD-10`, milestones. |
+| Styling guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` | How it looks, feels and reads. Section 11 (Never do) is mandatory; rules marked Hard are never broken. |
 
 If these documents conflict, stop and ask. Do not resolve a conflict by guessing.
 
@@ -26,7 +28,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 ## Engineering rules
 
 - Swift 6 language mode, strict concurrency, zero warnings. Minimum iOS and iPadOS 26.
-- Respect the layers (technical design section 2): `BenchSeatDomain` imports Foundation only; `BenchSeatPersistence` and `BenchSeatServices` never import SwiftUI views; business rules never live in views.
+- Respect the layers (technical design section 2): `OutLoudDomain` imports Foundation only; `OutLoudPersistence` and `OutLoudServices` never import SwiftUI views; business rules never live in views.
 - No third-party dependencies of any kind.
 - Money is `Decimal`, rounded half up per line, never `Double` (technical design section 4.1).
 - Kinds, states, categories and units are enums. Never store numbers or enums as free text outside the raw backing properties.

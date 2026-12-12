@@ -1,4 +1,4 @@
-# BenchSeat handoff note
+# Out Loud Invoicing handoff note
 
 Written December 9, 2026, at the end of a long design session, so the next session (human or AI) can pick up without rereading the conversation. It covers what the documents do not: why decisions were made, what was tried and rejected, how the owner likes to work, where everything lives, and what is still open.
 
@@ -10,15 +10,15 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/BenchSeat Requirements v2.md` (+ `.docx`) | v1.4. Markdown is the source of truth; the `.docx` is a review copy. |
-| Technical design | `Design/BenchSeat Technical Design v2.md` (+ `.docx`) | v1.4. Same rule. |
-| Styling Guidelines | `Design/BenchSeat Styling Guidelines.md` (+ `.docx`) | v0.7. Sections 2–9 and 11 in force; TO DO sections still to design. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | v1.4. Markdown is the source of truth; the `.docx` is a review copy. |
+| Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | v1.4. Same rule. |
+| Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.7. Sections 2–9 and 11 in force; TO DO sections still to design. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
 | Golden screens | `Design/Golden Screens/` | 68 PNGs, numbered in flow order (see section 5). |
-| Design canvas (editable source of every screen) | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | Titled "BenchSeat — Document list with Paid status" for historical reasons. The "Every screen" section at the bottom is the current set; everything above it is exploration history. |
+| Design canvas (editable source of every screen) | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | Titled "Out Loud Invoicing design canvas". The "Every screen" section at the bottom is the current set; everything above it is exploration history. |
 | Comparison page: screens vs written rules | https://claude.ai/artifact/Rsq45ftRXEPQTSGcfjjaSC | Overdue fill, Mark paid on rows, drag handles, subtotal. Items 2–4 are decided; subtotal is still open. |
 | Comparison page: Owed to you header | https://claude.ai/artifact/QZCAvq4nhoRkDgas55pE9V | Seven options; B + F was chosen and applied. |
-| v1 review | A Claude Doc created early on ("BenchSeat v1 code review"), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
+| v1 review | A Claude Doc created early on, titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
 
 Git: the owner commits to the repo themselves. Agents edit files; they do not commit unless asked.
 
@@ -38,7 +38,7 @@ A new session cannot reach them. Until they are copied in, the practical way to 
 
 ## 2. Project story, in short
 
-- **BenchSeat 2.0 is a rebuild** of an unreleased v1 called Blue Collar Billing. It was renamed because of a trademark conflict. The name is **one word: BenchSeat**.
+- **Out Loud Invoicing 2.0 is a rebuild** of an unreleased v1 called Blue Collar Billing. It was renamed BenchSeat because of a trademark conflict, then rebranded on Dec 12 to **Out Loud Invoicing** (three words; short name **Out Loud** on the Home Screen, in iOS Settings and in the app's text). Positioning: the document is the product, for small business owners and sole proprietors (first of all tradespeople), with Describe the job as the lead feature. See Requirements section 2.1.
 - **v1 was SwiftUI, SwiftData and CloudKit.** It was never released. The owner's complaints were that the UI looked old, the voice-and-text feature was buggy and too basic, and editing line items felt cluttered. Monetization was still being planned and is deliberately **left out of 2.0**, to be added later.
 - **What the owner loved in v1**, and what 2.0 keeps:
   - Document thumbnails that look like real pages, like Adobe Scan.
@@ -187,4 +187,3 @@ A new session cannot reach them. Until they are copied in, the practical way to 
 ## 8. Known loose ends
 - **Three canvas screens differ invisibly from the generator copies:** 11, 34 and 42. A shared-part code change was regenerated locally but never published. Their appearance is the same; it only matters if the generators come back into use.
 - **The `.docx` files match the Markdown as of this note.** After any Markdown-only edit they will drift until rebuilt.
-- **The canvas artifact's title** still says "Document list with Paid status". It could be renamed to something like "BenchSeat design canvas".
