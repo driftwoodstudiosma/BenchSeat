@@ -4,7 +4,7 @@ Written December 12, 2026, at the end of a long design session, so the next sess
 
 The documents remain the source of truth for *what* the app does. If this note and a document disagree, the document wins; raise the conflict rather than guessing.
 
-**Start here:** read section 1 (where things live), section 4 (how the owner works) and section 7 (open items). Then pick up `Requirements/Requirements still undefined.md`, which lists 24 undefined behaviors and 8 inconsistencies, each with a suggested default. Seven gaps (3, 4, 7, 8, 12, 13, 15) were decided late on December 12 (section 3, "Top five gaps"); 17 gaps and the 8 inconsistencies still wait for the owner's answers.
+**Start here:** read section 1 (where things live), section 4 (how the owner works) and section 7 (open items). Then pick up `Requirements/Requirements still undefined.md`, which lists 24 undefined behaviors and 8 inconsistencies, each with a suggested default. All 24 gaps were decided late on December 12 (section 3, "Top five gaps" and "Remaining 17 gaps"); only the 8 inconsistencies still wait for the owner's answers.
 
 ---
 
@@ -12,12 +12,12 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.6. Entry 1.6 holds only the top-five-gaps round; the earlier December 12 changes are still appended to the 1.5 entry (inconsistency 6). Markdown is the source of truth. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.7. Entry 1.6 holds the top-five-gaps round and 1.7 the remaining 17 gaps; the earlier December 12 changes are still appended to the 1.5 entry (inconsistency 6). Markdown is the source of truth. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | Same rules as the Requirements. |
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
-| Golden screens | `Design/Golden Screens/` | 84 PNGs, named by screen number (section 6). |
+| Golden screens | `Design/Golden Screens/` | 92 PNGs, named by screen number (section 6). |
 | Design canvas | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | The editable source of every golden screen. Explained in section 5. |
 | Canvas tools | `tools/canvas/` | `expand.py` and `render_board.py` turn a canvas board into a golden PNG. See its README. |
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
@@ -44,6 +44,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Version labels | https://claude.ai/artifact/Rhdmq9NPfxvkFRMxNNn1uB | v2, plus a tappable v2 on 34b |
 | Document card spacing | https://claude.ai/artifact/AyTnmjJnwPfT5PJWH6MVJg | A, 6 pt gap |
 | Add line item | https://claude.ai/artifact/TyLkLDPjWUuakFpJMFyhdC | B, tinted full-width button |
+| Remaining 17 undefined requirements | https://claude.ai/artifact/AVRg5EAzpZqtomro1nFxLS | A for all 17; screens 05e, 08b, 14c, 14d, 19c, 20e, 28b, 36, 46b |
 | Top five undefined requirements | https://claude.ai/artifact/XTmWnEoLVMwFgaghwQGz8i | 1 B, 2 B, 3 B, 4 A, 5 A, 6 B (footer: Printed under your contact details.); screens 02, 11, 11b, 12c, 25g, 36, 38, 40, 40b |
 
 ---
@@ -116,7 +117,23 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **Turning tax off (TAX-01).** Drafts drop tax at once with no alert, finished documents keep theirs, lines keep isTaxable. Tax stays off by default; the owner asked and agreed it's right (most sole proprietors don't charge it, and defaulting on would need a rate, against TAX-06). Screen 38's footer says so.
 - **No business name (EDIT-06, SEND-10).** Only when there's no name and no logo (a logo can carry the name). The editor shows Add your business name in action blue, never printed (screen 12c); the finalize confirmation adds a note with Add business name and no don't-mention option (screen 25g). Never blocks.
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
-- **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens.
+- **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens. New boards are always built by copying the nearest golden board, never drawn fresh.
+
+### Remaining 17 gaps (late December 12, Requirements 1.7)
+The owner picked A for all 17. Notable points:
+- **Owed to you (LIST-06):** tapping narrows to unpaid and overdue invoices under Showing 2 unpaid · Show all (05e). Not remembered; no fifth filter.
+- **Search (LIST-08):** also lines and notes; a line-only match shows Line: … in the status line (08b, query "screws" finds Morgan's INV-0042 and EST-0017). New Document.primarySearchText sorts primary matches first.
+- **Duplicate (NEW-07):** fresh dates, same currency, no version or link, Copied from · Undo.
+- **Editor ••• menu (EDIT-02):** Delete draft only, same as Preview (14c). This differed from the list's original suggestion.
+- **Tax on new versions (LIFE-04):** the one exception to "drafts use current tax settings": a version keeps the original's rate, with Use 7% / Remove tax / Add sales tax under the totals, never printed (14d). New Document.taxFromOriginal. The 14d sample is INV-0040 v2 (Ray Okafor): Water heater, 50 gal $800.00 taxable + install $627.00, tax $53.00 at 6.625%, total $1,480.00, matching the list amount.
+- **Tax exempt (TAX-03), partial payments (27.1), app lock (PRIV-05, iOS Require Face ID), right-to-left (L10N-03):** not in 2.0, recorded as decisions.
+- **Website (PROF-02):** optional, after Email on 36, prints without https://.
+- **Describe the job (VOICE-02):** stops at 3:00 with a 30 seconds left line from 2:30 (19c); interruptions stop and open Check the lines with a note (20e). VoiceOver announces new lines only (A11Y-02).
+- **iPad (ADAPT-02):** Describe the job and New as centered form sheets (46b, which keeps the line panel dimmed behind), Preview replaces the document pane, Settings a form sheet.
+- **Shortcuts (ADAPT-04):** ⌘P, ⇧⌘S, ⇧⌘D (Describe the job), ⌘D (Duplicate).
+- **Performance:** PERF-08 to PERF-10; no line limit.
+- **Share failure (ERR-05):** uses the same bottom action-sheet style as every other golden dialog (28b), not a centered alert.
+- **Screen 36** now runs slightly past 844 points (the payment instructions footer is below the fold), as a scrolled grouped list would.
 
 ---
 
@@ -146,13 +163,13 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | Row (y) | Section | Screens |
 | --- | --- | --- |
 | 10,226 | Getting started | 01–04 |
-| 11,320 | Documents list | 05, 05b, 06–09, 05c, 05d |
-| 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c |
-| 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d |
+| 11,320 | Documents list | 05, 05b, 06–09, 05c, 05d, 05e, 08b |
+| 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c, 14c, 14d |
+| 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d, 19c, 20e |
 | 14,602 | Preview and send | 24–26, then 24b, 25b–25g |
-| 15,696 | Finished documents | 27–34, then 33b, 34b, 27b |
+| 15,696 | Finished documents | 27–34, then 33b, 34b, 27b, 28b |
 | 16,790 | Settings | 35–42, then 37b, 35b–35g, 41b–41e, 39b, 40b |
-| 18,600 | Dark mode and iPad | 43–46 |
+| 18,600 | Dark mode and iPad | 43–46, then 46b |
 
 - **Screens with letters sit after the row's note sticky,** in the order they were added. Boards are spaced 470 points apart horizontally, are 844 tall (35 is 1,560; 46 is 1,180 × 820), with a 40-point corner radius.
 - **iOS system screens** (26 Share sheet, 41b Save to Files) draw Apple's UI for context only. A blue sticky under each says not to rebuild them.
@@ -199,7 +216,11 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 22 | S24VoiceTyping | 46 | S37IPad |
 | 23 | S25VoiceBasicReader | 11b | S10bChooseEstimateInvoiced |
 | 12c | S11cEditorNoBusiness | 25g | S15gConfirmNoBusiness |
-| 40b | S31bICloudDeviceOnly | | |
+| 40b | S31bICloudDeviceOnly | 05e | S05eListOwed |
+| 08b | S07bListSearchLine | 14c | Golden2bEditorMenu |
+| 14d | Golden2cEditorVersionTax | 19c | Voice1dListeningLimit |
+| 20e | Voice2dReviewInterrupted | 28b | Golden4bInvoiceShareFailed |
+| 46b | S37bIPadVoice | | |
 
 ### How a board is built
 
@@ -217,9 +238,9 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 ### Shared parts and the screens they touch
 
 Check these before changing any shared part:
-- **List header (Owed to you):** 03, 05, 05b, 05c, 05d, 06–09, 43, 46.
-- **Document row and card:** 05, 05b, 05c, 05d, 06, 07, 09, 11, 11b, 34, 42, 43, 46.
-- **Editor page and the Add line item button:** 12, 12b, 12c, 13, 14, 14b, 18, 21, 22, 44, 46.
+- **List header (Owed to you):** 03, 05, 05b, 05c, 05d, 05e, 06–09, 08b, 43, 46.
+- **Document row and card:** 05, 05b, 05c, 05d, 05e, 06, 07, 08b, 09, 11, 11b, 34, 42, 43, 46.
+- **Editor page and the Add line item button:** 12, 12b, 12c, 13, 14c, 14d, 14, 14b, 18, 21, 22, 44, 46.
 - **Line sheet fields, categories and actions:** 15, 16, 16b, 16c, 17, 18, 46.
 - **Finalize confirmation:** 25, 25d, 25e, 25f, 25g.
 - **PDF page header with the Cedar Line logo:** 04, 24–33, 45; also the profile on 36 and the cropper on 37 and 37b.
@@ -229,7 +250,7 @@ Check these before changing any shared part:
 
 ## 6. Golden screens
 
-- 84 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
+- 92 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
 - **Sample business:** Cedar Line Carpentry, 212 Mill St, Westbrook, Lic. 104-2231, (207) 555-0142.
 - **Sample customers:** Morgan Ruiz (INV-0042, $820, Unpaid; v2 at $880 on 34), Pat Lindqvist (INV-0039, $640, Overdue), Dana Whitfield (EST-0018, $4,310, Open; Accepted on 27b), José Ortega (EST-0019 draft, $2,950), Hollis Property (INV-0041, $1,265.50, Paid), Ray Okafor (INV-0040, $1,480, Paid).
 
@@ -237,12 +258,12 @@ Check these before changing any shared part:
 
 ## 7. Open items
 
-1. **The undefined requirements list** (`Requirements/Requirements still undefined.md` and the Claude Doc). Gaps 3, 4, 7, 8, 12, 13 and 15 are decided and marked. Next: the remaining 17 gaps in groups of about six (gap 10 relates to the tax-off decision), then the 8 inconsistencies. Same workflow: comparison page, owner picks, list affected screens, then apply.
+1. **The undefined requirements list** (`Requirements/Requirements still undefined.md` and the Claude Doc). All 24 gaps are decided and marked. Next: the 8 inconsistencies (each needs only a yes), including renumbering the change history.
 2. **Subtotal on PDF screens.** Subtotal and Tax now show only when tax applies (EDIT-11, PDF-03). The PDFs on 04, 24–33 and 45 and the template images on 35b and 35c still show Subtotal. Update them with the template design work.
 3. **Screen 23** shows a no-price line unticked, which contradicts VOICE-03 (every line starts checked, with Needs a price). Fix the screen or ask the owner.
 4. **Screen 09 title:** a proposal was made to retitle it "after Mark paid from the menu". There was no answer.
 5. **No screen shows an invoice's due date being picked** (DATE-02). Add one if wanted.
-6. **Change history:** the earlier December 12 entries are still appended to 1.5 in the Requirements and Technical Design, and 1.6 now holds the top-five round. If the owner approves inconsistency 6, renumber (earlier December 12 work as 1.6, the top-five round as 1.7).
+6. **Change history:** the earlier December 12 entries are still appended to 1.5 in the Requirements and Technical Design, and 1.6 now holds the top-five round. If the owner approves inconsistency 6, renumber (earlier December 12 work as 1.6, the top-five round as 1.7, the 17-gap round as 1.8).
 7. **Rebuild the Word copies.**
 
 ## 8. Deferred on purpose

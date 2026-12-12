@@ -2,13 +2,13 @@
 
 _Version 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.6 (draft)
+- **Document version:** 1.7 (draft)
 - **Date:** December 12, 2026
 - **Status:** Draft for review
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** Out Loud Invoicing Technical Design v2; Out Loud Invoicing Styling Guidelines; v1 code review (Claude Doc titled “BenchSeat v1 code review”); the design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated. Finalize and share split: SEND-02 is Finalize only; new SEND-08 Finalized sheet, SEND-09 share card, SEND-10 confirmation notes (no customer, passed date, revision), SEND-11 Back goes to Documents; SET-03 Remind if no customer switch (screen 35); LIFE-05: a finalized revision of an accepted or declined estimate starts as Open; SEND-10 zero-total note; SEND-01 preview redraws on a synced change and closes the confirmation; SEND-02 finalize failure alert; SEND-08 iPad presentation; SAMPLE-01 no Finalize; A11Y-02 VoiceOver starts on the Finalized heading and the share card; LIFE-03: Undo after Mark Accepted or Declined, today's date only, Mark Open again in the More menu, accepted and declined never expire, later change wins (screen 27b); new LIFE-10: finalizing an invoice marks its estimate Accepted; NEW-04: declined estimates ask before invoicing; LINE-11: Other described, screens 16b and 16c; category naming added to 27.2; Description renumbered LINE-12 (it shared LINE-11); EDIT-07 unit abbreviations; EDIT-08, LINE-09 Line deleted · Undo; LINE-07 Add + another keeps category and charge-by; new LINE-13 Duplicate a line (screens 17, 18, 46); LINE-10 amount limit; Labor renamed Time everywhere (LINE-02, LINE-04, LINE-11, EDIT-07, TAX, VOICE, data model; screens 14 to 22, 38, 44, 46); category-name open item closed; EDIT-09: Add line item is a full-width tinted button (screens 12 to 14b, 18, 21, 22, 44, 46); LIST-02: document rows are separate cards with a small gap (screens 05 to 09, 11, 34, 42, 43, 46); LIFE-09: v2 in Replaced · by v2 is tappable and returns to the current version (screen 34b); Revision renamed version everywhere: Rev 2 is now v2, the first version has no label (Original), Revise is now New version, Superseded is now Replaced (Replaced · by v2 on date); screens 25, 25d to 25f, 06, 28, 29, 34, 34b; SEND-05: no type in file names, number alone without a customer, accented letters kept; VOICE-03: Talk more keeps staged lines and adds new ones below, tinted (screens 20c, 20d); edits redo only that description; lines start checked, Needs a price, circle-only toggle, dimmed left-out lines, Check all, Add lines disabled when none checked; EDIT-03 customer name suggestions fill phone and email (not address), with Choose from Contacts first (screen 12b); EDIT-04 phone formatting and Check this email; Site address renamed Address everywhere (screens 12, 13); EDIT-05 suggests the user's earlier addresses first, then Apple's; works offline without suggestions from Apple; Preview More menu is Delete draft only and row-menu Finalize opens Preview (SEND-01); screens 24b and 25b to 25f. 1.6: SYNC-05: Only on this iPhone warns that deleting the app deletes documents (screens 02, 40) and, when chosen, Settings shows Last export with Export documents and notes the device backup (new screen 40b); EXP-01 records the last export date on the device; a restorable backup is deferred (27.1). NEW-04, NEW-05, LIFE-10: a draft estimate can be invoiced but is not linked (no Re: line, never marked Accepted). NEW-04, NEW-06: an estimate with an invoice that is not void shows the invoice in the picker and asks first, with Open INV-0042 or Start another invoice (screen 11, new screen 11b). TAX-01: turning tax off removes it from drafts at once with no confirmation, finished documents keep theirs, and lines keep their Taxable setting (screen 38). EDIT-06, SEND-10, PROF-06: with no company name and no logo, the page shows Add your business name (never printed) and the finalize confirmation adds a note with Add business name (new screens 12c, 25g). PROF-02, PDF-03, data model: the contractor license number is replaced by two ID numbers with editable labels, defaulting to Lic. and Tax ID (screen 36).
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated. Finalize and share split: SEND-02 is Finalize only; new SEND-08 Finalized sheet, SEND-09 share card, SEND-10 confirmation notes (no customer, passed date, revision), SEND-11 Back goes to Documents; SET-03 Remind if no customer switch (screen 35); LIFE-05: a finalized revision of an accepted or declined estimate starts as Open; SEND-10 zero-total note; SEND-01 preview redraws on a synced change and closes the confirmation; SEND-02 finalize failure alert; SEND-08 iPad presentation; SAMPLE-01 no Finalize; A11Y-02 VoiceOver starts on the Finalized heading and the share card; LIFE-03: Undo after Mark Accepted or Declined, today's date only, Mark Open again in the More menu, accepted and declined never expire, later change wins (screen 27b); new LIFE-10: finalizing an invoice marks its estimate Accepted; NEW-04: declined estimates ask before invoicing; LINE-11: Other described, screens 16b and 16c; category naming added to 27.2; Description renumbered LINE-12 (it shared LINE-11); EDIT-07 unit abbreviations; EDIT-08, LINE-09 Line deleted · Undo; LINE-07 Add + another keeps category and charge-by; new LINE-13 Duplicate a line (screens 17, 18, 46); LINE-10 amount limit; Labor renamed Time everywhere (LINE-02, LINE-04, LINE-11, EDIT-07, TAX, VOICE, data model; screens 14 to 22, 38, 44, 46); category-name open item closed; EDIT-09: Add line item is a full-width tinted button (screens 12 to 14b, 18, 21, 22, 44, 46); LIST-02: document rows are separate cards with a small gap (screens 05 to 09, 11, 34, 42, 43, 46); LIFE-09: v2 in Replaced · by v2 is tappable and returns to the current version (screen 34b); Revision renamed version everywhere: Rev 2 is now v2, the first version has no label (Original), Revise is now New version, Superseded is now Replaced (Replaced · by v2 on date); screens 25, 25d to 25f, 06, 28, 29, 34, 34b; SEND-05: no type in file names, number alone without a customer, accented letters kept; VOICE-03: Talk more keeps staged lines and adds new ones below, tinted (screens 20c, 20d); edits redo only that description; lines start checked, Needs a price, circle-only toggle, dimmed left-out lines, Check all, Add lines disabled when none checked; EDIT-03 customer name suggestions fill phone and email (not address), with Choose from Contacts first (screen 12b); EDIT-04 phone formatting and Check this email; Site address renamed Address everywhere (screens 12, 13); EDIT-05 suggests the user's earlier addresses first, then Apple's; works offline without suggestions from Apple; Preview More menu is Delete draft only and row-menu Finalize opens Preview (SEND-01); screens 24b and 25b to 25f. 1.6: SYNC-05: Only on this iPhone warns that deleting the app deletes documents (screens 02, 40) and, when chosen, Settings shows Last export with Export documents and notes the device backup (new screen 40b); EXP-01 records the last export date on the device; a restorable backup is deferred (27.1). NEW-04, NEW-05, LIFE-10: a draft estimate can be invoiced but is not linked (no Re: line, never marked Accepted). NEW-04, NEW-06: an estimate with an invoice that is not void shows the invoice in the picker and asks first, with Open INV-0042 or Start another invoice (screen 11, new screen 11b). TAX-01: turning tax off removes it from drafts at once with no confirmation, finished documents keep theirs, and lines keep their Taxable setting (screen 38). EDIT-06, SEND-10, PROF-06: with no company name and no logo, the page shows Add your business name (never printed) and the finalize confirmation adds a note with Add business name (new screens 12c, 25g). PROF-02, PDF-03, data model: the contractor license number is replaced by two ID numbers with editable labels, defaulting to Lic. and Tax ID (screen 36). 1.7: LIST-06, LIST-07: tapping Owed to you shows only unpaid and overdue invoices with Showing 3 unpaid · Show all (new screen 05e). LIST-08, PERF-03: search also matches line descriptions and notes, and says what matched (new screen 08b). NEW-07: a duplicate is a fresh draft (today's date, default end date, same currency, no version or link) with Copied from · Undo. EDIT-02: the editor's More menu is Delete draft only (new screen 14c). TAX-03: tax-exempt customers handled per line; no exemption switch in 2.0. LIFE-04, TAX-05, TAX-01: a new version keeps its original's tax rate and label, with an offer to use the current setting (new screen 14d). 27.1: partial payments deferred. PROF-02, PDF-03, data model: optional website. VOICE-02, VOICE-13: listening stops at 3 minutes with a 30-second countdown (new screen 19c), and an interruption stops listening and opens Check the lines with the words kept (new screen 20e). A11Y-02: VoiceOver announces each new line once while listening, never live words. New PRIV-05: no app lock in 2.0; iOS Require Face ID is pointed to. ADAPT-02: iPad presentation of Describe the job, the New sheet, Preview and Settings (new screen 46b). ADAPT-04: Command-P, Shift-Command-S, Shift-Command-D and Command-D. New PERF-08 to PERF-10 for long documents. L10N-03: right-to-left not supported in 2.0. New ERR-05: share cannot be prepared (new screen 28b).
 
 ## Contents
 
@@ -277,6 +277,8 @@ Unpaid and overdue invoice rows offer Mark Paid in their long-press menu, and th
 
 The top of the list shows the sum of all unpaid and overdue invoice totals, and the count of those invoices. Drafts, estimates, paid and void invoices are excluded. The header shows Owed to you, the total, and a line with the count and how many are overdue (2 unpaid invoices · 1 overdue). When nothing is owed, that line reads No invoices yet if the user has not finalized any invoice yet (drafts do not count), or All invoices paid if they have invoices and every one is paid or void. When the list is scrolled, the header folds into the navigation bar as Documents with Owed to you, the total and the overdue count in small text under it, so the list gets the room while the user works; scrolling back to the top restores it.
 
+Tapping the total or its count line (not +1 currency) narrows the list to what is owed: the Invoices filter is selected and only unpaid and overdue invoices show, in every currency, oldest due date first, under a line reading Showing 2 unpaid · Show all (screen 05e). Show all, tapping the header again, or choosing any filter returns to the full list. The owed view is not remembered between launches. When nothing is owed, tapping the header does nothing.
+
 Totals are kept per currency and never converted (MONEY-03). The large total and its count line are for the main currency: the current currency setting if anything is owed in it, otherwise the currency with the most unpaid invoices (ties go to the larger total). When other currencies are also owed, the count line ends with a blue +1 currency (or +2 currencies, and so on). Tapping it expands the header in place with one line per other currency, each showing its total and its count (MX$12,500.00 · 1 unpaid invoice), most invoices first, under a hairline, followed by Show less. The header starts collapsed every time the list opens, and the folded navigation-bar form always shows the main currency only. With one currency, the header is exactly as above.
 
 **Acceptance**
@@ -288,12 +290,15 @@ Totals are kept per currency and never converted (MONEY-03). The large total and
 - [ ] Scrolling the list down collapses the header into the navigation bar; scrolling to the top shows it in full again.
 - [ ] With no finalized invoices (drafts do not count), it shows $0.00 and No invoices yet.
 - [ ] With invoices that are all paid or void, it shows $0.00 and All invoices paid.
+- [ ] With 3 unpaid invoices, tapping Owed to you selects Invoices and shows only those 3, oldest due first, with Showing 3 unpaid · Show all; Show all returns to every invoice.
 
 #### LIST-07 · Type filters
 
 **Priority:** Must
 
 A segmented control filters the list: All, Estimates, Invoices, Drafts. Estimates and Invoices show finalized documents of that type in every status, including Void. Drafts shows drafts of both types.
+
+The owed view (LIST-06) is a temporary narrowing of Invoices, not a fifth filter.
 
 **Acceptance**
 
@@ -304,13 +309,15 @@ A segmented control filters the list: All, Estimates, Invoices, Drafts. Estimate
 
 **Priority:** Must
 
-Search filters the list as the user types. It matches, in part and ignoring case and accents: customer name, job name, address, customer phone, customer email and document number.
+Search filters the list as the user types. It matches, in part and ignoring case and accents: customer name, job name, address, customer phone, customer email, document number, line descriptions and notes. When a document matches only in a line description or its notes, its status line shows what matched in place of the status (Line: Exterior screws and hardware, or Notes: and the matching words) (screen 08b). Documents that match in the customer, job, address, phone, email or number come first.
 
 **Acceptance**
 
 - [ ] For customer Morgan Ruiz at 14 Cedar St, typing morg, CEDAR or 0042 finds the document after each keystroke.
 - [ ] Typing jose finds a customer named José.
 - [ ] Search applies within the selected filter.
+- [ ] Typing screws finds INV-0042 and EST-0017, whose lines read Exterior screws and hardware, and each row's status line reads Line: Exterior screws and hardware.
+- [ ] Typing deposit finds a document whose notes mention a deposit, with Notes: in its status line.
 
 #### LIST-09 · Sort order
 
@@ -446,11 +453,15 @@ A finalized estimate's PDF view has a Start Invoice action that performs the sam
 
 **Priority:** Should
 
-Any document can be duplicated as a new draft of the same type, copying the same fields as NEW-05.
+Any document can be duplicated as a new draft of the same type, copying the same fields as NEW-05, from the list row's menu (screen 06).
+
+The copy is a fresh draft. It keeps the customer, job details, notes, currency and every line with its taxable flag, but takes today's date and the default due or valid-until date (DATE-02, DATE-04), never the original's picked date. It has no number, no version label, no source estimate and no link to the original. A brief Copied from INV-0042 · Undo message shows; Undo removes the copy.
 
 **Acceptance**
 
 - [ ] Duplicate on INV-0042 opens a new invoice draft with the same lines and no number.
+- [ ] Duplicating INV-0042 v2, whose due date was picked as Dec 18, gives a draft dated today with the default due date, the same currency and lines, and no version label.
+- [ ] Undo on Copied from INV-0042 removes the copy.
 
 ---
 
@@ -476,9 +487,12 @@ The editor shows a white page containing, in order: the company header; the docu
 
 The top bar has Back (to Documents), the document type as title and a Preview button.
 
+Its More (•••) menu holds only Delete draft, the same as Preview's (screen 14c). Duplicate is in the list row's menu (NEW-07).
+
 **Acceptance**
 
 - [ ] Preview is enabled whenever the document has at least one line.
+- [ ] The editor's More menu shows only Delete draft.
 
 #### EDIT-03 · Customer name
 
@@ -850,7 +864,7 @@ On first launch the currency is set to the device region's currency (USD in the 
 
 Tax is off on a fresh install. With tax off, no tax field, switch or line appears anywhere in the app or on PDFs.
 
-Turning tax off removes the tax line from every draft at once, with no confirmation. Finished documents keep the tax they were finalized with (TAX-05). Each line keeps its Taxable setting, hidden, so turning tax back on restores tax on drafts as it was. The switch's footer reads Off by default. Turning it off removes tax from drafts. Finished documents keep theirs. (screen 38).
+Turning tax off removes the tax line from every draft at once, with no confirmation, except new version drafts, which keep their original's tax (LIFE-04). Finished documents keep the tax they were finalized with (TAX-05). Each line keeps its Taxable setting, hidden, so turning tax back on restores tax on drafts as it was. The switch's footer reads Off by default. Turning it off removes tax from drafts. Finished documents keep theirs. (screen 38).
 
 **Acceptance**
 
@@ -873,6 +887,8 @@ In Settings, the user turns tax on and enters one rate (up to 3 decimal places, 
 
 With tax on, each line has a Taxable switch. Settings sets which categories default to taxable for new lines (default: Materials only). The user can change any line.
 
+There is no per-document or per-customer exemption in 2.0. For a tax-exempt customer, the user turns off Taxable on that document's lines.
+
 **Acceptance**
 
 - [ ] With the default, a new material line is taxable and a new time line is not.
@@ -891,7 +907,7 @@ Tax equals the rate times the sum of taxable line amounts, rounded half up once 
 
 **Priority:** Must
 
-Each document stores the rate and label in effect when tax was last applied. Changing the rate in Settings updates drafts and never changes finalized documents.
+Each document stores the rate and label in effect when tax was last applied. Changing the rate in Settings updates drafts and never changes finalized documents. New version drafts keep their original's rate (LIFE-04).
 
 **Acceptance**
 
@@ -1121,6 +1137,8 @@ New version creates an editable copy that keeps the same number and adds the nex
 
 While the new version is a draft, the original stays in the list exactly as it was, with its status unchanged and still counting toward Owed to you, and the new version shows under Drafts as, for example, INV-0042 v2 · Draft. A document has at most one version draft: tapping New version on the original while one exists opens that draft instead of making another. New versions are made only from the current version; earlier versions cannot, so versions always form a single line (v2, v3), never a branch.
 
+A new version keeps the tax rate and label its original was finalized with, even when the rate in Settings has changed or tax is now off, because a version corrects a document the customer has already seen. It is the one kind of draft that does not follow the current tax setting (TAX-05). When the current setting differs, a line under the totals, never printed, reads Tax rate from the original, 6.625%. with Use 7% in action blue, or Remove tax when tax is off (screen 14d). Choosing it applies the current setting to that draft only. An original finalized without tax stays without it, with Add sales tax (7%) when tax is now on.
+
 **Acceptance**
 
 - [ ] Starting a new version of INV-0042 and finalizing it shows one INV-0042 v2 in the list; the original opens from Previous versions.
@@ -1128,6 +1146,8 @@ While the new version is a draft, the original stays in the list exactly as it w
 - [ ] While INV-0042 v2 is a draft, INV-0042 still shows Unpaid in the list and v2 shows under Drafts.
 - [ ] Tapping New version on INV-0042 again opens the existing v2 draft; no second draft is made.
 - [ ] An earlier version opened from Previous versions offers no New version.
+- [ ] With INV-0040 finalized at 6.625% and the setting now 7%, INV-0040 v2 shows tax at 6.625% and offers Use 7%; choosing it changes only v2.
+- [ ] With tax now off, INV-0040 v2 keeps its 6.625% tax and offers Remove tax.
 
 #### LIFE-05 · New version of a paid invoice
 
@@ -1376,7 +1396,7 @@ The paper size is US Letter or A4; there is no Automatic option. On first launch
 
 **Priority:** Must
 
-The PDF contains, when filled in: logo; company name, address, phone, email and ID numbers (PROF-02); document type, number, version label and date; due date or valid-until date; Prepared for or Billed to with customer name, job name, address, phone and email; Re: estimate number (only when the source estimate was finalized, NEW-05); the lines; subtotal and tax with label and rate, only when tax applies (EDIT-11), and the total (Estimated total on estimates, Total due on invoices); payment instructions (invoices only); notes; and page numbers.
+The PDF contains, when filled in: logo; company name, address, phone, email, website and ID numbers (PROF-02); document type, number, version label and date; due date or valid-until date; Prepared for or Billed to with customer name, job name, address, phone and email; Re: estimate number (only when the source estimate was finalized, NEW-05); the lines; subtotal and tax with label and rate, only when tax applies (EDIT-11), and the total (Estimated total on estimates, Total due on invoices); payment instructions (invoices only); notes; and page numbers.
 
 **Acceptance**
 
@@ -1476,11 +1496,17 @@ A Describe the job button with a microphone symbol sits at the bottom of the edi
 
 Tapping the button opens the Describe the job sheet and starts listening. The words appear large as they are recognized. Hours, quantities and prices the app has understood are highlighted with the blue tint; words still being recognized show in gray. A small live waveform and an elapsed-time counter show the microphone is working. The live text keeps the oldest words at the top and grows to about six lines; beyond that it ends with an ellipsis and a Show all button, the same pattern as the What you said card (VOICE-03), while the Line items so far tray keeps showing lines as they are found. Actions: Cancel, Type instead and Done talking.
 
+Listening stops at 3 minutes. In the last 30 seconds a line under the waveform counts down (30 seconds left) (screen 19c). At 3:00 listening stops and Check the lines opens with everything said; Talk more starts another 3 minutes.
+
+If listening is interrupted (a phone or FaceTime call, the app leaving the foreground, or another app taking the microphone), it stops, keeps the words so far and opens Check the lines with a note at the top: Listening stopped for a call. Here's what you said so far. (or when you left the app, or because another app used the microphone), with Talk more (screen 20e). Nothing said is lost.
+
 **Acceptance**
 
 - [ ] Speaking shows text within about one second of each phrase.
 - [ ] Saying six hours at 85 highlights six hours and $85 in the live text.
 - [ ] Past about six lines, the first words stay in place, the text ends with an ellipsis and Show all, and new lines still appear in the tray.
+- [ ] At 2:30 the countdown line shows; at 3:00 listening stops and Check the lines opens with every word kept.
+- [ ] A phone call while listening stops listening, and on return Check the lines shows the words so far with the call note and Talk more.
 
 #### VOICE-03 · Check the lines
 
@@ -1605,7 +1631,7 @@ A rule-based parser handles common phrasings on any device, offline: N hours at 
 
 **Priority:** Must
 
-Each failure has its own message and the transcript is always kept: text too long (suggest splitting), content declined by the system safety filter (suggest rewording, offer the parser), unsupported language, and unexpected error (offer the parser).
+Each failure has its own message and the transcript is always kept: text too long (suggest splitting; the 3-minute limit in VOICE-02 keeps most descriptions within it), content declined by the system safety filter (suggest rewording, offer the parser), unsupported language, and unexpected error (offer the parser).
 
 **Acceptance**
 
@@ -1692,15 +1718,16 @@ There is exactly one company profile, stored with a fixed identity so iCloud syn
 
 **Priority:** Must
 
-The profile has: company name, address (multi-line), phone, email, two ID numbers, logo and payment instructions. All are optional. The template is chosen in Settings (PDF-01).
+The profile has: company name, address (multi-line), phone, email, website, two ID numbers, logo and payment instructions. All are optional. The template is chosen in Settings (PDF-01).
 
-ID numbers are a group of two rows (screen 36), each a short label and a number, for a license, tax or registration number. The labels default to Lic. and Tax ID and can be changed (for example RFC, VAT, GST or Reg. no.). The group's footer reads Printed under your contact details. Only rows with a number print, after the phone and email and separated by middle dots, wrapping to the next line when they don't fit (for example (207) 555-0142 · Lic. 104-2231 · Tax ID 12-3456789).
+ID numbers are a group of two rows (screen 36), each a short label and a number, for a license, tax or registration number. The labels default to Lic. and Tax ID and can be changed (for example RFC, VAT, GST or Reg. no.). The group's footer reads Printed under your contact details. The website prints after the email without https:// or a trailing slash (cedarline.co). Only ID rows with a number print, after the phone, email and website, separated by middle dots, wrapping to the next line when they don't fit (for example (207) 555-0142 · Lic. 104-2231 · Tax ID 12-3456789).
 
 **Acceptance**
 
 - [ ] Each filled field appears on the PDF as described in PDF-03.
 - [ ] With Lic. 104-2231 and no Tax ID number, the PDF prints Lic. 104-2231 and no Tax ID label.
 - [ ] Renaming Tax ID to RFC and entering a number prints RFC and the number after Lic. 104-2231.
+- [ ] A website entered as https://cedarline.co/ prints as cedarline.co after the email.
 
 #### PROF-03 · Payment instructions
 
@@ -1982,10 +2009,13 @@ On iPhone and folded iPhone Duo, screens stack: list, then document; the line sh
 
 On iPad and unfolded iPhone Duo, the list and the selected document appear side by side. The line sheet appears as a side panel next to the page.
 
+Describe the job and the New sheet appear as centered form sheets, like the Finalized sheet (SEND-08) (screen 46b). Preview replaces the document in the document pane, with Edit to go back, because it is a page rather than a task. Settings opens as a form sheet with its own navigation.
+
 **Acceptance**
 
 - [ ] Selecting a row on iPad shows the document beside the list.
 - [ ] Editing a line on iPad shows the sheet as a side panel, with the whole page visible.
+- [ ] On iPad, Describe the job opens as a centered form sheet over the list and document.
 
 #### ADAPT-03 · Folding and resizing
 
@@ -2001,7 +2031,7 @@ Folding or unfolding iPhone Duo, rotating, or resizing a window keeps the open d
 
 **Priority:** Should
 
-On iPad with a hardware keyboard, Command-N starts a new document, Command-F focuses search, Return in the new line sheet means Add + another, and Escape closes the sheet.
+On iPad with a hardware keyboard, Command-N starts a new document, Command-F focuses search, Return in the new line sheet means Add + another, and Escape closes the sheet. Command-P opens Preview, Shift-Command-S shares a finished document, Shift-Command-D opens Describe the job in the editor, and Command-D duplicates the selected document (NEW-07). All appear in the menu shown when Command is held.
 
 **Acceptance**
 
@@ -2037,6 +2067,8 @@ Numbers, currency and dates are formatted and parsed using the device locale.
 
 Layouts accommodate text 40% longer than English without truncating labels or buttons.
 
+Right-to-left languages, such as Arabic and Hebrew, are not supported in 2.0. Views use leading and trailing alignment rather than left and right, so mirrored layouts can be added later. PDF templates are left to right.
+
 **Acceptance**
 
 - [ ] A pseudo-localized build with 40% longer strings shows no clipped controls.
@@ -2069,11 +2101,12 @@ All screens support every text size up to the largest accessibility size. Side-b
 
 **Priority:** Must
 
-Every control has a label; rows read as type, number, customer, amount and status; the page reads lines as description, detail and amount; the line sheet announces its label and amount.
+Every control has a label; rows read as type, number, customer, amount and status; the page reads lines as description, detail and amount; the line sheet announces its label and amount. While listening (VOICE-02), VoiceOver does not read live words, which would talk over the user and reach the microphone. Each line added to the tray is announced once at low priority (Line added: oak treads, 6 each, 270 dollars), and when listening stops it announces Listening stopped. 4 lines to check.
 
 **Acceptance**
 
 - [ ] A VoiceOver user can create, finalize and share an invoice without sighted help.
+- [ ] With VoiceOver on, describing a job announces each new line once and no live words, then the number of lines to check.
 - [ ] When the Finalized sheet appears, VoiceOver reads EST-0019 is finalized first; on the screen with the share card, it reads the card (Finalized as EST-0019, Ready to send to José Ortega, then Share estimate) first (SEND-08, SEND-09).
 
 #### A11Y-03 · Targets and contrast
@@ -2138,13 +2171,16 @@ The app has an Out Loud Invoicing app icon and logo mark, to be designed separat
 | --- | --- | --- |
 | PERF-01 | Cold launch to an interactive document list, 1,000 documents | Under 1.5 seconds |
 | PERF-02 | List scrolling, 1,000 documents | Steady 60 frames per second, no file work on the main thread |
-| PERF-03 | Search update per keystroke, 5,000 documents | Under 100 ms |
+| PERF-03 | Search update per keystroke, 5,000 documents, including line descriptions and notes | Under 100 ms |
 | PERF-04 | Typing in any field | No visible lag; no store save per keystroke |
 | PERF-05 | Preview of a three-page document | Under 1 second |
 | PERF-06 | Voice conversion of a 50-word transcript with Apple Intelligence | Under 5 seconds after warm start |
 | PERF-07 | Storage for 1,000 finalized one-page documents | Under 300 MB including PDFs and thumbnails |
+| PERF-08 | Editor scrolling, one document with 200 lines | Steady 60 frames per second |
+| PERF-09 | Preview of a 10-page document | Under 2 seconds |
+| PERF-10 | Finalize of a 10-page document, PDF and thumbnail | Under 3 seconds |
 
-All performance targets are Must and are measured with Instruments on a release build.
+All performance targets are Must and are measured with Instruments on a release build. There is no limit on the number of lines in a document.
 
 ---
 
@@ -2191,6 +2227,17 @@ The app includes an accurate privacy manifest listing required-reason APIs.
 
 - [ ] App Store submission validation reports no privacy manifest issues.
 
+#### PRIV-05 · App lock
+
+**Priority:** Must
+
+The app has no lock of its own in 2.0. iOS already lets any app require Face ID from its Home Screen icon, so the privacy summary in Settings › About says: To keep others out of Out Loud, touch and hold its icon on the Home Screen and choose Require Face ID.
+
+**Acceptance**
+
+- [ ] The privacy summary includes the Require Face ID sentence.
+- [ ] With Require Face ID set in iOS, the app opens only after Face ID.
+
 ---
 
 ## 22. Errors and recovery
@@ -2234,6 +2281,16 @@ If a chosen image cannot be read, or is in a format the app does not support (su
 **Acceptance**
 
 - [ ] Choosing a corrupt file keeps the old logo.
+
+#### ERR-05 · Share cannot be prepared
+
+**Priority:** Must
+
+If the PDF cannot be prepared for sharing (for example, the temporary file cannot be written because storage is full), the app shows an alert titled Couldn't prepare the PDF, with the message Nothing was changed. Check that your iPhone has free space, then try again., and Cancel and Try again (screen 28b). The document and its stored PDF are unchanged, and no share sheet opens.
+
+**Acceptance**
+
+- [ ] A simulated write failure when sharing INV-0042 shows the alert; Try again opens the share sheet once the write succeeds; the document is unchanged.
 
 ---
 
@@ -2395,7 +2452,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 
 | Attribute | Type | Notes |
 | --- | --- | --- |
-| name, address, phone, email, paymentInstructions | String | All optional |
+| name, address, phone, email, website, paymentInstructions | String | All optional |
 | idLabel1, idNumber1, idLabel2, idNumber2 | String | Labels default to Lic. and Tax ID; a row prints only when its number is filled (PROF-02) |
 | logoData, logoShape | Data (external), enum: square, wide | From the cropper |
 | templateID, paperSize, currencyCode | String | Defaults for new documents |
@@ -2437,6 +2494,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 - Monetization: free tier, subscription or purchase, and the paywall.
 - Spanish release for Mexico and Latin America (L10N-04).
 - Deposit field with Total, Deposit paid and Balance due (deposits go in Notes for now).
+- Partial payments and balances. Mark Paid means paid in full; part payments go in Notes (LIST-05).
 - A discount feature.
 - Photos attached to documents.
 - Automatic Sent status and pre-filled recipients.
@@ -2503,3 +2561,13 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Turning tax off | Removes tax from drafts at once with no alert; finished documents keep theirs; tax stays off by default (TAX-01) |
 | No business name | Add your business name placeholder in the editor and a finalize note; never blocks (EDIT-06, SEND-10) |
 | ID numbers | Two rows with editable labels replace the contractor license number (PROF-02) |
+| Owed to you | Tapping it shows only unpaid and overdue invoices; no fifth filter (LIST-06) |
+| Search | Also matches line descriptions and notes, and says what matched (LIST-08) |
+| Duplicate | A fresh draft dated today with default end date; no version or link (NEW-07) |
+| Tax on new versions | Keeps the original's rate, with an offer to use the current setting (LIFE-04) |
+| Tax-exempt customers | Per line; no exemption switch in 2.0 (TAX-03) |
+| Partial payments | Deferred; Mark Paid means paid in full (27.1) |
+| Describe the job limits | 3 minutes with a 30-second countdown; interruptions stop and keep the words (VOICE-02) |
+| App lock | None in 2.0; iOS Require Face ID (PRIV-05) |
+| iPad sheets | Centered form sheets; Preview replaces the document pane (ADAPT-02) |
+| Right-to-left | Not in 2.0; layouts use leading and trailing (L10N-03) |
