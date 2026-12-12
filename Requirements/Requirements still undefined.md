@@ -4,11 +4,11 @@ December 12, 2026. A copy of the Claude Doc of the same name: https://claude.ai/
 
 ## Summary
 
-24 behaviors in the Requirements v2 (December 12, 2026) are still undefined or only implied, and there are 8 inconsistencies between documents. Each gap comes with a suggested default, so most can be settled with a yes. All 24 gaps were decided on December 12 and are marked Decided: seven in the Requirements 1.6 round and 17 in the 1.7 round. Only the 8 inconsistencies below remain.
+24 behaviors in the Requirements v2 (December 12, 2026) are still undefined or only implied, and there are 8 inconsistencies between documents. Each gap comes with a suggested default, so most can be settled with a yes. All 24 gaps were decided on December 12 and are marked Decided: seven in the Requirements 1.7 round and 17 in the 1.8 round. Of the 8 inconsistencies below, 1 to 6 and 8 are fixed, and 7 is for later.
 
 The review covered every section of the Requirements, checked against the Technical Design, the Styling Guidelines and the golden screens. It does not repeat areas worked through in detail on December 12 unless something there is still open: finalize and share, versions, Describe the job, line items, address and customer entry, and estimate acceptance.
 
-These five were settled first, because they affect data or what the customer receives. All five are decided and written into the Requirements (version 1.6), with screens 02, 11, 11b, 12c, 25g, 36, 38, 40 and 40b:
+These five were settled first, because they affect data or what the customer receives. All five are decided and written into the Requirements (version 1.7), with screens 02, 11, 11b, 12c, 25g, 36, 38, 40 and 40b:
 
 1. **Backup for Only on this iPhone users.** Deleting the app loses every document, and an export cannot be imported back.
 2. **Invoice from an Estimate edge cases.** Draft estimates and estimates that already have an invoice can be picked, and no rule covers them.
@@ -52,11 +52,11 @@ These five were settled first, because they affect data or what the customer rec
 
 ## Inconsistencies to fix
 
-1. **Total labels disagree.** PDF-03 says Estimated total and Total due; PDF-09 and the golden screens say Estimate total and Amount due.
-2. **Autocomplete is listed as deferred (27.1)**, but customer name and address suggestions are now in 2.0 (EDIT-03, EDIT-05). The deferred item should cover autocomplete for lines only.
-3. **The Settings table in section 14** does not list the new Remind if no customer switch in the Documents row.
-4. **VIS-01 status colors** do not list Replaced. It should use secondary text, like Draft and Void.
-5. **NUM-05 now reads "New version with next number"** after the revision rename. That action gives a document a new number, but versions always keep theirs, so it needs its own name, for example Renumber.
-6. **Change history numbering.** The December 12 changes were appended to the 1.5 entry in both the Requirements and the Technical Design. They should be a new 1.6 entry.
-7. **The Word copies are stale.** Every .docx is behind its Markdown file and needs rebuilding.
-8. **Screen 23 contradicts VOICE-03.** Screen 23 (basic reader) shows a line with no price unticked, but VOICE-03 now says every line starts checked, with Needs a price in amber. This one was found after the Claude Doc was written.
+1. **Total labels disagree.** PDF-03 says Estimated total and Total due; PDF-09 and the golden screens say Estimate total and Amount due. **Fixed:** PDF-03 now says Estimate total and Amount due. Calling estimates quotes is an open item for after 2.0 (27.2).
+2. **Autocomplete is listed as deferred (27.1)**, but customer name and address suggestions are now in 2.0 (EDIT-03, EDIT-05). The deferred item should cover autocomplete for lines only. **Fixed:** only line autocomplete is deferred.
+3. **The Settings table in section 14** does not list the new Remind if no customer switch in the Documents row. **Fixed:** kept at the end of Settings › Documents, and it syncs (section 14, SET-01).
+4. **VIS-01 status colors** do not list Replaced. It should use secondary text, like Draft and Void. **Fixed:** Replaced uses secondary text (VIS-01, Styling Guidelines).
+5. **NUM-05 now reads "New version with next number"** after the revision rename. That action gives a document a new number, but versions always keep theirs, so it needs its own name, for example Renumber. **Fixed:** the action is Reissue with a new number, which voids the duplicate and finalizes a copy (NUM-05, screen 39c).
+6. **Change history numbering.** The December 12 changes were appended to the 1.5 entry in both the Requirements and the Technical Design. They should be a new 1.6 entry. **Fixed:** the earlier December 12 work is now 1.6, and the two gap rounds are 1.7 and 1.8.
+7. **The Word copies are stale.** Every .docx is behind its Markdown file and needs rebuilding. **Later:** rebuild at the end of the round.
+8. **Screen 23 contradicts VOICE-03.** Screen 23 (basic reader) shows a line with no price unticked, but VOICE-03 now says every line starts checked, with Needs a price in amber. This one was found after the Claude Doc was written. **Fixed:** VOICE-03 now matches screen 23: a line with a missing value starts unchecked, with the problem in red.

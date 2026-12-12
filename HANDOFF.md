@@ -12,12 +12,12 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.7. Entry 1.6 holds the top-five-gaps round and 1.7 the remaining 17 gaps; the earlier December 12 changes are still appended to the 1.5 entry (inconsistency 6). Markdown is the source of truth. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.9: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps and 1.9 inconsistencies 3 to 5. Markdown is the source of truth. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | Same rules as the Requirements. |
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
-| Golden screens | `Design/Golden Screens/` | 92 PNGs, named by screen number (section 6). |
+| Golden screens | `Design/Golden Screens/` | 93 PNGs, named by screen number (section 6). |
 | Design canvas | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | The editable source of every golden screen. Explained in section 5. |
 | Canvas tools | `tools/canvas/` | `expand.py` and `render_board.py` turn a canvas board into a golden PNG. See its README. |
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
@@ -44,6 +44,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Version labels | https://claude.ai/artifact/Rhdmq9NPfxvkFRMxNNn1uB | v2, plus a tappable v2 on 34b |
 | Document card spacing | https://claude.ai/artifact/AyTnmjJnwPfT5PJWH6MVJg | A, 6 pt gap |
 | Add line item | https://claude.ai/artifact/TyLkLDPjWUuakFpJMFyhdC | B, tinted full-width button |
+| Inconsistencies 3 to 5 | https://claude.ai/artifact/CJAXkgPtnRR4mVm2GjdAdA | 3 A (switch stays at the end of Documents) and it syncs, 4 A (Replaced in gray), 5 A (Reissue with a new number); screen 39c |
 | Remaining 17 undefined requirements | https://claude.ai/artifact/AVRg5EAzpZqtomro1nFxLS | A for all 17; screens 05e, 08b, 14c, 14d, 19c, 20e, 28b, 36, 46b |
 | Top five undefined requirements | https://claude.ai/artifact/XTmWnEoLVMwFgaghwQGz8i | 1 B, 2 B, 3 B, 4 A, 5 A, 6 B (footer: Printed under your contact details.); screens 02, 11, 11b, 12c, 25g, 36, 38, 40, 40b |
 
@@ -94,7 +95,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
   - The line sheet has Delete, Duplicate and Done.
 - **Add line item** is a full-width pale blue button (option B).
 - **Describe the job:**
-  - Every found line starts checked.
+  - Every complete line starts checked; a line with a missing value starts unchecked with the problem in red (screen 23, changed in 1.9).
   - Tapping the circle only toggles the line; tapping the row opens it.
   - Check all appears once anything is unchecked.
   - Talk more keeps staged lines and adds new ones below, tinted.
@@ -110,7 +111,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **The documents list uses separate cards** with a 6 pt gap instead of a grouped list with dividers. It still shows at least 5 rows.
 - **Description is now LINE-12.** It used to share LINE-11 with the charge-by rule.
 
-### Top five gaps (late December 12, Requirements 1.6)
+### Top five gaps (late December 12, Requirements 1.7)
 - **Backup with Only on this iPhone (SYNC-05, EXP-01).** Plain wording: "Deleting the app deletes your documents" on screens 02 and 40. When that mode is chosen, Settings › iCloud adds Your copy: Last export (device-only date, or Never) and Export documents, with a footer noting the iPhone backup includes the documents (screen 40b). No reminder alerts. A restorable backup is deferred, because the iPhone's own backup already covers a lost phone; only deleting the app is unrecoverable.
 - **Draft estimates can be invoiced (NEW-04, NEW-05, LIFE-10).** Screen 11 already showed one. The invoice copies the draft but records no source, so no Re: line and no automatic Accepted. Rejected: hiding drafts (forces retyping when an estimate was never sent) and asking to finalize first.
 - **Already-invoiced estimates (NEW-04, NEW-06).** The picker's status detail names the invoice (Accepted · INV-0042) and choosing it shows an action sheet: Open INV-0042, Start another invoice, Cancel (screen 11b). Blocking was rejected because deposit and phased billing are common. In the sample, INV-0042 comes from Morgan Ruiz's EST-0017.
@@ -119,7 +120,14 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
 - **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens. New boards are always built by copying the nearest golden board, never drawn fresh.
 
-### Remaining 17 gaps (late December 12, Requirements 1.7)
+### Inconsistencies (late December 12, Requirements 1.9)
+- **Total labels:** Estimate total and Amount due everywhere. The owner may later want Quote as an alternative term (27.2).
+- **Remind if no customer:** stays at the end of Settings › Documents and syncs, so "don't mention it again" on one device applies to all.
+- **Replaced:** secondary gray, like Draft and Void.
+- **Duplicate numbers (NUM-05):** Reissue with a new number voids the duplicate invoice (or moves a duplicate estimate to Recently Deleted) and opens a copy that takes the next number at finalize; Void · Reissued as INV-0044. A finished document's number never changes. Screen 39c, sample: two INV-0043s (Lena Park and Dana Whitfield). The Styling Guidelines allow Duplicate number in rust after the status word.
+- **Settings Company row** subtitle now reads "Logo, address, ID numbers, payment" (screen 35).
+
+### Remaining 17 gaps (late December 12, Requirements 1.8)
 The owner picked A for all 17. Notable points:
 - **Owed to you (LIST-06):** tapping narrows to unpaid and overdue invoices under Showing 2 unpaid · Show all (05e). Not remembered; no fifth filter.
 - **Search (LIST-08):** also lines and notes; a line-only match shows Line: … in the status line (08b, query "screws" finds Morgan's INV-0042 and EST-0017). New Document.primarySearchText sorts primary matches first.
@@ -168,7 +176,7 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d, 19c, 20e |
 | 14,602 | Preview and send | 24–26, then 24b, 25b–25g |
 | 15,696 | Finished documents | 27–34, then 33b, 34b, 27b, 28b |
-| 16,790 | Settings | 35–42, then 37b, 35b–35g, 41b–41e, 39b, 40b |
+| 16,790 | Settings | 35–42, then 37b, 35b–35g, 41b–41e, 39b, 40b, 39c |
 | 18,600 | Dark mode and iPad | 43–46, then 46b |
 
 - **Screens with letters sit after the row's note sticky,** in the order they were added. Boards are spaced 470 points apart horizontally, are 844 tall (35 is 1,560; 46 is 1,180 × 820), with a 40-point corner radius.
@@ -220,7 +228,7 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 08b | S07bListSearchLine | 14c | Golden2bEditorMenu |
 | 14d | Golden2cEditorVersionTax | 19c | Voice1dListeningLimit |
 | 20e | Voice2dReviewInterrupted | 28b | Golden4bInvoiceShareFailed |
-| 46b | S37bIPadVoice | | |
+| 46b | S37bIPadVoice | 39c | S30cDuplicateReissue |
 
 ### How a board is built
 
@@ -250,7 +258,7 @@ Check these before changing any shared part:
 
 ## 6. Golden screens
 
-- 92 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
+- 93 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
 - **Sample business:** Cedar Line Carpentry, 212 Mill St, Westbrook, Lic. 104-2231, (207) 555-0142.
 - **Sample customers:** Morgan Ruiz (INV-0042, $820, Unpaid; v2 at $880 on 34), Pat Lindqvist (INV-0039, $640, Overdue), Dana Whitfield (EST-0018, $4,310, Open; Accepted on 27b), José Ortega (EST-0019 draft, $2,950), Hollis Property (INV-0041, $1,265.50, Paid), Ray Okafor (INV-0040, $1,480, Paid).
 
@@ -258,12 +266,12 @@ Check these before changing any shared part:
 
 ## 7. Open items
 
-1. **The undefined requirements list** (`Requirements/Requirements still undefined.md` and the Claude Doc). All 24 gaps are decided and marked. Next: the 8 inconsistencies (each needs only a yes), including renumbering the change history.
+1. **The undefined requirements list** (`Requirements/Requirements still undefined.md` and the Claude Doc). All 24 gaps are decided. Inconsistencies 1 to 6 are fixed; 7 (Word copies) is for later; 8 (screen 23) is fixed by changing VOICE-03.
 2. **Subtotal on PDF screens.** Subtotal and Tax now show only when tax applies (EDIT-11, PDF-03). The PDFs on 04, 24–33 and 45 and the template images on 35b and 35c still show Subtotal. Update them with the template design work.
-3. **Screen 23** shows a no-price line unticked, which contradicts VOICE-03 (every line starts checked, with Needs a price). Fix the screen or ask the owner.
-4. **Screen 09 title:** a proposal was made to retitle it "after Mark paid from the menu". There was no answer.
+3. **Screen 23:** done. The owner chose to change VOICE-03 to match the screen.
+4. **Screen 09 title:** decided, keep it as it is.
 5. **No screen shows an invoice's due date being picked** (DATE-02). Add one if wanted.
-6. **Change history:** the earlier December 12 entries are still appended to 1.5 in the Requirements and Technical Design, and 1.6 now holds the top-five round. If the owner approves inconsistency 6, renumber (earlier December 12 work as 1.6, the top-five round as 1.7, the 17-gap round as 1.8).
+6. **Change history:** done. Both documents run to 1.8 (1.6 is the earlier December 12 work).
 7. **Rebuild the Word copies.**
 
 ## 8. Deferred on purpose
