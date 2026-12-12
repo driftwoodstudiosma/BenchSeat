@@ -372,7 +372,7 @@ A finished document should look as considered on the customer's kitchen table as
 
 - Page: US Letter by default (A4 where customary), white, navy ink, margins of about half an inch.
 - Header: company name and contact details on the left; Estimate or Invoice, the number and the dates on the right. The logo gets a small, fixed area; with no logo, the company name carries the header.
-- Customer and job: name, job name and site address in their own compact block. If more than one address appears, each is labeled.
+- Customer and job: name, job name and address in their own compact block. If more than one address appears, each is labeled.
 - Work and prices: the description gets the widest column. Short scope text that wraps cleanly when longer.
 - Totals: the chambray rule (a thin action-blue line) sits above the summary. Subtotal and tax appear only when tax applies, aligned with the price column; with no tax, the band holds the only total, so no figure repeats. A pale blue band holds Estimate total or Amount due and the figure. Everything reads clearly in grayscale.
 - After the totals: payment instructions (invoices) and notes, when present.
