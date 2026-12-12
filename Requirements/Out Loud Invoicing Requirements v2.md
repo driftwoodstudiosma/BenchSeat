@@ -8,7 +8,7 @@ _Version 2.0 · iPhone, iPad and iPhone Duo_
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** Out Loud Invoicing Technical Design v2; Out Loud Invoicing Styling Guidelines; v1 code review (Claude Doc titled “BenchSeat v1 code review”); the design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated. Finalize and share split: SEND-02 is Finalize only; new SEND-08 Finalized sheet, SEND-09 share card, SEND-10 confirmation notes (no customer, passed date, revision), SEND-11 Back goes to Documents; SET-03 Remind if no customer switch (screen 35); LIFE-05: a finalized revision of an accepted or declined estimate starts as Open; Preview More menu is Delete draft only and row-menu Finalize opens Preview (SEND-01); screens 24b and 25b to 25f.
 
 ## Contents
 
@@ -1018,7 +1018,7 @@ Every document is in exactly one state. Some statuses (Overdue, Expired) are cal
 
 | State | Actions available |
 | --- | --- |
-| Draft | Edit, Preview, Finalize, Duplicate, Delete |
+| Draft | Edit, Preview, Finalize (opens Preview, SEND-01), Duplicate, Delete |
 | Open or Expired estimate | Share, Start Invoice, Mark Accepted, Mark Declined, Revise, Duplicate, Delete |
 | Accepted or Declined estimate | Share, Start Invoice, Mark Open again, Revise (with confirmation), Duplicate, Delete |
 | Unpaid or Overdue invoice | Share, Mark Paid, Revise, Void, Duplicate |
@@ -1076,11 +1076,12 @@ While the revision is a draft, the original stays in the list exactly as it was,
 
 **Priority:** Must
 
-Revising a paid invoice or an accepted or declined estimate asks for confirmation. A finalized revision of a paid invoice starts as Unpaid.
+Revising a paid invoice or an accepted or declined estimate asks for confirmation. A finalized revision of a paid invoice starts as Unpaid, and a finalized revision of an accepted or declined estimate starts as Open, because the customer has not yet agreed to the new version; the finalize confirmation says so (SEND-10).
 
 **Acceptance**
 
 - [ ] Revising a paid invoice shows a confirmation and the finalized revision shows Unpaid.
+- [ ] Revising accepted EST-0018 and finalizing Rev 2 shows EST-0018 Rev 2 as Open; marking it Accepted again is a separate action.
 
 #### LIFE-06 · Void
 
@@ -1141,22 +1142,26 @@ A finalized document that has earlier versions shows Previous versions in its Mo
 
 **Priority:** Must
 
-Preview shows the exact PDF that will be produced, scaled to fit, with pinch to zoom. For a draft the number area shows the number it will receive, marked as provisional.
+Preview shows the exact PDF that will be produced, scaled to fit, with pinch to zoom. For a draft the number area shows the number it will receive, marked as provisional. The top bar has Edit (back to the editor), the title Preview and a More menu holding one action, Delete draft, which confirms and deletes the draft as LIFE-07 describes (screen 24b).
+
+Finalizing always happens from Preview, so nobody finalizes a document without seeing it: Finalize in a draft's row menu opens Preview rather than finalizing directly.
 
 **Acceptance**
 
 - [ ] The preview PDF and the finalized PDF are identical apart from the provisional marking of the number.
+- [ ] Preview's More menu shows only Delete draft.
+- [ ] Choosing Finalize from a draft's row menu opens Preview and assigns no number.
 
-#### SEND-02 · Finalize and Share
+#### SEND-02 · Finalize
 
 **Priority:** Must
 
-The preview's primary action is Finalize and Share. It confirms once that finalizing locks this version and assigns the number, then finalizes (LIFE-01) and opens the system share sheet with the PDF. Cancelling the share sheet leaves the document finalized.
+The preview's primary action is Finalize, with a lock icon (screen 24). Tapping it shows one confirmation (screen 25): the title names the number to be assigned (Finalize EST-0019?), the message reads This locks this version and gives it its number. You can revise a new version of it later., and the buttons are Finalize and Cancel. Cancel returns to the preview with nothing changed. The confirmation adds a note when one applies (SEND-10). Confirming finalizes the document (LIFE-01) and shows the Finalized sheet (SEND-08). Finalizing and sharing are separate steps: the share sheet never opens on its own.
 
 **Acceptance**
 
-- [ ] From a draft, one confirmation and one tap reach the share sheet.
-- [ ] Cancelling the share sheet leaves the document finalized with its number.
+- [ ] From a draft, Finalize and one confirmation reach the Finalized sheet; no share sheet opens.
+- [ ] Cancel in the confirmation leaves the draft unchanged and creates no number.
 
 #### SEND-03 · Back to editing
 
@@ -1167,6 +1172,63 @@ Leaving the preview without finalizing returns to the editor with the draft unch
 **Acceptance**
 
 - [ ] Backing out of preview shows the same draft and creates no number.
+
+#### SEND-08 · Finalized sheet
+
+**Priority:** Must
+
+Right after finalizing, a sheet rises over the finished document (screen 25b): a check mark in a pale green circle, the heading EST-0019 is finalized (with Rev 2 for a revision), and the line It's locked with its number. Send it to José Ortega now, or any time from the estimate. (from the invoice for an invoice; without a customer, Send it now, or any time from the estimate.). It has two buttons: Share estimate or Share invoice (primary, with the share icon) and Done.
+
+- Share estimate opens the system share sheet with the stored PDF (SEND-05 file name) over the finished document. When the share sheet closes, whether the user sent the document or cancelled, the user is on the finished document screen without the share card.
+- Done, or swiping the sheet down, closes it and shows the finished document screen with the share card (SEND-09).
+
+**Acceptance**
+
+- [ ] Finalizing EST-0019 for José Ortega shows EST-0019 is finalized with Share estimate and Done.
+- [ ] Share estimate opens the share sheet; cancelling it shows the estimate screen with no share card, and the document stays finalized with its number.
+- [ ] Done and swiping down both show the estimate screen with the share card.
+
+#### SEND-09 · Share card after finalizing
+
+**Priority:** Must
+
+After Done in the Finalized sheet, the finished document screen shows a card above the summary (screen 25c): a check mark, Finalized as EST-0019, the line Ready to send to José Ortega. (Ready to send. without a customer), and a primary Share estimate or Share invoice button. While the card shows, the screen's usual main button (Start invoice on an estimate, Mark Paid on an invoice) becomes an outline button below it, so only one primary action is on screen. The card goes away after its share sheet closes or when the user leaves the screen, and never comes back for that document; Share stays in the top bar as always (SEND-04).
+
+**Acceptance**
+
+- [ ] After Done, the estimate shows the Finalized as EST-0019 card with Share estimate, and Start invoice as an outline button.
+- [ ] Sharing from the card, then closing the share sheet, removes the card and restores Start invoice as the main button.
+- [ ] Leaving the screen and opening the estimate again shows no card.
+
+#### SEND-10 · Notes in the finalize confirmation
+
+**Priority:** Must
+
+The finalize confirmation (SEND-02) adds a bold-led note under its message when one of these applies. None of them blocks finalizing.
+
+- **No customer** (screen 25d): There's no customer on this estimate. It will be finalized without a name. Buttons: Finalize, and Finalize and don't mention it again, which finalizes and turns off Remind if no customer in Settings › Documents (SET-03), so the note stops showing for every later document until the user turns it back on there.
+- **Picked date already passed** (screen 25e): when the user picked the valid-until or due date (DATE-02, DATE-04) and it is earlier than the issue date. Valid until Dec 1 has already passed. Use your default of 30 days (Jan 7, 2027) instead? Buttons: Use 30 days and finalize, which resets the date to the default worked out from the issue date, and Keep Dec 1 and finalize. Invoices read Due Dec 1 has already passed. Use your default of 15 days (Dec 27) instead?; with the default No end date or Due on receipt, the first button reads Use No end date and finalize or Use Due on receipt and finalize. A date on the issue date itself is not past. Dates still following the default never trigger this note, because they are worked out again at finalize.
+- **Revision** (screen 25f): the title names the revision (Finalize INV-0042 Rev 2?) and the message replaces the standard one: This replaces the current version of INV-0042. The earlier version stays under Previous versions. When the current version is a paid invoice it reads This replaces the current version of INV-0042, which was marked Paid. Rev 2 will be Unpaid. The earlier version stays under Previous versions. When the current version is an accepted or declined estimate it reads This replaces the current version of EST-0018, which was marked Accepted (or Declined). Rev 2 will be Open. The earlier version stays under Previous versions. (LIFE-05).
+
+When the customer note and the date note both apply, both show, and the buttons are the two date buttons; the don't-mention option is offered the next time the customer note shows alone.
+
+**Acceptance**
+
+- [ ] Finalizing an estimate with no customer shows the note and both buttons; choosing Finalize and don't mention it again finalizes it, and the next estimate without a customer shows no note.
+- [ ] An estimate draft whose picked valid-until date is Dec 1, finalized Dec 8, shows the passed-date note; Use 30 days and finalize issues it Valid until Jan 7, 2027; Keep Dec 1 and finalize issues it Valid until Dec 1, 2026 and it shows Expired.
+- [ ] A draft whose date follows the default never shows the passed-date note.
+- [ ] Finalizing INV-0042 Rev 2 of a paid invoice shows the Paid and Unpaid wording.
+- [ ] Finalizing EST-0018 Rev 2 of an accepted estimate shows the Accepted and Open wording.
+
+#### SEND-11 · Leaving a finished document
+
+**Priority:** Must
+
+Once a document is finalized, its editor and preview are closed. Back (or the back swipe) from the finished document always goes to Documents, never to the editor or the preview.
+
+**Acceptance**
+
+- [ ] After finalizing from the Finalized sheet or share card, Back goes to Documents.
 
 #### SEND-04 · Sharing later
 
@@ -1637,6 +1699,7 @@ The Documents group in Settings opens native choice lists with a checkmark on th
 - Estimates valid for: 15 days, 30 days (default), 60 days, Custom (a number of days), No end date. Footer: You can change the date while editing an estimate.
 - Currency: as in MONEY-03. Footer: Changes apply to new documents. Existing documents keep their currency.
 - Paper size: US Letter, A4, with the to-scale comparison above the list (PDF-02). Footer: Finished documents keep their size.
+- Remind if no customer: a switch at the end of the group, on by default. Footer: Mentions it when you finalize a document without a customer. Choosing Finalize and don't mention it again (SEND-10) turns it off; turning it on brings the note back.
 
 The lists show no example dates.
 
@@ -2152,7 +2215,7 @@ These end-to-end scenarios exercise the decisions most likely to affect a real c
 
 #### A. Write and send an estimate
 
-From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Tap Add line item and enter Cabinet install, Labor, Hours, 3.5 × 80, then Add + another: Lumber, Materials, Flat, 500, then Add line. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and Share. Expect EST-0001, lines in the new order, a total of $780.00, the note, Valid until 30 days out, and the share sheet. Cancel sharing; the estimate stays EST-0001 with the status Open. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
+From a fresh install, skip setup, tap New, New Estimate. Enter customer Morgan Ruiz; open Job details and enter Kitchen remodel and 14 Cedar St. Tap Add line item and enter Cabinet install, Labor, Hours, 3.5 × 80, then Add + another: Lumber, Materials, Flat, 500, then Add line. Drag Lumber above Cabinet install. Add the note Use the side entrance. Preview, then Finalize and confirm. Expect EST-0001 is finalized, then tap Share estimate: the share sheet, with EST-0001, lines in the new order, a total of $780.00, the note and Valid until 30 days out. Cancel sharing; the estimate screen shows EST-0001 with the status Open, and Back goes to Documents. Search cedar and find it. (EDIT, LINE, NUM, SEND, LIST)
 
 #### B. Convert, invoice and get paid
 
@@ -2314,6 +2377,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Paid tracking | In: Mark Paid, Unpaid and Overdue status, Owed to you |
 | Styling | Quiet status text instead of pills; Describe the job label; chambray rule on documents; sample job; external style guide partly adopted (Styling Guidelines 0.4) |
 | New flow | One New sheet: New Estimate, New Invoice, Invoice from an Estimate |
+| Finalize and share | Separate steps: Finalize with one confirmation, then a Finalized sheet (Share or Done), then a share card on the document after Done; the share sheet never opens on its own (SEND-02, SEND-08, SEND-09) |
 | Editor | Page shaped like the PDF; editing in a sheet |
 | Line model | Units replace flat and unit modes; categories Labor, Materials, Other; charge-by choices follow the category, and labor adds Days |
 | Adding lines | Full-height New line item sheet with a summary line, live line amount and new total, Add + another |
