@@ -12,7 +12,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days, 1.14 PAID stamp, 1.15 Mark unpaid, 1.16 Replace with new version. Markdown is the source of truth. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days, 1.14 PAID stamp, 1.15 Mark unpaid, 1.16 Replace with new version, 1.17 list order. Markdown is the source of truth. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | Same rules as the Requirements. |
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
@@ -47,6 +47,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Paid mark | https://claude.ai/artifact/EBfzLpveJYiiS9Dt9woQqm | Stamp like VOID (B), reading PAID with no date; on display, shares and export; not on thumbnails; screen 31 |
 | Mark unpaid | https://claude.ai/artifact/U5qNaKpDqmSnWsyMseb2gj | In the More menu and paid row menu (1 A); no question, Undo message (2 A); all of 3 A; screens 06b, 31b, 31c |
 | New version label | https://claude.ai/artifact/WSjojvcB9DDWDMBH4T3iwf | Replace with new version (1 A); Duplicate unchanged (2 A); confirmation drawn (31d); all of 4 A |
+| Document list order | https://claude.ai/artifact/CiHEPRTbT3hPP8nYHsHWSd | Recent activity, plain (1 A); all of 2 A |
 | Deleting and archiving | https://claude.ai/artifact/5a62V1aGfgd3AqLoByiBpR | Path 1: keep the no-delete rule; void deletion and archive by year deferred with their requirements on the page |
 | Part hours and days | https://claude.ai/artifact/WbuUhygs1uK9gZRTxSxnht | 1 yes (voice halves, quarters, minutes), 2 yes (display), 3 C (keypad bar); screens 15b, 20f |
 | Estimate or Quote | https://claude.ai/artifact/BRhWv5aiF8hzP4kuqk7tWa | All 18 A, setting label "Estimate or Quote" (both capitals); screens 01b, 01c, 35h, 35i, 05f, 10b, 27d; 01, 02, 35 changed |
@@ -126,6 +127,11 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **No business name (EDIT-06, SEND-10).** Only when there's no name and no logo (a logo can carry the name). The editor shows Add your business name in action blue, never printed (screen 12c); the finalize confirmation adds a note with Add business name and no don't-mention option (screen 25g). Never blocks.
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
 - **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens. New boards are always built by copying the nearest golden board, never drawn fresh.
+
+### Document list order (late December 12, Requirements 1.17)
+- **Recent activity, no headings, no sort menu.** What the user did something to last is on top. Moves: create, finalize, Mark paid/unpaid, accepted/declined/open again, Void, finalizing v2, restore, leaving a changed draft's editor. Doesn't move: becoming Overdue or Expired, open, preview, share, empty sync.
+- Undo puts the row back. Synced moves animate, never under a finger. Same order in every filter and in search; Owed to you stays oldest due first; overdue isn't pinned. Ties: newer number first. Code sorts by a new lastActivityAt, not modifiedAt (which autosave and sync change).
+- The list screens had the Today draft fourth; 05, 05b, 05c, 05d, 05f, 06, 06b, 09, 43, 46 and 46b were reordered to match (05b gets INV-0042 at the top of the scrolled view). Known leftover: on 46 the highlighted row is INV-0042 while the editor shows a Morgan Ruiz estimate draft.
 
 ### Replace with new version (late December 12, Requirements 1.16)
 - **New version is renamed Replace with new version** in every menu (06, 06b, 27c, 29, 31b, and the More button's VoiceOver label on 28 and 28b), because next to Duplicate it read like making a copy. Menus widen to 282 pt so it fits on one line. Duplicate is unchanged.
