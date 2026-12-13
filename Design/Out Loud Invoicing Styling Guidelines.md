@@ -2,11 +2,11 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.15 (working draft)
+- **Document version:** 0.16 (working draft)
 - **Date:** December 12, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8).
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line.
 
 ## Contents
 
@@ -418,7 +418,38 @@ A finished document should look as considered on the customer's kitchen table as
 | Compact | Description and Amount, with a detail line under each description (Materials · 4 ea × $62.50) | The same reading pattern as the editor page; fits more on one page |
 | Statement | Same columns as Classic | Built for getting paid: a pale summary block under the header, topped by the action-blue rule, puts the customer on the left and Amount due (Estimate total on estimates) in large type on the right, with by (due date) or Valid until (date) under it. The totals band still closes the line table. |
 
-> **Note:** TO DO: Full specifications for each template: grid, type scale, header arrangements, footer.
+#### Type and spacing (all templates)
+
+| Element | Specification |
+| --- | --- |
+| Typeface | Inter (Regular, SemiBold, Bold), embedded. Serif type is allowed in templates (section 11) but none ships in 2.0. |
+| Margins | 44 pt sides, 40 pt top, 36 pt bottom (about half an inch), on US Letter and A4 |
+| Company name, document title | 13 pt Bold, ink |
+| Contact lines, document number and dates | 8.5 pt Regular, secondary, 1.45 line height |
+| Labels (Billed to, Description, Payment) | 7 pt Bold capitals, 0.6 pt tracking, secondary |
+| Line text | 9 pt Regular, ink; rows separated by a 0.5 pt hairline |
+| Table heading rule | 1 pt ink |
+| Totals | 9 pt; the chambray rule is 1.5 pt action blue; the band is pale blue with the label 9 pt Bold and the figure 13 pt Bold |
+| Statement total | 22 pt Bold |
+| Page number | 7 pt, secondary, bottom right |
+
+#### Header
+
+- Logo at the left (36 pt high, PROF-04), then the company name and up to three lines: address; phone · email · website; ID numbers. Empty items drop out.
+- Document block at the right: the title in sentence case (Invoice, Estimate, Quote), then number, date and the due or valid-until date. Due on receipt takes the due date's place.
+- Compact puts everything on one row: company name and one wrapped contact line at the left, the title with the number and dates at the right, a hairline under it.
+- Pages after the first: one thin 10 pt line, company name at the left and Invoice number · job · customer at the right, with a hairline. No logo.
+
+#### After the totals and footer
+
+- Payment, then Notes. The footer is Page X of Y only; no thank-you line or app branding.
+
+#### Template details
+
+- Statement's summary block: pale blue-gray fill (#F3F7FA) topped by the 1.5 pt action-blue rule; customer at the left, Amount due label, 22 pt total and by (date) or Due on receipt at the right.
+- Compact's detail line: 8.5 pt secondary gray under the description, as in the editor (EDIT-07). Never action blue.
+- Classic has no fills other than the total band.
+- PDFs are never marked Overdue. PAID and VOID are the only stamps (PDF-06, PDF-11).
 
 ---
 

@@ -12,7 +12,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days, 1.14 PAID stamp, 1.15 Mark unpaid, 1.16 Replace with new version, 1.17 list order. Markdown is the source of truth. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days, 1.14 PAID stamp, 1.15 Mark unpaid, 1.16 Replace with new version, 1.17 list order, 1.18 PDF templates. Markdown is the source of truth. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | Same rules as the Requirements. |
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
@@ -48,6 +48,8 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Mark unpaid | https://claude.ai/artifact/U5qNaKpDqmSnWsyMseb2gj | In the More menu and paid row menu (1 A); no question, Undo message (2 A); all of 3 A; screens 06b, 31b, 31c |
 | New version label | https://claude.ai/artifact/WSjojvcB9DDWDMBH4T3iwf | Replace with new version (1 A); Duplicate unchanged (2 A); confirmation drawn (31d); all of 4 A |
 | Document list order | https://claude.ai/artifact/CiHEPRTbT3hPP8nYHsHWSd | Recent activity, plain (1 A); all of 2 A |
+| Invoice templates (overview) | https://claude.ai/artifact/Udprj4Zt4xsP4brwEoCDNm | The three templates full page, the picker, and the invoice in each state |
+| Invoice template options | https://claude.ai/artifact/64bmhKxA6m99ccsYNE6jYB | All 12 decisions A (3.8 Due on receipt in the due date's place; 3.12 pale Statement fill, gray Compact detail) |
 | Deleting and archiving | https://claude.ai/artifact/5a62V1aGfgd3AqLoByiBpR | Path 1: keep the no-delete rule; void deletion and archive by year deferred with their requirements on the page |
 | Part hours and days | https://claude.ai/artifact/WbuUhygs1uK9gZRTxSxnht | 1 yes (voice halves, quarters, minutes), 2 yes (display), 3 C (keypad bar); screens 15b, 20f |
 | Estimate or Quote | https://claude.ai/artifact/BRhWv5aiF8hzP4kuqk7tWa | All 18 A, setting label "Estimate or Quote" (both capitals); screens 01b, 01c, 35h, 35i, 05f, 10b, 27d; 01, 02, 35 changed |
@@ -127,6 +129,13 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **No business name (EDIT-06, SEND-10).** Only when there's no name and no logo (a logo can carry the name). The editor shows Add your business name in action blue, never printed (screen 12c); the finalize confirmation adds a note with Add business name and no don't-mention option (screen 25g). Never blocks.
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
 - **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens. New boards are always built by copying the nearest golden board, never drawn fresh.
+
+### PDF templates (late December 12, Requirements 1.18)
+- **Specified, not just named.** Inter embedded in every template (San Francisco's licence is unclear for shared PDFs); fixed action blue; the type scale and margins drawn on the options page are now Styling 10.1.
+- **Header:** address; phone · email · website; ID numbers, in that order, empty items dropped. Title in sentence case. Payment before Notes. Footer is Page X of Y only (no branding; a user footer line and brand color are deferred).
+- **Due on receipt** takes the due date's exact place (header, and under Statement's amount). The owner questioned losing the date; the words alone were kept.
+- **Long invoices:** a thin one-line header on later pages, logo on page 1 only. **Overdue:** never stamped. **Statement + PAID:** the block stays, under the stamp.
+- Screens 04, 24, 24b, 25, 25b–25f, 26, 27, 27b–27d, 28, 28b, 29, 30, 31, 31b–31d, 32, 33, 33b, 34b and 45 now show the license on its own header line; 35b and 35c use the new page renders (board images at `project/assets/template-*.png`).
 
 ### Document list order (late December 12, Requirements 1.17)
 - **Recent activity, no headings, no sort menu.** What the user did something to last is on top. Moves: create, finalize, Mark paid/unpaid, accepted/declined/open again, Void, finalizing v2, restore, leaving a changed draft's editor. Doesn't move: becoming Overdue or Expired, open, preview, share, empty sync.
