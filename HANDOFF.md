@@ -12,12 +12,12 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote. Markdown is the source of truth. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days. Markdown is the source of truth. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | Same rules as the Requirements. |
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
-| Golden screens | `Design/Golden Screens/` | 103 PNGs, named by screen number (section 6). |
+| Golden screens | `Design/Golden Screens/` | 105 PNGs, named by screen number (section 6). |
 | Design canvas | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | The editable source of every golden screen. Explained in section 5. |
 | Canvas tools | `tools/canvas/` | `expand.py` and `render_board.py` turn a canvas board into a golden PNG. See its README. |
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
@@ -44,6 +44,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Version labels | https://claude.ai/artifact/Rhdmq9NPfxvkFRMxNNn1uB | v2, plus a tappable v2 on 34b |
 | Document card spacing | https://claude.ai/artifact/AyTnmjJnwPfT5PJWH6MVJg | A, 6 pt gap |
 | Add line item | https://claude.ai/artifact/TyLkLDPjWUuakFpJMFyhdC | B, tinted full-width button |
+| Part hours and days | https://claude.ai/artifact/WbuUhygs1uK9gZRTxSxnht | 1 yes (voice halves, quarters, minutes), 2 yes (display), 3 C (keypad bar); screens 15b, 20f |
 | Estimate or Quote | https://claude.ai/artifact/BRhWv5aiF8hzP4kuqk7tWa | All 18 A, setting label "Estimate or Quote" (both capitals); screens 01b, 01c, 35h, 35i, 05f, 10b, 27d; 01, 02, 35 changed |
 | Invoice from a draft estimate | https://claude.ai/artifact/7Ek7vRaK7pCSjJkBactYnJ | W2 (ask once), Undo yes, no ••• menu item; screens 11c, 14e |
 | Inconsistencies 3 to 5 | https://claude.ai/artifact/CJAXkgPtnRR4mVm2GjdAdA | 3 A (switch stays at the end of Documents) and it syncs, 4 A (Replaced in gray), 5 A (Reissue with a new number); screen 39c |
@@ -122,6 +123,9 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
 - **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens. New boards are always built by copying the nearest golden board, never drawn fresh.
 
+### Part hours and days (late December 12, Requirements 1.13)
+Typing decimals already worked (LINE-10, 3 decimals). Added: Describe the job understands half, quarter, three quarters, "and a half" and minutes (45 minutes is 0.75 hr, 20 minutes 0.333 hr), showing (45 min) in Check the lines (20f); quantities drop trailing zeros and never show fractions (1.5 hr, not 1.50 or 1½); and the bar above the number pad offers +¼, +½, +1 for hours or +½, +1 for days while the quantity is being typed (15b). Rejected: chips under the fields and −/+ steppers in the field (they take room on the sheet).
+
 ### Estimate or Quote (late December 12, Requirements 1.12)
 The owner made the word a user choice. Requirements section 13.1 (TERM-01 to TERM-09) holds the rules; Styling Guidelines 3.2 holds the copy table.
 - **Setup:** a required first step, Estimates or quotes? (01b, 01c): no Skip, nothing preselected, Continue disabled until a pick. Setup is now 3 steps (01 is Step 2 of 3 with Back and Skip; 02 is Step 3 of 3). Asked on each new device; latest choice wins.
@@ -185,8 +189,8 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | --- | --- | --- |
 | 10,226 | Getting started | 01–04, then 01b, 01c |
 | 11,320 | Documents list | 05, 05b, 06–09, 05c, 05d, 05e, 08b, 05f |
-| 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c, 14c, 14d, 11c, 14e, 10b |
-| 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d, 19c, 20e |
+| 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c, 14c, 14d, 11c, 14e, 10b, 15b |
+| 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d, 19c, 20e, 20f |
 | 14,602 | Preview and send | 24–26, then 24b, 25b–25g |
 | 15,696 | Finished documents | 27–34, then 33b, 34b, 27b, 28b, 27c, 27d |
 | 16,790 | Settings | 35–42, then 37b, 35b–35g, 41b–41e, 39b, 40b, 39c, 35h, 35i |
@@ -247,6 +251,7 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 01c | S00cSetupTermQuote | 35h | S26hEstimateOrQuote |
 | 35i | S26iTermSwitch | 05f | S05fListQuotes |
 | 10b | S09bNewSheetQuotes | 27d | S17dQuoteOpen |
+| 15b | AddLineBKeypad | 20f | Voice2eReviewParts |
 
 ### How a board is built
 
@@ -276,7 +281,7 @@ Check these before changing any shared part:
 
 ## 6. Golden screens
 
-- 103 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
+- 105 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
 - **Sample business:** Cedar Line Carpentry, 212 Mill St, Westbrook, Lic. 104-2231, (207) 555-0142.
 - **Sample customers:** Morgan Ruiz (INV-0042, $820, Unpaid; v2 at $880 on 34), Pat Lindqvist (INV-0039, $640, Overdue), Dana Whitfield (EST-0018, $4,310, Open; Accepted on 27b), José Ortega (EST-0019 draft, $2,950), Hollis Property (INV-0041, $1,265.50, Paid), Ray Okafor (INV-0040, $1,480, Paid).
 

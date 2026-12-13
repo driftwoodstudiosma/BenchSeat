@@ -2,11 +2,11 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.10 (working draft)
+- **Document version:** 0.11 (working draft)
 - **Date:** December 12, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr).
 
 ## Contents
 
@@ -172,6 +172,7 @@ Use plain working words: job, time, materials, amount due, estimate, invoice. Na
 | Time, Materials, Other | Labor, services, goods, miscellaneous |
 | Amount due, Estimate total | Grand total, balance (on estimates) |
 | Owed to you | Outstanding receivables |
+| 1.5 hr, 0.25 hr, 2.5 days | 1.50 hr, ¼ hr, 1½ hr, 2 1/2 days |
 | Delete (lines, drafts and estimates), Void (invoices) | Trash, destroy, discard |
 | Describe the job | AI assistant, smart entry, magic |
 
