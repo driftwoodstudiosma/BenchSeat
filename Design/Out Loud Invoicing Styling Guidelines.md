@@ -2,11 +2,11 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.24 (working draft)
+- **Document version:** 0.26 (working draft)
 - **Date:** December 13, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Golden Screens/iPhone/Light mode/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1). 0.19: documents restyled as plain business paperwork (section 10): Helvetica Neue, black ink and rules, bold normal-case labels, vertical bars, a Stone (#ECEAE6) total band; the chambray rule is retired; the editor page follows. 0.20: the name is always Out Loud Invoicing; the short name is retired. 0.21: iPad and iPhone Duo note replaced with the rule for wide and folding screens; golden screens for iPad and for three iPhone Duo poses added. 0.22: Describe the job (4.5): Check this number state, words-to-line highlight, discard question, getting-ready and hard-to-hear messages, the FROM YOUR DESCRIPTION label, and no notices about Apple Intelligence on working screens (Requirements 1.24). 0.23: Line category is Labor by default, or Time by the user's setting (sections 3, 4.4, 10; Requirements TERM-10 to TERM-15). 0.24: A PDF on screen is always a page (4.5 note; Requirements SEND-11).
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1). 0.19: documents restyled as plain business paperwork (section 10): Helvetica Neue, black ink and rules, bold normal-case labels, vertical bars, a Stone (#ECEAE6) total band; the chambray rule is retired; the editor page follows. 0.20: the name is always Out Loud Invoicing; the short name is retired. 0.21: iPad and iPhone Duo note replaced with the rule for wide and folding screens; golden screens for iPad and for three iPhone Duo poses added. 0.22: Describe the job (4.5): Check this number state, words-to-line highlight, discard question, getting-ready and hard-to-hear messages, the FROM YOUR DESCRIPTION label, and no notices about Apple Intelligence on working screens (Requirements 1.24). 0.23: Line category is Labor by default, or Time by the user's setting (sections 3, 4.4, 10; Requirements TERM-10 to TERM-15). 0.24: A PDF on screen is always a page (4.5 note; Requirements SEND-11). 0.25: Clean-up after the December 13 review: list rows show the number alone (INV-0042), Estimate draft and Draft · Today, as the golden screens do (4.1, 4.2, 7); the first-use target says the business step is skipped, since the Estimate or Quote step cannot be (2.5); the page-on-screen rule is Requirements SEND-12. 0.26: Owner decisions of December 13: documents use the bundled Arimo face in place of Helvetica Neue (10.1); document rows have no swipe actions (2.6).
 
 ## Contents
 
@@ -109,7 +109,7 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 | Sunlight | Body text and amounts meet 7:1 contrast against their background (WCAG AAA); everything else at least 4.5:1. Status is never color alone. |
 | Words | Button labels of three words or fewer. One-line empty states. No paragraph of instructions on any working screen. |
 | Interruptions | Leaving the app mid-edit loses nothing: autosave within a second, the same screen and line on return. |
-| First use | From first launch to a previewed estimate in under two minutes without reading anything, with setup skipped. |
+| First use | From first launch to a previewed estimate in under two minutes without reading anything, with the business step of setup skipped. |
 
 ### 2.6 Designing for the hardest users
 
@@ -117,7 +117,7 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 | --- | --- | --- |
 | Older, less technical | Obvious labels, few choices, nothing hidden, reassurance that nothing is lost | Text labels on actions, native controls, no gesture-only actions, autosave, plain confirmations that say what will happen, large text supported everywhere |
 | On a job site | Gloves, bright sun, one hand, constant interruptions, poor signal | Large targets, 7:1 contrast, bottom-half actions, voice entry, autosave, full offline use |
-| Fast power user | Many documents a week, minimal friction | Row menus and swipe actions, + Another line, Return to move on, keyboard shortcuts on iPad, Start invoice from estimate in one step, voice for whole jobs |
+| Fast power user | Many documents a week, minimal friction | Row menus, Add + another, Return to move on, keyboard shortcuts on iPad, Start invoice from estimate in one step, voice for whole jobs |
 
 ### 2.7 Principles
 
@@ -227,14 +227,14 @@ Every screen has a clear title, a clear primary action and a consistent place fo
 - Each document row is its own white card (12 pt corner radius) with a 6 pt gap of background between rows, so every thumbnail reads as a separate page (as in the Blue Collar Billing prototype). No dividers between document rows. Spacing, not boxes, groups fields inside the editor and sheets. Settings and other native grouped lists keep their system style.
 - Rows grow with Dynamic Type. A two-line job name is fine; let the row grow before shrinking type.
 - No card inside a card. Use a divider or a change in spacing.
-- No eyebrow label above a screen title. Documents is enough. An upper label is allowed only when it adds real context, such as INVOICE · INV-0042 above a customer name.
+- No eyebrow label above a screen title. Documents is enough. An upper label is allowed only when it adds real context, such as INV-0042 above a customer name.
 
 ### 4.2 Document row and thumbnail
 
 The list uses rows, not a grid. A grid of large pages was tried on the design canvas and rejected: it shows only four documents and hides the details people scan for.
 
 - Left: the page thumbnail, about 58 pt wide at the page's own proportions.
-- Middle: type and number in secondary text (INVOICE · INV-0042), customer name in headline weight, job or address in secondary text, then the status line (section 7).
+- Middle: the number in secondary text (INV-0042; on a draft, Estimate draft or Invoice draft), customer name in headline weight, job or address in secondary text, then the status line (section 7).
 - Right: the amount alone, right-aligned at the top of the row with tabular figures. Keeping it alone gives long names room in the middle column. If the amount and the name still don't both fit (a long foreign-currency amount, or large text), the amount moves under the name in the middle column, in the same weight; the name is never truncated to make room for the amount (screen 05c).
 - Trailing: the share button (square.and.arrow.up), 44 by 44 pt.
 
@@ -290,7 +290,7 @@ No working screen mentions Apple Intelligence, a model, the device's age or an e
 
 > **Note:** iPad and iPhone Duo use the same colors, type and components as iPhone; only the arrangement changes, and iOS decides most of it (Requirements ADAPT-01 to ADAPT-05). On iPhone Duo, iOS moves icon toolbar buttons to a bar down the side of the display when it is folded and when it is open and held wide; never draw that bar by hand. The golden screens in Golden Screens/iPad and Golden Screens/iPhone Duo are a first pass drawn from Apple's written guidance, to be redrawn from a real build.
 
-> **Note:** A PDF on screen is always a page: paper-shaped, scaled as one piece, centered on the app background with the standard page shadow, fitted to the width and never wider than actual size until the user zooms (Requirements SEND-11). It never ends where its content ends. On wide screens the editor page is capped at the same width and centered.
+> **Note:** A PDF on screen is always a page: paper-shaped, scaled as one piece, centered on the app background with the standard page shadow, fitted to the width and never wider than actual size until the user zooms (Requirements SEND-12). It never ends where its content ends. On wide screens the editor page is capped at the same width and centered.
 
 > **Note:** TO DO: density checks at the largest text sizes.
 
@@ -361,7 +361,7 @@ Status sits on a short line under the amount. Only the status word takes color; 
 | Unpaid · Due Dec 18 | Ochre for Unpaid; the due date tells the contractor when to follow up |
 | Overdue · 17 days | Rust for Overdue, the days past due in secondary text |
 | Paid · Dec 1 | Muted green for Paid |
-| Draft · Edited today | Secondary ink for the whole line |
+| Draft · Today | Secondary ink for the whole line; Today, Yesterday, then the date of the last edit |
 | Open · Valid until Dec 31 | Secondary ink for an estimate awaiting an answer |
 | Expired · Dec 31 | Ochre for Expired |
 | Accepted · Dec 7 | Muted green, estimates |
@@ -443,7 +443,7 @@ A finished document should look as considered on the customer's kitchen table as
 
 | Element | Specification |
 | --- | --- |
-| Typeface | Helvetica Neue (Regular, Bold), embedded. Serif type is allowed in templates (section 11) but none ships in 2.0. |
+| Typeface | Arimo (Regular, Bold), an open-licensed face close to Helvetica, bundled with the app and embedded (Requirements PDF-01). Serif type is allowed in templates (section 11) but none ships in 2.0. |
 | Colors | Ink #111111; secondary #444444; row hairline #CFCFCF; total band and Statement block Stone #ECEAE6. No other color; the logo keeps its own. |
 | Margins | 44 pt sides, 40 pt top, 36 pt bottom (about half an inch), on US Letter and A4 |
 | Company name | 15 pt Bold, ink |
@@ -472,7 +472,7 @@ A finished document should look as considered on the customer's kitchen table as
 
 - Statement's summary block: Stone fill (#ECEAE6), square corners, no rule; Bill to and Job at the left, Amount due label, 26 pt total and by (date) or Due on receipt at the right.
 - Compact's detail line: 8.5 pt secondary gray under the description, written with a comma (Materials, 4 ea × $62.50).
-- The editor page follows the same look: Helvetica Neue, black text and rules, bold normal-case Description and Amount headings, and the total in a Stone band. The app's own controls on the page (Job details, dates, Add line item) keep action blue.
+- The editor page follows the same look: Arimo, black text and rules, bold normal-case Description and Amount headings, and the total in a Stone band. The app's own controls on the page (Job details, dates, Add line item) keep action blue.
 - Classic has no fills other than the total band.
 - PDFs are never marked Overdue. PAID and VOID are the only stamps (PDF-06, PDF-11).
 

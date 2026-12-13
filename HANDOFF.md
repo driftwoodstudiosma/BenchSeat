@@ -4,7 +4,7 @@ Written December 12, 2026, at the end of a long design session, so the next sess
 
 The documents remain the source of truth for *what* the app does. If this note and a document disagree, the document wins; raise the conflict rather than guessing.
 
-**Start here:** read section 1 (where things live), section 4 (how the owner works) and section 7 (open items). Then pick up `Requirements/Requirements still undefined.md`, which lists 24 undefined behaviors and 8 inconsistencies, each with a suggested default. All 24 gaps were decided late on December 12 (section 3, "Top five gaps" and "Remaining 17 gaps"); only the 8 inconsistencies still wait for the owner's answers.
+**Start here:** read section 1 (where things live), section 4 (how the owner works) and section 7 (open items). Then pick up `Requirements/Requirements still undefined.md`, which lists 24 undefined behaviors and 8 inconsistencies, each with a suggested default. All 24 gaps were decided late on December 12 (section 3, "Top five gaps" and "Remaining 17 gaps"); the 8 inconsistencies are fixed too. On December 13 a review of the whole folder found 87 further items; the fixes that needed no decision were applied (Requirements 1.27, Technical Design 1.27, Styling Guidelines 0.25), and the rest wait in `Claude outputs/Out Loud Invoicing items waiting for the owner.md` (section 3, "December 13 review").
 
 ---
 
@@ -17,6 +17,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
+| December 13 review | `Claude outputs/Out Loud Invoicing gaps and inconsistencies review.md` (all 87 items) and `Claude outputs/Out Loud Invoicing items waiting for the owner.md` (what still needs the owner) | The next round of work. Item numbers (A1, B4, C12) are the same in both. |
 | Golden screens | `Golden Screens/` (iPhone, iPad and iPhone Duo, each with Light mode and Dark mode; see its README) | 309 PNGs: iPhone 112 light and 113 dark, iPad 18 per mode, iPhone Duo 24 per mode; named by screen number (section 6). |
 | Design canvas | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | The editable source of every golden screen. Explained in section 5. |
 | Canvas tools | `tools/canvas/` | `expand.py` and `render_board.py` turn a canvas board into a golden PNG. See its README. |
@@ -26,7 +27,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 **Git:** the owner commits to the repo themselves. Agents edit files and never commit unless asked. Everything from December 12 is uncommitted. Renamed files show up in git as a delete plus an add.
 
-**Deleting files:** the shell on the owner's computer cannot delete. Move unwanted files into `_to_delete/` and tell the owner. It currently holds `HANDOFF.md.bak` and `00 Feel - AI default vs BenchSeat.png`.
+**Deleting files:** the shell on the owner's computer cannot delete. Move unwanted files into `_to_delete/` and tell the owner. It currently holds `HANDOFF.md.bak` and `00 Feel - AI default vs BenchSeat.png`. Since December 13 it also holds `tmp.docx` and `tmp.md`, left by the Word rebuild.
 
 ### Comparison pages (separate from the canvas)
 
@@ -206,6 +207,28 @@ The owner picked A for all 17. Notable points:
 - **Share failure (ERR-05):** uses the same bottom action-sheet style as every other golden dialog (28b), not a centered alert.
 - **Screen 36** now runs slightly past 844 points (the payment instructions footer is below the fold), as a scrolled grouped list would.
 
+### December 13 review (Requirements 1.27, Technical Design 1.27, Styling Guidelines 0.25)
+
+A review of every document and 76 iPhone light screens listed 87 gaps and inconsistencies, with the launch path (TestFlight, App Store) in view. The owner asked for the suggested fixes to be applied wherever no decision was needed. No golden screen or canvas board was changed.
+
+- **Applied, beyond wording fixes:**
+  - **Editor page (TD-08, EDIT-01, ENG-03).** The Technical Design described the editor both as the PDF layout scaled down and as a native page. It now follows the golden screens: a native SwiftUI page sharing DocumentStyle, labels and totals; only Preview and the PDF use PageModel.
+  - **Finalizing wins in sync (new SYNC-06).** A finalized document never returns to a draft; of two offline finalizes the earlier stands.
+  - **Schema.** Document stores subtotalAmount, taxAmount and totalAmount; CompanyProfile gains remindMissingCustomer.
+  - **Plan.** The production CloudKit schema is deployed before the first TestFlight build (DATA-03), with a schema review gate in M2. Milestones are reordered around the two waves: core app, M12 core beta, M7a to M7c voice, M13 release. A release-candidate round was added (VOICE-91), because the App Store build has tester tools compiled out.
+  - **Screens over text.** Where a golden screen and the text disagreed on small wording, the text now follows the screen: list row labels (LIST-02, LIST-04), Preview at the bottom of the editor (EDIT-02), typing sheet buttons (VOICE-03, VOICE-04), the summary label on finished documents (section 9.2), the sample estimate's banner and button (SAMPLE-01).
+  - **SEND-12.** SEND-11 was used twice; The page on screen is now SEND-12.
+- **Owner's decisions (later on December 13; Requirements 1.28, Technical Design 1.28, Styling Guidelines 0.26).** The owner took the suggested answer on all ten open decisions:
+  - With no iCloud account, setup has two steps and the iCloud question is asked once when an account first appears (SYNC-05).
+  - Documents use Arimo, bundled and embedded, in place of Helvetica Neue, because the licence to embed a system font could not be confirmed (PDF-01). Arimo was my pick of the two candidates; TeX Gyre Heros is the other. About gains Acknowledgements.
+  - The real test set comes from 10 to 20 working owners recording voice memos outside the app, with consent (VOICE-83; `Design/Describe the job real test set plan.md`).
+  - The full device matrix is kept: one device of each kind, one of each held on iOS 26 (VOICE-86).
+  - About gains Help and support and Share diagnostics (SET-04), and there is a screen for documents that cannot be opened (ERR-06).
+  - On iPad, Describe the job and Preview stay at the bottom (VOICE-01). One window on iPad; a second is deferred (27.1). No swipe actions on document rows (LIST-10).
+  - A price the speech engine wrote in digits is not marked Check this number for its form alone (VOICE-31), so the sample job's $62.50 on screens 20 to 21 is right as drawn.
+  - Free, no purchases, United States only at launch (PLAT-06). First public version 2.0. No extra crash tooling.
+- **Not applied:** anything that is a product choice, needs something from outside (accounts, people, devices, a designer, a licence check), waits on the M1 spike, or redraws a screen. All are in the owner's list.
+
 ---
 
 ## 4. How the owner likes to work
@@ -326,7 +349,7 @@ Check these before changing any shared part:
 - **iPhone Duo (December 13):** the docs now follow Apple's two iPhone Duo guides. Build with the iOS 27 SDK or later (PLAT-02). Folded is compact width with the system's side bar; open is regular width both ways; half folded and Split View are covered (ADAPT-01 to ADAPT-03). New ADAPT-05: layout depends only on size classes and safe areas, standard containers only, every toolbar button has a symbol and a title, and the system wins over a picture. The iPhone Duo screens were drawn from Apple's text without its diagrams or a device, with estimated sizes; redraw them from a real build in M10.
 - **New Describe the job screens (December 13):** 19d getting voice ready, 19e hard to hear, 19f nothing heard, 20g Check this number, 20h discard question, 20i Send this description (test builds only). Screen 23 is renamed `23 Describe the job - missing value`. Screen 35 (Settings) gained the Voice row and footer, in every device folder. A dark-mode fix made the What you said text readable on screens 20 to 20i.
 - **Labor or Time screens (December 13):** every screen that names the first category now reads Labor (line sheets, editors, Check the lines, sales tax, Settings, the Compact template thumbnail, and their dark, iPad and iPhone Duo versions). New: 35j Labor or Time (board S26jLaborOrTime) and 14f Estimate editor with Time chosen (board Golden2eEditorTime). Screen 15 is renamed `15 New line item - labor`. Golden screens stay in Labor; draw Time only on a screen about the setting.
-- **Page on screen (December 13):** every screen that shows a PDF now draws a true page: paper proportions, scaled as one piece, fitted to the width up to actual size, centered (SEND-11). Redrawn: 04, 24 to 34b and 45 on iPhone, light and dark, and all iPad and iPhone Duo screens. The editor page is capped at the page's width on wide screens (EDIT-01). In the boards, the page is a 350 by 453 card inside a `data-page-fit` wrapper with a CSS scale; the iPad and iPhone Duo generators rescale it for the pane.
+- **Page on screen (December 13):** every screen that shows a PDF now draws a true page: paper proportions, scaled as one piece, fitted to the width up to actual size, centered (SEND-12; it was numbered SEND-11 until Requirements 1.27). Redrawn: 04, 24 to 34b and 45 on iPhone, light and dark, and all iPad and iPhone Duo screens. The editor page is capped at the page's width on wide screens (EDIT-01). In the boards, the page is a 350 by 453 card inside a `data-page-fit` wrapper with a CSS scale; the iPad and iPhone Duo generators rescale it for the pane.
 - **Document row cards (fixed December 13):** screens 05, 05c, 05d, 05e, 05f, 08b, 10, 10b and 39c still drew rows as a flat list with dividers; they now use separate white cards with a 6 pt gap, as LIST-02 and Styling Guidelines 4.1 already said. Every screen with document rows now matches.
 - **Document look (changed December 13):** PDFs, previews, thumbnails and the editor page are plain black on white in Helvetica Neue with a Stone (#ECEAE6) total band, bold normal-case labels and vertical bars. The blue chambray rule and pale blue band are retired, because the owner felt the old pages looked AI-generated. Open item: confirm Helvetica Neue may be embedded in shared PDFs, or bundle TeX Gyre Heros or Arimo. The three comparison pages (looks, Plain business with blue, colours) are separate artifacts.
 - **PDF page header with the Brindle Falls logo:** 04, 24–33, 45; also the profile on 36 and the cropper on 37 and 37b.
@@ -350,7 +373,8 @@ Check these before changing any shared part:
 4. **Screen 09 title:** decided, keep it as it is.
 5. **No screen shows an invoice's due date being picked** (DATE-02). Add one if wanted.
 6. **Change history:** done. Both documents run to 1.8 (1.6 is the earlier December 12 work).
-7. **Rebuild the Word copies** whenever the Markdown changes (`tools/docx/`). Last rebuilt December 13.
+7. **Rebuild the Word copies** whenever the Markdown changes (`tools/docx/`). Last rebuilt December 13, after the 1.28 edits (Requirements 1.28, Technical Design 1.28, Styling Guidelines 0.26).
+8. **The owner's list from the December 13 review** (`Claude outputs/Out Loud Invoicing items waiting for the owner.md`): decisions, outside tasks and screen redraws.
 
 ## 8. Deferred on purpose
 

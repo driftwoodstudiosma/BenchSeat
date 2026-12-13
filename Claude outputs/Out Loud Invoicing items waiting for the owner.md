@@ -1,0 +1,97 @@
+# Out Loud Invoicing: items waiting for the owner
+
+December 13, 2026, updated after the ten decisions. Companion to "Out Loud Invoicing gaps and inconsistencies review.md". Item numbers (A6, B13, D1) are the same in both.
+
+## Summary
+
+- **All ten decisions are made and written in.** You took the suggested answer on each. They are in Requirements 1.28, Technical Design 1.28 and Styling Guidelines 0.26, and the Word copies are rebuilt.
+- **What still needs you is in three groups:** 12 tasks only you can do, 2 questions that wait on the M1 spike, and 13 screen changes that need your OK before I touch the canvas.
+- **Nothing is committed.** All changes are uncommitted in the repo, as usual.
+- **Two choices inside the decisions were mine.** I picked Arimo over TeX Gyre Heros for the document font, and I wrote the wording for the new About rows and the "couldn't open your documents" screen. Section 4 lists these with the other changes worth a look.
+
+---
+
+## 1. Tasks only you can do (12)
+
+| # | Task | What I can prepare |
+| --- | --- | --- |
+| A12, E1 | Apple Developer account under the seller name; final bundle ID and iCloud container name (the container can never be renamed); reserve "Out Loud Invoicing" in App Store Connect; record the trademark check. | A checklist of the exact fields. |
+| A10 | Name the mailbox for Send this description. | Nothing needed. |
+| B1, F12 | Name the support inbox and the address of the support page. Help and support in About opens that page. | The support page text. |
+| A13 | Get the test devices: iPhone 11 or SE 2nd generation, iPhone 13 or 14, iPhone 15 Pro or later, an iPad with and one without Apple Intelligence, and iPhone Duo. Hold one of each on iOS 26. | A table of what each kind is needed for. |
+| A9 | Recruit 10 to 20 working owners to record voice memos of real jobs. The plan and the consent wording are in `Design/Describe the job real test set plan.md`. | Done: the plan. |
+| E4 | Name the internal testers and the 5 to 15 outside testers. | A one-page tester script from scenarios A to J, and tester notes. |
+| F2, E10 | Hire or brief a designer for the icon, wordmark and App Store imagery. A placeholder icon is enough for the first test build. | The designer brief (Styling Guidelines section 12 TO DO). |
+| F3, E3 | Publish privacy policy, support and marketing pages on the Driftwood Studios site. | Drafts of all three. |
+| C21 | The website drafts and the public Home and Apps cards still say "Out Loud turns…" and "Out Loud is for…". The saved copy in the project is corrected; the site is not. | I can change the site pages if you say so. The cards are public, so I have not touched them. |
+| F1 | Approve the App Store name, subtitle, description and keywords. | A first draft. |
+| E2, F10 | Feedback email and review contact for TestFlight and App Review. | The beta description, what-to-test notes and review notes. |
+| F5, F6, F7 | Answer the App Privacy, age rating and Accessibility Nutrition Label questions in App Store Connect at submission. | Suggested answers, after milestone M11. |
+
+Also: commit the changes, and empty `_to_delete/` (it holds `tmp.docx` and `tmp.md` from the Word rebuilds).
+
+---
+
+## 2. Waiting on the M1 spike (2)
+
+Both are listed as spike tasks in the Technical Design (sections 6.2, 16 and 18). The requirement is written from what the spike shows.
+
+| # | Open question | What gets decided afterwards |
+| --- | --- | --- |
+| A5 | What happens to documents on the device when the user signs out of iCloud, signs back in, or signs in to a different account. The documents currently promise three different things. | The rule, the notice text, and how Settings › iCloud looks when not signed in. |
+| B11 | Whether the app can see sync problems such as a full iCloud account. | Two or three plain messages, and whether screen 40 may say "Up to date · Last synced 2 minutes ago". |
+
+---
+
+## 3. Screen changes waiting for your OK (13)
+
+No canvas board or golden screen has been changed. Per your rule, here is every affected screen first. Rows marked **new** come from today's decisions.
+
+| # | Change | Screens affected |
+| --- | --- | --- |
+| D1 | Remove the Mark accepted and Mark declined buttons (they moved to the More menu in 1.11). | 25b, 25c |
+| D2 | Add line item as the full-width tinted button. | 12b |
+| D3 | One sample fixture: line names as in Styling 9.1 (Remove and rebuild lower stair treads; Exterior screws and hardware), quantity always with its unit (4 ea), and one fixed "today" of December 8, 2026. | 04, 17, 18, 19, 19b, 19c, 20 to 20i, 21, 28, 29, 34b for names and units; 14e, 27b, 31c for dates |
+| D4 | Remove the Subtotal row from untaxed PDFs (handoff open item 2). | 04, 24 to 34b |
+| D5 | Move "(provisional)" under the number so the date stays on one line. | 24, 24b, 25, 25d to 25g |
+| B4 | Add the TAX-06 sentence to the Sales tax footer; draw one line sheet with the Taxable switch and one taxed PDF. | 38; new 17b; new taxed PDF |
+| B16 | Draw four states that have a new layout: Pick up where you left off, the words card when no charges were found, microphone not allowed, the Downloading row. | Four new screens |
+| B1 **new** | About gains Help and support, Share diagnostics and Acknowledgements (SET-04). | 35, in every device folder |
+| B1 **new** | The "Couldn't open your documents" screen (ERR-06). | One new screen |
+| A6 **new** | Setup with no iCloud account reads Step 1 of 2 and Step 2 of 2; the iCloud question later appears as a sheet over Documents, with screen 02's wording. | Variants of 01, 01b, 01c; one new sheet |
+| A5, B11 | After the spike: Settings › iCloud not signed in, and what the status line may claim. | 40; one new |
+| D8 | iPad and iPhone Duo first-pass pictures. | Redraw from a real build in M10, as already planned |
+| D9 | iPhone dark set made by color swap. | Check against a real dark build in M11 |
+
+Decision B13 means screens 20, 20b, 20d and 21 are right as drawn, so that row is gone. The document font change needs no redraw: the pictures already use a Helvetica look-alike.
+
+Each light iPhone change also means regenerating its dark, iPad and iPhone Duo versions.
+
+---
+
+## 4. Applied, and worth a look before you commit
+
+### From today's decisions
+
+| # | What was written in | Where |
+| --- | --- | --- |
+| A8 | **Arimo** is the document font, bundled and embedded; Helvetica Neue is retired. I chose Arimo over TeX Gyre Heros because its licence (Apache 2.0) is simple and it covers more alphabets. It is drawn to Arial's widths, so it reads as plain business paperwork but is not a Helvetica copy. Say if you prefer TeX Gyre Heros; only the font name and the snapshots change. | PDF-01, PLAT-03, VIS-02; TD 7.1; Styling 10.1 |
+| B1 | New SET-04 (Help and support, Share diagnostics, Acknowledgements) and new ERR-06. The screen wording is mine: "Couldn't open your documents", "Your documents are still on this iPhone. Nothing has been deleted.", Try again, Share diagnostics. | SET-04, ERR-06, section 14 |
+| A6 | With no iCloud account, setup has two steps and the question is asked once, later, as a sheet. Nothing syncs until it is answered. | SYNC-05, PROF-06; TD 6.1 |
+| B13 | A price the speech engine wrote in digits is not marked for its form alone. Words the app converts ("sixty two fifty"), low confidence and sound-alike pairs are still marked. | VOICE-31, VOICE-49; TD 4.9 |
+| B15 | New PLAT-06: free, no purchases, United States only at launch. | PLAT-06 |
+| A9 | The collection plan, with consent wording. The consent text is plain language, not legal advice. | `Design/Describe the job real test set plan.md`; VOICE-83 |
+| B6, B8, B9 | Describe the job and Preview at the bottom on iPad; one window on iPad; no swipe actions on document rows. | VOICE-01, 27.1, LIST-10; TD 3.3, 9.2, 9.3 |
+| A12, B14, E8 | Taken as yes with the rest: first public version 2.0; the sample's button reads New estimate once the user has documents; no extra crash tooling. | Decision log |
+
+### From the earlier clean-up pass
+
+| # | What changed | Where |
+| --- | --- | --- |
+| A7 | The editor page is its own native page. Only Preview and the PDF share the measured layout. | TD-08, TD 7.1, 9.5; EDIT-01, ENG-03 |
+| A4 | New SYNC-06, finalizing wins: a finalized document never returns to a draft, and of two offline finalizes the earlier stands. The exact notice wording is still to be written. | SYNC-06; TD 6.4, 14.4 |
+| A3 | Finished documents store their subtotal, tax and total; the profile stores Remind if no customer. | TD 5.3, 5.4, 5.8, 9.3 |
+| A1, A2 | The production CloudKit schema is deployed before the first TestFlight build. Milestones are reordered: core app, M12 core beta, M7a to M7c voice, new M13 release. | DATA-03; TD 15.4, 16 |
+| A11 | A release-candidate round: the App Store build goes to testers for a week, and that exact build is submitted. | VOICE-91; TD 15.5, 15.6 |
+| B5, B7, B18 | Where a screen and the text disagreed on small wording, the text now follows the screen. | LIST-02, LIST-04, LIST-07, EDIT-02, VOICE-03, VOICE-04, section 9.2 |
+| C2 | SEND-11 was used twice. The page on screen is now SEND-12. | All documents |

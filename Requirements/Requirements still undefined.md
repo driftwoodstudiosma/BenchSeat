@@ -4,6 +4,8 @@ December 12, 2026. A copy of the Claude Doc of the same name: https://claude.ai/
 
 ## Summary
 
+**December 13 update:** a later review of the whole folder found further gaps, mostly in sync, testing and App Store preparation. The fixes that needed no decision are in Requirements 1.27; the open ones are in `Claude outputs/Out Loud Invoicing items waiting for the owner.md`. The list below is the December 12 round and is closed.
+
 24 behaviors in the Requirements v2 (December 12, 2026) are still undefined or only implied, and there are 8 inconsistencies between documents. Each gap comes with a suggested default, so most can be settled with a yes. All 24 gaps were decided on December 12 and are marked Decided: seven in the Requirements 1.7 round and 17 in the 1.8 round. Of the 8 inconsistencies below, 1 to 6 and 8 are fixed, and 7 is for later.
 
 The review covered every section of the Requirements, checked against the Technical Design, the Styling Guidelines and the golden screens. It does not repeat areas worked through in detail on December 12 unless something there is still open: finalize and share, versions, Describe the job, line items, address and customer entry, and estimate acceptance.

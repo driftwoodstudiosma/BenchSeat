@@ -13,10 +13,11 @@ The Markdown files are the source of truth. The `.docx` files next to them are r
 | Document | Path | Use it for |
 | --- | --- | --- |
 | Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` | What the app must do. Every behavior has an ID such as `LIST-05` or `VOICE-12`. |
-| Technical design | `Design/Out Loud Invoicing Technical Design v2.md` | How it is built: layers, schema, algorithms, design decisions `TD-01` to `TD-10`, milestones. |
+| Technical design | `Design/Out Loud Invoicing Technical Design v2.md` | How it is built: layers, schema, algorithms, design decisions `TD-01` to `TD-17`, milestones. |
 | Styling guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` | How it looks, feels and reads. Section 11 (Never do) is mandatory; rules marked Hard are never broken. |
 | Handoff note | `HANDOFF.md` | Where everything lives, how the design canvas is organized, decisions and why, how the owner works, open items. Read it before design work. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md` | Gaps waiting for the owner's answers. Do not build these behaviors until they are decided. |
+| Items waiting for the owner | `Claude outputs/Out Loud Invoicing items waiting for the owner.md` | Decisions and outside tasks from the December 13 review. Do not build a behavior listed there until it is decided. |
 
 If these documents conflict, stop and ask. Do not resolve a conflict by guessing.
 
@@ -31,7 +32,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 
 - Swift 6 language mode, strict concurrency, zero warnings. Minimum iOS and iPadOS 26.
 - Respect the layers (technical design section 2): `OutLoudDomain` imports Foundation only; `OutLoudPersistence` and `OutLoudServices` never import SwiftUI views; business rules never live in views.
-- No third-party dependencies of any kind.
+- No third-party dependencies of any kind. The one bundled file that is not ours or Apple's is the open-licensed document font, Arimo (PDF-01).
 - Money is `Decimal`, rounded half up per line, never `Double` (technical design section 4.1).
 - Kinds, states, categories and units are enums. Never store numbers or enums as free text outside the raw backing properties.
 - Never save the store on every keystroke. Use `LineDraft` and `SaveScheduler` (technical design sections 2.3 and 9.5).
@@ -39,19 +40,21 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - SwiftData models must stay CloudKit-compatible (technical design section 5.2): defaults or optionals on every property, no unique constraints, optional relationships with inverses. Any model change needs a new schema version and a migration stage. After the production CloudKit schema is deployed, only additive changes are allowed.
 - iCloud sync follows Apple's guidance (SYNC-01, SYNC-05, TD-07): on by default, one choice at first launch (Use iCloud or Only on this device), changeable in Settings without restarting the app. Both modes use the same store file; never create a second store, never require a restart, never show an alert just because iCloud is unavailable.
 - One navigation owner: the `Router` (TD-10). Do not mix navigation styles.
+- The editor page is native SwiftUI and is not the PDF layout; only Preview and the PDF are drawn from `PageModel`. The two must show the same content, labels and totals (TD-08, ENG-03).
+- In sync, finalizing wins like void: a finalized document never returns to a draft and its stored amounts and PDF stand (SYNC-06). List rows and Owed to you read the stored amounts, never the lines.
 - Write tests with Swift Testing for every Domain change. Comments explain why, never what; no tutorial-style comments.
 - No analytics, tracking or third-party SDKs. Never log customer data in clear text.
 
 ## UI rules (summary of Styling Guidelines; section 11 lists each rule with its reason and strictness)
 
 - The feel is "calm at a glance, quick in the hand" (Styling Guidelines section 2): sturdy not heavy, calm not empty, fast not rushed, warm not cute, plain not bland, confident not loud. Borrow from Adobe Scan (documents as objects) and Apple Wallet and Weather (one big glanceable number). Speed comes from fewer taps, never from cramming.
-- Copy the golden screens in `Golden Screens/` (iPhone, iPad and iPhone Duo, each with Light mode and Dark mode; see its README) (every screen, numbered 01 to 46 in flow order, plus `00 Color and type key.png` and the do/don't mood board; find the screen you are building by its name) for spacing, type and color. Before calling a screen done, run the review checklist in Styling Guidelines section 2.8 and meet the measurable targets in section 2.5 (5 rows visible, usually one filled primary button, 7:1 contrast for text and amounts, 52 pt primary targets, actions in thumb reach).
-- Native iOS 26 components first: navigation bars, lists, toolbars, search, sheets, forms. Never hide the navigation bar to draw a custom header.
+- Copy the golden screens in `Golden Screens/` (iPhone, iPad and iPhone Duo, each with Light mode and Dark mode; see its README) (iPhone screens numbered 01 to 42 in flow order, 43 to 45 drawn for dark mode, 46 and 46b for iPad, plus `00 Color and type key.png` and the do/don't mood board; find the screen you are building by its name) for spacing, type and color. Before calling a screen done, run the review checklist in Styling Guidelines section 2.8 and meet the measurable targets in section 2.5 (5 rows visible, usually one filled primary button, 7:1 contrast for text and amounts, 52 pt primary targets, actions in thumb reach).
+- Native iOS 26 components first: navigation bars, lists, toolbars, search, sheets, forms. Never hide the navigation bar to draw a custom header. Confirmations, alerts and menus use the standard presentations and appear however the current iOS shows them; a golden screen fixes their wording and buttons, not their layout (ADAPT-05).
 - Layout follows size classes, safe areas and container size only; never check the device model, idiom, orientation or screen size (ADAPT-05). Build with the current SDK (iOS 27 or later). On iPhone Duo, iOS places the side bar, avoids the fold and sizes the panes; give every toolbar button a symbol and a title and let it. If an iPad or iPhone Duo golden screen disagrees with standard iOS behavior, iOS wins.
 - Golden screens marked "iOS system screen" (26 Share sheet, 41b Save to Files) show Apple's own UI for context only. Present them with the native API (`ShareLink` or `UIActivityViewController`; `UIDocumentPickerViewController(forExporting:)` or `fileExporter`) and never recreate, restyle or approximate them.
 - The document is the product: customer, job, work and amounts get the best space. No hero banners, slogans, stock photos, illustrations or motivational lines on the document list or editor.
 - No gradients, glowing borders, glass panels or layered shadows on custom controls. No cream or beige backgrounds with serif headlines and clay accents (serif is allowed in PDF templates).
-- Native list rows with thin dividers. No card inside a card; cards only for physical objects such as document thumbnails. No eyebrow labels above screen titles.
+- Native list rows with thin dividers, except document rows, which are separate cards with a 6 pt gap and no dividers (LIST-02). No card inside a card; cards only for physical objects such as documents and their thumbnails. No eyebrow labels above screen titles.
 - Shadows only on things that represent paper: document thumbnails, the editor page, the preview page.
 - Status is quiet text on a line under the amount ("Unpaid · Due Dec 18", "Overdue · 17 days", "Paid · Dec 1"). Only the status word is colored. No pills, dots or outlined badges in lists, and no accent color per document type.
 - Amounts are right-aligned with tabular figures.
@@ -61,7 +64,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - New lines are entered in the full-height New line item sheet; existing lines in the shorter line sheet. The first category is Labor by default, or Time if the user chose it in Settings (TERM-10 to TERM-15): take its name from the setting, never hard-code either word, and never prompt for the setting. Charge by choices follow the category: Labor Hours, Days, Flat; Materials Each, Ft, Sq ft, Flat; Other Each, Flat. Never offer Hours for materials.
 - Describe the job shows recognized values highlighted and lines building while the user talks, then Check the lines (no questions; each line shows how it was read), then the added lines tinted with Undo.
 - Describe the job rules that are easy to get wrong (Requirements section 12): the app's own reader runs on every device and Apple's model is only a checked second opinion; a line never shows a number that is not in the user's words; a doubtful number is marked Check this number in ochre; no working screen mentions Apple Intelligence, a model or the device's age; the words of a description are kept in a device-only file, never in the synced document and never in logs.
-- SF Symbols only, SF Pro with Dynamic Type text styles only. No emoji as icons, no decorative icon beside every field, text labels for unfamiliar actions.
+- SF Symbols only, SF Pro with Dynamic Type text styles only in the interface; documents (the PDF, the preview and the editor page) use Arimo. No emoji as icons, no decorative icon beside every field, text labels for unfamiliar actions.
 - Motion only to explain a change: lines appear in place, totals update directly (never count up), filter changes swap rows without sliding the list, a live waveform while listening. No confetti, bouncing or idle pulsing. Respect Reduce Motion.
 - No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.
 - Copy follows the Styling Guidelines voice table: "New estimate", "Start invoice from estimate", "Delete line item", "Mark paid". No marketing words, no exclamation points, no "Oops".

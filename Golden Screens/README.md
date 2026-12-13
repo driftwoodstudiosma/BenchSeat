@@ -32,10 +32,20 @@ Any screen without a wide-screen picture follows the iPhone picture plus these r
 
 **The system wins.** The side bar, the fold and the pane widths are placed by iOS when the app uses standard split views, toolbars, inspectors and sheets. Never draw them by hand to match a picture. If a picture here and the standard behavior of the current iOS disagree, follow iOS and redraw the picture.
 
+## States with no picture
+
+Not every state is drawn. These follow the nearest golden screen and the native control, with the wording in the Requirements:
+
+- **Describe the job:** Pick up where you left off, the words card when no charges were found, Lines updated, the spoken-total note, the plus-tax note, language not supported, microphone not allowed, draft changed elsewhere, Having trouble, and the quick-change menu (Requirements VOICE-15, VOICE-40, VOICE-44, VOICE-57, VOICE-63, VOICE-64, VOICE-68, VOICE-78).
+- **Elsewhere:** delete confirmations, the declined-estimate question, expired and declined estimates, the Downloading row, save, storage and logo errors, the sync-mode switch, custom days entry, export failure, the due-date calendar (same as screen 14b), and the Taxable switch in the line sheets.
+
+Confirmations are drawn here as bottom action sheets. Build them with the standard confirmation dialog and accept however the current iOS presents it, on iPhone as well as iPad (Requirements ADAPT-05).
+
 ## Known rough spots in the first pass
 
 - The iPhone Duo pictures were drawn from Apple's written guidance (Designing for iPhone Duo; Preparing your app for iPhone Duo), without Apple's diagrams or a device. The width of the side bar, the order of its buttons, where the screen title goes and the exact pane widths are a best reading. Redraw them from a real build.
 - Wide-screen pictures were composed from the iPhone designs, so spacing is looser than a hand-drawn layout, and centered sheets still show iPhone back buttons (for example Settings shows a back arrow where a Done button belongs).
 - Open and held tall, the two panes are tight: customer names in the list shorten early. The system may choose to show one pane at a time there; follow it.
 - `05 Documents` on iPad and iPhone Duo shows the list with invoice INV-0042 open beside it.
-- Pictures are drawn with stand-in fonts: Inter for San Francisco, and a Helvetica look-alike for Helvetica Neue on documents.
+- Screens 25b and 25c still show Mark accepted and Mark declined as buttons; they moved to the More menu (screen 27 is right). Screen 12b still shows Add line item as a text link (screen 12 is right). Untaxed PDFs on 04 and 24 to 34b still show a Subtotal row (Requirements EDIT-11). The sample job's line names and "today" differ between some screens. All are waiting to be redrawn.
+- Pictures are drawn with stand-in fonts: Inter for San Francisco, and a Helvetica look-alike on documents, which ship in Arimo (Requirements PDF-01).
