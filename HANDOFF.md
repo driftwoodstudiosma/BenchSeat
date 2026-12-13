@@ -315,6 +315,7 @@ Check these before changing any shared part:
 - **Editor page and the Add line item button:** 12, 12b, 12c, 13, 14c, 14d, 14, 14b, 18, 21, 22, 44, 46.
 - **Line sheet fields, categories and actions:** 15, 16, 16b, 16c, 17, 18, 46.
 - **Finalize confirmation:** 25, 25d, 25e, 25f, 25g.
+- **Document row cards (fixed December 13):** screens 05, 05c, 05d, 05e, 05f, 08b, 10, 10b and 39c still drew rows as a flat list with dividers; they now use separate white cards with a 6 pt gap, as LIST-02 and Styling Guidelines 4.1 already said. Every screen with document rows now matches.
 - **Document look (changed December 13):** PDFs, previews, thumbnails and the editor page are plain black on white in Helvetica Neue with a Stone (#ECEAE6) total band, bold normal-case labels and vertical bars. The blue chambray rule and pale blue band are retired, because the owner felt the old pages looked AI-generated. Open item: confirm Helvetica Neue may be embedded in shared PDFs, or bundle TeX Gyre Heros or Arimo. The three comparison pages (looks, Plain business with blue, colours) are separate artifacts.
 - **PDF page header with the Brindle Falls logo:** 04, 24–33, 45; also the profile on 36 and the cropper on 37 and 37b.
 - **Dark mode keeps the document page white,** because it's what the customer receives.
