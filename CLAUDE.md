@@ -22,7 +22,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 
 ## Working rules
 
-- Reference requirement IDs in commit messages and pull requests (for example `LIST-05: Mark Paid from the list`).
+- Reference requirement IDs in commit messages and pull requests (for example `LIST-05: Mark paid and Mark unpaid`).
 - When a change alters behavior, update the requirements Markdown in the same change, keeping existing IDs. New behavior gets a new ID; retired IDs stay listed as Retired.
 - When a change alters architecture, the schema or a `TD-` decision, update the technical design Markdown in the same change.
 - Do not add features listed as deferred or out of scope (requirements sections 2.4 and 27) without being asked.

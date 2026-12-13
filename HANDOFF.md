@@ -12,12 +12,12 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days, 1.14 PAID stamp. Markdown is the source of truth. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days, 1.14 PAID stamp, 1.15 Mark unpaid. Markdown is the source of truth. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | Same rules as the Requirements. |
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
-| Golden screens | `Design/Golden Screens/` | 105 PNGs, named by screen number (section 6). |
+| Golden screens | `Design/Golden Screens/` | 108 PNGs, named by screen number (section 6). |
 | Design canvas | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | The editable source of every golden screen. Explained in section 5. |
 | Canvas tools | `tools/canvas/` | `expand.py` and `render_board.py` turn a canvas board into a golden PNG. See its README. |
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
@@ -45,6 +45,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Document card spacing | https://claude.ai/artifact/AyTnmjJnwPfT5PJWH6MVJg | A, 6 pt gap |
 | Add line item | https://claude.ai/artifact/TyLkLDPjWUuakFpJMFyhdC | B, tinted full-width button |
 | Paid mark | https://claude.ai/artifact/EBfzLpveJYiiS9Dt9woQqm | Stamp like VOID (B), reading PAID with no date; on display, shares and export; not on thumbnails; screen 31 |
+| Mark unpaid | https://claude.ai/artifact/U5qNaKpDqmSnWsyMseb2gj | In the More menu and paid row menu (1 A); no question, Undo message (2 A); all of 3 A; screens 06b, 31b, 31c |
 | Deleting and archiving | https://claude.ai/artifact/5a62V1aGfgd3AqLoByiBpR | Path 1: keep the no-delete rule; void deletion and archive by year deferred with their requirements on the page |
 | Part hours and days | https://claude.ai/artifact/WbuUhygs1uK9gZRTxSxnht | 1 yes (voice halves, quarters, minutes), 2 yes (display), 3 C (keypad bar); screens 15b, 20f |
 | Estimate or Quote | https://claude.ai/artifact/BRhWv5aiF8hzP4kuqk7tWa | All 18 A, setting label "Estimate or Quote" (both capitals); screens 01b, 01c, 35h, 35i, 05f, 10b, 27d; 01, 02, 35 changed |
@@ -125,6 +126,11 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
 - **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens. New boards are always built by copying the nearest golden board, never drawn fresh.
 
+### Mark unpaid (late December 12, Requirements 1.15)
+- **Mark unpaid was required but never drawn or fully defined.** It now leads a paid invoice's More menu (31b) and follows Share in the paid row's long-press menu (06b). Share stays the paid invoice's main button.
+- **No confirmation, Undo instead** (31c), matching Mark paid and the fewest-blockers preference. The status is worked out again from the due date (here Overdue · 7 days), Owed to you goes back up, the paid date is cleared (Undo restores it), and the PAID stamp goes.
+- Only on the current version of a paid invoice; never void, replaced or draft. Last change wins across devices (SYNC-03). Undo messages are announced to VoiceOver (A11Y-02). "Mark paid" and "Mark unpaid" are sentence case everywhere.
+
 ### Paid mark and deleting (late December 12, Requirements 1.14)
 - **Deleting finished invoices stays out of 2.0.** Void and New version cover typos, wrong customers and test invoices; storage is small. Deleting void invoices and archiving settled documents by year are deferred (27.1), with options on their comparison page.
 - **Sharing again** was already allowed at any status (SEND-04). Because a re-shared paid invoice still read Amount due, PDF-11 adds a PAID stamp: green, styled like VOID, no date (owner's call), on the in-app page, every share and export. Stored bytes never change; Mark unpaid removes it; replaced versions and thumbnails are never stamped (owner chose neither for thumbnails, matching VOID). Screen 31 updated.
@@ -194,11 +200,11 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | Row (y) | Section | Screens |
 | --- | --- | --- |
 | 10,226 | Getting started | 01–04, then 01b, 01c |
-| 11,320 | Documents list | 05, 05b, 06–09, 05c, 05d, 05e, 08b, 05f |
+| 11,320 | Documents list | 05, 05b, 06–09, 05c, 05d, 05e, 08b, 05f, 06b |
 | 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c, 14c, 14d, 11c, 14e, 10b, 15b |
 | 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d, 19c, 20e, 20f |
 | 14,602 | Preview and send | 24–26, then 24b, 25b–25g |
-| 15,696 | Finished documents | 27–34, then 33b, 34b, 27b, 28b, 27c, 27d |
+| 15,696 | Finished documents | 27–34, then 33b, 34b, 27b, 28b, 27c, 27d, 31b, 31c |
 | 16,790 | Settings | 35–42, then 37b, 35b–35g, 41b–41e, 39b, 40b, 39c, 35h, 35i |
 | 18,600 | Dark mode and iPad | 43–46, then 46b |
 
@@ -258,6 +264,8 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 35i | S26iTermSwitch | 05f | S05fListQuotes |
 | 10b | S09bNewSheetQuotes | 27d | S17dQuoteOpen |
 | 15b | AddLineBKeypad | 20f | Voice2eReviewParts |
+| 06b | S05gListRowMenuPaid | 31b | S20bInvoicePaidMenu |
+| 31c | S20cInvoiceMarkedUnpaid | | |
 
 ### How a board is built
 
@@ -287,7 +295,7 @@ Check these before changing any shared part:
 
 ## 6. Golden screens
 
-- 105 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
+- 108 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
 - **Sample business:** Cedar Line Carpentry, 212 Mill St, Westbrook, Lic. 104-2231, (207) 555-0142.
 - **Sample customers:** Morgan Ruiz (INV-0042, $820, Unpaid; v2 at $880 on 34), Pat Lindqvist (INV-0039, $640, Overdue), Dana Whitfield (EST-0018, $4,310, Open; Accepted on 27b), José Ortega (EST-0019 draft, $2,950), Hollis Property (INV-0041, $1,265.50, Paid), Ray Okafor (INV-0040, $1,480, Paid).
 
