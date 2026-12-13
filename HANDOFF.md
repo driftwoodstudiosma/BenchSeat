@@ -227,7 +227,7 @@ A review of every document and 76 iPhone light screens listed 87 gaps and incons
   - On iPad, Describe the job and Preview stay at the bottom (VOICE-01). One window on iPad; a second is deferred (27.1). No swipe actions on document rows (LIST-10).
   - A price the speech engine wrote in digits is not marked Check this number for its form alone (VOICE-31), so the sample job's $62.50 on screens 20 to 21 is right as drawn.
   - Free, no purchases, United States only at launch (PLAT-06). First public version 2.0. No extra crash tooling.
-- **Screens redrawn (December 13, with the owner's OK):** review items D1 to D5, the TAX-06 footer on 38 and the three new About rows on 35, on the canvas and in `Golden Screens/` (114 pictures). Board 18 on the canvas still carried the old sample names and was corrected to match its picture. Still to draw: 17b (Taxable switch), a taxed PDF, four Describe the job states, the ERR-06 screen, the two-step setup variants and the later iCloud sheet, and the template thumbnails without Subtotal.
+- **Screens redrawn (December 13, with the owner's OK):** review items D1 to D5, the TAX-06 footer on 38 and the three new About rows on 35, on the canvas and in `Golden Screens/` (114 pictures). Board 18 on the canvas still carried the old sample names and was corrected to match its picture. New screens added December 13, iPhone light and dark: 01d, 01e and 01f (setup in two steps when there is no iCloud account), 02b (the iCloud question asked later, as a sheet over Documents), 03b (Couldn't open your documents, ERR-06), 05h (PDFs still downloading, ERR-03), 17b (line sheet with the Taxable switch), 21b (no charges found: the words pinned as a card), 21c (Pick up where you left off), 22b (microphone not allowed) and 24c (Preview with sales tax). Where the requirements give no wording, the wording on these screens is a first draft: the two card texts on 21b and 21c, the microphone line on 22b, and Paid · Downloading on 05h. The template thumbnails on 35b and 35c were checked and never showed a Subtotal row.
 - **Not applied:** anything that is a product choice, needs something from outside (accounts, people, devices, a designer, a licence check), waits on the M1 spike, or redraws a screen. All are in the owner's list.
 
 ---
@@ -257,11 +257,11 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 
 | Row (y) | Section | Screens |
 | --- | --- | --- |
-| 10,226 | Getting started | 01–04, then 01b, 01c |
-| 11,320 | Documents list | 05, 05b, 06–09, 05c, 05d, 05e, 08b, 05f, 06b |
-| 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c, 14c, 14d, 11c, 14e, 10b, 15b, 14f |
-| 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d, 19c, 20e, 20f, 19d, 19e, 19f, 20g, 20h, 20i |
-| 14,602 | Preview and send | 24–26, then 24b, 25b–25g |
+| 10,226 | Getting started | 01–04, then 01b, 01c, 01d, 01e, 01f, 02b, 03b |
+| 11,320 | Documents list | 05, 05b, 06–09, 05c, 05d, 05e, 08b, 05f, 06b, 05h |
+| 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c, 14c, 14d, 11c, 14e, 10b, 15b, 14f, 17b |
+| 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d, 19c, 20e, 20f, 19d, 19e, 19f, 20g, 20h, 20i, 21b, 21c, 22b |
+| 14,602 | Preview and send | 24–26, then 24b, 25b–25g, 24c |
 | 15,696 | Finished documents | 27–34, then 33b, 34b, 27b, 28b, 27c, 27d, 31b, 31c, 31d |
 | 16,790 | Settings | 35–42, then 37b, 35b–35g, 41b–41e, 39b, 40b, 39c, 35h, 35i, 35j |
 | 18,600 | Dark mode and iPad | 43–46, then 46b |
@@ -324,6 +324,12 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 15b | AddLineBKeypad | 20f | Voice2eReviewParts |
 | 06b | S05gListRowMenuPaid | 31b | S20bInvoicePaidMenu |
 | 31c | S20cInvoiceMarkedUnpaid | 31d | S20dReplaceConfirmPaid |
+| 01d | S00dSetupTermTwoStep | 01e | S00eSetupTermQuoteTwoStep |
+| 01f | S01bSetupCompanyTwoStep | 02b | S02bICloudAskedLater |
+| 03b | S03bStoreError | 05h | S05hListDownloading |
+| 17b | Golden3bLineSheetTaxable | 24c | S14cPreviewTax |
+| 21b | Voice3bNoCharges | 21c | Voice3cPickUp |
+| 22b | S24bVoiceMicOff | | |
 
 ### How a board is built
 
