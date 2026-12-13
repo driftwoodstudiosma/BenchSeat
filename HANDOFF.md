@@ -17,7 +17,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
-| Golden screens | `Design/Golden Screens/` | 109 PNGs, named by screen number (section 6). |
+| Golden screens | `Golden Screens/` (iPhone, iPad and iPhone Duo, each with Light mode and Dark mode; see its README) | 109 PNGs, named by screen number (section 6). |
 | Design canvas | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | The editable source of every golden screen. Explained in section 5. |
 | Canvas tools | `tools/canvas/` | `expand.py` and `render_board.py` turn a canvas board into a golden PNG. See its README. |
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
@@ -305,7 +305,7 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 2. Render the board as it is with `tools/canvas/render_board.py` and compare it with the golden PNG. Every check so far has been pixel-identical.
 3. Edit, render and look.
 4. Publish with `publish_files`, `mode: "patch"`, `base_version` = the version you read. Add new boards to `canvas.json` (position, size, title, and the `order` list).
-5. Write the PNG over the golden file in `Design/Golden Screens/`, and update the docs.
+5. Write the PNG over the golden file in `Golden Screens/` (iPhone, iPad and iPhone Duo, each with Light mode and Dark mode; see its README), and update the docs.
 
 ### Shared parts and the screens they touch
 
@@ -315,6 +315,7 @@ Check these before changing any shared part:
 - **Editor page and the Add line item button:** 12, 12b, 12c, 13, 14c, 14d, 14, 14b, 18, 21, 22, 44, 46.
 - **Line sheet fields, categories and actions:** 15, 16, 16b, 16c, 17, 18, 46.
 - **Finalize confirmation:** 25, 25d, 25e, 25f, 25g.
+- **Golden Screens folder (reorganized December 13):** moved out of Design to the top level, split into iPhone, iPad and iPhone Duo, each with Light mode and Dark mode. iPhone light is the complete reference set (104 files). iPhone dark (105) is a first pass made by swapping colors. iPad (18 per mode) and iPhone Duo (16 per mode) hold only the screens whose layout differs on a wide screen, composed from the iPhone designs; the folder README lists the rules and the rough spots. These extra pictures are files only; the canvas still holds the iPhone boards plus 43 to 46b.
 - **Document row cards (fixed December 13):** screens 05, 05c, 05d, 05e, 05f, 08b, 10, 10b and 39c still drew rows as a flat list with dividers; they now use separate white cards with a 6 pt gap, as LIST-02 and Styling Guidelines 4.1 already said. Every screen with document rows now matches.
 - **Document look (changed December 13):** PDFs, previews, thumbnails and the editor page are plain black on white in Helvetica Neue with a Stone (#ECEAE6) total band, bold normal-case labels and vertical bars. The blue chambray rule and pale blue band are retired, because the owner felt the old pages looked AI-generated. Open item: confirm Helvetica Neue may be embedded in shared PDFs, or bundle TeX Gyre Heros or Arimo. The three comparison pages (looks, Plain business with blue, colours) are separate artifacts.
 - **PDF page header with the Brindle Falls logo:** 04, 24–33, 45; also the profile on 36 and the cropper on 37 and 37b.
@@ -324,7 +325,7 @@ Check these before changing any shared part:
 
 ## 6. Golden screens
 
-- 109 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
+- 109 PNGs in `Golden Screens/` (iPhone, iPad and iPhone Duo, each with Light mode and Dark mode; see its README), named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
 - **Sample business:** Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734, Lic. 104-2231, (515) 555-0163, hello@brindlefalls.example. All sample names, addresses, phone numbers and websites are invented: Brindle Falls, IA 51734 is not a real town or ZIP code, 555-01xx numbers are reserved for fiction, and .example domains are reserved for examples. Replaced Cedar Line Carpentry and Morgan Ruiz on December 13 because the old address and town could be real. Other customers listed here are first names plus surnames with no addresses; Hollis Property is generic.
 - **Sample customers:** Rosa Kettering (INV-0042, $820, Unpaid; v2 at $880 on 34), Pat Lindqvist (INV-0039, $640, Overdue), Dana Whitfield (EST-0018, $4,310, Open; Accepted on 27b), José Ortega (EST-0019 draft, $2,950), Hollis Property (INV-0041, $1,265.50, Paid), Ray Okafor (INV-0040, $1,480, Paid).
 

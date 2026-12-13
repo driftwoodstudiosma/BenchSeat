@@ -5,7 +5,7 @@ _How Out Loud Invoicing looks, feels and reads_
 - **Document version:** 0.20 (working draft)
 - **Date:** December 12, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
-- **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
+- **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Golden Screens/iPhone/Light mode/.
 - **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1). 0.19: documents restyled as plain business paperwork (section 10): Helvetica Neue, black ink and rules, bold normal-case labels, vertical bars, a Stone (#ECEAE6) total band; the chambray rule is retired; the editor page follows. 0.20: the name is always Out Loud Invoicing; the short name is retired.
 
 ## Contents
@@ -46,7 +46,7 @@ Out Loud Invoicing is a mobile-first, document-focused invoicing app. Every desi
 - What the user is owed is shown from their documents at the top of that list, quietly and never dominating it (section 9).
 - The editor looks like the document. The user edits on the page the customer will see, never on a form that only becomes a document later. Screen 14 is the reference:
 
-  ![Screen 14: the estimate editor looks like the finished document](Golden%20Screens/14%20Estimate%20editor.png)
+  ![Screen 14: the estimate editor looks like the finished document](../Golden%20Screens/iPhone/Light%20mode/14%20Estimate%20editor.png)
 
 - Documents leave through the iPhone's own share sheet, by email, text or whatever the user already uses. The app never builds its own sending flow.
 - There is no customer database to look after and no data entry that a document doesn't need.
@@ -143,7 +143,7 @@ Run on every screen before it is accepted, by a person or an agent, on a device.
 | AI-tells scan | None of the patterns in section 11 appear: gradients, glass, pills everywhere, cards in cards, sparkles, eyebrow labels, hype words, decorative motion. |
 | Golden-screen check | The screen matches the spacing, type and color of the golden screens on the design canvas. |
 
-> **Note:** Golden screens for every screen in the app (01 to 46, numbered in the order a user moves through the app), a color and type key, and a do/don't mood board are saved as images in Design/Golden Screens/ in the repository; their editable source is the the design canvas, where each screen carries the same number. When a written rule and a golden screen disagree, raise it; do not guess.
+> **Note:** Golden screens for every screen in the app (01 to 46, numbered in the order a user moves through the app), a color and type key, and a do/don't mood board are saved as images in Golden Screens/iPhone/Light mode/ in the repository; their editable source is the the design canvas, where each screen carries the same number. When a written rule and a golden screen disagree, raise it; do not guess.
 
 ---
 

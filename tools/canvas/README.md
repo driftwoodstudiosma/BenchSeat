@@ -11,6 +11,6 @@ Scripts for turning a design canvas board into a golden PNG. These are the scrip
 2. Render the board as it is and compare it pixel by pixel with its golden PNG. They should be identical; stop and investigate if they are not.
 3. Edit a copy of the board, render it again, and look at the result.
 4. Publish with `publish_files` in `patch` mode, with `base_version` set to the version you read.
-5. Write the PNG over the golden file of the same name in `Design/Golden Screens/`.
+5. Write the PNG over the golden file of the same name in `Golden Screens/` (iPhone, iPad and iPhone Duo, each with Light mode and Dark mode; see its README).
 
 Sizes: most boards are 390 x 844. Exceptions are 35 Settings (390 x 1560), 46 iPad (1180 x 820) and the Feel board (1600 x 880).

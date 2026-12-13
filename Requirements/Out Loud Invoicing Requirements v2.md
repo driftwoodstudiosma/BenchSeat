@@ -105,7 +105,7 @@ Out Loud Invoicing is a mobile-first, document-focused invoicing app for iPhone 
 - **Describe the job.** The user says, or types, what they did, and the app turns it into line items on the document for them to check before anything is added (VOICE). This is the modern edge and the lead feature: it should be the easiest, most comfortable way anyone has ever written an invoice, and it is what opens the app to people well beyond the trades.
 - **The editor looks like the document.** The user edits on a page that looks like the PDF their customer will receive, so they see exactly what they are making as they make it (EDIT, ENG-03). Screen 14 shows this:
 
-  ![Screen 14: the estimate editor, which looks like the finished document](../Design/Golden%20Screens/14%20Estimate%20editor.png)
+  ![Screen 14: the estimate editor, which looks like the finished document](../Golden%20Screens/iPhone/Light%20mode/14%20Estimate%20editor.png)
 
 - **Native sharing.** Documents go out through the iPhone's own share sheet, by email, text or any app the user already has set up, using their existing iPhone preferences (SEND).
 - **Simple and intuitive creation.** A new document needs only a customer name and one line; everything else is optional and out of the way until wanted.
