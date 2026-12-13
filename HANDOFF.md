@@ -12,7 +12,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days. Markdown is the source of truth. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate, 1.11 Mark accepted and declined moved to the More menu, 1.12 Estimate or Quote, 1.13 part hours and days, 1.14 PAID stamp. Markdown is the source of truth. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | Same rules as the Requirements. |
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
@@ -44,6 +44,8 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Version labels | https://claude.ai/artifact/Rhdmq9NPfxvkFRMxNNn1uB | v2, plus a tappable v2 on 34b |
 | Document card spacing | https://claude.ai/artifact/AyTnmjJnwPfT5PJWH6MVJg | A, 6 pt gap |
 | Add line item | https://claude.ai/artifact/TyLkLDPjWUuakFpJMFyhdC | B, tinted full-width button |
+| Paid mark | https://claude.ai/artifact/EBfzLpveJYiiS9Dt9woQqm | Stamp like VOID (B), reading PAID with no date; on display, shares and export; not on thumbnails; screen 31 |
+| Deleting and archiving | https://claude.ai/artifact/5a62V1aGfgd3AqLoByiBpR | Path 1: keep the no-delete rule; void deletion and archive by year deferred with their requirements on the page |
 | Part hours and days | https://claude.ai/artifact/WbuUhygs1uK9gZRTxSxnht | 1 yes (voice halves, quarters, minutes), 2 yes (display), 3 C (keypad bar); screens 15b, 20f |
 | Estimate or Quote | https://claude.ai/artifact/BRhWv5aiF8hzP4kuqk7tWa | All 18 A, setting label "Estimate or Quote" (both capitals); screens 01b, 01c, 35h, 35i, 05f, 10b, 27d; 01, 02, 35 changed |
 | Invoice from a draft estimate | https://claude.ai/artifact/7Ek7vRaK7pCSjJkBactYnJ | W2 (ask once), Undo yes, no ••• menu item; screens 11c, 14e |
@@ -122,6 +124,10 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **No business name (EDIT-06, SEND-10).** Only when there's no name and no logo (a logo can carry the name). The editor shows Add your business name in action blue, never printed (screen 12c); the finalize confirmation adds a note with Add business name and no don't-mention option (screen 25g). Never blocks.
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
 - **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens. New boards are always built by copying the nearest golden board, never drawn fresh.
+
+### Paid mark and deleting (late December 12, Requirements 1.14)
+- **Deleting finished invoices stays out of 2.0.** Void and New version cover typos, wrong customers and test invoices; storage is small. Deleting void invoices and archiving settled documents by year are deferred (27.1), with options on their comparison page.
+- **Sharing again** was already allowed at any status (SEND-04). Because a re-shared paid invoice still read Amount due, PDF-11 adds a PAID stamp: green, styled like VOID, no date (owner's call), on the in-app page, every share and export. Stored bytes never change; Mark unpaid removes it; replaced versions and thumbnails are never stamped (owner chose neither for thumbnails, matching VOID). Screen 31 updated.
 
 ### Part hours and days (late December 12, Requirements 1.13)
 Typing decimals already worked (LINE-10, 3 decimals). Added: Describe the job understands half, quarter, three quarters, "and a half" and minutes (45 minutes is 0.75 hr, 20 minutes 0.333 hr), showing (45 min) in Check the lines (20f); quantities drop trailing zeros and never show fractions (1.5 hr, not 1.50 or 1½); and the bar above the number pad offers +¼, +½, +1 for hours or +½, +1 for days while the quantity is being typed (15b). Rejected: chips under the fields and −/+ steppers in the field (they take room on the sheet).
