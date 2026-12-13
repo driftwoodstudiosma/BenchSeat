@@ -43,20 +43,20 @@ Both are listed as spike tasks in the Technical Design (sections 6.2, 16 and 18)
 
 ---
 
-## 3. Screen changes waiting for your OK (13)
+## 3. Screen changes (approved December 13; 7 drawn, 4 to draw, 2 waiting on milestones)
 
 No canvas board or golden screen has been changed. Per your rule, here is every affected screen first. Rows marked **new** come from today's decisions.
 
 | # | Change | Screens affected |
 | --- | --- | --- |
-| D1 | Remove the Mark accepted and Mark declined buttons (they moved to the More menu in 1.11). | 25b, 25c |
-| D2 | Add line item as the full-width tinted button. | 12b |
-| D3 | One sample fixture: line names as in Styling 9.1 (Remove and rebuild lower stair treads; Exterior screws and hardware), quantity always with its unit (4 ea), and one fixed "today" of December 8, 2026. | 04, 17, 18, 19, 19b, 19c, 20 to 20i, 21, 28, 29, 34b for names and units; 14e, 27b, 31c for dates |
-| D4 | Remove the Subtotal row from untaxed PDFs (handoff open item 2). | 04, 24 to 34b |
-| D5 | Move "(provisional)" under the number so the date stays on one line. | 24, 24b, 25, 25d to 25g |
-| B4 | Add the TAX-06 sentence to the Sales tax footer; draw one line sheet with the Taxable switch and one taxed PDF. | 38; new 17b; new taxed PDF |
+| D1 | **Done December 13.** Remove the Mark accepted and Mark declined buttons (they moved to the More menu in 1.11). | 25b, 25c |
+| D2 | **Done December 13.** Add line item as the full-width tinted button. | 12b |
+| D3 | **Done December 13, narrower than proposed.** Names and units fixed on 04, 12b, 17, 18, 28, 29 and the units everywhere. Describe the job screens (19 to 21) keep "Rebuild lower stair treads" and "Screws and hardware" because VOICE-42 keeps the speaker's words. The dates on 14e, 27b and 31c match the worked examples in LIFE-03 and LIST-05, so they stay. Originally: one sample fixture: line names as in Styling 9.1 (Remove and rebuild lower stair treads; Exterior screws and hardware), quantity always with its unit (4 ea), and one fixed "today" of December 8, 2026. | 04, 17, 18, 19, 19b, 19c, 20 to 20i, 21, 28, 29, 34b for names and units; 14e, 27b, 31c for dates |
+| D4 | **Done December 13.** Remove the Subtotal row from untaxed PDFs (handoff open item 2). | 04, 24 to 34b |
+| D5 | **Done December 13.** Move "(provisional)" under the number so the date stays on one line. | 24, 24b, 25, 25d to 25g |
+| B4 | **Footer on 38 done December 13; 17b and the taxed PDF still to draw.** Add the TAX-06 sentence to the Sales tax footer; draw one line sheet with the Taxable switch and one taxed PDF. | 38; new 17b; new taxed PDF |
 | B16 | Draw four states that have a new layout: Pick up where you left off, the words card when no charges were found, microphone not allowed, the Downloading row. | Four new screens |
-| B1 **new** | About gains Help and support, Share diagnostics and Acknowledgements (SET-04). | 35, in every device folder |
+| B1 | **Done December 13.** About gains Help and support, Share diagnostics and Acknowledgements (SET-04). | 35, in every device folder |
 | B1 **new** | The "Couldn't open your documents" screen (ERR-06). | One new screen |
 | A6 **new** | Setup with no iCloud account reads Step 1 of 2 and Step 2 of 2; the iCloud question later appears as a sheet over Documents, with screen 02's wording. | Variants of 01, 01b, 01c; one new sheet |
 | A5, B11 | After the spike: Settings › iCloud not signed in, and what the status line may claim. | 40; one new |

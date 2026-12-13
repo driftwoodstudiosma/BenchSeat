@@ -227,6 +227,7 @@ A review of every document and 76 iPhone light screens listed 87 gaps and incons
   - On iPad, Describe the job and Preview stay at the bottom (VOICE-01). One window on iPad; a second is deferred (27.1). No swipe actions on document rows (LIST-10).
   - A price the speech engine wrote in digits is not marked Check this number for its form alone (VOICE-31), so the sample job's $62.50 on screens 20 to 21 is right as drawn.
   - Free, no purchases, United States only at launch (PLAT-06). First public version 2.0. No extra crash tooling.
+- **Screens redrawn (December 13, with the owner's OK):** review items D1 to D5, the TAX-06 footer on 38 and the three new About rows on 35, on the canvas and in `Golden Screens/` (114 pictures). Board 18 on the canvas still carried the old sample names and was corrected to match its picture. Still to draw: 17b (Taxable switch), a taxed PDF, four Describe the job states, the ERR-06 screen, the two-step setup variants and the later iCloud sheet, and the template thumbnails without Subtotal.
 - **Not applied:** anything that is a product choice, needs something from outside (accounts, people, devices, a designer, a licence check), waits on the M1 spike, or redraws a screen. All are in the owner's list.
 
 ---
