@@ -22,7 +22,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 | Canvas tools | `tools/canvas/` | `expand.py` and `render_board.py` turn a canvas board into a golden PNG. See its README. |
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
 
-**The Word copies are stale.** Every `.docx` is behind its Markdown file. Rebuild them from the Markdown (for example with pandoc, or the docx skill) at the end of the next round, as the owner asked.
+**The Word copies were rebuilt on December 13** from the Markdown (Requirements 1.20, Technical Design 1.20, Styling Guidelines 0.18). After the next Markdown change they lag again; rebuild with `tools/docx/` (see its README).
 
 **Git:** the owner commits to the repo themselves. Agents edit files and never commit unless asked. Everything from December 12 is uncommitted. Renamed files show up in git as a delete plus an add.
 
@@ -330,13 +330,13 @@ Check these before changing any shared part:
 
 ## 7. Open items
 
-1. **The undefined requirements list** (`Requirements/Requirements still undefined.md` and the Claude Doc). All 24 gaps are decided. Inconsistencies 1 to 6 are fixed; 7 (Word copies) is for later; 8 (screen 23) is fixed by changing VOICE-03.
+1. **The undefined requirements list** (`Requirements/Requirements still undefined.md` and the Claude Doc). All 24 gaps are decided. Inconsistencies 1 to 6 are fixed; 7 (Word copies) was done on December 13; 8 (screen 23) is fixed by changing VOICE-03.
 2. **Subtotal on PDF screens.** Subtotal and Tax now show only when tax applies (EDIT-11, PDF-03). The PDFs on 04, 24–33 and 45 and the template images on 35b and 35c still show Subtotal. Update them with the template design work.
 3. **Screen 23:** done. The owner chose to change VOICE-03 to match the screen.
 4. **Screen 09 title:** decided, keep it as it is.
 5. **No screen shows an invoice's due date being picked** (DATE-02). Add one if wanted.
 6. **Change history:** done. Both documents run to 1.8 (1.6 is the earlier December 12 work).
-7. **Rebuild the Word copies.**
+7. **Rebuild the Word copies** whenever the Markdown changes (`tools/docx/`). Last rebuilt December 13.
 
 ## 8. Deferred on purpose
 
