@@ -2,11 +2,11 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.18 (working draft)
+- **Document version:** 0.19 (working draft)
 - **Date:** December 12, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1).
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1). 0.19: documents restyled as plain business paperwork (section 10): Helvetica Neue, black ink and rules, bold normal-case labels, vertical bars, a Stone (#ECEAE6) total band; the chambray rule is retired; the editor page follows.
 
 ## Contents
 
@@ -69,7 +69,7 @@ Out Loud Invoicing should feel like a good tool: sturdy, plain and trustworthy, 
 | Calm | Empty | Room to breathe, one focal point per screen. Still shows enough documents to be useful (section 2.5). |
 | Fast | Rushed | Fewer taps, smart defaults, autosave. Never hides confirmation for things that cost money or cannot be undone. |
 | Warm | Cute | Plain, kind words and human sample data. No mascots, jokes, emoji or celebration animations. |
-| Plain | Bland | Simple words and layouts, with real craft in the details: aligned numbers, the chambray rule, a well-set PDF. |
+| Plain | Bland | Simple words and layouts, with real craft in the details: aligned numbers, the total band, a well-set PDF. |
 | Confident | Loud | Big, clear numbers where money matters (Owed to you, Amount due). Everything else stays quiet. |
 
 ### 2.3 Resolving the tensions
@@ -79,7 +79,7 @@ Out Loud Invoicing should feel like a good tool: sturdy, plain and trustworthy, 
 | Calm and uncluttered vs fast and no-nonsense | Calm is the look; fast is the flow. Screens stay spacious, and speed comes from fewer steps: one-tap Mark paid on the invoice, + Another line, Describe the job, Start invoice from estimate in the row menu. |
 | Older, less technical users vs fast power users | Every action is visible and labeled for the first user, and has a shortcut for the second. Swipe actions, long-press menus and keyboard shortcuts always duplicate a visible button or menu item; nothing is gesture-only. |
 | Warm vs professional | Warmth lives in the words and the sample data, never in decoration. The PDF stays strictly professional. |
-| Distinctive vs native | Native for every control; distinctive only in the documents themselves (thumbnails, the page, the chambray rule) and the big money numbers. |
+| Distinctive vs native | Native for every control; distinctive only in the documents themselves (thumbnails, the page, the total band) and the big money numbers. |
 
 ### 2.4 Reference apps
 
@@ -123,7 +123,7 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 
 - Native first. Search, sharing, text fields, menus and navigation behave exactly as an iPhone user expects. Spend design effort on what a contractor looks at all day: documents, line items and totals.
 - The document is the product. Customer names, job details, work descriptions and amounts get the best space on every screen and every page.
-- One distinctive idea: the chambray rule. A thin chambray-blue line sits above the totals on finished documents. It appears on the PDF, in the in-app preview and in document thumbnails, and nowhere else. It gives Out Loud Invoicing paperwork a recognizable detail.
+- One distinctive idea: the total band. A warm gray (Stone, #ECEAE6) band holds the total on every document. It appears on the PDF, in the in-app preview, on the editor page and in document thumbnails, and nowhere else. Documents are otherwise plain black on white, so they look like ordinary business paperwork and not like an app. (Until 0.19 this was a thin blue "chambray rule" above a pale blue band.)
 - Quiet by default. Color, weight and motion are spent only where they carry meaning: an action, a total, a status that needs attention.
 - Plainspoken. The app talks the way someone would explain the job to a customer, not like a marketing page.
 
@@ -241,8 +241,8 @@ The list uses rows, not a grid. A grid of large pages was tried on the design ca
 The thumbnail keeps the Adobe Scan look v1 users liked. It is a miniature of the real first page, not an icon:
 
 - White page with a soft, layered paper shadow: a hairline edge (ink at 10%), a tight contact shadow (ink at 16%, 1 pt down, 1.5 pt blur) and a wider soft shadow below. This is the only shadow on the list.
-- Inside, drawn from the document: the company header as short bars, the customer name, a rule, one row per line (so a six-line job looks fuller than a two-line one), and on finished documents the chambray rule and the pale blue total band.
-- Drafts: the same miniature with a dashed outline and no chambray rule, so finished and unfinished paperwork read differently at a glance.
+- Inside, drawn from the document: the company header as short bars, the customer name, a rule, one row per line (so a six-line job looks fuller than a two-line one), and on finished documents the Stone total band.
+- Drafts: the same miniature with a dashed outline and a paler band, so finished and unfinished paperwork read differently at a glance.
 - No rounded corners beyond 2 pt; the page should look like paper, not an app icon.
 
 ### 4.3 Editor line
@@ -284,7 +284,7 @@ Palette: Coastal Deep, the navy-forward variant of Chambray Coastal (chosen Dece
 | --- | --- | --- | --- |
 | Ink | #0B2033 | #E6EDF3 | Titles, document names, amounts, body text, the Owed to you total |
 | Action blue | #1B5D8C | #6FB2E3 | Primary buttons, text links, actionable toolbar and share icons, the open-line outline |
-| Blue tint | #E0EAF3 | #16324A | Brief emphasis for a new or voice-added line, the open line inset, the PDF total band |
+| Blue tint | #E0EAF3 | #16324A | Brief emphasis for a new or voice-added line, the open line inset |
 | Background | #EEF2F6 | #08111A | Behind lists, grouped forms and the document page |
 | Surface | #FFFFFF | #111D28 | Document rows, forms, sheets |
 | Separator | #DEE5EC | #1F2D3B | Hairlines between rows and sections |
@@ -300,7 +300,7 @@ Palette: Coastal Deep, the navy-forward variant of Chambray Coastal (chosen Dece
 
 - Solid blue on the primary action of a screen; avoid more than one solid blue button where appropriate.
 - Blue text or icons on quiet interactive controls.
-- The chambray rule on finished documents.
+- The Stone total band on documents.
 - Headers, ordinary dividers, document amounts and row backgrounds stay neutral.
 - Green, ochre and rust are reserved for status. Document types never get their own accent colors.
 - Status color always comes with a word; color alone never carries meaning.
@@ -400,11 +400,12 @@ Business: Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734. Cust
 
 A finished document should look as considered on the customer's kitchen table as on the contractor's phone, and hold up on a black-and-white office printer.
 
-- Page: US Letter by default (A4 where customary), white, navy ink, margins of about half an inch.
+- Page: US Letter by default (A4 where customary), white, black ink, margins of about half an inch.
+- Look: plain business paperwork. Black text, solid black rules, no accent color, no tinted blocks other than the Stone total band, no spaced capital labels and no middle dots.
 - Header: company name and contact details on the left; Estimate or Invoice, the number and the dates on the right. The logo gets a small, fixed area; with no logo, the company name carries the header.
 - Customer and job: name, job name and address in their own compact block. If more than one address appears, each is labeled.
 - Work and prices: the description gets the widest column. Short scope text that wraps cleanly when longer.
-- Totals: the chambray rule (a thin action-blue line) sits above the summary. Subtotal and tax appear only when tax applies, aligned with the price column; with no tax, the band holds the only total, so no figure repeats. A pale blue band holds Estimate total or Amount due and the figure. Everything reads clearly in grayscale.
+- Totals: Subtotal and tax appear only when tax applies, aligned with the price column; with no tax, the band holds the only total, so no figure repeats. A Stone (#ECEAE6) band with square corners holds Estimate total or Amount due and the figure; there is no rule above it. Everything reads clearly in grayscale.
 - After the totals: payment instructions (invoices) and notes, when present.
 - Status stamps: a void invoice shows a large rotated VOID in destructive red, and a paid invoice a large rotated PAID in paid green, both semi-transparent, on the page in the app and on every shared or exported copy. No date on either. Never on thumbnails.
 - Continuation: table headings repeat on later pages; individual line items stay together; the totals block stays intact if it moves to the next page.
@@ -415,30 +416,33 @@ A finished document should look as considered on the customer's kitchen table as
 | Template | Line table | Character |
 | --- | --- | --- |
 | Classic | Description, Qty, Rate, Amount columns; units shown with quantities; a flat item shows Flat rate under Rate | Traditional invoice layout, familiar to customers and bookkeepers |
-| Compact | Description and Amount, with a detail line under each description (Materials · 4 ea × $62.50) | The same reading pattern as the editor page; fits more on one page |
-| Statement | Same columns as Classic | Built for getting paid: a pale summary block under the header, topped by the action-blue rule, puts the customer on the left and Amount due (Estimate total on estimates) in large type on the right, with by (due date) or Valid until (date) under it. The totals band still closes the line table. |
+| Compact | Description and Amount, with a detail line under each description (Materials, 4 ea × $62.50) | The same reading pattern as the editor page; fits more on one page |
+| Statement | Same columns as Classic | Built for getting paid: a Stone summary block under the header puts the customer on the left and Amount due (Estimate total on estimates) in large type on the right, with by (due date) or Valid until (date) under it. The totals band still closes the line table. |
 
 #### Type and spacing (all templates)
 
 | Element | Specification |
 | --- | --- |
-| Typeface | Inter (Regular, SemiBold, Bold), embedded. Serif type is allowed in templates (section 11) but none ships in 2.0. |
+| Typeface | Helvetica Neue (Regular, Bold), embedded. Serif type is allowed in templates (section 11) but none ships in 2.0. |
+| Colors | Ink #111111; secondary #444444; row hairline #CFCFCF; total band and Statement block Stone #ECEAE6. No other color; the logo keeps its own. |
 | Margins | 44 pt sides, 40 pt top, 36 pt bottom (about half an inch), on US Letter and A4 |
-| Company name, document title | 13 pt Bold, ink |
-| Contact lines, document number and dates | 8.5 pt Regular, secondary, 1.45 line height |
-| Labels (Billed to, Description, Payment) | 7 pt Bold capitals, 0.6 pt tracking, secondary |
-| Line text | 9 pt Regular, ink; rows separated by a 0.5 pt hairline |
+| Company name | 15 pt Bold, ink |
+| Document title | 22 pt Bold, ink, sentence case |
+| Header rule | 1 pt ink under the header, full width |
+| Contact lines, document number and dates | 9.5 pt Regular, ink, 1.4 line height; number and dates as label and value pairs (Invoice no., Date, Due) |
+| Labels (Billed to, Job, Description, Payment, Notes) | 9 pt Bold, ink, normal case, no tracking |
+| Line text | 10.5 pt Regular, ink; rows separated by a 0.5 pt hairline (#CFCFCF) |
 | Table heading rule | 1 pt ink |
-| Totals | 9 pt; the chambray rule is 1.5 pt action blue; the band is pale blue with the label 9 pt Bold and the figure 13 pt Bold |
-| Statement total | 22 pt Bold |
-| Page number | 7 pt, secondary, bottom right |
+| Totals | Subtotal and tax 9.5 pt; the band is Stone, square corners, no rule above, with the label and the figure 12 pt Bold |
+| Statement total | 26 pt Bold |
+| Page number | 8 pt, secondary, bottom right |
 
 #### Header
 
-- Logo at the left (36 pt high, PROF-04), then the company name and up to three lines: address; phone · email · website; ID numbers. Empty items drop out.
+- Logo at the left (36 pt high, PROF-04), then the company name and up to three lines: address; phone | email | website; ID numbers. Items on a line are separated by a vertical bar. Empty items drop out.
 - Document block at the right: the title in sentence case (Invoice, Estimate, Quote), then number, date and the due or valid-until date. Due on receipt takes the due date's place.
-- Compact puts everything on one row: company name and one wrapped contact line at the left, the title with the number and dates at the right, a hairline under it.
-- Pages after the first: one thin 10 pt line, company name at the left and Invoice number · job · customer at the right, with a hairline. No logo.
+- Compact puts everything on one row: company name and one wrapped contact line at the left, the title with the number and dates at the right, the 1 pt rule under it.
+- Pages after the first: one thin 10 pt line, company name at the left and Invoice number | job | customer at the right, with a hairline. No logo.
 
 #### After the totals and footer
 
@@ -446,8 +450,9 @@ A finished document should look as considered on the customer's kitchen table as
 
 #### Template details
 
-- Statement's summary block: pale blue-gray fill (#F3F7FA) topped by the 1.5 pt action-blue rule; customer at the left, Amount due label, 22 pt total and by (date) or Due on receipt at the right.
-- Compact's detail line: 8.5 pt secondary gray under the description, as in the editor (EDIT-07). Never action blue.
+- Statement's summary block: Stone fill (#ECEAE6), square corners, no rule; Bill to and Job at the left, Amount due label, 26 pt total and by (date) or Due on receipt at the right.
+- Compact's detail line: 8.5 pt secondary gray under the description, written with a comma (Materials, 4 ea × $62.50).
+- The editor page follows the same look: Helvetica Neue, black text and rules, bold normal-case Description and Amount headings, and the total in a Stone band. The app's own controls on the page (Job details, dates, Add line item) keep action blue.
 - Classic has no fills other than the total band.
 - PDFs are never marked Overdue. PAID and VOID are the only stamps (PDF-06, PDF-11).
 
@@ -481,7 +486,7 @@ These rules keep Out Loud Invoicing from looking machine-made and keep the work 
 
 ## 12. Brand identity
 
-Inputs for the identity designer: the Coastal Deep palette, the chambray rule as the recurring detail, and the principle that the document is the product.
+Inputs for the identity designer: the Coastal Deep palette, the plain document with its Stone total band as the recurring detail, and the principle that the document is the product.
 
 > **Note:** TO DO: Brief for a human designer: wordmark, logo mark and app icon (light, dark and tinted), onboarding and App Store imagery.
 
