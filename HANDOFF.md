@@ -118,14 +118,14 @@ Decisions from before December 12 are summarized; December 12 decisions are list
   - Customer names from earlier documents are suggested, filling the phone and email but never the address.
   - Choose from Contacts uses the system picker, needs no permission, and sits as the first suggestion row (screen 12b).
   - Phone numbers are formatted as typed, and a malformed email gets a hint.
-- **PDF file names** are the number, the version label and the customer: `INV-0042 v2 Morgan Ruiz.pdf`. There's no document type, the number alone is used when there's no customer, and accented letters are kept.
+- **PDF file names** are the number, the version label and the customer: `INV-0042 v2 Rosa Kettering.pdf`. There's no document type, the number alone is used when there's no customer, and accented letters are kept.
 - **The documents list uses separate cards** with a 6 pt gap instead of a grouped list with dividers. It still shows at least 5 rows.
 - **Description is now LINE-12.** It used to share LINE-11 with the charge-by rule.
 
 ### Top five gaps (late December 12, Requirements 1.7)
 - **Backup with Only on this iPhone (SYNC-05, EXP-01).** Plain wording: "Deleting the app deletes your documents" on screens 02 and 40. When that mode is chosen, Settings › iCloud adds Your copy: Last export (device-only date, or Never) and Export documents, with a footer noting the iPhone backup includes the documents (screen 40b). No reminder alerts. A restorable backup is deferred, because the iPhone's own backup already covers a lost phone; only deleting the app is unrecoverable.
 - **Draft estimates can be invoiced (NEW-04, NEW-05, LIFE-10), revised in 1.10.** Screen 11 lists drafts. Choosing one shows "Finalize and accept this estimate?" (11c); confirming finalizes it as EST-0019, marks it Accepted and opens the invoice draft with Re: EST-0019 and a five-second "EST-0019 finalized and accepted · Undo" (14e). Undo removes the invoice draft, returns the estimate to a draft and skips the number. The first version (copy but don't link) was dropped because it left orphaned drafts and no duplicate warning. Also considered: hiding drafts with a View drafts link (page https://claude.ai/artifact/Uwnk2jxL1uhuJaBQF5b63H), auto-finalizing without asking, and a Start invoice item in the draft's ••• menu (owner said no).
-- **Already-invoiced estimates (NEW-04, NEW-06).** The picker's status detail names the invoice (Accepted · INV-0042) and choosing it shows an action sheet: Open INV-0042, Start another invoice, Cancel (screen 11b). Blocking was rejected because deposit and phased billing are common. In the sample, INV-0042 comes from Morgan Ruiz's EST-0017.
+- **Already-invoiced estimates (NEW-04, NEW-06).** The picker's status detail names the invoice (Accepted · INV-0042) and choosing it shows an action sheet: Open INV-0042, Start another invoice, Cancel (screen 11b). Blocking was rejected because deposit and phased billing are common. In the sample, INV-0042 comes from Rosa Kettering's EST-0017.
 - **Turning tax off (TAX-01).** Drafts drop tax at once with no alert, finished documents keep theirs, lines keep isTaxable. Tax stays off by default; the owner asked and agreed it's right (most sole proprietors don't charge it, and defaulting on would need a rate, against TAX-06). Screen 38's footer says so.
 - **No business name (EDIT-06, SEND-10).** Only when there's no name and no logo (a logo can carry the name). The editor shows Add your business name in action blue, never printed (screen 12c); the finalize confirmation adds a note with Add business name and no don't-mention option (screen 25g). Never blocks.
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
@@ -146,7 +146,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 ### Document list order (late December 12, Requirements 1.17)
 - **Recent activity, no headings, no sort menu.** What the user did something to last is on top. Moves: create, finalize, Mark paid/unpaid, accepted/declined/open again, Void, finalizing v2, restore, leaving a changed draft's editor. Doesn't move: becoming Overdue or Expired, open, preview, share, empty sync.
 - Undo puts the row back. Synced moves animate, never under a finger. Same order in every filter and in search; Owed to you stays oldest due first; overdue isn't pinned. Ties: newer number first. Code sorts by a new lastActivityAt, not modifiedAt (which autosave and sync change).
-- The list screens had the Today draft fourth; 05, 05b, 05c, 05d, 05f, 06, 06b, 09, 43, 46 and 46b were reordered to match (05b gets INV-0042 at the top of the scrolled view). Known leftover: on 46 the highlighted row is INV-0042 while the editor shows a Morgan Ruiz estimate draft.
+- The list screens had the Today draft fourth; 05, 05b, 05c, 05d, 05f, 06, 06b, 09, 43, 46 and 46b were reordered to match (05b gets INV-0042 at the top of the scrolled view). Known leftover: on 46 the highlighted row is INV-0042 while the editor shows a Rosa Kettering estimate draft.
 
 ### Replace with new version (late December 12, Requirements 1.16)
 - **New version is renamed Replace with new version** in every menu (06, 06b, 27c, 29, 31b, and the More button's VoiceOver label on 28 and 28b), because next to Duplicate it read like making a copy. Menus widen to 282 pt so it fits on one line. Duplicate is unchanged.
@@ -186,7 +186,7 @@ The owner asked whether estimate statuses are worth it. The real value is knowin
 ### Remaining 17 gaps (late December 12, Requirements 1.8)
 The owner picked A for all 17. Notable points:
 - **Owed to you (LIST-06):** tapping narrows to unpaid and overdue invoices under Showing 2 unpaid · Show all (05e). Not remembered; no fifth filter.
-- **Search (LIST-08):** also lines and notes; a line-only match shows Line: … in the status line (08b, query "screws" finds Morgan's INV-0042 and EST-0017). New Document.primarySearchText sorts primary matches first.
+- **Search (LIST-08):** also lines and notes; a line-only match shows Line: … in the status line (08b, query "screws" finds Rosa's INV-0042 and EST-0017). New Document.primarySearchText sorts primary matches first.
 - **Duplicate (NEW-07):** fresh dates, same currency, no version or link, Copied from · Undo.
 - **Editor ••• menu (EDIT-02):** Delete draft only, same as Preview (14c). This differed from the list's original suggestion.
 - **Tax on new versions (LIFE-04):** the one exception to "drafts use current tax settings": a version keeps the original's rate, with Use 7% / Remove tax / Add sales tax under the totals, never printed (14d). New Document.taxFromOriginal. The 14d sample is INV-0040 v2 (Ray Okafor): Water heater, 50 gal $800.00 taxable + install $627.00, tax $53.00 at 6.625%, total $1,480.00, matching the list amount.
@@ -315,7 +315,7 @@ Check these before changing any shared part:
 - **Editor page and the Add line item button:** 12, 12b, 12c, 13, 14c, 14d, 14, 14b, 18, 21, 22, 44, 46.
 - **Line sheet fields, categories and actions:** 15, 16, 16b, 16c, 17, 18, 46.
 - **Finalize confirmation:** 25, 25d, 25e, 25f, 25g.
-- **PDF page header with the Cedar Line logo:** 04, 24–33, 45; also the profile on 36 and the cropper on 37 and 37b.
+- **PDF page header with the Brindle Falls logo:** 04, 24–33, 45; also the profile on 36 and the cropper on 37 and 37b.
 - **Dark mode keeps the document page white,** because it's what the customer receives.
 
 ---
@@ -323,8 +323,8 @@ Check these before changing any shared part:
 ## 6. Golden screens
 
 - 109 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
-- **Sample business:** Cedar Line Carpentry, 212 Mill St, Westbrook, Lic. 104-2231, (207) 555-0142.
-- **Sample customers:** Morgan Ruiz (INV-0042, $820, Unpaid; v2 at $880 on 34), Pat Lindqvist (INV-0039, $640, Overdue), Dana Whitfield (EST-0018, $4,310, Open; Accepted on 27b), José Ortega (EST-0019 draft, $2,950), Hollis Property (INV-0041, $1,265.50, Paid), Ray Okafor (INV-0040, $1,480, Paid).
+- **Sample business:** Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734, Lic. 104-2231, (515) 555-0163, hello@brindlefalls.example. All sample names, addresses, phone numbers and websites are invented: Brindle Falls, IA 51734 is not a real town or ZIP code, 555-01xx numbers are reserved for fiction, and .example domains are reserved for examples. Replaced Cedar Line Carpentry and Morgan Ruiz on December 13 because the old address and town could be real. Other customers listed here are first names plus surnames with no addresses; Hollis Property is generic.
+- **Sample customers:** Rosa Kettering (INV-0042, $820, Unpaid; v2 at $880 on 34), Pat Lindqvist (INV-0039, $640, Overdue), Dana Whitfield (EST-0018, $4,310, Open; Accepted on 27b), José Ortega (EST-0019 draft, $2,950), Hollis Property (INV-0041, $1,265.50, Paid), Ray Okafor (INV-0040, $1,480, Paid).
 
 ---
 

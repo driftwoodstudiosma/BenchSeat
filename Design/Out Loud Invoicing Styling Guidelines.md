@@ -2,11 +2,11 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.17 (working draft)
+- **Document version:** 0.18 (working draft)
 - **Date:** December 12, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button).
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1).
 
 ## Contents
 
@@ -253,7 +253,7 @@ On the page, a line reads like the PDF: Pressure-treated treads, then Materials 
 
 The Add line item button sits under the last line: a full-width pale blue bar (accent tint #E0EAF3, 46 pt tall, 12 pt corners) with a plus and Add line item in action blue, 16 pt semibold. It is easy to see and hit with gloves while staying quieter than the navy Preview button. Add line item opens a full-height sheet titled New line item that covers the page. Hiding the page means a new line is never confused with the lines already there, and the keyboard would cover most of the page anyway.
 
-- Top: Cancel on the left, New line item as the title. Under it, one summary line on a light gray fill with a small document symbol: Estimate for Morgan Ruiz · 3 lines, and $820.00 at the right. This keeps the user's place.
+- Top: Cancel on the left, New line item as the title. Under it, one summary line on a light gray fill with a small document symbol: Estimate for Rosa Kettering · 3 lines, and $820.00 at the right. This keeps the user's place.
 - Fields, in order: Description (focused, keyboard up); Category (Time, Materials, Other); Charge by; then the number fields joined by ×.
 - Charge by shows only the choices for the category. Time: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other: Each, Flat. Materials are never priced by the hour.
 - Field labels follow the choice: Hours × Rate per hour, Days × Day rate, Qty × Price each, Feet × Price per ft, Sq ft × Price per sq ft. Flat shows one Amount field.
@@ -350,7 +350,7 @@ Status sits on a short line under the amount. Only the status word takes color; 
 | Replaced · Dec 8 | Secondary ink, earlier versions under Previous versions |
 | Unpaid · Duplicate number | The status word keeps its color; Duplicate number in rust, a warning that needs a fix (NUM-05) |
 
-Example: the row for Morgan Ruiz shows $820.00 at the upper right in headline weight, and Unpaid · Due Dec 18 in the middle column under the job line. Where collecting payment is the task (an overdue invoice's detail screen), Overdue may get an emphasis fill from section 5.
+Example: the row for Rosa Kettering shows $820.00 at the upper right in headline weight, and Unpaid · Due Dec 18 in the middle column under the job line. Where collecting payment is the task (an overdue invoice's detail screen), Overdue may get an emphasis fill from section 5.
 
 ---
 
@@ -392,7 +392,7 @@ Every screenshot, preview, demo and test fixture uses one coherent job, and the 
 | Exterior screws and hardware | Materials, flat | Flat rate | $60.00 |
 | Total |  |  | $820.00 |
 
-Business: Cedar Line Carpentry, 212 Mill St, Westbrook. Customer: Morgan Ruiz. Job: Back stair repair. Sample documents open from View sample estimate and never appear in the user's own document list.
+Business: Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734. Customer: Rosa Kettering. Job: Back stair repair. Sample documents open from View sample estimate and never appear in the user's own document list. All sample names, addresses, phone numbers and websites are invented: Brindle Falls, IA 51734 is not a real town or ZIP code, 555-01xx numbers are reserved for fiction, and .example domains are reserved for examples.
 
 ---
 

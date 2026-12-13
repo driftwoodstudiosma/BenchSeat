@@ -64,7 +64,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.
 - Copy follows the Styling Guidelines voice table: "New estimate", "Start invoice from estimate", "Delete line item", "Mark paid". No marketing words, no exclamation points, no "Oops".
 - The user chooses Estimate or Quote (Requirements TERM). Never hard-code "estimate" in copy: take the word, article, plural and prefix from DocumentTerm (Styling Guidelines section 3.2). Golden screens use Estimate; 01b, 01c, 05f, 10b, 27d, 35h and 35i show the Quote side. The Settings label "Estimate or Quote" keeps both capitals.
-- Screenshots, previews, demos and UI tests use the sample job: Cedar Line Carpentry, Morgan Ruiz, Back stair repair, total $820.00 (Styling Guidelines section 9.1). Never John Doe, Acme or arbitrary amounts.
+- Screenshots, previews, demos and UI tests use the sample job: Brindle Falls Woodworks, Rosa Kettering, Back stair repair, total $820.00 (Styling Guidelines section 9.1). Never John Doe, Acme or arbitrary amounts, and never a real business, street address, town, ZIP code or phone number: new sample details must be invented and checked, with 555-01xx phones and .example websites.
 - No settings switches to hide unfinished features; use build flags. Real user preferences are fine.
 
 ## Build and test
