@@ -63,7 +63,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 
 ## 2. Project story, in short
 
-- **Out Loud Invoicing 2.0 is a rebuild** of an unreleased v1 called Blue Collar Billing. It was renamed BenchSeat because of a trademark conflict, then rebranded on December 12 to **Out Loud Invoicing**: three words, with the short name **Out Loud** on the Home Screen, in iOS Settings and in the app's own text. The earlier names must never appear in code, UI, PDFs or file names; the only exception is the repo's folder name, `benchseat`.
+- **Out Loud Invoicing 2.0 is a rebuild** of an unreleased v1 called Blue Collar Billing. It was renamed BenchSeat because of a trademark conflict, then rebranded on December 12 to **Out Loud Invoicing**: three words. Since December 13 the full name is used everywhere, including the Home Screen and the app's own text; the short form "Out Loud" is never used alone, for trademark reasons (code names such as OutLoudDomain are fine). The earlier names must never appear in code, UI, PDFs or file names; the only exception is the repo's folder name, `benchseat`.
 - **Positioning:** the document is the product. It's for small business owners and sole proprietors, first of all tradespeople. Describe the job (voice and text) is the feature that widens the audience, so wording must stay general (a dog groomer, a tutor, a photographer).
 - **v1 was SwiftUI, SwiftData and CloudKit** and never shipped. The owner's complaints were that the UI looked old, the voice-and-text feature was buggy and too basic, and editing line items felt cluttered. Monetization is deliberately left out of 2.0.
 - **What the owner loved in v1, and 2.0 keeps:**

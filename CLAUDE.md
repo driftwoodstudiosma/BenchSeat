@@ -2,7 +2,7 @@
 
 Out Loud Invoicing is a mobile-first, document-focused invoicing app for iPhone, iPad and iPhone Duo, where the document is the product. Small business owners and sole proprietors (first of all tradespeople) use it to write estimates and invoices, send them through the iPhone share sheet, and see who still owes them money. Describe the job, turning spoken or typed words into line items to check, is the lead feature. It is bare bones on purpose: no customer database, no accounts, no servers. Data lives on the device and in the user's private iCloud.
 
-The short name, used on the Home Screen, in iOS Settings and in the app's own text, is Out Loud. Earlier names (Blue Collar Billing, BenchSeat) must never appear in code, UI, PDFs or file names, except for this repository's folder name.
+The full name is used everywhere, including the Home Screen, iOS Settings and the app's own text; the short form "Out Loud" is never used alone, for trademark reasons. Code names such as OutLoudDomain are fine. Earlier names (Blue Collar Billing, BenchSeat) must never appear in code, UI, PDFs or file names, except for this repository's folder name.
 
 This is version 2.0, a ground-up rebuild of an unreleased v1 called Blue Collar Billing. Do not reuse v1 code or carry over its legacy behavior.
 
