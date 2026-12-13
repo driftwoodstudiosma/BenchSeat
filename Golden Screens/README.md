@@ -6,21 +6,36 @@ Reference pictures of every screen in Out Loud Invoicing. Match these when build
 | --- | --- | --- |
 | `iPhone/Light mode` | Every screen, numbered in the order a user meets them (00 to 42) | Complete. This is the reference set. |
 | `iPhone/Dark mode` | The same screens in dark mode, with the same file names, plus hand-drawn 43, 44 and 45 | Complete, first pass. Made by swapping the light colors for the dark colors in the Styling Guidelines section 5. The document page stays white. Where a picture and the Styling Guidelines disagree on a dark color, the Styling Guidelines win. |
-| `iPad/Light mode`, `iPad/Dark mode` | Only the screens whose layout differs on a wide screen, plus hand-drawn 46 and 46b | 18 screens, first pass |
-| `iPhone Duo/Light mode`, `iPhone Duo/Dark mode` | The same key screens on the unfolded iPhone Duo (890 by 626 points, assuming 3x scale) | 16 screens, first pass |
+| `iPad/Light mode`, `iPad/Dark mode` | Only the screens whose layout differs on a wide screen, plus hand-drawn 46 and 46b | 18 screens per mode, first pass |
+| `iPhone Duo/Light mode`, `iPhone Duo/Dark mode` | Key screens in three poses (see below) | 24 screens per mode, first pass |
 
-## Rules for iPad and unfolded iPhone Duo
+## iPhone Duo poses
 
-Each wide-screen picture uses the same file name as the iPhone screen it comes from. Any screen without a wide-screen picture follows the iPhone picture plus these rules (Requirements ADAPT-01 and ADAPT-02):
+| File name | Pose | Size drawn |
+| --- | --- | --- |
+| Same name as the iPhone screen (16 files) | Open, held wide | 890 by 626 points |
+| Name ends ` - folded` (6 files) | Folded, outer display | 466 by 678 points |
+| Name ends ` - open tall` (2 files) | Open, held tall | 626 by 890 points |
 
-- The Documents list sits at the left and the open document, editor or Preview at the right.
-- The line sheet is a side panel beside the page. On iPhone Duo the panel takes the list's place.
-- Describe the job, the New sheet, the estimate picker, Settings and first-run setup are centered form sheets.
-- Confirmations and menus use the standard iOS presentation for the device (popovers and alerts); they are not drawn here.
-- A folded iPhone Duo uses the iPhone layout.
+The sizes are estimates from the published pixel sizes at 3x. Do not build to them: layout follows size classes and safe areas only (Requirements ADAPT-05).
+
+## Rules for iPad and iPhone Duo
+
+Any screen without a wide-screen picture follows the iPhone picture plus these rules (Requirements ADAPT-01 to ADAPT-05):
+
+- **Wide (iPad, open iPhone Duo):** the Documents list sits at the left and the open document, editor or Preview at the right. The line sheet is a side panel beside the page; on iPhone Duo the panel takes the list's place. Describe the job, the New sheet, the estimate picker, Settings and first-run setup are centered form sheets.
+- **Folded iPhone Duo:** the iPhone layout, but shorter, with the status bar and icon toolbar buttons in a bar down the side. Buttons with text labels stay in horizontal bars.
+- **Open iPhone Duo, held wide:** the list keeps its bar across the top; the document's toolbar is in the bar down the side. Held tall, bars stay across the top.
+- **Half folded:** the two panes take equal halves and nothing sits in the fold. Not drawn.
+- **Split View beside another app:** whichever layout fits the width. Not drawn.
+- Confirmations and menus use the standard iOS presentation for the device; they are not drawn here.
+
+**The system wins.** The side bar, the fold and the pane widths are placed by iOS when the app uses standard split views, toolbars, inspectors and sheets. Never draw them by hand to match a picture. If a picture here and the standard behavior of the current iOS disagree, follow iOS and redraw the picture.
 
 ## Known rough spots in the first pass
 
-- Wide-screen pictures were composed from the iPhone designs, so spacing is looser than a hand-drawn layout, and the top bars inside panes and sheets still show iPhone back buttons (for example Settings shows a back arrow where a Done button belongs).
+- The iPhone Duo pictures were drawn from Apple's written guidance (Designing for iPhone Duo; Preparing your app for iPhone Duo), without Apple's diagrams or a device. The width of the side bar, the order of its buttons, where the screen title goes and the exact pane widths are a best reading. Redraw them from a real build.
+- Wide-screen pictures were composed from the iPhone designs, so spacing is looser than a hand-drawn layout, and centered sheets still show iPhone back buttons (for example Settings shows a back arrow where a Done button belongs).
+- Open and held tall, the two panes are tight: customer names in the list shorten early. The system may choose to show one pane at a time there; follow it.
 - `05 Documents` on iPad and iPhone Duo shows the list with invoice INV-0042 open beside it.
 - Pictures are drawn with stand-in fonts: Inter for San Francisco, and a Helvetica look-alike for Helvetica Neue on documents.
