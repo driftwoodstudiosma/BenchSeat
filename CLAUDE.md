@@ -55,11 +55,12 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - Shadows only on things that represent paper: document thumbnails, the editor page, the preview page.
 - Status is quiet text on a line under the amount ("Unpaid · Due Dec 18", "Overdue · 17 days", "Paid · Dec 1"). Only the status word is colored. No pills, dots or outlined badges in lists, and no accent color per document type.
 - Amounts are right-aligned with tabular figures.
-- The chambray rule (a thin action-blue line above the totals) appears only on finished documents: PDF, preview and thumbnails.
+- On documents (PDF, preview, thumbnails and the editor page) the total sits in a Stone (#ECEAE6) band. There is no blue rule above the totals.
 - Voice entry is labeled "Describe the job" with a mic symbol. No sparkles, orbs or AI hype.
 - Document thumbnails are real miniature pages (Adobe Scan style) drawn from the document, in a list, not a grid. The amount sits alone at the right of the row; the status line goes under the job line.
 - New lines are entered in the full-height New line item sheet; existing lines in the shorter line sheet. Charge by choices follow the category: Time Hours, Days, Flat; Materials Each, Ft, Sq ft, Flat; Other Each, Flat. Never offer Hours for materials.
 - Describe the job shows recognized values highlighted and lines building while the user talks, then Check the lines (no questions; each line shows how it was read), then the added lines tinted with Undo.
+- Describe the job rules that are easy to get wrong (Requirements section 12): the app's own reader runs on every device and Apple's model is only a checked second opinion; a line never shows a number that is not in the user's words; a doubtful number is marked Check this number in ochre; no working screen mentions Apple Intelligence, a model or the device's age; the words of a description are kept in a device-only file, never in the synced document and never in logs.
 - SF Symbols only, SF Pro with Dynamic Type text styles only. No emoji as icons, no decorative icon beside every field, text labels for unfamiliar actions.
 - Motion only to explain a change: lines appear in place, totals update directly (never count up), filter changes swap rows without sliding the list, a live waveform while listening. No confetti, bouncing or idle pulsing. Respect Reduce Motion.
 - No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.

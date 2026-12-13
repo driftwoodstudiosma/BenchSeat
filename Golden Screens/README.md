@@ -4,7 +4,7 @@ Reference pictures of every screen in Out Loud Invoicing. Match these when build
 
 | Folder | What it holds | How complete |
 | --- | --- | --- |
-| `iPhone/Light mode` | Every screen, numbered in the order a user meets them (00 to 42) | Complete. This is the reference set. |
+| `iPhone/Light mode` | Every screen, numbered in the order a user meets them (00 to 42) | Complete (110 files). This is the reference set. |
 | `iPhone/Dark mode` | The same screens in dark mode, with the same file names, plus hand-drawn 43, 44 and 45 | Complete, first pass. Made by swapping the light colors for the dark colors in the Styling Guidelines section 5. The document page stays white. Where a picture and the Styling Guidelines disagree on a dark color, the Styling Guidelines win. |
 | `iPad/Light mode`, `iPad/Dark mode` | Only the screens whose layout differs on a wide screen, plus hand-drawn 46 and 46b | 18 screens per mode, first pass |
 | `iPhone Duo/Light mode`, `iPhone Duo/Dark mode` | Key screens in three poses (see below) | 24 screens per mode, first pass |

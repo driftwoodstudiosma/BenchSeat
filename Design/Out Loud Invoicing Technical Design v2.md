@@ -2,12 +2,12 @@
 
 _Out Loud Invoicing 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.23 (draft)
+- **Document version:** 1.24 (draft)
 - **Date:** December 13, 2026
 - **Status:** Draft for review
 - **Implements:** [Out Loud Invoicing Requirements v2](../Requirements/Out%20Loud%20Invoicing%20Requirements%20v2.md)
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3). 1.6: rebrand to Out Loud Invoicing: packages OutLoudDomain, OutLoudPersistence, OutLoudServices; bundle ID com.<company>.outloud; display name Out Loud (sections 2, 3); finalize and share split: FinalizePrompt, FinalizedSheet, share card, navigation reset after finalize, remindMissingCustomer setting (section 9.6); finalized revisions always start Open or Unpaid (section 4.7); Expired is computed only for open estimates; finalizing an invoice marks its source estimate accepted in the same transaction; Undo for Mark Accepted and Declined (section 4.7); unit short labels, amount limit and amountTooLarge (sections 4.2, 4.5); line Undo, Add + another template and duplicateLine (section 9.5); AddressCompleter lists the user's earlier addresses first and degrades silently offline (section 7.7); Document.siteAddress renamed address; customer name suggestions with Choose from Contacts, Check the lines inclusion, Check all, amber Needs hints and Talk more segments (section 9.8); FileNamer drops the kind and keeps accented letters (section 7.8); tappable vn on replaced versions (section 9.7); document rows as separate cards with 6 pt gaps (section 9.3); revision renamed version in code and UI: version (Int), versions, newVersion, replace and replaced state; display INV-0042 v2 (sections 4.7, 4.8, 5.3, 5.8, 9.7); LineCategory.labor renamed .time (no shipped data, no migration) and parser outputs Time (sections 4.2, 4.9, 5.3, 7.5), phone formatting and the Check this email hint (section 9.5). 1.7: CompanyProfile replaces licenseNumber with idLabel1, idNumber1, idLabel2 and idNumber2 (SchemaV1 is unreleased, so no migration) and the layout prints filled ID numbers after the phone and email (sections 5.3, 7.1); convertToInvoice links only finalized estimates, and EstimatePickerView shows an existing invoice and asks first (sections 5.8, 9.4); drafts always take the tax rate from current settings, so turning tax off removes it from drafts (section 4.3); FinalizePrompt adds missingBusiness and DocumentPageView shows the Add your business name placeholder (section 9.5); ExportService records lastExportDate in UserDefaults, shown in Settings › iCloud when the mode is deviceOnly (sections 7.8, 9.9). 1.8: searchText also folds line descriptions and notes, and a new primarySearchText sorts primary matches first and drives the match hint (TD-06, sections 5.3, 5.7); Owed to you narrows the list (section 9.3); duplicate starts fresh dates and shows an Undo toast (section 5.8); new Document.taxFromOriginal keeps a version draft on its original's tax (sections 4.3, 5.3, 5.8); CompanyProfile.website (sections 5.3, 7.1); voice listening stops at 3 minutes and on interruptions, and VoiceOver announces new lines only (sections 7.5, 9.8); iPad presentation and keyboard commands (section 9.3); share preparation failure alert (section 9.6); performance tests for long documents (section 14.1). 1.9: DuplicateNumberDetector skips reissued and deleted documents, and new DocumentStore.reissue (sections 5.3, 5.8, 6.4); remindMissingCustomer confirmed as synced (section 9.6). Check the lines: lines with validator issues start unchecked with a red detail (section 9.8). 1.10: convertToInvoice finalizes and accepts a draft source in the same transaction, and new undoDraftConversion (section 5.8); picker action sheet and Undo toast (section 9.4). 1.11: IssuedDocumentView puts Mark Accepted and Mark Declined in the More menu for estimates; Start Invoice is the only button (section 9.7). 1.12: Estimate or Quote: DocumentTerm and the synced documentTerm setting, Document.issuedTerm, estimatePrefixIsDefault, and DocumentTerm-driven strings (sections 4.8, 5.3, 9); setup gains a first step (section 9.9). 1.13: NumberWords and the parser handle halves, quarters and minutes, with a heardMinutes note on StagedLine (section 7.5); QuantityFormatter drops trailing zeros (section 4.2); keypad-bar quick amounts in LineFields (section 9.5). 1.14: VoidStamper becomes StatusStamper, drawing VOID or PAID (section 7.4). 1.15: markUnpaid needs no confirmation, clears paidAt and keeps it for Undo; Undo messages announced; paid status settles by later save. 1.16: The newVersion transition is labelled Replace with new version; confirmation strings for LIFE-05 (screen 31d). 1.17: New lastActivityAt is the list sort key (LIST-09); set by user actions only, restored by Undo; ties by number then version; synced reorders deferred while the list is touched. 1.18: TemplateSpec values for the three templates (Inter embedded, sizes, colors); three-line company block; thin continuation header; Due on receipt placement; no overdue stamp (sections 7.1, 7.4). 1.19: IssuedDocumentView action pair: the main action filled with Share outlined beside it (SEND-04). 1.20: sample identity renamed to Brindle Falls Woodworks and Rosa Kettering in examples and accessibility labels. 1.21: TemplateSpec values for the plain document look: Helvetica Neue, ink #111111, Stone band #ECEAE6, no rule above the totals, header rule, vertical-bar separators (sections 7.1, 7.4); Inter no longer bundled for documents; the editor page uses the same DocumentStyle. 1.22: display name and every user-facing string use Out Loud Invoicing; code names (OutLoudDomain and the like) are unchanged. 1.23: iPhone Duo follows Apple's published guidance: base SDK iOS 27 or later (3.2), orientation list note (3.3), TD-10 additions for side bars, the fold, Split View and toolbar items (9.2), test matrix, M10 and the risk table (PLAT-02, ADAPT-01 to ADAPT-05).
+- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3). 1.6: rebrand to Out Loud Invoicing: packages OutLoudDomain, OutLoudPersistence, OutLoudServices; bundle ID com.<company>.outloud; display name Out Loud (sections 2, 3); finalize and share split: FinalizePrompt, FinalizedSheet, share card, navigation reset after finalize, remindMissingCustomer setting (section 9.6); finalized revisions always start Open or Unpaid (section 4.7); Expired is computed only for open estimates; finalizing an invoice marks its source estimate accepted in the same transaction; Undo for Mark Accepted and Declined (section 4.7); unit short labels, amount limit and amountTooLarge (sections 4.2, 4.5); line Undo, Add + another template and duplicateLine (section 9.5); AddressCompleter lists the user's earlier addresses first and degrades silently offline (section 7.7); Document.siteAddress renamed address; customer name suggestions with Choose from Contacts, Check the lines inclusion, Check all, amber Needs hints and Talk more segments (section 9.8); FileNamer drops the kind and keeps accented letters (section 7.8); tappable vn on replaced versions (section 9.7); document rows as separate cards with 6 pt gaps (section 9.3); revision renamed version in code and UI: version (Int), versions, newVersion, replace and replaced state; display INV-0042 v2 (sections 4.7, 4.8, 5.3, 5.8, 9.7); LineCategory.labor renamed .time (no shipped data, no migration) and parser outputs Time (sections 4.2, 4.9, 5.3, 7.5), phone formatting and the Check this email hint (section 9.5). 1.7: CompanyProfile replaces licenseNumber with idLabel1, idNumber1, idLabel2 and idNumber2 (SchemaV1 is unreleased, so no migration) and the layout prints filled ID numbers after the phone and email (sections 5.3, 7.1); convertToInvoice links only finalized estimates, and EstimatePickerView shows an existing invoice and asks first (sections 5.8, 9.4); drafts always take the tax rate from current settings, so turning tax off removes it from drafts (section 4.3); FinalizePrompt adds missingBusiness and DocumentPageView shows the Add your business name placeholder (section 9.5); ExportService records lastExportDate in UserDefaults, shown in Settings › iCloud when the mode is deviceOnly (sections 7.8, 9.9). 1.8: searchText also folds line descriptions and notes, and a new primarySearchText sorts primary matches first and drives the match hint (TD-06, sections 5.3, 5.7); Owed to you narrows the list (section 9.3); duplicate starts fresh dates and shows an Undo toast (section 5.8); new Document.taxFromOriginal keeps a version draft on its original's tax (sections 4.3, 5.3, 5.8); CompanyProfile.website (sections 5.3, 7.1); voice listening stops at 3 minutes and on interruptions, and VoiceOver announces new lines only (sections 7.5, 9.8); iPad presentation and keyboard commands (section 9.3); share preparation failure alert (section 9.6); performance tests for long documents (section 14.1). 1.9: DuplicateNumberDetector skips reissued and deleted documents, and new DocumentStore.reissue (sections 5.3, 5.8, 6.4); remindMissingCustomer confirmed as synced (section 9.6). Check the lines: lines with validator issues start unchecked with a red detail (section 9.8). 1.10: convertToInvoice finalizes and accepts a draft source in the same transaction, and new undoDraftConversion (section 5.8); picker action sheet and Undo toast (section 9.4). 1.11: IssuedDocumentView puts Mark Accepted and Mark Declined in the More menu for estimates; Start Invoice is the only button (section 9.7). 1.12: Estimate or Quote: DocumentTerm and the synced documentTerm setting, Document.issuedTerm, estimatePrefixIsDefault, and DocumentTerm-driven strings (sections 4.8, 5.3, 9); setup gains a first step (section 9.9). 1.13: NumberWords and the parser handle halves, quarters and minutes, with a heardMinutes note on StagedLine (section 7.5); QuantityFormatter drops trailing zeros (section 4.2); keypad-bar quick amounts in LineFields (section 9.5). 1.14: VoidStamper becomes StatusStamper, drawing VOID or PAID (section 7.4). 1.15: markUnpaid needs no confirmation, clears paidAt and keeps it for Undo; Undo messages announced; paid status settles by later save. 1.16: The newVersion transition is labelled Replace with new version; confirmation strings for LIFE-05 (screen 31d). 1.17: New lastActivityAt is the list sort key (LIST-09); set by user actions only, restored by Undo; ties by number then version; synced reorders deferred while the list is touched. 1.18: TemplateSpec values for the three templates (Inter embedded, sizes, colors); three-line company block; thin continuation header; Due on receipt placement; no overdue stamp (sections 7.1, 7.4). 1.19: IssuedDocumentView action pair: the main action filled with Share outlined beside it (SEND-04). 1.20: sample identity renamed to Brindle Falls Woodworks and Rosa Kettering in examples and accessibility labels. 1.21: TemplateSpec values for the plain document look: Helvetica Neue, ink #111111, Stone band #ECEAE6, no rule above the totals, header rule, vertical-bar separators (sections 7.1, 7.4); Inter no longer bundled for documents; the editor page uses the same DocumentStyle. 1.22: display name and every user-facing string use Out Loud Invoicing; code names (OutLoudDomain and the like) are unchanged. 1.23: iPhone Duo follows Apple's published guidance: base SDK iOS 27 or later (3.2), orientation list note (3.3), TD-10 additions for side bars, the fold, Split View and toolbar items (9.2), test matrix, M10 and the risk table (PLAT-02, ADAPT-01 to ADAPT-05). 1.24: Describe the job redesigned from the standalone Describe the job technical design and the ten decisions of December 13. Sections 4.9 (tidy step, trained basic reader, yardstick labeller, line builder), 4.10 (verification), 7.5 (device tiers, two speech engines, Apple model as a checked second opinion, device-only TranscriptStore, failure handling), 9.8 (voice sheet and Check the lines) and 14.3 (test sets, quality bars, training pipeline) rewritten; new 15.6 (build variants and rollout). Document.transcript removed; StoredLine.needsNumberCheck added. TD-12 replaced by TD-12 to TD-16; M7 split into M7a to M7c; risks and traceability updated (VOICE-01 to VOICE-91).
 
 ## Contents
 
@@ -75,9 +75,9 @@ The app is split into four layers with one-way dependencies. Lower layers never 
 
 | Layer | Contents | May depend on | Must not depend on |
 | --- | --- | --- | --- |
-| Domain | Value types and pure logic: money, lines, totals, tax, dates, numbering, document states and transitions, the voice phrase parser, model-output cleaning | Foundation only | SwiftUI, SwiftData, UIKit, PDFKit |
+| Domain | Value types and pure logic: money, lines, totals, tax, dates, numbering, document states and transitions, Describe the job reading and verification (text tidier, number reader, line builder, yardstick labeller, verifier) | Foundation only | SwiftUI, SwiftData, UIKit, PDFKit |
 | Persistence | SwiftData models, schema versions, migration plan, store operations, profile singleton, queries | Domain, SwiftData | SwiftUI, UIKit |
-| Services | PDF layout and rendering, thumbnails, voice capture and conversion, export, logo processing, address completion, sync status | Domain, Persistence, Apple frameworks | SwiftUI views |
+| Services | PDF layout and rendering, thumbnails, voice capture, the trained reader, the Apple model reader, the device-only transcript store, export, logo processing, address completion, sync status | Domain, Persistence, Apple frameworks | SwiftUI views |
 | Features | SwiftUI views, @Observable view models, navigation, design system components | All layers | Nothing above it |
 
 > **TD-01 · Local Swift packages enforce the layers**
@@ -90,9 +90,9 @@ The app is split into four layers with one-way dependencies. Lower layers never 
 
 | Module | Key types |
 | --- | --- |
-| OutLoudDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, VoicePhraseParser, NumberWords, SuggestedLine, SuggestionCleaner, ValidationIssue, LineValidator |
+| OutLoudDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, TextTidier, NumberReader, TradeWords, LineReader, MoneyAnchoredReader, LineBuilder, LineVerifier, StagedLine, ValidationIssue, LineValidator |
 | OutLoudPersistence | SchemaV1 (Document, LineItem, CompanyProfile), OutLoudMigrationPlan, StoreFactory, DocumentStore (@ModelActor), ProfileStore, DocumentQueries, CompanySnapshot, PurgeJob, DuplicateNumberDetector |
-| OutLoudServices | DocumentLayoutEngine, TemplateSpec, PageModel, PDFRendererService, ThumbnailService, StatusStamper, SpeechCaptureService, LineSuggestionService, ExportService, CSVWriter, LogoProcessor, AddressCompleter, SyncStatusMonitor, FileNamer |
+| OutLoudServices | DocumentLayoutEngine, TemplateSpec, PageModel, PDFRendererService, ThumbnailService, StatusStamper, SpeechCaptureService, TranscriptStore, TaggedReader, ModelReader, ModelPolicy, ExportService, CSVWriter, LogoProcessor, AddressCompleter, SyncStatusMonitor, FileNamer |
 | OutLoud (app) | OutLoudApp, AppModel, Router, DocumentListView, DocumentRowView, DocumentThumbnailView, NewDocumentSheet, EstimatePickerView, EditorView, DocumentPageView, LineSheet, NewLineSheet, LineFields, VoiceSheet, VoiceModel, PreviewView, IssuedDocumentView, SettingsView, ProfileView, LogoCropperView, ExportView, RecentlyDeletedView, design system (Palette, Badge, PrimaryButton) |
 
 ### 2.3 Data flow for one edit
@@ -113,7 +113,7 @@ Following one change end to end shows how the layers cooperate and how v1's per-
 | Numbers and kinds stored as strings | Enums and Decimal in the schema; text only inside input fields (section 5) |
 | Save on every keystroke | LineDraft plus SaveScheduler (section 2.3, 9.6) |
 | File reads and writes while drawing list rows | Thumbnails stored as data and decoded off the main thread with a memory cache (section 7.3) |
-| Model returned prices as unchecked text | Typed @Generable output and SuggestionCleaner (section 7.5) |
+| Model returned prices as unchecked text | The app's own reader on every device; every number checked against the words by LineVerifier (sections 4.9, 4.10) |
 | One error message for every voice failure | Typed errors mapped to specific messages and fallbacks (section 7.5) |
 | Schema not frozen; no migration plan | VersionedSchema from day one; CloudKit deploy checklist (sections 5.5, 15.4) |
 | Duplicate company profiles after sync | Fixed-identity singleton plus merge on launch (section 5.6) |
@@ -449,58 +449,224 @@ public enum NumberAllocator {
 
 The configured "next number" is stored in the profile. After each finalize, the profile's next number is raised to the allocated value plus one, so the settings screen always shows the true next number. Finalize also raises the profile's highestXNumberUsed to the allocated value. Settings never stores a configured value lower than highestXNumberUsed + 1: on end of editing it resets the field to that value and shows the in-place footer message (NUM-03). Prefixes are validated as 1 to 6 ASCII letters or digits, uppercased, non-empty and different between kinds (NUM-04). When profiles merge (TD-05 and section 6.4), highestXNumberUsed takes the maximum of both values, never the later save.
 
-### 4.9 Voice phrase parser
+### 4.9 Describe the job: reading words into lines
 
-VoicePhraseParser is the built-in fallback for turning a transcript into lines (VOICE-12). It must work offline on every device and be fully predictable, so it is a small rule-based parser, not a model.
+The pure value code that turns a description into staged lines: the tidy step, the trained basic reader, the yardstick labeller and the line builder. Capture, the Apple model, storage and failure handling are in section 7.5; verification is in section 4.10; the screens are in section 9.8. This section replaces the fixed-pattern voice phrase parser of versions up to 1.23.
 
-#### Pipeline
-
-- Normalize: lowercase for matching (keep the original text for descriptions), unify dollar words ("dollars", "bucks", "$"), and convert part quantities first ("half an hour" 0.5, "an hour and a half" 1.5, "a quarter hour" 0.25, "three quarters of an hour" 0.75, "N and a half" N.5; "N minutes" to N/60 hours, rounded half up to 3 decimals, keeping N in StagedLine.heardMinutes for the (45 min) detail; VOICE-07), then convert spelled numbers with NumberWords ("thirty five" to 35, "two twenty five" to 225, "a hundred and fifty" to 150, "three and a half" to 3.5).
-- Split into clauses on sentence ends, semicolons, and the connectives "and", "plus", "then" when the next words start a new charge (a quantity, a money amount or a charge keyword).
-- Match each clause against patterns in priority order; the first match wins.
-- Build LineValues with a description taken from the clause's noun phrase, capitalized.
-- A clause that matches nothing becomes a description-only line with empty numbers.
-
-#### Patterns
-
-| Pattern (simplified) | Example | Result |
-| --- | --- | --- |
-| N hour(s) [of X] at\|for P [an hour\|per hour\|/hr] | 35 hours at 75 an hour | Time, Hours, 35 × 75 |
-| N day(s) [of X] at\|for P [a day\|per day] | 3 days at 450 a day | Time, Days, 3 × 450 |
-| [who] did N hours at\|for P | my helper did 38 hours for 65 | Time, Hours, 38 × 65, description "Helper" |
-| N X at\|for P each\|apiece\|a piece | 30 sheets of plywood at 35 each | Materials, Each, 30 × 35 |
-| N ft\|feet\|foot of X at P [a foot] | 120 feet of fence at 18 a foot | Materials, Ft, 120 × 18 |
-| N square feet\|sq ft [of X] at P | 400 square feet of tile at 6 | Materials, Sq ft, 400 × 6 |
-| P for X \| X was\|were\|came to\|cost P | $500 for lumber; cabinets were 650 | Materials, Flat, 500 / 650 |
-| [about] P in X | about sixty bucks in screws and hardware | Materials, Flat, 60 |
-| X fee\|charge [was] P | the dumpster fee was 225 | Other, Flat, 225 |
-| P in\|of labor | 3000 in labor | Time, Flat, 3000 |
-| N X for P total | 35 two by fours for 500 total | Materials, Flat, 500, description "35 two-by-fours" |
-| P an hour\|per hour (no hours) | $90 an hour | Time, Hours, empty × 90 |
-
-Category comes from keywords: time words (hours, labor, install, helper, crew) give Time, fee words (fee, permit, trip, dump, disposal, rental, charge) and otherwise Materials. The parser never invents a price and never divides a total into a rate (VOICE-07). Its phrase list and expected outputs are the test fixture for both the parser and the model path.
-
-### 4.10 Model output cleaning
+**Core types**
 
 ```swift
-public struct SuggestedLine: Sendable {      // produced by the model or the parser
+public struct TidyToken: Sendable {
+    public var text: String            // tidied form, e.g. "225"
+    public var original: Range<String.Index>   // range in the user's words
+    public var kind: Kind              // .number(Decimal), .money(Decimal), .word, .unit(LineUnit), .marker(Marker)
+    public var confidence: Double?     // from the recognizer, when available
+}
+
+public struct StagedLine: Sendable, Identifiable {
+    public var id: UUID
     public var description: String
     public var category: LineCategory
     public var unit: LineUnit
-    public var quantity: Double?
-    public var price: Double?
-}
-
-public enum SuggestionCleaner {
-    /// Trims text, drops empty items, converts Double to Decimal via a
-    /// fixed-format string (no binary artifacts), drops numbers that are
-    /// negative, NaN, or beyond 9 integer / 3 fraction digits (leaving them
-    /// empty), and clears quantity when unit is flat.
-    public static func clean(_ items: [SuggestedLine]) -> [LineValues]
+    public var quantity: Decimal?
+    public var price: Decimal?
+    public var sourceRanges: [Range<String.Index>]   // words this line came from
+    public var heardMinutes: Int?
+    public var flags: Set<LineFlag>    // see section 4.10
+    public var isChecked: Bool
+    public var source: ReaderSource    // .rules, .tagger, .appleModel
 }
 ```
 
-Out-of-range numbers become empty fields, never zero (VOICE-08), so the user sees a blank to fill instead of a silent $0.00.
+`sourceRanges` is what lets Check the lines highlight the words behind a line, and what the heard check uses.
+
+#### The tidy step
+
+TextTidier turns raw words into a list of TidyTokens that every reader shares. Doing this once, in plain code, means both speech engines, typed text and both readers see the same numbers.
+
+The passes run in this order:
+
+1. **Tokenize** on whitespace and punctuation, keeping each token's range in the original words.
+2. **Profanity mask.** Words on a short list are dropped from the tidied text. They never belong in a line, and they can trip the Apple model's safety filter.
+3. **Filler.** `um`, `uh`, `like`, `so`, `you know`, `basically`, `and then` at clause starts are marked as filler, not deleted, so highlights still line up.
+4. **Trade words.** TradeWords maps what recognizers tend to write to the right term before numbers are read, so `two by four` becomes one item token, not two quantities.
+5. **Numbers.** NumberReader converts every number form to a Decimal token (table below).
+6. **Money and units.** Dollar words mark the nearest number as money. Unit words and per-unit markers (`an hour`, `a day`, `each`, `apiece`, `a foot`, `per square foot`) become unit tokens.
+7. **Markers.** Correction words, total words and refer-back words become marker tokens.
+
+**NumberReader forms**
+
+| Said or written | Read as | Note |
+| --- | --- | --- |
+| `85`, `$85`, `85 dollars`, `85 bucks` | 85 |  |
+| `eighty five`, `eighty-five` | 85 |  |
+| `two twenty five` | 225 | Never 2.25 or 220 and 5 |
+| `twelve fifty` | 1,250 | Can also mean 12.50, so always marked doubtful |
+| `a hundred and fifty`, `one fifty` | 150 |  |
+| `eighty five hundred` | 8,500 |  |
+| `two grand`, `2k`, `1.5k` | 2,000, 2,000, 1,500 |  |
+| `a buck fifty` | 1.50 |  |
+| `sixty two fifty` | 62.50 | Two two-digit groups read as dollars and cents; marked doubtful |
+| `half an hour`, `an hour and a half`, `a quarter hour`, `three quarters of an hour` | 0.5, 1.5, 0.25, 0.75 |  |
+| `45 minutes`, `90 minutes`, `20 minutes` | 0.75, 1.5, 0.333 hr | `heardMinutes` kept for the detail |
+| `a dozen`, `a pair`, `a couple`, `a few` | 12, 2, empty, empty | Vague amounts stay empty and marked |
+| `two to three`, `2-3` | empty | Ranges stay empty and marked |
+
+Ambiguous forms always produce a `doubtful` mark on the token so the verifier flags the line.
+
+**TradeWords**
+
+A table shipped in the app, grown from tester reports. Each row has the forms a recognizer writes and the term to show.
+
+| Recognizer writes | Term |
+| --- | --- |
+| two by four, 2 by 4, two by fours | 2×4 |
+| sheet rock | Sheetrock |
+| pecs, pex pipe | PEX |
+| row mex, romex | Romex |
+| g f c i, gfi | GFCI |
+| so fit | soffit |
+
+When DictationTranscriber is the engine, the terms are also passed as contextualStrings (up to about 100 phrases).
+
+**Markers**
+
+| Marker | Words | Effect in the reader |
+| --- | --- | --- |
+| correction | no wait, actually, I mean, scratch that, make that, sorry | The next value of the same kind replaces the previous one |
+| computedTotal | so, that's, which is, comes to (directly after a quantity and price) | Checked against quantity times price, then dropped |
+| grandTotal | total, all in, altogether, comes to, all told (not attached to one charge) | Never a line; compared with the sum |
+| referBack | of them, of those, same rate, same price, each (after a pause) | Attaches to the previous charge |
+| notALine | plus tax, tax, percent off, discount, deposit, paid down | Handled by section 4.9 rules |
+
+#### The basic reader: trained word tagger
+
+TaggedReader is the basic reader. A small trained model labels each word's role, in place of the yardstick's boundary and attachment rules. LineBuilder, the tidy step and the verifier are unchanged, so the model has one narrow job and cannot invent a number.
+
+It runs on every tier, offline, through Apple's Natural Language framework, and ships inside the app. It is the reader from round V1, and it must beat the yardstick and meet the bars on the real test set before outside testers receive it (R7, VOICE-90, VOICE-91).
+
+**Labels**
+
+| Label | Meaning | Example words |
+| --- | --- | --- |
+| B-ITEM, ITEM | What was done or bought; B- starts a new charge | treads, labor, dumpster |
+| QTY | Quantity of the charge | four, six, 35 |
+| UNIT | Unit of the quantity | hours, days, sheets, feet |
+| PRICE | Rate or total for the charge | 62.50, 85 |
+| PER | Per-unit marker | an hour, each, a foot |
+| TOTAL | The amount is a total for the charge | total, all together (within a charge) |
+| WHO | Who did the work | my helper, the crew |
+| BACK | Refers to the previous charge | of them, same rate |
+| FIX | Correction marker | no wait, actually |
+| SUM | Computed or grand total, not a charge | so 510, comes to 1,200 |
+| SKIP | Not part of a line | tax, deposit, customer names, asides |
+| O | Filler and connectives | um, and, was, I needed |
+
+The tagger sees tidied tokens, so numbers arrive as one token each and trade words as single terms. That keeps the model small and its vocabulary stable.
+
+**Training and loading**
+
+```swift
+// On a Mac, in a training script (Create ML)
+let data = try MLDataTable(contentsOf: corpusURL)        // columns: tokens, labels
+let (train, validation) = data.randomSplit(by: 0.9, seed: 7)
+let tagger = try MLWordTagger(
+    trainingData: train, tokenColumn: "tokens", labelColumn: "labels",
+    parameters: .init(validationData: validation))
+try tagger.write(to: outputURL, metadata: .init(version: "dj-tagger-0.1"))
+
+// In the app
+let model = try NLModel(contentsOf: bundledModelURL)
+let scheme = NLTagScheme("OutLoudRole")
+let nl = NLTagger(tagSchemes: [scheme])
+nl.setModels([model], forTagScheme: scheme)
+nl.string = tidy.joined
+nl.enumerateTags(in: range, unit: .word, scheme: scheme, options: [.omitWhitespace]) { tag, r in
+    roles.append((r, tag?.rawValue ?? "O")); return true
+}
+```
+
+Create ML documents this path: a word tagger is trained from token and label columns, saved as a model file, loaded as an NLModel and attached to an NLTagger ([MLWordTagger](https://developer.apple.com/documentation/createml/mlwordtagger), [NLModel](https://developer.apple.com/documentation/naturallanguage/nlmodel)).
+
+**Guard rails around the model**
+
+- Tokenization must match between training and the app. Training data is produced by the same TextTidier code, compiled for the Mac.
+- A PRICE or QTY label on a token that is not a number is ignored.
+- If the tagger yields no B-ITEM or PRICE at all for text that contains money tokens, the conversion falls back to the yardstick labeller for that description.
+- The model file carries a version, shown in Settings › Describe the job in TestFlight builds. It changes only with an app update.
+- Expected size and speed (small file, milliseconds per description) are estimates until the first model is trained.
+
+#### Yardstick labeller: split around the money
+
+MoneyAnchoredReader is rules only. It is not a release candidate: it gives the trained reader a score to beat, drives round V0 while real transcripts are collected, and is the emergency fallback (VOICE-90). Every money amount anchors one charge; the nearest quantity, unit and item words attach to it wherever they were said. It replaces the 12 fixed phrase patterns of the earlier design, which got 2 of 6 natural sentences right in a hand trace.
+
+**Algorithm**
+
+1. **Find anchors.** Every money token is an anchor, after corrections are applied (a corrected value replaces the earlier one and is not an anchor).
+2. **Remove totals.** A computedTotal that equals quantity times price of the charge before it is dropped. A grandTotal is set aside for the verifier.
+3. **Draw boundaries.** A boundary falls at a sentence end, at `and`, `plus`, `then` or `also` when the words after it contain their own anchor or a quantity with a unit, and between two anchors with no connective.
+4. **Attach.** Within each span, attach the unit marker nearest the anchor (rate), the number nearest a unit word or item (quantity), and referBack phrases to the previous span.
+5. **Charges without money.** A span with a quantity and a unit or item but no anchor becomes a line with the price empty.
+6. **Rate without quantity.** An anchor with a per-unit marker and no quantity becomes a line with the quantity empty.
+7. **Leftovers.** Words that fall in no span are not turned into lines. They stay visible, un-highlighted, in What you said.
+8. **Build** each span into a StagedLine with LineBuilder.
+
+**LineBuilder rules**
+
+| Field | Rule |
+| --- | --- |
+| Unit | Per-unit marker if present (hour, day, each, foot, square foot). A money amount with no marker is Flat. Other spoken units (yards, gallons, bags, miles) are Each, with the unit word kept in the description. |
+| Quantity | The attached number. With a Flat total, a stated count goes into the description (35 2×4s). |
+| Price | The anchor. Never computed, never divided (R4). |
+| Category | A rate in hours or days is Time. Otherwise by keyword: hours, labor, helper, crew, install time give Time; fee, permit, rental, dump, disposal, mileage, trip, delivery give Other; everything else is Materials. A rate unit beats a keyword. |
+| Description | The span's naming words (nouns and their modifiers from NLTagger lexical classes), without filler, numbers or markers, in sentence case, at most 60 characters. |
+| Not a line | Tax words are ignored and raise a one-time note that tax is set in Settings. Discount and deposit phrases become a description-only line that starts unchecked. Customer, address and scope remarks are left in What you said. |
+
+**Worked example**
+
+Words: "Treads were 62.50, I needed four of them, and labor was six hours, call it 85 an hour."
+
+| Span | Anchor | Attached | Line |
+| --- | --- | --- | --- |
+| Treads were 62.50, I needed four of them | 62.50 | four (referBack), item treads | Treads · Materials · Each · 4 × $62.50 |
+| labor was six hours, call it 85 an hour | 85, per hour | six hours | Labor · Time · Hours · 6 × $85.00 |
+
+The reader is deterministic, has no state, and is expected to run in a few milliseconds (to be measured), which is what allows the live tray while talking (VOICE-17) and instant lines at Done talking.
+
+### 4.10 Describe the job: verification
+
+LineVerifier runs on every set of staged lines, from any reader, before the user sees them. It is the single place that enforces rules R2 to R4.
+
+**Checks, in order**
+
+| Check | Rule | Result when it fails |
+| --- | --- | --- |
+| Heard | Each quantity and price must equal a number token in the line's source words, or anywhere in the description if the reader gave no source range | The value is cleared; flag `missingPrice`, `missingQuantity` or `missingHours` |
+| Range | 0 or more, at most 9 integer and 3 fraction digits (Technical Design 4.10) | The value is cleared and flagged as missing |
+| Used once | A number token may supply only one value across all lines, unless it was said twice | The later use is cleared |
+| Doubtful hearing | The token is marked doubtful by NumberReader, has low recognizer confidence, or is one of the sound-alike pairs 13/30, 14/40, 15/50, 16/60, 17/70, 18/80, 19/90 | Flag `checkNumber` on that field |
+| Reader agreement | Where two readers ran and disagree on a number for the same source words | The basic reader's value is used if it passes Heard; flag `checkNumber` |
+| Computed total | A spoken "so 510" that differs from quantity times price | Flag `checkNumber` on the price |
+| Grand total | A spoken grand total that differs from the sum of checked lines | A note on Check the lines: You said the total was $1,200. These lines add to $1,150. |
+| Empty | No description and no numbers | The line is removed |
+
+**Flags and how they show**
+
+```swift
+public enum LineFlag: Sendable {
+    case missingPrice, missingQuantity, missingHours   // red, line starts unchecked (VOICE-03)
+    case checkNumber(Field)                             // ochre, line stays checked
+    case notALine                                       // discount or deposit: starts unchecked
+}
+```
+
+- Missing values keep today's behaviour: red detail, a dash for the amount, unchecked.
+- `checkNumber` is new: the line stays checked and counted, the doubtful number is underlined in ochre with Check this number under it, and tapping the number opens the number pad on that field.
+- Amounts are always recomputed by our code from quantity and price (R3).
+
+**What the verifier cannot catch**
+
+A number that was misheard confidently and is not a sound-alike pair (for example "85" heard as "95") passes every check. Check the lines, the highlighted words and the grand-total comparison are the remaining defences, and the speech bars in section 14.3 limit how often it happens.
 
 ---
 
@@ -556,7 +722,6 @@ enum SchemaV1: VersionedSchema {
         var customerPhone: String = ""
         var customerEmail: String = ""
         var notes: String = ""
-        var transcript: String = ""          // working voice text (PRIV-03)
         var searchText: String = ""          // denormalized, folded: primary fields plus line descriptions and notes (TD-06)
         var primarySearchText: String = ""   // folded customer, job, address, phone, email and number only; sorts first (LIST-08)
 
@@ -611,7 +776,8 @@ enum SchemaV1: VersionedSchema {
         var quantity: Decimal?
         var price: Decimal?
         var isTaxable: Bool = false
-        var addedByVoice: Bool = false
+        var addedByVoice: Bool = false          // from a description, spoken or typed (EDIT-10)
+        var needsNumberCheck: Bool = false      // Check this number, until confirmed (VOICE-62)
         var document: Document?
         init() {}
     }
@@ -908,98 +1074,297 @@ struct PDFRendererService {
 
 StatusStamper (formerly VoidStamper) takes stored PDF bytes and a stamp, .void or .paid, and returns new bytes with a large, rotated, semi-transparent VOID (destructive red) or PAID (paid green, same opacity and angle, no date) drawn over each page (PDF-06, PDF-11). The stamp follows the current state: paid invoices get PAID, void ones VOID, everything else none, overdue included (there is no overdue stamp); thumbnails are never stamped. It opens the PDF with PDFKit, draws each page into a new UIGraphicsPDFRenderer context, and draws the stamp on top. The stored bytes are never modified (LIFE-02, PDF-06). Stamped output is produced at share or display time and cached in memory.
 
-### 7.5 Voice: capture and conversion
+### 7.5 Describe the job: pipeline, capture and storage
 
-#### Capture
+Describe the job turns what a user says or types into line items they check before anything is added. The design makes it work on every iPhone and iPad that runs iOS 26, offline, using Apple frameworks only.
 
-SpeechCaptureService uses the iOS 26 SpeechAnalyzer API with a SpeechTranscriber module for on-device, streaming transcription, fed by AVAudioEngine microphone buffers. It publishes volatile (in-progress) and finalized text so the listening screen can show words as they are recognized (VOICE-02). It stops the session and reports a StopReason (done, timeLimit, call, background, microphoneTaken) when AVAudioSession posts interruptionNotification, when the scene phase leaves active, or when the engine stops because another app took the input. VoiceModel keeps the finalized and volatile text, then opens Check the lines with the reason's note and Talk more (VOICE-02). VoiceModel also owns a 3-minute session clock: from 2:30 it shows the countdown line, and at 3:00 it stops with timeLimit.
+The design rests on three choices:
 
-- Before first use, the service checks that the speech model asset for the user's locale is installed and requests installation through the system asset inventory if needed, showing "Preparing voice" during download.
-- Permission: microphone access is requested the first time the user taps Describe the job. If it is denied or restricted, VoiceSheet opens in typing mode (VOICE-04).
-- Audio session: .record category with measurement mode while listening; deactivated as soon as listening stops (PRIV-02).
-- Audio is never written to disk or sent anywhere (VOICE-05).
-- If SpeechAnalyzer is unavailable for the locale, the service reports unavailable and the sheet falls back to typing.
+- **Our own reader is the main reader on every device.** Most iPhones in use cannot run Apple Intelligence, so the reader we build is the product. Apple's on-device model is an optional second opinion.
+- **No number nobody said.** Every quantity and price on a line must be found in the user's words, whichever reader produced it. Doubtful numbers are marked for the user.
+- **Each device gets the best path it supports, with the same screens.** Two speech engines and two readers sit behind one flow, chosen at run time.
 
-#### Conversion with Foundation Models
+**Not verified in code.** Nothing here has been built or measured. API details marked "confirm" must be checked on a device, and every figure marked "estimate" must be measured.
 
-```swift
-import FoundationModels
+#### Goals and design rules
 
-@Generable
-enum GenCategory { case time, materials, other }
+**Goals**
 
-@Generable
-enum GenUnit { case hours, days, each, feet, squareFeet, flat }
+- Voice works on every device that runs iOS 26, including iPhone 11 and SE 2nd generation.
+- Typing always works, with the same reader and the same checks.
+- Lines appear within 1 second of Done talking on every device.
+- Nothing the user said is ever lost: not by a crash, a call, a cancel by mistake or a model failure.
+- Fully on-device. No audio or text leaves the phone in the App Store build.
+- The same words always give the same lines.
 
-@Generable
-struct GenItem {
-    @Guide(description: "What was done or bought, in the speaker's words, without numbers or prices. Example: 'Plywood sheets', 'Cabinet install', 'Dumpster fee'.")
-    var description: String
-    var category: GenCategory
-    @Guide(description: "flat when the speaker states a total for the item; otherwise the unit the rate is per.")
-    var unit: GenUnit
-    @Guide(description: "How many units. Omit for flat items or when not stated.", .range(0...999_999_999))
-    var quantity: Double?
-    @Guide(description: "Price per unit, or the total for flat items. Omit when not stated. Never compute or divide.", .range(0...999_999_999))
-    var price: Double?
-}
+**Non-goals for 2.0**
 
-@Generable
-struct GenItems {
-    @Guide(description: "One item per distinct charge, in the order spoken.")
-    var items: [GenItem]
-}
-```
+- Filling the customer, address or notes from voice.
+- Discount and deposit lines.
+- Languages other than English.
+- A cloud model, custom adapters for Apple's model, or any third-party speech or language library.
+- Spoken commands such as "done".
 
-The session instructions state the interpretation rules from VOICE-07 and include four to six short, varied examples that are deliberately different from the acceptance-test sentences, to avoid the overfitting seen in v1. Prices and quantities are numbers in the schema, so the model cannot return "$75" or "seventy-five" (the root cause of v1's bugs).
+**Design rules**
 
-```swift
-final class LineSuggestionService {
-    private var session: LanguageModelSession?
+| Rule | Meaning |
+| --- | --- |
+| R1 Our reader first | The basic reader runs on every conversion. Apple's model never runs alone. |
+| R2 Numbers must be heard | A quantity or price not found in the words is cleared and the line is marked. |
+| R3 Code does the arithmetic | Amounts are always quantity times price computed by our code. |
+| R4 Never invent, never divide | No reader may create a price or turn a total into a rate. |
+| R5 Silent fallback | When a better path is unavailable, use the next one and say nothing on the working screens. Reasons appear only in Settings. |
+| R6 The user decides | Nothing reaches the document until Add n lines. |
+| R7 Measured, not assumed | A path is used only where it meets the bars in section 14.3 on real descriptions. |
 
-    func prepare() {                                    // VOICE-16
-        guard case .available = SystemLanguageModel.default.availability else { return }
-        let s = LanguageModelSession(instructions: Self.instructions)
-        s.prewarm()
-        session = s
-    }
+#### Device tiers: what every device gets
 
-    func suggest(from transcript: String) async -> SuggestionResult {
-        switch SystemLanguageModel.default.availability {
-        case .available:
-            do {
-                let response = try await session!.respond(to: transcript, generating: GenItems.self)
-                return .lines(SuggestionCleaner.clean(response.content.items.map(SuggestedLine.init)),
-                              source: .model)
-            } catch let error as LanguageModelSession.GenerationError {
-                return .modelFailed(map(error), fallback: parse(transcript))
-            } catch {
-                return .modelFailed(.unexpected, fallback: parse(transcript))
-            }
-        case .unavailable(.appleIntelligenceNotEnabled):
-            return .lines(parse(transcript), source: .parser, notice: .turnOnAppleIntelligence)
-        case .unavailable(.modelNotReady):
-            return .lines(parse(transcript), source: .parser, notice: .modelGettingReady)
-        default: // .deviceNotEligible and anything new
-            return .lines(parse(transcript), source: .parser, notice: nil)
-        }
-    }
-}
-```
+Every device gets voice, the full flow and the same screens. Only the engine behind each step differs, and the app picks it at run time from capability checks, never from a list of model names.
 
-| Condition | User sees | Requirement |
+| Tier | Typical devices | Speech engine | Reader | Second opinion |
+| --- | --- | --- | --- | --- |
+| T1 Older hardware | iPhone 11, 11 Pro, 11 Pro Max, SE 2nd generation, older iPads | DictationTranscriber | Basic reader | None |
+| T2 Newer speech, no Apple Intelligence | iPhone 12 to 15 (non-Pro), SE 3rd generation, many iPads | SpeechTranscriber | Basic reader | None |
+| T3 Apple Intelligence capable but not usable | iPhone 15 Pro and later with it off, downloading, short of storage, or with mismatched device and Siri languages | SpeechTranscriber | Basic reader | None, silently |
+| T4 Apple Intelligence ready | iPhone 15 Pro and later, recent iPads | SpeechTranscriber | Basic reader | Apple model, where it passes section 14.3 for that iOS version |
+| T0 No microphone access | Any device with access denied or restricted | None | Basic reader on typed text | As its tier allows |
+
+Device lists are indicative. Apple does not publish which devices support SpeechTranscriber and recommends a run-time check with a fallback ([Apple forum](https://developer.apple.com/forums/thread/802863)). Developers report it unavailable on the iPhone 11 family and SE 2nd generation ([Apple forum](https://developer.apple.com/forums/thread/807739)), and Apple directs older hardware to DictationTranscriber ([Apple forum](https://developer.apple.com/forums/thread/801197)).
+
+**How each limitation is solved**
+
+| Limitation | Affects | Solution |
 | --- | --- | --- |
-| Context window exceeded | "That's a lot at once. Try splitting it into two." Text kept; parser offered | VOICE-13 |
-| Guardrail violation | "Couldn't read that one. Try rewording, or use the basic reader." Text kept | VOICE-13 |
-| Unsupported language or locale | "This language isn't supported yet." Parser offered | VOICE-13 |
-| Apple Intelligence off | Notice suggesting turning it on; parser result shown | VOICE-09 |
-| Model not ready | "Getting ready, try again in a few minutes." Parser result offered | VOICE-10 |
-| Device not eligible | Parser result, no notice | VOICE-11 |
-| Nothing produced | Transcript pinned in the editor as a reference card | VOICE-15 |
+| SpeechTranscriber unavailable | T1 | Use DictationTranscriber, which Apple documents as compatible with older devices. Same screen, no message. |
+| No Apple Intelligence | T1, T2 | The basic reader is the main reader and must meet the launch bars alone (section 4.9, 8, 15). |
+| Apple Intelligence off or not ready | T3 | Same as T2. No prompt to turn it on; the state shows in Settings › Describe the job. |
+| Apple model changes with iOS | T4 | A per-iOS-version allow switch in code; the model is used only where measured better (section 7.5). |
+| Speech model not yet downloaded | All | Download starts when the editor first opens; typing works meanwhile (section 7.5). |
+| Offline | All | Every step runs on-device. Only the first speech model download needs a connection. |
+| Low memory or thermal pressure | Mostly T1, T2 | The basic reader is small and fast; the second opinion is skipped under pressure (section 7.5). |
+| Small screens and largest text | SE models | Layout rules in section 9.8. |
+| Microphone denied or restricted | T0 | The sheet opens in typing mode with a link to Settings. |
+| Speech the recognizer handles badly | Any | After two rounds with nothing usable, suggest Type instead once (section 9.8). |
 
-#### Session lifetime
+**Capability check**
 
-A fresh LanguageModelSession is used per conversion (after prewarming) so earlier transcripts never influence later ones. The transcript is held in Document.transcript only until lines are created, then cleared (PRIV-03). For Undo (VOICE-19), VoiceModel keeps the transcript and the include choices in an in-memory UndoSnapshot, never persisted, released when the Undo toast is dismissed or times out, or when the editor closes.
+```swift
+enum SpeechEngine { case transcriber, dictation, none }
+enum SecondOpinion { case appleModel, none }
+
+struct VoiceCapabilities {
+    var speech: SpeechEngine
+    var secondOpinion: SecondOpinion
+
+    static func current(locale: Locale) async -> VoiceCapabilities {
+        let speech: SpeechEngine
+        if AVAudioApplication.shared.recordPermission == .denied {
+            speech = .none
+        } else if SpeechTranscriber.isAvailable,
+                  await SpeechTranscriber.supportedLocale(equivalentTo: locale) != nil {
+            speech = .transcriber
+        } else if await DictationTranscriber.supportedLocale(equivalentTo: locale) != nil {
+            speech = .dictation
+        } else {
+            speech = .none
+        }
+        let model: SecondOpinion =
+            (SystemLanguageModel.default.availability == .available
+             && ModelPolicy.allowedOnThisOS) ? .appleModel : .none
+        return VoiceCapabilities(speech: speech, secondOpinion: model)
+    }
+}
+```
+
+The check runs each time the sheet opens and again before each conversion, because availability can change while the sheet is open. Exact method names are to be confirmed against the iOS 26 and iOS 27 SDKs.
+
+#### Architecture
+
+A description passes through six steps. Steps 2, 4 and 5 are our code and identical on every device, which is what makes results predictable and testable.
+
+1. **Hear.** Speech becomes words on-device (section 7.5). Typed text skips this step.
+2. **Tidy.** Number forms, money words, trade words, corrections and filler are normalized, keeping a map back to the original words (section 4.9).
+3. **Read.** The basic reader turns the tidied words into staged lines (section 4.9). On T4 devices the Apple model also reads them, in the background (section 7.5).
+4. **Verify.** Every number is checked against the words, the readers are compared and totals are checked (section 4.10).
+5. **Check the lines.** The user sees, fixes and chooses lines (section 9.8).
+6. **Add.** Checked lines are appended to the draft with Undo, as in VOICE-14 and VOICE-19.
+
+**Modules**
+
+| Module | Package | Responsibility |
+| --- | --- | --- |
+| SpeechCaptureService | OutLoudServices | Engine choice, audio session, asset download, live and final words, stop reasons |
+| TranscriptStore | OutLoudServices | Device-only working file for the words; crash recovery |
+| TextTidier | OutLoudDomain | NumberReader, money words, TradeWords, corrections, filler; token map |
+| LineReader (protocol) | OutLoudDomain | `read(_ tidy: TidyText) -> [StagedLine]` |
+| MoneyAnchoredReader | OutLoudDomain | Yardstick labeller: rules only. Used to score the trained reader, in round V0 and as an emergency fallback; not a release candidate |
+| TaggedReader | OutLoudServices | The basic reader: trained word tagger plus the same LineBuilder |
+| LineBuilder | OutLoudDomain | Assembles lines from labelled tokens; category and description rules |
+| ModelReader | OutLoudServices | Apple model through guided generation |
+| LineVerifier | OutLoudDomain | Heard check, reader comparison, total check, flags |
+| VoiceModel | App | Sheet state, rounds, timers, Undo snapshot |
+| VoiceSheet, CheckLinesView | App | SwiftUI screens |
+
+Everything in OutLoudDomain is pure Swift value code with no framework imports, so it runs in unit tests on a Mac without a device.
+
+#### Speech capture
+
+SpeechCaptureService runs the iOS 26 SpeechAnalyzer with one of two transcriber modules, chosen by the capability check in section 7.5. Both stream words on-device from AVAudioEngine microphone buffers.
+
+**Engines**
+
+|  | SpeechTranscriber | DictationTranscriber |
+| --- | --- | --- |
+| Used on | T2, T3, T4 | T1, and any device where SpeechTranscriber reports unavailable for the locale |
+| Strength | Apple's newer long-form model | Runs on older hardware; same models as system dictation |
+| Vocabulary hints | Not documented; developers report no effect | Documented through AnalysisContext.contextualStrings |
+| Live words | Volatile and final results | Volatile and final results (confirm options) |
+
+Both publish the same `CaptureEvent` stream to VoiceModel (`.volatile(text)`, `.final(text, tokens)`, `.level(Float)`, `.stopped(StopReason)`), so nothing above this service knows which engine ran.
+
+Whether newer phones should also use DictationTranscriber, to gain vocabulary hints, is decided by measurement in the first voice round: both engines transcribe the same trade-word recordings and the better one per tier is kept.
+
+**Assets**
+
+- The speech model is a system asset fetched through AssetInventory. The app requests it the first time an editor opens, not when the button is tapped.
+- While it downloads, the sheet shows Getting voice ready with progress, and Type instead works.
+- Offline or out of storage: one line stating the reason, with Type instead. The request is retried the next time the editor opens.
+- Locale: the device's English region through `supportedLocale(equivalentTo:)`. Supported at launch: en-US, en-CA, en-GB, en-AU, en-IN. Any other language opens typing.
+
+**Audio session**
+
+- Category `.record`, activated when listening starts and deactivated as soon as it stops, with other audio notified to resume.
+- Mode: `.measurement` and voice processing on the input node are both tested against the noise recordings; the better one per engine is kept. This is not assumed.
+- Input: whatever route iOS has selected, including AirPods, wired headsets and CarPlay.
+- On a route change, capture restarts on the new input and keeps every word. If it cannot restart, it stops with `.microphoneTaken`.
+- A light haptic marks start and stop. No sounds.
+
+**Stop reasons**
+
+`done`, `timeLimit` (3 minutes per round, countdown from 2:30), `call`, `background`, `microphoneTaken`, `failed`. Every reason except `done` opens Check the lines with the words so far and a one-line note, as VOICE-02 defines.
+
+**Signal checks**
+
+- **Silence:** SpeechDetector (or the level meter if unavailable) reports no speech for 10 seconds. The screen shows Didn't catch anything yet and keeps listening.
+- **Too noisy or too quiet:** the input level stays outside a usable band for 5 seconds. The screen shows Hard to hear you. Move the phone closer, or type instead.
+- **Nothing at Done talking:** Didn't catch anything, with Try again and Type instead. Check the lines never opens empty.
+
+**Confidence**
+
+The transcriber is asked for per-run confidence where the engine offers it (confirm the attribute option on each engine). Confidence is stored on each TidyToken and used only by the verifier, to mark doubtful numbers. If an engine offers none, the sound-alike rule in section 4.10 still applies.
+
+**Saving words while listening**
+
+Every 3 seconds, and on every final result, the words so far are written to TranscriptStore (section 7.5). Audio is never written anywhere.
+
+#### Apple model as a checked second opinion
+
+On T4 devices, ModelReader also reads the description with Apple's on-device model through guided generation. Its lines are shown only if they pass every check in section 4.10 and the model is allowed for the running iOS version.
+
+**Why it is not the main reader**
+
+- It is unavailable on most devices.
+- It changes with each iOS release, and it cannot be tuned: Apple has ended custom adapters from OS 27 ([Apple forum](https://developer.apple.com/forums/thread/831314)).
+- Its safety filter can refuse ordinary job descriptions.
+- Whether it reads better than our reader has never been measured.
+
+**Flow**
+
+1. At Done talking, the basic reader's lines open Check the lines at once.
+2. If `VoiceCapabilities.secondOpinion == .appleModel`, ModelReader starts with a 5-second limit.
+3. Its lines go through LineVerifier. Lines with a number that was not heard are corrected from the basic reader or cleared.
+4. If the verified model lines differ from the basic lines, and the user has not yet touched Check the lines, the list is replaced in one step with a quiet Lines updated note.
+5. On timeout, refusal, error, memory or thermal pressure, or once the user has interacted, the result is dropped silently.
+
+**Schema and session**
+
+The typed schema in Technical Design 7.5 (`GenItems`, numbers as numbers, no free-text prices) is kept. Changes:
+
+- **Input is the tidied text**, so the model sees `225`, not `two twenty five`, and no profanity.
+- **Guardrails:** use the setting intended for transforming the user's own text if the SDK offers it (confirm), and treat `guardrailViolation` as a silent drop.
+- **Determinism:** the most deterministic sampling option, a fresh session per conversion, no shared history.
+- **Budget:** the context limit is read from the system at run time. Reports give about 4,096 tokens on iOS 26 and more on some iOS 27 hardware ([write-up](https://deployedwork.com/writing/apple-foundation-models-primer)). Instructions and examples are held under 800 tokens (estimate). If the text will not fit, it is split at the basic reader's charge boundaries and converted in pieces.
+- **Prewarm** when the sheet opens (VOICE-16).
+
+**Per-iOS policy**
+
+```swift
+enum ModelPolicy {
+    /// Set from test-set results for each iOS version. Not a user setting.
+    static let allowed: [OperatingSystemVersion: Bool] = [/* 26.x: ..., 27.x: ... */]
+    static var allowedOnThisOS: Bool { /* lookup; unknown versions default to false */ }
+}
+```
+
+An iOS version the app has not been tested on defaults to off, so a model change in a new iOS release cannot make results worse before it is measured.
+
+#### Data, storage and privacy
+
+No audio is stored, and the user's words never leave the device in the App Store build. The words are kept in a device-only file, not in the synced document.
+
+**What is stored where**
+
+| Data | Where | Lifetime | Synced |
+| --- | --- | --- | --- |
+| Audio | Memory buffers only | While listening | No |
+| Words (raw and tidied), staged lines and checks | TranscriptStore: one file per draft in Application Support, complete file protection, excluded from backup | Until lines are added and the Undo message ends, or the user discards | No |
+| Undo snapshot | Memory | About 5 seconds after Add n lines | No |
+| Added lines, with the from-description marker | The draft, as today | With the document | Yes |
+| Tagger model, TradeWords, profanity list | App bundle | App version | Not applicable |
+
+The words are never a property of Document: a synced draft could carry them to the user's other devices (PRIV-03).
+
+**TranscriptStore**
+
+- Written every 3 seconds while listening and on every state change in checking.
+- Read when a draft opens. If a file exists, the editor offers Pick up where you left off.
+- Deleted when lines are added and Undo expires, on Discard, when the draft is deleted or finalized, and for any file older than 7 days.
+- If the draft is finalized or deleted on another device while the sheet is open, the staged lines stay on screen with a note, and can be added to a new document.
+
+**Logging**
+
+Words and line text are never logged. Logs carry counts, durations, engine, reader and error kinds only, with `OSLog` privacy set to private for anything else. A unit test fails the build if TidyText or StagedLine text reaches the logger.
+
+**Permissions and disclosures**
+
+- Microphone purpose text: Out Loud Invoicing listens only while you describe a job, to turn what you say into line items. Audio isn't saved or sent anywhere.
+- Whether the on-device engines also trigger the speech recognition permission prompt is to be confirmed on a clean device on each tier. If they do, its text matches.
+- App Store privacy label: no data collected. The privacy manifest lists microphone use.
+
+**TestFlight-only sharing**
+
+Send this description appears at the bottom of Check the lines in TestFlight builds only and is compiled out of the App Store build. Each tap is an explicit choice: it opens a mail composer addressed to the team with the words, the lines the reader produced, the lines after the tester's changes, the engine, the reader, its version and the device model. Nothing is sent automatically.
+
+#### Failure handling
+
+Every failure keeps the user's words and leaves a way forward. Messages appear only when the user must do something.
+
+| Situation | What the app does | What the user sees |
+| --- | --- | --- |
+| Microphone denied or restricted | Opens in typing | Text box, with a link to Settings |
+| SpeechTranscriber unavailable | Uses DictationTranscriber | Nothing |
+| Both engines unavailable for the language | Opens in typing | This language isn't supported for voice yet. You can type instead. |
+| Speech model downloading | Waits; typing available | Getting voice ready, with progress |
+| Download failed, offline or no storage | Retries next time | One line with the reason, and Type instead |
+| Silence for 10 seconds | Keeps listening | Didn't catch anything yet |
+| Level unusable for 5 seconds | Keeps listening | Hard to hear you. Move the phone closer, or type instead. |
+| Done talking with no words | Stays on the sheet | Didn't catch anything, with Try again and Type instead |
+| Call, background, microphone taken | Stops; keeps words | Check the lines with the VOICE-02 note and Talk more |
+| Route change (AirPods removed) | Restarts capture on the new input | Nothing, unless restart fails |
+| 3-minute limit | Stops at 3:00 | Countdown from 2:30, then Check the lines |
+| App killed or crashed | Words restored from TranscriptStore | Pick up where you left off |
+| Tagger fails to load or returns nothing usable | Uses the yardstick labeller | Nothing |
+| Basic reader finds no charges | No lines staged | The words pinned in the editor as a reference card (VOICE-15) |
+| Apple model off, downloading, ineligible, not allowed for this iOS | Second opinion skipped | Nothing; the state is in Settings |
+| Apple model timeout, refusal, context overflow or error | Result dropped | Nothing |
+| Low memory or serious thermal state | Second opinion skipped | Nothing |
+| Number not heard | Value cleared | Red missing-value detail; line unchecked |
+| Doubtful number | Flagged | Check this number in ochre |
+| Spoken total differs from the lines | Noted | You said the total was X. These lines add to Y. |
+| Draft finalized or deleted elsewhere | Staged lines kept on screen | A note, with the option to add them to a new document |
+| Cancel or swipe-down with lines staged | Asks once | Discard n lines? |
+
+These replace the model error messages in VOICE-13 ("That's a lot at once", "Try rewording"), which ask the user to work around a limitation they did not cause.
 
 ### 7.6 Logo processing
 
@@ -1053,7 +1418,8 @@ FileNamer builds names from the number display (with its version label) and the 
 | DocumentStore | @ModelActor (background) | Finalize, convert, duplicate, newVersion, purge, duplicate detection |
 | Layout, rendering, thumbnails | Nonisolated async functions on value types | CPU work off the main thread; inputs and outputs are Sendable |
 | SpeechCaptureService | Own actor | Audio engine and analyzer lifetime |
-| LineSuggestionService | @MainActor class with async calls | Session ownership; model work runs inside the framework |
+| ModelReader | @MainActor class with async calls and a timeout | Session ownership; model work runs inside the framework |
+| TaggedReader | Nonisolated; called off the main actor | NLTagger over a short string; milliseconds |
 
 - Persistent models never cross actors. Code passes PersistentIdentifier between actors and re-fetches on the other side.
 - Domain types are Sendable structs and enums, so they move freely between actors.
@@ -1238,32 +1604,57 @@ flush runs when the editor disappears and when the scene phase becomes backgroun
 
 IssuedDocumentView shows the stored PDF (stamped if void or paid) and the actions allowed by StateMachine for its state; for estimates the buttons are Start Invoice (filled) with Share (outlined) beside it, and Mark Accepted and Mark Declined lead the More menu (LIFE-03); unpaid and overdue invoices show Mark paid with Share beside it; for a paid invoice, Share is the only button and Mark unpaid leads the More menu (LIST-05). The pair is an ActionPair view: two equal-width 52 pt buttons in an HStack that switches to a VStack (ViewThatFits) at accessibility sizes; the outlined Share is hidden while the share card (SEND-09) is visible. The top bar keeps its ShareLink on every finished document (SEND-04). The actions are: Share, Start Invoice, Mark Accepted or Declined, Mark paid or Mark unpaid, Replace with new version, Void, Duplicate, Previous versions. Destructive or confirmable transitions use confirmationDialog with the wording from the String Catalog. Previous versions appears in the More menu only when previousVersion is set (LIFE-09). PreviousVersionsView walks the previousVersion chain newest first and reuses DocumentRow; share hands over each version's stored pdfData unchanged, with no stamp. Replaced documents are excluded from list queries, search and the Owed to you sum. Opening a replaced version shows IssuedDocumentView in read-only mode: a Replaced · by vn on (date) line (the label in action blue; the whole line is a Button that pops the navigation path back to the current version, which is always the screen beneath Previous versions), Share, and Duplicate only; Replace with new version is offered only on the newest version. softDelete and restore act on the whole previousVersion chain of an estimate together; void sets voidedAt on the current version only.
 
-### 9.8 Voice sheet
+### 9.8 Voice sheet and Check the lines
 
-```swift
-enum VoicePhase { case listening, typing, converting, checking }
+The screens stay as designed in VOICE-01 to VOICE-19 and golden screens 19 to 23. This section covers the state behind them and the behaviour this design adds.
 
-@Observable @MainActor
-final class VoiceModel {
-    var phase: VoicePhase
-    var finalText: String            // finalized transcript
-    var volatileText: String         // in-progress words, drawn gray
-    var highlights: [Range<String.Index>]   // recognized values, from the parser
-    var liveLines: [LineValues]      // Line items so far tray (VOICE-17)
-    var found: [FoundLine]           // checking: lines with include flags
-    var notice: SuggestionNotice?    // Apple Intelligence off, model getting ready
-}
-```
+**VoiceModel states**
 
-- Listening (VOICE-02, VOICE-17): each time SpeechCaptureService finalizes a segment, VoiceModel runs VoicePhraseParser on the whole finalized text (a few milliseconds) to refresh highlights and liveLines. The parser, not the model, drives the live view, so it is instant, offline and identical on every device. The waveform reads the audio level from the capture service at about 20 Hz. The live text uses lineLimit(6) with the oldest words first and the same Show all button as the What you said card; it does not auto-scroll to the newest words, because the tray shows each new line as it is found. With VoiceOver running, live text is marked .updatesFrequently with no announcements; each new liveLine posts AccessibilityNotification.Announcement once with .low priority ("Line added: …"), and stopping posts "Listening stopped. n lines to check." (A11Y-02).
-- Type instead switches to typing: capture stops and a TextEditor holds the text (VOICE-04).
-- Done talking (or Done in typing) moves to converting, which runs LineSuggestionService.suggest and shows checking. Converting shows the transcript with a small progress indicator and is not dismissible.
-- Checking (VOICE-03): the What you said card (highlighted, with Edit returning to typing; lineLimit(5) with a Show all button shown only when the text is truncated, detected with ViewThatFits or a measured height, and expanding in place), the found lines with include toggles, the added amount and Add n lines. Tapping a found line opens LineSheet on that suggestion before it is added. Talk more returns to listening and appends.
-- Add n lines calls EditorModel.addVoiceLines with the included lines, closes the sheet, scrolls to the first new line and shows the Undo toast (VOICE-14, VOICE-19). Undo removes those lines and reopens the sheet in checking from the UndoSnapshot. It never navigates to Preview.
-- Undo toast: an overlay in EditorView for five seconds. undoVoiceAdd deletes lastVoiceAdd lines in one save and reopens the voice sheet in checking with the same VoiceModel, which is kept until the toast expires.
+| State | Entered from | Leaves to |
+| --- | --- | --- |
+| preparing | Sheet opens; assets or permission not ready | listening, typing |
+| listening | preparing, checking (Talk more) | checking (any stop reason), typing, closed |
+| typing | Type instead, T0, speech unavailable | checking, listening, closed |
+| checking | listening, typing, recovery after a crash | listening (Talk more), typing (Edit), added, closed |
+| added | Add n lines | closed; back to checking through Undo |
 
-- Check the lines (VOICE-03): a StagedLine has isIncluded = true when created only if LineValidator reports no issues; a line with issues starts with isIncluded = false and turns true when an edit in LineSheet clears them; the row's leading circle is a separate 44 pt Button that toggles isIncluded, the rest of the row opens LineSheet. Left-out rows use .opacity(0.45) on text and amount. The header shows Check all (sets all isIncluded) while any line is left out. The primary button is disabled when no line is included. A line whose LineValidator issues are not empty shows the first issue as a red detail (No price heard. Tap to add one.) and a dash for its amount (screen 23).
-- Talk more (VOICE-03): VoiceModel holds segments: [TranscriptSegment] (text, lines: [StagedLine]). Talk more appends a new segment and starts listening into it; the listening view shows a chip with the staged count and total of earlier segments. Converting or editing a segment replaces only that segment's lines. StagedLine keeps isIncluded and any LineSheet edits. The newest segment's lines get the new-line tint. Add n lines appends included lines of all segments in segment order. Cancel discards all segments. The in-memory transcript for Undo (VOICE-19) holds all segments.
+One conversion runs at a time. Talk more and Edit wait for a running conversion to finish.
+
+**Rounds**
+
+- Each Talk more round is a separate description with its own tidied text and lines (VOICE-03).
+- 3 minutes per round, no fixed number of rounds, at most 100 staged lines. At the limit Talk more is disabled with Add these lines first.
+- Undo and reopening Check the lines show the stored lines. They never convert again, so results cannot change.
+
+**Behaviour added by this design**
+
+| Behaviour | Detail |
+| --- | --- |
+| Words to line | Tapping a line highlights its `sourceRanges` in What you said; tapping highlighted words selects the line. Words that made no line are plain text. |
+| Check this number | section 4.10. Tapping the underlined number opens the number pad on that field. |
+| Lines updated | Shown once, only when a verified second opinion replaced the list before any interaction (section 7.5). |
+| Cancel with lines staged | Cancel and swipe-down ask once: Discard 4 lines? with Discard and Keep editing. With nothing staged they close at once. Implemented with `interactiveDismissDisabled` while lines are staged. |
+| Quick changes | Tapping a line's detail offers category and unit in a menu. Swipe to delete a line. |
+| Many lines | With 20 or more lines the list scrolls; the amount and Add n lines stay pinned. |
+| Label on added lines | FROM YOUR DESCRIPTION · CHECK IT, for spoken and typed descriptions alike. |
+| Pick up where you left off | After a crash or force-quit, opening the draft offers to reopen Check the lines from the saved words (section 7.5). |
+| No reader notices | Check the lines never mentions Apple Intelligence or which reader ran (R5). |
+
+**Live tray while talking**
+
+The tray (VOICE-17) uses the same basic reader on the words so far, re-run on each final result. Because Check the lines now opens with that same reader's lines, the tray and the first lines shown always match.
+
+#### Accessibility, small screens and iPad
+
+Typing is a full path, not a fallback: it uses the same tidy step, reader, verifier and Check the lines, so anyone who cannot or prefers not to speak gets the same result.
+
+- **Speech the recognizer handles badly:** after two rounds in which no line was staged, the listening screen shows Having trouble? You can type instead. once per sheet.
+- **VoiceOver:** as A11Y-02. Each new tray line is announced once at low priority; live words are not read. A `checkNumber` line reads "Check this number: price 62 dollars 50".
+- **Voice Control and Switch Control:** every action has a unique spoken name. Done talking, Type instead and Cancel are reachable without touch.
+- **Largest text sizes and small screens (SE):** the live words scroll, the tray collapses to a count with the running amount, and Done talking stays pinned. On Check the lines the amount and Add n lines stay pinned.
+- **Haptics:** a light tap on start and stop, and a warning haptic when listening stops for a reason other than Done talking.
+- **iPad:** a centred form sheet (ADAPT-02, screen 46b). Shift-Command-D opens it, Return means Done talking while listening, Escape means Cancel with the same discard question.
+- **Not in 2.0:** a spoken "done" command and an Action button or Shortcut that starts listening.
 
 ### 9.9 Settings, profile and data screens
 
@@ -1271,7 +1662,7 @@ SettingsView is a native Form with the groups in Requirements section 14. Docume
 
 TemplatePickerView (PDF-01) lists the TemplateSpecs with thumbnails from ThumbnailRenderer, laid out from the first that exists of: the most recently finalized non-deleted, non-replaced invoice; the most recently finalized such estimate; the sample job (drafts are never used, and the screens do not name the source); it never renders the stored PDF bytes of a finalized document, so the preview always shows the candidate template. Tapping anywhere on a row pushes TemplatePreviewView, which renders the full page at the Settings paper size and screen scale in a zoomable view; only Use writes CompanyProfile.templateID, then pops back to the list. The template is a Settings row only; CompanyProfileView has no template row, and the Preview screen's template label is static text.
 
-The Describe the job group (SET-02) is read-only status. Microphone state comes from AVAudioApplication.shared.recordPermission (undetermined shows the system prompt via AVAudioApplication.requestRecordPermission); denied and restricted rows open UIApplication.openSettingsURLString. Apple Intelligence state comes from SystemLanguageModel.default.availability: available is On; unavailable(.appleIntelligenceNotEnabled) is Off; unavailable(.modelNotReady) is Getting ready; unavailable(.deviceNotEligible) is Not on this iPhone. Both are re-read when the scene becomes active, so changes made in the Settings app show on return. No copy names a path inside the Settings app; footer strings live in the String Catalog.
+The Describe the job group (SET-02) is read-only status. Microphone state comes from AVAudioApplication.shared.recordPermission (undetermined shows the system prompt via AVAudioApplication.requestRecordPermission); denied and restricted rows open UIApplication.openSettingsURLString. The Voice row comes from SpeechCaptureService (speech assets installed is Ready; downloading is Getting ready; no supported locale is Not available in this language). Apple Intelligence state comes from SystemLanguageModel.default.availability: available is On; unavailable(.appleIntelligenceNotEnabled) is Off; unavailable(.modelNotReady) is Getting ready; unavailable(.deviceNotEligible) is Not on this device. One footer shows in every state (SET-02); no text asks the user to turn Apple Intelligence on. Both are re-read when the scene becomes active, so changes made in the Settings app show on return. No copy names a path inside the Settings app; footer strings live in the String Catalog.
 
 ---
 
@@ -1302,7 +1693,7 @@ Values follow the Coastal Deep palette in the Styling Guidelines, which is the s
 
 - StatusLine(DisplayStatus): the status word in its color plus a detail in secondary text ("Unpaid · Due Dec 18"); no capsule; accessibility label spells out the status (LIST-04). StatusEmphasis adds a fill only on detail screens where the status is the task.
 - AmountText: right-aligned, tabular figures (.monospacedDigit()), so amounts line up in lists.
-- ChambrayRule: drawn only by the PDF layout engine and thumbnails, never in app chrome (PDF-09).
+- TotalBand: the Stone (#ECEAE6) band behind the total, drawn by the PDF layout engine, thumbnails and the editor page, never in app chrome. There is no rule above the totals (PDF-09; the earlier ChambrayRule is removed).
 - PrimaryActionButton, SecondaryActionButton: minimum 44 points tall, Dynamic Type aware.
 - UnitPicker and CategoryPicker: grids that switch to vertical stacks at accessibility sizes.
 - ThumbnailView: fixed aspect ratio, dashed border for drafts.
@@ -1318,7 +1709,7 @@ Values follow the Coastal Deep palette in the Styling Guidelines, which is the s
 - Paper size is set once at first launch from Locale.current.region: Letter for US, CA, MX, CO, CR, GT, SV, HN, NI, PA, DO and PH; A4 for every other region (PDF-02). There is no automatic value, and later region changes are ignored.
 - Search folding is diacritic-insensitive, which matters for Spanish names (LIST-08).
 - A pseudo-localization scheme in Xcode (double-length strings and accented characters) runs in UI tests to catch truncation (L10N-03).
-- Spanish later (L10N-04): translations, Spanish phrase patterns and number words for VoicePhraseParser (es), and Spanish examples in the model instructions. The parser is structured as per-language rule sets so Spanish is an addition, not a rewrite.
+- Spanish later (L10N-04): translations, Spanish number forms and markers for TextTidier, a Spanish TradeWords table, a Spanish training corpus and tagger model, and Spanish examples in the Apple model instructions. TextTidier is structured as per-language rule sets and the tagger is one model file per language, so Spanish is an addition, not a rewrite.
 
 ---
 
@@ -1352,7 +1743,7 @@ An ErrorCenter on the main actor receives errors from view models and stores, de
 
 ### 13.2 Logging
 
-Logging uses os.Logger with subsystem com.<company>.outloud and categories store, sync, layout, voice, export and ui. Customer data is never logged in clear: names, addresses and transcripts use privacy: .private. Signposts (OSSignposter) mark finalize, layout, thumbnail and voice conversion for Instruments.
+Logging uses os.Logger with subsystem com.<company>.outloud and categories store, sync, layout, voice, export and ui. Customer data is never logged in clear: names and addresses use privacy: .private. The words of a description and line text are never logged at all (VOICE-73, section 7.5). Signposts (OSSignposter) mark finalize, layout, thumbnail and voice conversion for Instruments.
 
 ### 13.3 Diagnostics
 
@@ -1380,13 +1771,102 @@ Settings > About has a Share Diagnostics action that collects app version, OS ve
 - StateMachineTests: every row of the transition table, every disallowed transition, confirmation flags.
 - NumberAllocatorTests: first numbers, configured next numbers, gaps from deletion not reused, padding past 9999, versions.
 - StatusCalculatorTests: due today, due yesterday, due on receipt, expired estimates, accepted and declined estimates past valid-until stay accepted or declined, time zone boundaries.
-- VoicePhraseParserTests: a parameterized table of 60 or more phrases (the fixture shared with model evaluation), including every row in section 4.9 and spelled-out numbers.
-- SuggestionCleanerTests: NaN, negatives, out-of-range numbers, empty descriptions, flat items with quantities.
+- TextTidierTests, NumberReaderTests, LineBuilderTests and LineVerifierTests: parameterized tables covering every number form, marker, correction and check in sections 4.9 and 4.10. Reader scoring on the real set is in section 14.3.
+- LineVerifierTests also cover hostile reader output: NaN, negatives, out-of-range numbers, empty descriptions, flat items with quantities, and numbers not present in the words.
 - ProfileMergeTests and DuplicateNumberDetectorTests on in-memory containers.
 
-### 14.3 Voice model evaluation
+### 14.3 Describe the job: test sets, quality bars and training
 
-Model output cannot be unit-tested deterministically. A separate evaluation target runs the shared phrase fixture through LineSuggestionService on a device with Apple Intelligence and reports, per phrase, whether category, unit, quantity and price match the expected values. The pass rate is tracked per build; a drop of more than five points blocks release. Instruction changes must be evaluated before merging.
+A path ships only where it meets these bars on real descriptions. Generated examples are never used to grade.
+
+**Test sets**
+
+| Set | Contents | Used for |
+| --- | --- | --- |
+| Real text set | At least 200 real descriptions as the recognizer wrote them, each with the correct lines written by hand. Never used for training. Refreshed each round. | Grading every reader |
+| Real audio set | The same descriptions recorded in three conditions: quiet room, vehicle, job site with tools running | Grading speech and the whole chain |
+| Rule fixtures | Every row of the NumberReader, TradeWords, marker and LineBuilder tables, plus the VOICE-07 and VOICE-12 acceptance phrases | Unit tests |
+| Generated set | section 14.3 | Training the tagger only |
+| Synthetic audio | Generated voices mixed with recorded job-site noise | A wider, cheaper regression check; not a bar |
+
+**Bars (proposed starting points)**
+
+| Measure | Bar |
+| --- | --- |
+| Lines exactly right (description sensible, category, unit, quantity, price) | 85% or more of lines, for whichever reader ships on a tier |
+| Quantities and prices right where present | 97% or more |
+| Invented or divided prices | 0 |
+| Wrong number shown without a mark | Fewer than 1 in 100 lines |
+| Words right, quiet room / job site | 95% / 85% |
+| Numbers right, quiet room / job site | 98% / 92% |
+| Done talking to lines on screen | Under 1 second on the slowest tier (iPhone 11) |
+| Words lost in any failure path | 0 |
+
+**Automated tests**
+
+- **Unit:** TextTidier, NumberReader, MoneyAnchoredReader, LineBuilder and LineVerifier run on a Mac with no device, on every build.
+- **Reader scoring:** a test target runs the yardstick labeller, the trained reader and (on a T4 device) the Apple model over the real text set and prints the bars. A build whose score drops does not go out.
+- **Audio chain:** the real audio set is fed as files through each speech engine, then the tidy step and reader, and scored end to end. Run on one device per tier before each TestFlight round.
+- **Determinism:** the same words converted 20 times must give identical lines.
+- **Privacy:** the logging test in section 7.5.
+
+**Device and iOS matrix**
+
+| Tier | Test device | iOS |
+| --- | --- | --- |
+| T1 | iPhone 11 or SE 2nd generation | 26 and 27 |
+| T2 | iPhone 13 or 14 | 26 and 27 |
+| T3 | iPhone 15 Pro or later with Apple Intelligence off, and again while downloading | 26 and 27 |
+| T4 | iPhone 15 Pro or later with Apple Intelligence on | 26 and 27 |
+| iPad | One without and one with Apple Intelligence | 26 and 27 |
+
+The T4 rows are re-run on each iOS release and beta, because Apple's model changes with the system; the result sets `ModelPolicy.allowed` for that version.
+
+#### Training pipeline for the tagger
+
+The tagger is trained on generated examples and graded only on real ones. Generation and training happen on a Mac; nothing in the shipped app calls a server.
+
+**Loop**
+
+1. **Collect the recognizer's style.** About 50 real transcripts from the first voice build show how each engine writes numbers, money and punctuation. Generated text must look like this, not like typed prose.
+2. **Generate, answer first.** Start from correct lines (item, category, unit, quantity, price). Render each set of lines into many spoken versions. Because the lines exist first, every token's label is known and correct.
+3. **Tidy with the app's own code.** The generator runs TextTidier, so training tokens match what the app will see.
+4. **Train** with Create ML (section 4.9), holding out 10% of generated data for validation.
+5. **Grade** on the real text and audio sets against the yardstick labeller and the Apple model (section 14.3).
+6. **Ship to TestFlight and harvest misses.** Testers' Send this description reports show what failed. Each kind of miss becomes a new cell in the grid. Repeat.
+
+**Generation grid**
+
+| Dimension | Values |
+| --- | --- |
+| Kind of business | Carpentry, electrical, plumbing, painting, landscaping, roofing, HVAC, handyman, cleaning, dog grooming, tutoring, photography, catering, auto detailing, bookkeeping |
+| Charges per description | 1, 2 to 3, 4 to 7, 8 to 15 |
+| Word order | Quantity-price-item, item-price-quantity, price first, item then "that was", quantity and price in separate sentences, refer-back |
+| Number forms | Every row of the NumberReader table |
+| Rate or total | Per hour, per day, each, per foot, per square foot, flat, count with a flat total, rate without quantity, quantity without price |
+| Speech habits | Filler, restarts, corrections, computed totals, grand totals, ranges, vague amounts, asides |
+| Not lines | Tax, discounts, deposits, customer and address, scope remarks, other units |
+| Recognizer quirks | No punctuation, wrong sentence breaks, split trade words, sound-alike numbers, dropped small words |
+
+First training run: about 5,000 examples spread evenly over the grid, growing toward 20,000 as misses show gaps. These sizes are starting points, not measured needs.
+
+**File format**
+
+```json
+{ "tokens": ["treads","were","62.50","i","needed","4","of them","and","labor","was","6","hours","call it","85","an hour"],
+  "labels": ["B-ITEM","O","PRICE","O","O","QTY","BACK","O","B-ITEM","O","QTY","UNIT","O","PRICE","PER"],
+  "lines":  [{"description":"Treads","category":"materials","unit":"each","quantity":4,"price":62.5},
+             {"description":"Labor","category":"time","unit":"hours","quantity":6,"price":85}],
+  "cell": "carpentry/2-3/item-price-qty/digits/rate/referback" }
+```
+
+`lines` is not used by Create ML; it lets the scoring test check that LineBuilder turns the labels back into the intended lines, which catches generator mistakes.
+
+**Known limits**
+
+- Generated text cannot teach how microphones and recognizers fail. The real audio set and tester reports cover that.
+- A model can learn the generator's habits. The defences are many phrasings per cell, real misses fed back into the grid, and grading only on real data.
+- Tester reports contain real customer details. They are used to write new grid cells and test cases with the names and addresses replaced, and the originals are deleted after 90 days.
 
 ### 14.4 Sync testing
 
@@ -1429,6 +1909,42 @@ Marketing version starts at 2.0.0 to continue from the v1 project lineage; build
 
 ---
 
+### 15.6 Build variants and the Describe the job rollout
+
+One codebase produces three kinds of build. Features are compiled in or out, never hidden at run time, which keeps every build within App Review guideline 2.5.19 on hidden or dormant features.
+
+| Build | Describe the job | Send this description | Reader switch for testers | Version label in Settings |
+| --- | --- | --- | --- | --- |
+| Core test | Compiled out | No | No | 2.0 (n) · Core test |
+| Full test | In | Yes | Yes: trained reader or yardstick, with or without second opinion | 2.0 (n) · Full test |
+| App Store | In | Compiled out | Compiled out | 2.0 (n) |
+
+Compilation conditions: `VOICE` (the feature), `TESTER_TOOLS` (sharing and the reader switch). Core test builds contain no microphone purpose string and never ask for the microphone. Their editor keeps Preview in its shipping position with the Describe the job space empty (VOICE-87).
+
+**Voice rounds in TestFlight**
+
+| Round | In the build | Testers | Exit |
+| --- | --- | --- | --- |
+| V0 Collect | Both speech engines, tidy step, yardstick labeller, verifier, Check this number, TranscriptStore, Send this description. Second opinion off. | Internal, on T1, T2 and T4 devices | No words lost in any failure path; about 50 real transcripts collected; real test set started; engine choice per tier measured |
+| V1 Trained reader | TaggedReader as the reader, with the tester switch to compare it against the yardstick; automated audio chain | Internal | It meets the bars on the real text set; otherwise retrain and repeat the round |
+| V2 Second opinion | Apple model behind the verifier on T4, iOS 26 and 27 | Internal with T4 devices | It beats the basic reader with no more number errors, or stays off for that iOS version |
+| V3 Outside testers | The winning setup | 5 to 15 outside testers on real jobs | section 14.3 bars met on real descriptions for two weeks |
+| App Store | Same code with tester tools compiled out | Everyone |  |
+
+It is acceptable to launch without the second opinion if the trained reader alone meets the bars. If it does not, the launch waits (VOICE-91); the yardstick labeller ships as the reader only by an explicit decision. The App Store release always includes Describe the job.
+
+**Build order**
+
+1. TextTidier and NumberReader with fixtures.
+2. MoneyAnchoredReader, LineBuilder, LineVerifier with fixtures.
+3. SpeechCaptureService with both engines; TranscriptStore.
+4. VoiceModel and the screens, including Check this number, words-to-line and the discard question.
+5. Tester tools and the scoring test target.
+6. Generator, first training run, TaggedReader (the release reader).
+7. ModelReader as second opinion and ModelPolicy.
+
+---
+
 ## 16. Delivery plan
 
 Work is organized as vertical milestones. Each ends with something runnable and a test suite that stays green.
@@ -1442,7 +1958,9 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | M4 Layout engine and PDF | TemplateSpec, layout, PDF renderer, Classic and Compact templates plus a third, total band, page-one rule, snapshots, thumbnails | Snapshot suite green including multi-page |
 | M5 Editor | Page view, line sheet, validation, saving, reorder, delete with undo, Job details, address completion | Scenario A to preview works on iPhone |
 | M6 Lifecycle | Finalize, Finalized sheet and share card, numbering, issued view, estimate and invoice states, new version, void, Recently Deleted, conversion | Scenarios A to D and G pass |
-| M7 Voice | Capture, review sheet, model conversion, parser, error handling, evaluation target | Scenario E passes on eligible and ineligible devices |
+| M7a Voice round V0 | TextTidier, NumberReader, LineBuilder, LineVerifier, yardstick labeller; SpeechCaptureService with both engines; TranscriptStore; voice sheet and Check the lines; tester tools and the scoring target | No path loses words; about 50 real transcripts collected; real test set started |
+| M7b Voice round V1 | Generator, training runs, TaggedReader; automated audio chain | The trained reader meets the bars on the real text set (VOICE-84) |
+| M7c Voice rounds V2 and V3 | ModelReader and ModelPolicy; outside testers on full builds | Scenario E passes on every device tier; the bars hold for two weeks (VOICE-91) |
 | M8 Settings and profile | Profile, logo cropper, tax, terms, numbering settings, paper and currency | Scenario F passes |
 | M9 Sync and export | CloudKit configuration, first-launch iCloud choice, mode switching, remote change coordinator, status, duplicate detection, export | Scenario H passes on two devices |
 | M10 Adaptive layout | Split view, inspector sheet, scene storage, keyboard shortcuts, toolbar items with titles and priorities, iPhone Duo poses in Device Hub and on a device | Scenario I passes |
@@ -1465,16 +1983,16 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | LIFE | StateMachine, DocumentStore operations, IssuedDocumentView, RecentlyDeletedView, PurgeJob |
 | SEND | PreviewView, PDFRendererService, FileNamer, share presentation |
 | PDF | DocumentLayoutEngine, TemplateSpec, PDFRendererService, VoidStamper |
-| VOICE | VoiceSheet, VoiceModel, SpeechCaptureService, LineSuggestionService, VoicePhraseParser, SuggestionCleaner |
+| VOICE | VoiceSheet, CheckLinesView, VoiceModel, SpeechCaptureService, TranscriptStore, TextTidier, NumberReader, LineBuilder, TaggedReader, MoneyAnchoredReader, ModelReader, ModelPolicy, LineVerifier; build variants (15.6) |
 | PROF | ProfileStore, ProfileView, LogoCropperView, LogoProcessor, CompanySnapshot |
 | SET | SettingsView, CompanyProfile settings fields, @AppStorage device settings |
 | DATA, SYNC | SchemaV1, OutLoudMigrationPlan, StoreFactory, AppModel.setSyncMode, first-launch setup, SyncStatusMonitor, RemoteChangeCoordinator |
 | EXP | ExportService, CSVWriter |
 | ADAPT | RootView split view, Router, inspector line sheet, @SceneStorage, OutLoudCommands |
-| L10N | String Catalog, FormatStyle usage, DecimalInput, Search.fold, per-language parser rules |
+| L10N | String Catalog, FormatStyle usage, DecimalInput, Search.fold, per-language TextTidier rules and tagger models |
 | A11Y, VIS | Design system components, Palette, contrast tests, accessibility audits |
 | PERF | Thumbnails (TD-09), search field (TD-06), SaveScheduler, signposts, performance tests |
-| PRIV | Privacy manifest, audio session handling, transcript clearing, logging privacy |
+| PRIV | Privacy manifest, audio session handling, device-only TranscriptStore, no description text in logs |
 | ERR | AppError, ErrorCenter, DocumentStore transactions |
 | ENG | Package structure (TD-01), Router (TD-10), test strategy (section 14) |
 
@@ -1487,13 +2005,38 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | Decimal storage through CloudKit may lose precision or fail to sync | High | Spike in M1; fall back to invariant-format strings behind computed properties |
 | Switching sync mode in place may misbehave (duplicates, stalled mirroring) | Medium | Spike in M1; fall back to applying the change on next launch |
 | SpeechAnalyzer and Foundation Models APIs are new and may differ from this document | Medium | Spikes in M1; update sections 7.5 and 9.8 with verified signatures |
-| On-device model quality for trade phrasing | Medium | Typed output, cleaning, evaluation fixture, parser fallback, review step |
+| Speech accuracy on job sites is below the bar: wrong or missing numbers before any reader runs | Medium | Level warning, Type instead, sound-alike marks, measured engine and audio-mode choice per tier |
+| DictationTranscriber is weaker for long descriptions on T1: older phones get worse results | Medium | Measure in V0; Talk more encourages shorter rounds; typing is a full path |
+| The yardstick labeller misses common phrasings in round V0: lines missing or merged, for internal testers only | Medium | It is not the release reader; words that made no line stay visible; misses feed the generation grid |
+| The trained reader does not meet the bars: the launch waits | Medium | More real transcripts, a wider grid, retrain; the yardstick labeller only as an explicit last-resort decision (VOICE-91) |
+| Apple's model changes or regresses: T4 results change after an iOS update | Medium | Off by default on untested iOS versions; never the only reader |
+| A confidently misheard number: a wrong price reaches the document | Medium | Check the lines, highlighted words, grand-total comparison; speech bars |
+| Tester reports carry customer details: privacy | Medium | Opt-in per report, TestFlight only, names replaced, deleted after 90 days |
 | Page view with overlaid text fields may feel less native than a form | Medium | Prototype in M5 with real users; keep a plain form layout as a fallback for customer fields |
 | Custom layout engine edge cases (very long text, right-to-left scripts) | Medium | Snapshot suite with hostile inputs; split oversized rows by line |
 | Duplicate numbers from offline devices | Low | Detection and user-driven fix (TD-03) |
 | iPhone Duo behaviors (side bars, fold, new poses) and later changes by Apple | Low to medium | No device-specific code; standard split view, toolbar, inspector and sheets so the system adapts them (ADAPT-05); build with the current SDK; re-run scenario I in Device Hub for each iOS release; redraw iPhone Duo golden screens from a real build in M10 |
 | CloudKit schema mistakes after production deploy are permanent | High | Deployment checklist (15.4); review gate on every model change |
 | No server means no remote fix for data problems | Medium | Diagnostics export (13.3); conservative migrations |
+
+---
+
+### 18.1 Describe the job: to confirm on a device
+
+- [ ] Exact availability and locale calls for both transcribers on iOS 26 and 27.
+- [ ] Whether each engine reports per-word confidence, and how useful it is for numbers.
+- [ ] Whether DictationTranscriber gives live (volatile) results suitable for the live words and tray.
+- [ ] Whether contextualStrings helps trade words on DictationTranscriber, and whether it has any effect on SpeechTranscriber.
+- [ ] Whether a speech recognition permission prompt appears in addition to the microphone prompt.
+- [ ] The Apple model's real context size, guardrail options and sampling options on iOS 26 and 27.
+- [ ] Time and memory for both readers on an iPhone 11.
+- [ ] Voice processing on or off, per engine, against the noise recordings.
+
+### 18.2 Describe the job: sources
+
+- Apple: [SpeechTranscriber](https://developer.apple.com/documentation/speech/speechtranscriber), [DictationTranscriber](https://developer.apple.com/documentation/speech/dictationtranscriber), [TestFlight overview](https://developer.apple.com/help/app-store-connect/test-a-beta-version/overview-of-testflight/), [Create ML word tagger](https://developer.apple.com/documentation/createml/mlwordtagger), [NLModel](https://developer.apple.com/documentation/naturallanguage/nlmodel), [adapter training](https://developer.apple.com/apple-intelligence/foundation-models-adapter).
+- Apple developer forums: [hardware requirements for SpeechTranscriber](https://developer.apple.com/forums/thread/801197), [supported devices](https://developer.apple.com/forums/thread/807739), [run-time check advice](https://developer.apple.com/forums/thread/802863), [adapters ended from OS 27](https://developer.apple.com/forums/thread/831314).
+- Developer write-ups, not Apple statements: [vocabulary hints per transcriber](https://simplememofast.com/en/blog/ios26-speechanalyzer-custom-vocabulary), [Foundation Models context size in OS 27](https://deployedwork.com/writing/apple-foundation-models-primer).
 
 ---
 
@@ -1512,4 +2055,8 @@ Work is organized as vertical milestones. Each ends with something runnable and 
 | TD-09 | Stored thumbnails decoded off the main thread with a memory cache |
 | TD-10 | NavigationSplitView with a single Router for all navigation |
 | TD-11 | New lines are entered in a full-height NewLineSheet; existing lines in the shorter LineSheet; both share LineFields |
-| TD-12 | The rule-based parser drives the live voice view; the model (or parser) runs once on Done talking |
+| TD-12 | The app's own basic reader runs on every device and every conversion, and drives the live tray; the Apple model is only a checked second opinion (4.9, 7.5) |
+| TD-13 | The basic reader is a trained word tagger (Create ML, NLModel) with our own number reader and line builder; a rule labeller is kept as yardstick and emergency fallback only (4.9, 14.3) |
+| TD-14 | Every number on a line must be found in the words; our code does the arithmetic; doubtful numbers are flagged (4.10) |
+| TD-15 | The words of a description live in a device-only TranscriptStore, never in the synced document (7.5) |
+| TD-16 | Two speech engines behind one service: SpeechTranscriber where available, DictationTranscriber on older hardware (7.5) |

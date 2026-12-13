@@ -2,13 +2,13 @@
 
 _Version 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.23 (draft)
+- **Document version:** 1.24 (draft)
 - **Date:** December 13, 2026
 - **Status:** Draft for review
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0
 - **Companion documents:** Out Loud Invoicing Technical Design v2; Out Loud Invoicing Styling Guidelines; v1 code review (Claude Doc titled “BenchSeat v1 code review”); the design canvas
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. 1.6: Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated. Finalize and share split: SEND-02 is Finalize only; new SEND-08 Finalized sheet, SEND-09 share card, SEND-10 confirmation notes (no customer, passed date, revision), SEND-11 Back goes to Documents; SET-03 Remind if no customer switch (screen 35); LIFE-05: a finalized revision of an accepted or declined estimate starts as Open; SEND-10 zero-total note; SEND-01 preview redraws on a synced change and closes the confirmation; SEND-02 finalize failure alert; SEND-08 iPad presentation; SAMPLE-01 no Finalize; A11Y-02 VoiceOver starts on the Finalized heading and the share card; LIFE-03: Undo after Mark Accepted or Declined, today's date only, Mark Open again in the More menu, accepted and declined never expire, later change wins (screen 27b); new LIFE-10: finalizing an invoice marks its estimate Accepted; NEW-04: declined estimates ask before invoicing; LINE-11: Other described, screens 16b and 16c; category naming added to 27.2; Description renumbered LINE-12 (it shared LINE-11); EDIT-07 unit abbreviations; EDIT-08, LINE-09 Line deleted · Undo; LINE-07 Add + another keeps category and charge-by; new LINE-13 Duplicate a line (screens 17, 18, 46); LINE-10 amount limit; Labor renamed Time everywhere (LINE-02, LINE-04, LINE-11, EDIT-07, TAX, VOICE, data model; screens 14 to 22, 38, 44, 46); category-name open item closed; EDIT-09: Add line item is a full-width tinted button (screens 12 to 14b, 18, 21, 22, 44, 46); LIST-02: document rows are separate cards with a small gap (screens 05 to 09, 11, 34, 42, 43, 46); LIFE-09: v2 in Replaced · by v2 is tappable and returns to the current version (screen 34b); Revision renamed version everywhere: Rev 2 is now v2, the first version has no label (Original), Revise is now New version, Superseded is now Replaced (Replaced · by v2 on date); screens 25, 25d to 25f, 06, 28, 29, 34, 34b; SEND-05: no type in file names, number alone without a customer, accented letters kept; VOICE-03: Talk more keeps staged lines and adds new ones below, tinted (screens 20c, 20d); edits redo only that description; lines start checked, Needs a price, circle-only toggle, dimmed left-out lines, Check all, Add lines disabled when none checked; EDIT-03 customer name suggestions fill phone and email (not address), with Choose from Contacts first (screen 12b); EDIT-04 phone formatting and Check this email; Site address renamed Address everywhere (screens 12, 13); EDIT-05 suggests the user's earlier addresses first, then Apple's; works offline without suggestions from Apple; Preview More menu is Delete draft only and row-menu Finalize opens Preview (SEND-01); screens 24b and 25b to 25f. 1.7: SYNC-05: Only on this iPhone warns that deleting the app deletes documents (screens 02, 40) and, when chosen, Settings shows Last export with Export documents and notes the device backup (new screen 40b); EXP-01 records the last export date on the device; a restorable backup is deferred (27.1). NEW-04, NEW-05, LIFE-10: a draft estimate can be invoiced but is not linked (no Re: line, never marked Accepted). NEW-04, NEW-06: an estimate with an invoice that is not void shows the invoice in the picker and asks first, with Open INV-0042 or Start another invoice (screen 11, new screen 11b). TAX-01: turning tax off removes it from drafts at once with no confirmation, finished documents keep theirs, and lines keep their Taxable setting (screen 38). EDIT-06, SEND-10, PROF-06: with no company name and no logo, the page shows Add your business name (never printed) and the finalize confirmation adds a note with Add business name (new screens 12c, 25g). PROF-02, PDF-03, data model: the contractor license number is replaced by two ID numbers with editable labels, defaulting to Lic. and Tax ID (screen 36). 1.8: LIST-06, LIST-07: tapping Owed to you shows only unpaid and overdue invoices with Showing 3 unpaid · Show all (new screen 05e). LIST-08, PERF-03: search also matches line descriptions and notes, and says what matched (new screen 08b). NEW-07: a duplicate is a fresh draft (today's date, default end date, same currency, no version or link) with Copied from · Undo. EDIT-02: the editor's More menu is Delete draft only (new screen 14c). TAX-03: tax-exempt customers handled per line; no exemption switch in 2.0. LIFE-04, TAX-05, TAX-01: a new version keeps its original's tax rate and label, with an offer to use the current setting (new screen 14d). 27.1: partial payments deferred. PROF-02, PDF-03, data model: optional website. VOICE-02, VOICE-13: listening stops at 3 minutes with a 30-second countdown (new screen 19c), and an interruption stops listening and opens Check the lines with the words kept (new screen 20e). A11Y-02: VoiceOver announces each new line once while listening, never live words. New PRIV-05: no app lock in 2.0; iOS Require Face ID is pointed to. ADAPT-02: iPad presentation of Describe the job, the New sheet, Preview and Settings (new screen 46b). ADAPT-04: Command-P, Shift-Command-S, Shift-Command-D and Command-D. New PERF-08 to PERF-10 for long documents. L10N-03: right-to-left not supported in 2.0. New ERR-05: share cannot be prepared (new screen 28b). PDF-03: total labels are Estimate total and Amount due, matching PDF-09 and the golden screens; Quote or estimate added to 27.2. Section 2 scope table and 27.1: only line autocomplete is deferred; customer and address suggestions are in 2.0. Change history renumbered: the December 12 work earlier filed under 1.5 is now 1.6. 1.9: Section 14 and SET-01: Remind if no customer is listed in the Documents group and syncs across devices. VIS-01: Replaced uses secondary text. NUM-05: the later duplicate offers Reissue with a new number, which voids it (estimates go to Recently Deleted) and opens a copy that takes the next number at finalize (new screen 39c); LIFE-06 records Reissued as. VOICE-03: a line with a missing value starts unchecked with the problem in red, matching screen 23; complete lines start checked. 1.10: NEW-04, NEW-05, LIFE-10, PDF-03: choosing a draft estimate asks first, then finalizes it and marks it Accepted when the invoice draft is made, linked with Re: (new screen 11c); the invoice opens with EST-0019 finalized and accepted · Undo, and Undo removes the invoice draft, returns the estimate to a draft and skips the number (new screen 14e). Replaces the copy-but-don't-link rule from 1.7. 1.11: LIFE-03: Mark accepted and Mark declined move from buttons on the estimate screen to its More menu and the row menu, so Start invoice is the only button (screen 27, new screen 27c). 1.12: New TERM-01 to TERM-09: users choose Estimate or Quote in a required first setup step (new screens 01b, 01c) and in Settings › Documents › Estimate or Quote (screens 35, new 35h and 35i); the word names documents, the prefix (EST or QUO), totals and copy; one number sequence continues across a switch; finished documents keep the word they were finalized with; drafts follow the new word; versions keep their number (new screens 05f, 10b, 27d). PROF-06: setup has three steps, and the business step mentions ID numbers. SET-03, NUM-02 to NUM-04, LIFE-04, SAMPLE-01, EXP-01, EXP-02, LIST-07, NEW-04, PDF-03, PDF-09 follow the word. The Quote or estimate open item moves into 2.0; Spanish words are decided later. 1.13: VOICE-07, VOICE-12: halves, quarters, three quarters, and a half, and minutes are understood; minutes convert to hours and the detail shows what was heard, for example 0.75 hr (45 min) (new screen 20f). EDIT-07, PDF-04: quantities drop trailing zeros and never show fractions. LINE-10: up to 3 decimals kept. EDIT-15, LINE-03: the bar above the number pad offers +¼, +½, +1 for hours (+½ day, +1 day for days) (new screen 15b). 1.14: New PDF-11: a paid invoice's PDF is shown, shared and exported with a green PAID stamp, no date, on top of the stored bytes (screen 31); SEND-04, EXP-01 and LIFE-09 refer to it. Deleting finished invoices stays out of 2.0; void deletion and yearly archive deferred (27.1). 1.15: Mark unpaid defined (LIST-05, screens 06b, 31b, 31c): in the paid invoice's More menu and the paid row's long-press menu, no confirmation, Undo message, paid date cleared and restored by Undo; SYNC-03 and A11Y-02 cover it; "Mark paid" and "Mark unpaid" in sentence case throughout. 1.16: The New version action is renamed Replace with new version in every menu, so it is not mistaken for Duplicate (LIFE-04; screens 06, 06b, 27c, 29, 31b); versions, v2, Original, Previous versions and Replaced keep their names. LIFE-05: the confirmation is written and drawn (new screen 31d). 1.17: LIST-09 defines recent activity: what moves a document to the top and what does not, drafts move when the editor closes, Undo restores the place, synced moves never under the finger, the same order in every filter and in search, ties by newer number; LIST-06 notes overdue invoices are not pinned. List screens 05, 05b, 05c, 05d, 05f, 06, 06b, 09, 43, 46 and 46b reordered to match. 1.18: PDF templates specified: Inter embedded in every template, fixed action-blue accent, Statement block and Compact detail styling (PDF-01); three-line company header in a fixed order, Invoice in sentence case, Payment before Notes, Page X of Y as the only footer, Due on receipt in the due date's place (PDF-03, DATE-02); thin continuation header with the logo on page 1 only (PDF-05); overdue invoices never marked, Statement's block unchanged under PAID (PDF-11). Page headers on screens 04, 24 to 34b and 45 show the ID numbers on their own line; 35b and 35c show the new pages. User accent color and footer line deferred (27.1). 1.19: SEND-04: unpaid and overdue invoices show Share as an outlined button beside Mark paid, and estimates and quotes beside Start invoice (screens 27, 27b, 27c, 27d, 28, 28b, 29, 30, 31c, 45); the top-bar share button stays; SEND-09 hides it while the share card shows; LIFE-03, A11Y-02 and ADAPT-01 follow. 1.20: The sample identity is now invented throughout: Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734, (515) 555-0163, and customer Rosa Kettering, 803 Sorrel Ct (SAMPLE-01, search, customer and address suggestion tests, phone formatting, website, payment instructions, file names, export and the end-to-end walkthrough); every screen with the old sample redrawn. 1.21: Documents get a plainer look (PDF-01, PDF-09, VIS-01): Helvetica Neue in place of Inter, black text and rules, bold normal-case labels, vertical bars in place of middle dots, a rule under the header, and one warm gray (Stone, #ECEAE6) band for the total; the blue rule above the totals and the pale blue band are removed. PDF-09 is renamed The total band. The editor page follows the same look. Screens 03 to 14e, 18, 21, 22, 24 to 34b, 35b, 35c, 39c and 42 to 46b redrawn. 1.22: The product is always called Out Loud Invoicing; the short name is retired for trademark reasons (2.1, PLAT-04, SET-02, SYNC-05, PRIV-05, 27.1). The Home Screen display name is Out Loud Invoicing, which iOS may shorten with an ellipsis. Screen 02 updated. Document rows on screens 05, 05c to 05f, 08b, 10, 10b and 39c redrawn as separate cards (LIST-02). 1.23: iPhone Duo follows Apple's published guidance (Designing for iPhone Duo; Preparing your app for iPhone Duo). The app is built with the iOS 27 SDK or later (PLAT-02). A folded iPhone Duo is compact width with the system's side bars (ADAPT-01); an open one is regular width in both directions (ADAPT-02); half-folded, held-tall and Split View poses are covered (ADAPT-03, scenario I). New ADAPT-05: follow the system layout and never design for one device. iPhone Duo golden screens redrawn and extended.
+- **Change history:** 1.1: iCloud sync follows Apple guidance (SYNC-01, SYNC-05, PROF-06); Coastal Deep palette (VIS-01). 1.2: quiet status line (LIST-02, LIST-04, LIST-05), Describe the job (VOICE-01), empty states (LIST-11), templates and line table (PDF-01, PDF-04), new SAMPLE-01, PDF-09, PDF-10. 1.3: Adobe Scan style thumbnails and list row layout (LIST-02, LIST-03, LIST-04); New line item sheet (EDIT-09, new EDIT-15); charge-by choices per category and labor Days (LINE-02 to LINE-04, LINE-07, LINE-08, new LINE-11); Describe the job redesign (VOICE-02 to VOICE-04, VOICE-14, new VOICE-17 to VOICE-19). 1.4: SAMPLE-01 allows an example number on the sample; category named Materials; LINE-02 actions corrected. LIST-05: Mark Paid from the row menu and invoice screen; row button deferred. LIST-05: Undo message after Mark paid. LIST-06: header shows the count line and folds into the bar on scroll. LIST-06: No invoices yet vs All invoices paid. DATE-02, DATE-04: per-document date picker on the page. VOICE-18 retired; VOICE-03 asks no questions. 1.5: DATE-01: the document date is fixed metadata, not editable; the valid-until and due dates are the editable dates. DATE-02, DATE-04: calendar footer shows the default as 30 days (your default) and becomes Reset to 30 days once the user picks another date. DATE-02, DATE-04: a date still following the default is worked out again at finalize; a picked date is kept (new endDatePickedByUser). VOICE-03: What you said card caps at about five lines with Show all. DATE-01, DATE-02, DATE-04: a draft shows today's date and dates following the default from today, matching the preview. VOICE-02: live text keeps the oldest words at the top, capped at about six lines with Show all. VOICE-19, PRIV-03: transcript kept in memory only while Undo shows; Undo reopens Check the lines. New SET-02: Describe the job status rows and footers. Section 14: Data group moved after Documents. LIFE-04: revision drafts; new LIFE-09: Previous versions; sharing superseded versions decided (removed from 27.2). PROF-04: Square and Wide print at the same 36 pt height; the company name always prints; cropper opens fitted, Fit button, no pinch needed, transparent fill, JPEG/PNG/HEIC/PDF. PROF-05: Change logo menu with Remove; no placeholder when there is no logo. ERR-04: unsupported formats. Logo background removal deferred (27.1). PDF-01: third template is Statement; Template picker in Settings with full-size preview; one template for all documents; template removed from the profile screen (PROF-01); previews use the latest finalized invoice, then estimate, then the sample job; row tap opens the preview, Use selects; previews follow paper size. EDIT-11, PDF-03: Subtotal and Tax only when tax applies. MONEY-03: currency set from region at first launch, no Automatic. New SET-03: document default screens. PDF-02: no Automatic paper size; set from region at first launch (Letter list of 12 countries). Net wording removed (DATE-02). DATE-02: due date changeable on drafts and revision drafts only. LIFE-06: void is final and wins sync conflicts, paid-invoice wording, revision draft discarded, estimate reusable (NEW-04). EXP-01: Save to Files writes a folder; Share as zip is secondary; range by issue date, what is included, empty state, file names and collisions, progress and failure. EXP-02: row set and order. NUM-02 to NUM-04: next-number input, in-place explanation (39b), prefix rules; new NUM-06: highest number used, gaps, sync. Superseded versions: Share and Duplicate only (9.2, LIFE-09, screen 34b); only the current version can be revised (LIFE-04); deleting a revised estimate moves its whole chain (LIFE-07); voiding marks only the current version (LIFE-06). Section 14: Contact support removed from About. MONEY-03: currency fixed per document at creation, kept by conversions and revisions, code shown on PDFs when not the region's; EDIT price field honors zero-decimal currencies; NEW-05 copies currency; SAMPLE-01 uses current currency. LIST-06: Owed to you per currency, main currency rule, +n currency expands in place (option A). LIST-02: amount moves under the name when both do not fit. 1.6: Rebrand to Out Loud Invoicing (short name Out Loud): positioning rewritten (2.1 to 2.3), PLAT-04 display name; all names, examples and export folder names updated. Finalize and share split: SEND-02 is Finalize only; new SEND-08 Finalized sheet, SEND-09 share card, SEND-10 confirmation notes (no customer, passed date, revision), SEND-11 Back goes to Documents; SET-03 Remind if no customer switch (screen 35); LIFE-05: a finalized revision of an accepted or declined estimate starts as Open; SEND-10 zero-total note; SEND-01 preview redraws on a synced change and closes the confirmation; SEND-02 finalize failure alert; SEND-08 iPad presentation; SAMPLE-01 no Finalize; A11Y-02 VoiceOver starts on the Finalized heading and the share card; LIFE-03: Undo after Mark Accepted or Declined, today's date only, Mark Open again in the More menu, accepted and declined never expire, later change wins (screen 27b); new LIFE-10: finalizing an invoice marks its estimate Accepted; NEW-04: declined estimates ask before invoicing; LINE-11: Other described, screens 16b and 16c; category naming added to 27.2; Description renumbered LINE-12 (it shared LINE-11); EDIT-07 unit abbreviations; EDIT-08, LINE-09 Line deleted · Undo; LINE-07 Add + another keeps category and charge-by; new LINE-13 Duplicate a line (screens 17, 18, 46); LINE-10 amount limit; Labor renamed Time everywhere (LINE-02, LINE-04, LINE-11, EDIT-07, TAX, VOICE, data model; screens 14 to 22, 38, 44, 46); category-name open item closed; EDIT-09: Add line item is a full-width tinted button (screens 12 to 14b, 18, 21, 22, 44, 46); LIST-02: document rows are separate cards with a small gap (screens 05 to 09, 11, 34, 42, 43, 46); LIFE-09: v2 in Replaced · by v2 is tappable and returns to the current version (screen 34b); Revision renamed version everywhere: Rev 2 is now v2, the first version has no label (Original), Revise is now New version, Superseded is now Replaced (Replaced · by v2 on date); screens 25, 25d to 25f, 06, 28, 29, 34, 34b; SEND-05: no type in file names, number alone without a customer, accented letters kept; VOICE-03: Talk more keeps staged lines and adds new ones below, tinted (screens 20c, 20d); edits redo only that description; lines start checked, Needs a price, circle-only toggle, dimmed left-out lines, Check all, Add lines disabled when none checked; EDIT-03 customer name suggestions fill phone and email (not address), with Choose from Contacts first (screen 12b); EDIT-04 phone formatting and Check this email; Site address renamed Address everywhere (screens 12, 13); EDIT-05 suggests the user's earlier addresses first, then Apple's; works offline without suggestions from Apple; Preview More menu is Delete draft only and row-menu Finalize opens Preview (SEND-01); screens 24b and 25b to 25f. 1.7: SYNC-05: Only on this iPhone warns that deleting the app deletes documents (screens 02, 40) and, when chosen, Settings shows Last export with Export documents and notes the device backup (new screen 40b); EXP-01 records the last export date on the device; a restorable backup is deferred (27.1). NEW-04, NEW-05, LIFE-10: a draft estimate can be invoiced but is not linked (no Re: line, never marked Accepted). NEW-04, NEW-06: an estimate with an invoice that is not void shows the invoice in the picker and asks first, with Open INV-0042 or Start another invoice (screen 11, new screen 11b). TAX-01: turning tax off removes it from drafts at once with no confirmation, finished documents keep theirs, and lines keep their Taxable setting (screen 38). EDIT-06, SEND-10, PROF-06: with no company name and no logo, the page shows Add your business name (never printed) and the finalize confirmation adds a note with Add business name (new screens 12c, 25g). PROF-02, PDF-03, data model: the contractor license number is replaced by two ID numbers with editable labels, defaulting to Lic. and Tax ID (screen 36). 1.8: LIST-06, LIST-07: tapping Owed to you shows only unpaid and overdue invoices with Showing 3 unpaid · Show all (new screen 05e). LIST-08, PERF-03: search also matches line descriptions and notes, and says what matched (new screen 08b). NEW-07: a duplicate is a fresh draft (today's date, default end date, same currency, no version or link) with Copied from · Undo. EDIT-02: the editor's More menu is Delete draft only (new screen 14c). TAX-03: tax-exempt customers handled per line; no exemption switch in 2.0. LIFE-04, TAX-05, TAX-01: a new version keeps its original's tax rate and label, with an offer to use the current setting (new screen 14d). 27.1: partial payments deferred. PROF-02, PDF-03, data model: optional website. VOICE-02, VOICE-13: listening stops at 3 minutes with a 30-second countdown (new screen 19c), and an interruption stops listening and opens Check the lines with the words kept (new screen 20e). A11Y-02: VoiceOver announces each new line once while listening, never live words. New PRIV-05: no app lock in 2.0; iOS Require Face ID is pointed to. ADAPT-02: iPad presentation of Describe the job, the New sheet, Preview and Settings (new screen 46b). ADAPT-04: Command-P, Shift-Command-S, Shift-Command-D and Command-D. New PERF-08 to PERF-10 for long documents. L10N-03: right-to-left not supported in 2.0. New ERR-05: share cannot be prepared (new screen 28b). PDF-03: total labels are Estimate total and Amount due, matching PDF-09 and the golden screens; Quote or estimate added to 27.2. Section 2 scope table and 27.1: only line autocomplete is deferred; customer and address suggestions are in 2.0. Change history renumbered: the December 12 work earlier filed under 1.5 is now 1.6. 1.9: Section 14 and SET-01: Remind if no customer is listed in the Documents group and syncs across devices. VIS-01: Replaced uses secondary text. NUM-05: the later duplicate offers Reissue with a new number, which voids it (estimates go to Recently Deleted) and opens a copy that takes the next number at finalize (new screen 39c); LIFE-06 records Reissued as. VOICE-03: a line with a missing value starts unchecked with the problem in red, matching screen 23; complete lines start checked. 1.10: NEW-04, NEW-05, LIFE-10, PDF-03: choosing a draft estimate asks first, then finalizes it and marks it Accepted when the invoice draft is made, linked with Re: (new screen 11c); the invoice opens with EST-0019 finalized and accepted · Undo, and Undo removes the invoice draft, returns the estimate to a draft and skips the number (new screen 14e). Replaces the copy-but-don't-link rule from 1.7. 1.11: LIFE-03: Mark accepted and Mark declined move from buttons on the estimate screen to its More menu and the row menu, so Start invoice is the only button (screen 27, new screen 27c). 1.12: New TERM-01 to TERM-09: users choose Estimate or Quote in a required first setup step (new screens 01b, 01c) and in Settings › Documents › Estimate or Quote (screens 35, new 35h and 35i); the word names documents, the prefix (EST or QUO), totals and copy; one number sequence continues across a switch; finished documents keep the word they were finalized with; drafts follow the new word; versions keep their number (new screens 05f, 10b, 27d). PROF-06: setup has three steps, and the business step mentions ID numbers. SET-03, NUM-02 to NUM-04, LIFE-04, SAMPLE-01, EXP-01, EXP-02, LIST-07, NEW-04, PDF-03, PDF-09 follow the word. The Quote or estimate open item moves into 2.0; Spanish words are decided later. 1.13: VOICE-07, VOICE-12: halves, quarters, three quarters, and a half, and minutes are understood; minutes convert to hours and the detail shows what was heard, for example 0.75 hr (45 min) (new screen 20f). EDIT-07, PDF-04: quantities drop trailing zeros and never show fractions. LINE-10: up to 3 decimals kept. EDIT-15, LINE-03: the bar above the number pad offers +¼, +½, +1 for hours (+½ day, +1 day for days) (new screen 15b). 1.14: New PDF-11: a paid invoice's PDF is shown, shared and exported with a green PAID stamp, no date, on top of the stored bytes (screen 31); SEND-04, EXP-01 and LIFE-09 refer to it. Deleting finished invoices stays out of 2.0; void deletion and yearly archive deferred (27.1). 1.15: Mark unpaid defined (LIST-05, screens 06b, 31b, 31c): in the paid invoice's More menu and the paid row's long-press menu, no confirmation, Undo message, paid date cleared and restored by Undo; SYNC-03 and A11Y-02 cover it; "Mark paid" and "Mark unpaid" in sentence case throughout. 1.16: The New version action is renamed Replace with new version in every menu, so it is not mistaken for Duplicate (LIFE-04; screens 06, 06b, 27c, 29, 31b); versions, v2, Original, Previous versions and Replaced keep their names. LIFE-05: the confirmation is written and drawn (new screen 31d). 1.17: LIST-09 defines recent activity: what moves a document to the top and what does not, drafts move when the editor closes, Undo restores the place, synced moves never under the finger, the same order in every filter and in search, ties by newer number; LIST-06 notes overdue invoices are not pinned. List screens 05, 05b, 05c, 05d, 05f, 06, 06b, 09, 43, 46 and 46b reordered to match. 1.18: PDF templates specified: Inter embedded in every template, fixed action-blue accent, Statement block and Compact detail styling (PDF-01); three-line company header in a fixed order, Invoice in sentence case, Payment before Notes, Page X of Y as the only footer, Due on receipt in the due date's place (PDF-03, DATE-02); thin continuation header with the logo on page 1 only (PDF-05); overdue invoices never marked, Statement's block unchanged under PAID (PDF-11). Page headers on screens 04, 24 to 34b and 45 show the ID numbers on their own line; 35b and 35c show the new pages. User accent color and footer line deferred (27.1). 1.19: SEND-04: unpaid and overdue invoices show Share as an outlined button beside Mark paid, and estimates and quotes beside Start invoice (screens 27, 27b, 27c, 27d, 28, 28b, 29, 30, 31c, 45); the top-bar share button stays; SEND-09 hides it while the share card shows; LIFE-03, A11Y-02 and ADAPT-01 follow. 1.20: The sample identity is now invented throughout: Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734, (515) 555-0163, and customer Rosa Kettering, 803 Sorrel Ct (SAMPLE-01, search, customer and address suggestion tests, phone formatting, website, payment instructions, file names, export and the end-to-end walkthrough); every screen with the old sample redrawn. 1.21: Documents get a plainer look (PDF-01, PDF-09, VIS-01): Helvetica Neue in place of Inter, black text and rules, bold normal-case labels, vertical bars in place of middle dots, a rule under the header, and one warm gray (Stone, #ECEAE6) band for the total; the blue rule above the totals and the pale blue band are removed. PDF-09 is renamed The total band. The editor page follows the same look. Screens 03 to 14e, 18, 21, 22, 24 to 34b, 35b, 35c, 39c and 42 to 46b redrawn. 1.22: The product is always called Out Loud Invoicing; the short name is retired for trademark reasons (2.1, PLAT-04, SET-02, SYNC-05, PRIV-05, 27.1). The Home Screen display name is Out Loud Invoicing, which iOS may shorten with an ellipsis. Screen 02 updated. Document rows on screens 05, 05c to 05f, 08b, 10, 10b and 39c redrawn as separate cards (LIST-02). 1.23: iPhone Duo follows Apple's published guidance (Designing for iPhone Duo; Preparing your app for iPhone Duo). The app is built with the iOS 27 SDK or later (PLAT-02). A folded iPhone Duo is compact width with the system's side bars (ADAPT-01); an open one is regular width in both directions (ADAPT-02); half-folded, held-tall and Split View poses are covered (ADAPT-03, scenario I). New ADAPT-05: follow the system layout and never design for one device. iPhone Duo golden screens redrawn and extended. 1.24: Describe the job rewritten from the standalone Describe the job requirements and the ten decisions of December 13 (section 12, now 87 requirements; section 28). The app's own trained reader is the main reader on every device and the Apple model is a checked second opinion (VOICE-12, VOICE-06); older iPhones can talk (VOICE-05); every number must be heard in the words and doubtful numbers are marked Check this number (VOICE-08, VOICE-49); the words stay in a device-only file and never sync (VOICE-72, PRIV-03); quality bars, test builds and launch gate (VOICE-84, VOICE-91). VOICE-10, VOICE-11, VOICE-13 retired. EDIT-10 label, SET-02, PRIV-02, PRIV-03, PERF-06 and scenario E updated.
 
 ## Contents
 
@@ -603,16 +603,16 @@ An Add line item button below the last line, a full-width pale blue bar at least
 - [ ] Tapping Add line item opens the new line sheet with an empty form and the keyboard up.
 - [ ] Cancel closes the sheet and leaves the page unchanged.
 
-#### EDIT-10 · New and voice lines are marked
+#### EDIT-10 · New lines and lines from a description are marked
 
 **Priority:** Must
 
-A line added in this session is tinted on the page until the editor is closed. Lines added by voice are labeled ADDED BY VOICE · CHECK IT and stay tinted until the user opens them or confirms the document at Preview.
+A line added in this session is tinted on the page until the editor is closed. Lines added from a description, spoken or typed, are labeled FROM YOUR DESCRIPTION · CHECK IT and stay tinted until the user opens them or confirms the document at Preview.
 
 **Acceptance**
 
 - [ ] After Add line, the new line appears tinted at the end of the page.
-- [ ] Two voice lines stay tinted until each is opened or Preview is tapped.
+- [ ] Two lines from a description stay tinted until each is opened or Preview is tapped.
 
 #### EDIT-11 · Totals
 
@@ -688,7 +688,7 @@ Tapping a line on the page opens the line sheet for that line. The line stays hi
 
 **Priority:** Must
 
-The sheet edits an existing line. It shows: a label (LINE n, or ADDED BY VOICE); the live line amount; Description; Category as a three-part control (Time, Materials, Other); Charge by, showing only the choices for the category (LINE-11); the quantity and price fields;  Taxable (only when tax is enabled); and actions Delete, Duplicate and Done (screens 17 and 18; on iPad, the line panel on screen 46).
+The sheet edits an existing line. It shows: a label (LINE n, or FROM YOUR DESCRIPTION); the live line amount; Description; Category as a three-part control (Time, Materials, Other); Charge by, showing only the choices for the category (LINE-11); the quantity and price fields;  Taxable (only when tax is enabled); and actions Delete, Duplicate and Done (screens 17 and 18; on iPad, the line panel on screen 46).
 
 **Acceptance**
 
@@ -1537,234 +1537,1058 @@ PDF labels use the app's language at finalize (English in 2.0; Spanish once rele
 
 ## 12. Voice and text input
 
-Voice is a headline feature. The user talks (or types) about the job, checks the text, and turns it into lines they can review. v1's version was buggy mostly because the model returned prices as unchecked text; 2.0 fixes the causes and guarantees a path forward on every device.
+Describe the job is the lead feature. The user says, or types, what they did on a job. The app turns it into line items, the user checks them, and only then are they added to the estimate or invoice. v1's version was buggy mostly because the model returned prices as unchecked text; 2.0 puts the app's own reader on every device, checks every number against the words, and keeps a path forward in every situation.
+
+The requirements in this section were merged in 1.24 from the standalone Describe the job requirements, with the ten product decisions made on December 13, 2026 (section 28). Numbers VOICE-01 to VOICE-19 keep their earlier topics; VOICE-10, VOICE-11, VOICE-13 and VOICE-18 are retired (their content is in VOICE-09, VOICE-12 and VOICE-15); VOICE-20 onward are new.
+
+**Principles**
+
+- It works on every supported device, offline.
+- A line never shows a number the user did not say.
+- Nothing the user says is lost.
+- Nothing is added to a document until the user says so.
+- The app never blames the user for a limit of the phone or the software.
+
+**Terms used in this section**
+
+| Term | Meaning |
+| --- | --- |
+| Description | What the user said or typed in one go |
+| Round | One description. Talk more starts another round. |
+| What you said | The card on Check the lines that shows the description |
+| Staged line | A line shown on Check the lines, not yet in the document |
+| Reader | The part of the app that turns a description into lines |
+| Basic reader | The app's own reader, present on every device: a small trained word-labelling model with the app's number reader and line builder (VOICE-90) |
+| Apple model | Apple's on-device language model, on devices with Apple Intelligence |
+| Missing value | A quantity, hours or price that was not said |
+| Doubtful number | A number that was said but may have been heard or read wrongly |
+
+### 12.1 Devices
+
+Every device that runs the app gets Describe the job with the same screens. What differs is behind the scenes.
+
+| Device situation | Typical devices | Can talk | Can type | Lines made by |
+| --- | --- | --- | --- | --- |
+| Older hardware | iPhone 11 family, SE 2nd generation, older iPads | Yes | Yes | Basic reader |
+| Newer, without Apple Intelligence | iPhone 12 to 15 (non-Pro), SE 3rd generation, many iPads | Yes | Yes | Basic reader |
+| Apple Intelligence off or not ready | iPhone 15 Pro and later | Yes | Yes | Basic reader |
+| Apple Intelligence ready | iPhone 15 Pro and later, recent iPads | Yes | Yes | Basic reader, with the Apple model as a checked second opinion |
+| Microphone not allowed | Any | No | Yes | As above for the device |
+
+#### VOICE-05 · Voice on every supported device
+
+**Priority:** Must
+
+Talking works on every iPhone and iPad that runs iOS 26, including the iPhone 11 family and SE 2nd generation. The app uses whichever on-device speech engine the device supports and never tells the user their device is too old.
+
+**Acceptance**
+
+- [ ] On an iPhone 11 or SE 2nd generation, tapping Describe the job starts listening and words appear.
+- [ ] The listening screen looks and reads the same on an iPhone 11 and an iPhone 16.
+
+#### VOICE-12 · The basic reader is on every device
+
+**Priority:** Must
+
+Every device turns descriptions into lines with the basic reader, with no Apple Intelligence and no connection. The basic reader must meet the quality bars in 12.12 by itself.
+
+**Acceptance**
+
+- [ ] On an iPhone 13 in airplane mode, a spoken description produces lines.
+
+#### VOICE-20 · Same flow everywhere
+
+**Priority:** Must
+
+The steps, screens and wording are the same on every device. No screen in the flow mentions the device's capabilities.
+
+**Acceptance**
+
+- [ ] The same description typed on an iPhone 11 and an iPhone 13 gives the same lines.
+
+#### VOICE-21 · Works offline
+
+**Priority:** Must
+
+After voice has been prepared once (VOICE-25), talking, typing and making lines all work with no connection.
+
+**Acceptance**
+
+- [ ] In airplane mode, a full round from Describe the job to Add n lines completes.
+
+#### VOICE-22 · English at launch
+
+**Priority:** Must
+
+Voice supports English in the device's region: United States, Canada, United Kingdom, Australia and India. On a device set to another language, the sheet opens in typing with one line: This language isn't supported for voice yet. You can type instead.
+
+**Acceptance**
+
+- [ ] A device set to English (UK) can talk.
+- [ ] A device set to Spanish opens typing with the message.
+
+### 12.2 Starting, listening and typing
 
 #### VOICE-01 · Entry point
 
 **Priority:** Must
 
-A Describe the job button with a microphone symbol sits at the bottom of the editor. It is always visible, not hidden behind a setting. The voice sheet shows the hint "For example, 6 hours at $85 an hour, plus $240 for lumber."
+A Describe the job button with a microphone symbol sits beside Preview at the bottom of every draft editor. It is always shown and is not behind a setting. On iPad it is in the document pane's top bar, and Shift-Command-D opens it.
 
 **Acceptance**
 
-- [ ] A fresh install shows the button in every editor.
+- [ ] A fresh install shows the button in every draft editor.
 
-#### VOICE-02 · Listening
+#### VOICE-23 · Hint
 
 **Priority:** Must
 
-Tapping the button opens the Describe the job sheet and starts listening. The words appear large as they are recognized. Hours, quantities and prices the app has understood are highlighted with the blue tint; words still being recognized show in gray. A small live waveform and an elapsed-time counter show the microphone is working. The live text keeps the oldest words at the top and grows to about six lines; beyond that it ends with an ellipsis and a Show all button, the same pattern as the What you said card (VOICE-03), while the Line items so far tray keeps showing lines as they are found. Actions: Cancel, Type instead and Done talking.
+The sheet shows the hint: For example, 6 hours at $85 an hour, plus $240 for lumber.
 
-Listening stops at 3 minutes. In the last 30 seconds a line under the waveform counts down (30 seconds left) (screen 19c). At 3:00 listening stops and Check the lines opens with everything said; Talk more starts another 3 minutes.
+**Acceptance**
 
-If listening is interrupted (a phone or FaceTime call, the app leaving the foreground, or another app taking the microphone), it stops, keeps the words so far and opens Check the lines with a note at the top: Listening stopped for a call. Here's what you said so far. (or when you left the app, or because another app used the microphone), with Talk more (screen 20e). Nothing said is lost.
+- [ ] The hint shows before the first word is spoken or typed.
+
+#### VOICE-24 · Microphone permission
+
+**Priority:** Must
+
+The app asks for the microphone the first time Describe the job is tapped, with the text: Out Loud Invoicing listens only while you describe a job, to turn what you say into line items. Audio isn't saved or sent anywhere. If access is denied or restricted, the sheet opens in typing with a link to Settings.
+
+**Acceptance**
+
+- [ ] With access denied, tapping the button shows the text box with the keyboard up and the Settings link.
+
+#### VOICE-02 · Listening screen
+
+**Priority:** Must
+
+Listening starts when the sheet opens. Words appear large as they are heard; words still being worked out are gray. Hours, quantities and prices the app has understood are highlighted in the blue tint. A waveform and a timer show the microphone is working. The words grow to about six lines, then end with an ellipsis and Show all. Actions: Cancel, Type instead and Done talking.
 
 **Acceptance**
 
 - [ ] Speaking shows text within about one second of each phrase.
-- [ ] Saying six hours at 85 highlights six hours and $85 in the live text.
-- [ ] Past about six lines, the first words stay in place, the text ends with an ellipsis and Show all, and new lines still appear in the tray.
-- [ ] At 2:30 the countdown line shows; at 3:00 listening stops and Check the lines opens with every word kept.
-- [ ] A phone call while listening stops listening, and on return Check the lines shows the words so far with the call note and Talk more.
+- [ ] Saying six hours at 85 highlights six hours and $85.
 
-#### VOICE-03 · Check the lines
+#### VOICE-25 · Getting voice ready
 
 **Priority:** Must
 
-Done talking converts the text and shows Check the lines: a What you said card with the transcript (recognized values highlighted) and an Edit button; the lines found, each with a checkmark to include or leave it out and tap to change it in the line sheet; the amount the lines add to the document; and Talk more and Add n lines. Editing the transcript converts it again. The What you said card grows with the transcript up to about five lines of text; beyond that it shows the first five lines and a Show all button that expands the card in place, so the lines found stay in view. Nothing changes in the document until Add n lines. The app asks no questions: each line's detail (for example Materials · Flat rate) shows how it was read, and the user taps the line to change it.
-
-Every complete line starts checked. A line with a missing or unreadable value (no price, no hours, no quantity) starts unchecked: its detail shows the problem in red (No price heard. Tap to add one., or No hours heard, and so on), its amount shows a dash, and it is not counted (screen 23). Tapping it opens the line sheet; once the value is filled in, the line becomes checked. The user can also check it as it is, and it is added with the missing value for the editor to flag (VAL-02). Tapping the check circle (a 44-point target) only includes or leaves out the line; tapping anywhere else on the row opens it in the line sheet. A left-out line shows an empty circle, its text and amount dimmed, and is not counted in the amount. While at least one line is left out, Check all replaces Tap a line to change it at the right of the line count and checks every line. With no line checked the button reads Add lines and is disabled.
-
-Talk more adds to what is already staged; it never starts over (screens 20c and 20d). It opens a fresh, empty listening screen with a chip reading, for example, 3 lines ready · $820.00, and its live card shows only the new lines with the note Keep talking. Your 3 earlier lines are kept. Done talking converts only the new description and returns to Check the lines with the new lines added below the staged ones, checked. The staged lines keep their checks and any changes made in the line sheet. The newest batch has the same pale blue tint the editor uses for new lines (EDIT-10); when the user talks more again, the tint moves to the next batch. What you said shows earlier descriptions as one faded line each and the newest in full. Edit changes the newest description and converts only its lines again; tapping a faded earlier description opens it for editing and converts only its lines. Cancel discards every staged line and leaves the document unchanged. Add n lines adds every checked line, from every description, in order.
+The speech download the phone needs starts the first time a draft editor opens, not when the button is tapped. If it is still downloading when the sheet opens, the sheet shows Getting voice ready with progress, and Type instead works. If it cannot download (offline or no storage), one line says why, typing is offered, and the app tries again the next time an editor opens.
 
 **Acceptance**
 
-- [ ] Editing two twenty five to 225 in the transcript changes the resulting line's price.
-- [ ] Unticking one of three lines changes the button to Add 2 lines and lowers the added amount.
-- [ ] Complete lines start checked; a line with no price starts unchecked, shows No price heard. Tap to add one. in red, and is not counted in the amount.
-- [ ] Adding a price to that line in the line sheet checks it and adds its amount.
-- [ ] Tapping a line's circle toggles it without opening the line sheet; tapping its text opens the line sheet.
-- [ ] With one line left out, Check all shows; tapping it checks every line and Tap a line to change it returns.
-- [ ] With every line left out, the button reads Add lines and cannot be tapped.
-- [ ] With 3 lines staged and one left out, Talk more and describing 3 more shows 6 lines: the left-out line is still left out, the 3 new lines are checked and tinted, and the button reads Add 5 lines.
-- [ ] Editing the newest description redoes only its lines; the earlier lines and their changes stay.
-- [ ] Cancel after Talk more leaves the document unchanged.
-- [ ] Cancel at any point leaves the document unchanged.
-- [ ] A three-sentence transcript shows in full with no Show all.
-- [ ] A transcript longer than five lines shows five lines and Show all, with the first found line still visible on a standard iPhone; tapping Show all shows the whole transcript in the card.
-
-#### VOICE-04 · Typing instead
-
-**Priority:** Must
-
-Type instead switches the sheet to a text box with the keyboard up; typed text goes through the same conversion and Check the lines screen. If microphone access is denied or unavailable, the sheet opens straight to the text box with a link to Settings.
-
-**Acceptance**
-
-- [ ] With microphone access denied, tapping the button shows the text box with the keyboard up.
-
-#### VOICE-05 · On-device speech
-
-**Priority:** Must
-
-Speech recognition runs on the device using the system speech framework, needs only microphone permission and does not require Apple Intelligence. Audio is not stored or sent anywhere.
-
-**Acceptance**
-
-- [ ] Dictation works in airplane mode on a device without Apple Intelligence.
-
-#### VOICE-06 · Turning text into lines with Apple Intelligence
-
-**Priority:** Must
-
-When the on-device Apple model is available, the transcript is sent to it with typed output: a list of items, each with description, category (Time, Materials, Other; spoken words such as labor, hours or an hour mean Time), unit (Hours, Days, Each, Ft, Sq ft, Flat), quantity as a number and price as a number. Output fields carry guide descriptions and constraints.
-
-**Acceptance**
-
-- [ ] The model's output type contains no free-text number fields.
-
-#### VOICE-07 · Interpretation rules
-
-**Priority:** Must
-
-One line per distinct charge, in spoken order. A per-hour or per-item rate is a unit line; a stated total is a Flat line. Prices are never invented and totals are never divided into rates. Quantities stated alongside a flat total go into the description (for example 35 two-by-fours). Missing numbers stay empty for the user to fill.
-
-Part hours and days are understood: half an hour (0.5), an hour and a half (1.5), a quarter hour (0.25), three quarters of an hour (0.75), two and a half days (2.5). Minutes become hours: 45 minutes is 0.75 hr and 90 minutes is 1.5 hr; minutes that do not divide evenly keep 3 decimals (20 minutes is 0.333 hr). In Check the lines, a line whose hours came from minutes shows them in its detail (Time · 0.75 hr (45 min) × $85.00, screen 20f); after adding, the detail reads as usual (0.75 hr). The whole phrase is highlighted in What you said.
-
-**Acceptance**
-
-- [ ] 35 hours at 75 an hour gives Time, Hours, 35 × 75.
-- [ ] $500 for lumber gives Materials, Flat, 500.
-- [ ] 35 two-by-fours for 500 total gives Materials, Flat, 500, with 35 two-by-fours in the description.
-- [ ] $90 an hour with no hours gives a Time line with price 90 and an empty quantity.
-- [ ] An hour and a half at 85 gives Time, Hours, 1.5 × 85 = $127.50.
-- [ ] 45 minutes patching drywall at 85 gives 0.75 hr and shows (45 min) in Check the lines.
-- [ ] Two and a half days setting tile at 520 a day gives Time, Days, 2.5 × 520.
-- [ ] 20 minutes gives 0.333 hr.
-
-#### VOICE-08 · Cleaning model output
-
-**Priority:** Must
-
-Before lines reach the editor, code checks and cleans the model output: numbers outside the accepted range are dropped and left empty, descriptions are trimmed, and empty items are removed. No line ever silently shows $0.00 because of a formatting problem.
-
-**Acceptance**
-
-- [ ] An item whose price fails validation arrives with an empty price for the user to fill, not $0.00.
-
-#### VOICE-09 · When Apple Intelligence is turned off
-
-**Priority:** Must
-
-If the device supports Apple Intelligence but it is off, Check the lines explains in one line that turning it on gives better results, and the conversion uses the built-in parser (VOICE-12).
-
-**Acceptance**
-
-- [ ] With Apple Intelligence off, simple phrases still produce lines.
-
-#### VOICE-10 · When the model is not ready
-
-**Priority:** Must
-
-If the model is still downloading, Check the lines says it is getting ready and to try again in a few minutes, keeps the transcript and offers the built-in parser now.
-
-**Acceptance**
-
-- [ ] The transcript survives closing the sheet and reopening it.
-
-#### VOICE-11 · When the device is not eligible
-
-**Priority:** Must
-
-On devices that cannot run Apple Intelligence, the conversion uses the built-in parser with no prompt to upgrade.
-
-**Acceptance**
-
-- [ ] On an iPhone 13, no message about Apple Intelligence appears.
-
-#### VOICE-12 · Built-in parser
-
-**Priority:** Must
-
-A rule-based parser handles common phrasings on any device, offline: N hours at X, N [items] at X each, X for [item], [item] was X, [item] fee X, and spelled-out numbers (two twenty five, thirty five), including the part hours, part days and minutes in VOICE-07. Parts it cannot parse become description-only lines.
-
-**Acceptance**
-
-- [ ] Thirty sheets of plywood at thirty five each, and the dumpster fee was two twenty five gives Plywood sheets, Each, 30 × 35 and Dumpster fee, Other, Flat, 225.
-- [ ] An unparseable sentence becomes a line with that text as its description and empty numbers.
-
-#### VOICE-13 · Model errors
-
-**Priority:** Must
-
-Each failure has its own message and the transcript is always kept: text too long (suggest splitting; the 3-minute limit in VOICE-02 keeps most descriptions within it), content declined by the system safety filter (suggest rewording, offer the parser), unsupported language, and unexpected error (offer the parser).
-
-**Acceptance**
-
-- [ ] Forcing a context-length error shows the split suggestion and keeps the text.
-
-#### VOICE-14 · Adding the lines
-
-**Priority:** Must
-
-Add n lines appends the included lines after existing ones (replacing the only line if it is completely empty), closes the sheet, scrolls to the first new line, marks the new lines as voice-added (EDIT-10) with the note From your description. Tap each line to check it above them, and shows n lines added · Undo for about five seconds (VOICE-19). It never opens Preview.
-
-**Acceptance**
-
-- [ ] Two lines added by voice appear at the end, tinted, with the page scrolled to the first.
-
-#### VOICE-15 · Last resort
-
-**Priority:** Should
-
-If no lines can be produced, the transcript is pinned at the top of the editor as a dismissible reference card while the user adds lines by hand.
-
-**Acceptance**
-
-- [ ] With the parser and model both producing nothing, the transcript card appears above the lines.
-
-#### VOICE-16 · Warm start
-
-**Priority:** Should
-
-Opening the voice sheet prepares the model session in advance so the first conversion is fast.
-
-**Acceptance**
-
-- [ ] The first conversion after opening the sheet completes noticeably faster than a cold start.
+- [ ] On a new install with a connection, voice is ready by the time the button is first tapped in normal use.
+- [ ] On a new install in airplane mode, the sheet explains and offers typing.
 
 #### VOICE-17 · Lines build while talking
 
 **Priority:** Must
 
-While the user talks, a Line items so far tray under the live text shows lines as soon as the built-in parser (VOICE-12) recognizes them, with a running total. The newest line is tinted briefly. The hint reads Keep talking. Lines appear as you name them. The final lines on Check the lines come from the full conversion (VOICE-06 or VOICE-12) and may differ.
+A Line items so far tray under the words shows lines as the basic reader finds them, with a running amount. The lines in the tray are the same lines Check the lines opens with (VOICE-03).
 
 **Acceptance**
 
 - [ ] Saying six hours at 85 to rebuild the treads shows a $510.00 line in the tray before Done talking.
-- [ ] The tray works offline and on devices without Apple Intelligence.
+- [ ] The lines on Check the lines match the tray at the moment Done talking was tapped.
 
-#### VOICE-18 · One clarifying question (retired)
-
-**Priority:** Retired
-
-Retired in 1.4. Asking a question repeated what the line already shows and added a decision to the least certain part of the app. Lines show their interpretation in their detail line, and the user taps a line to change it (VOICE-03). This ID is not reused.
-
-**Acceptance**
-
-- [ ] Check the lines shows no question or answer buttons.
-
-#### VOICE-19 · Undo after adding
+#### VOICE-26 · Three-minute rounds
 
 **Priority:** Must
 
-After Add n lines, the editor shows n lines added · Undo near the bottom for about five seconds. Undo removes exactly those lines and reopens Check the lines with the same transcript and choices. The transcript and choices are kept in memory only while the Undo message shows (PRIV-03).
+A round lasts up to 3 minutes. From 2:30 a line under the waveform counts down. At 3:00 listening stops and Check the lines opens with everything said. Talk more starts another round.
 
 **Acceptance**
 
-- [ ] Tapping Undo removes the three added lines and returns the total to its earlier value.
-- [ ] Tapping Undo reopens Check the lines with the same transcript and the same lines ticked; Add 3 lines then adds them again.
-- [ ] After the Undo message goes away, Undo is no longer offered and the transcript is gone.
+- [ ] At 2:30 the countdown shows; at 3:00 Check the lines opens with every word kept.
+
+#### VOICE-27 · Interruptions
+
+**Priority:** Must
+
+If listening is interrupted by a call, by leaving the app, or by another app taking the microphone, it stops, keeps the words and opens Check the lines with a note saying why, and Talk more.
+
+**Acceptance**
+
+- [ ] A phone call while listening leads to Check the lines with the words so far and the call note.
+
+#### VOICE-28 · Microphones and other audio
+
+**Priority:** Should
+
+The app listens through whatever microphone iOS has selected, including AirPods, headsets and CarPlay. If the microphone changes mid-round, listening carries on with every word kept. Other audio pauses while listening and resumes after.
+
+**Acceptance**
+
+- [ ] Removing AirPods mid-sentence keeps the words and listening continues on the phone.
+- [ ] Music pauses when listening starts and resumes when it stops.
+
+#### VOICE-29 · Silence and noise
+
+**Priority:** Should
+
+After about 10 seconds with no words, the screen shows Didn't catch anything yet and keeps listening. If the sound is too quiet or drowned out for about 5 seconds, it shows Hard to hear you. Move the phone closer, or type instead. Done talking with no words shows Didn't catch anything, with Try again and Type instead; Check the lines never opens empty.
+
+**Acceptance**
+
+- [ ] Ten seconds of silence shows the first message without stopping.
+- [ ] Done talking after silence shows Try again and Type instead.
+
+#### VOICE-30 · Start and stop feedback
+
+**Priority:** Should
+
+A light haptic marks the start and stop of listening. There are no sounds.
+
+**Acceptance**
+
+- [ ] The phone taps once when listening starts and once when it stops.
+
+#### VOICE-04 · Typing instead
+
+**Priority:** Must
+
+Type instead switches the sheet to a text box with the keyboard up. Typed descriptions use the same reader, the same checks and the same Check the lines as spoken ones. The keyboard's own dictation key is allowed.
+
+**Acceptance**
+
+- [ ] The sentence six hours at 85 and 240 for lumber, typed, gives the same lines as when spoken.
+
+### 12.3 Understanding numbers and words
+
+These rules apply to spoken and typed descriptions alike, on every device.
+
+#### VOICE-31 · Number forms
+
+**Priority:** Must
+
+The app reads numbers however they are said or written.
+
+| Said or written | Read as |
+| --- | --- |
+| 85, $85, 85 dollars, 85 bucks, eighty five | 85 |
+| two twenty five | 225 |
+| a hundred and fifty, one fifty | 150 |
+| eighty five hundred | 8,500 |
+| two grand, 2k | 2,000 |
+| 1.5k | 1,500 |
+| a buck fifty | 1.50 |
+| sixty two fifty | 62.50, marked doubtful |
+| twelve fifty | 1,250, marked doubtful (it can also mean 12.50) |
+| a dozen, a pair | 12, 2 |
+
+**Acceptance**
+
+- [ ] Each row of the table gives the value shown.
+- [ ] Twelve fifty for lumber gives a $1,250.00 line marked Check this number.
+
+#### VOICE-32 · Part hours, part days and minutes
+
+**Priority:** Must
+
+Half an hour is 0.5; an hour and a half is 1.5; a quarter hour is 0.25; three quarters of an hour is 0.75; two and a half days is 2.5. Minutes become hours: 45 minutes is 0.75 hr, 90 minutes is 1.5 hr, 20 minutes is 0.333 hr. On Check the lines, hours that came from minutes show them: 0.75 hr (45 min).
+
+**Acceptance**
+
+- [ ] 45 minutes patching drywall at 85 gives 0.75 hr and shows (45 min).
+- [ ] Two and a half days setting tile at 520 a day gives 2.5 days × $520.00.
+
+#### VOICE-33 · Ranges and vague amounts
+
+**Priority:** Must
+
+A range (two to three hours) or a vague amount (a couple, a few, some) leaves the quantity empty as a missing value. The app does not pick a number.
+
+**Acceptance**
+
+- [ ] Two to three hours at 85 gives a Time line at $85.00 with no hours, unchecked.
+
+#### VOICE-34 · Corrections
+
+**Priority:** Must
+
+When the user corrects themselves (no wait, actually, I mean, scratch that, make that), the later value replaces the earlier one.
+
+**Acceptance**
+
+- [ ] Paint was 180, no wait, 210 gives one line at $210.00.
+
+#### VOICE-35 · Trade words
+
+**Priority:** Must
+
+Common trade terms are recognized as names, not numbers, and shown in their usual form: 2×4, Sheetrock, PEX, Romex, GFCI, soffit and others on a list kept with the app. The list grows from tester reports.
+
+**Acceptance**
+
+- [ ] 35 two by fours for 500 total gives one $500.00 line described as 35 2×4s, not a quantity of 2 or 4.
+
+#### VOICE-36 · Filler and swearing
+
+**Priority:** Must
+
+Filler words (um, like, so, you know) and profanity never appear in a line's description and never stop a description from being read. They remain in What you said as spoken.
+
+**Acceptance**
+
+- [ ] A description containing profanity produces the same lines as the same description without it.
+
+### 12.4 Turning words into lines
+
+#### VOICE-07 · One line per charge
+
+**Priority:** Must
+
+Each distinct charge becomes one line, in the order spoken. Each line has a description, a category (Time, Materials or Other), a unit (Hours, Days, Each, Ft, Sq ft or Flat), a quantity and a price.
+
+**Acceptance**
+
+- [ ] Six hours at 85 to rebuild the treads, four treads at 62.50 each, and about sixty bucks in screws gives three lines totalling $820.00.
+
+#### VOICE-37 · Any word order
+
+**Priority:** Must
+
+A charge is read correctly whether its numbers come before, after or apart from its item, and when it refers back to something just said (four of them, same rate).
+
+**Acceptance**
+
+- [ ] Treads were 62.50, I needed four of them, and labor was six hours, call it 85 an hour gives Treads 4 × $62.50 and Labor 6 hr × $85.00.
+- [ ] Swapped the water heater, the unit was 1,150, and four hours to install it gives a $1,150.00 line and a Time line of 4 hr with no price.
+
+#### VOICE-38 · Rates and totals
+
+**Priority:** Must
+
+A price said per hour, per day, each, per foot or per square foot is a rate with that unit. A price with no such word is a Flat total. A count said with a flat total goes into the description. Prices are never invented, and a total is never divided into a rate.
+
+**Acceptance**
+
+- [ ] 35 hours at 75 an hour gives Time, Hours, 35 × $75.00.
+- [ ] $500 for lumber gives Materials, Flat, $500.00.
+- [ ] 35 two by fours for 500 total gives Flat $500.00, not 35 × $14.29.
+
+#### VOICE-39 · Charges with something missing
+
+**Priority:** Must
+
+A rate with no quantity, or a quantity with no price, becomes a line with the missing value empty. The app never guesses it.
+
+**Acceptance**
+
+- [ ] $90 an hour with no hours gives a Time line at $90.00 with empty hours.
+- [ ] Four hours to install it gives a Time line of 4 hr with an empty price.
+
+#### VOICE-40 · Spoken sums and totals
+
+**Priority:** Must
+
+A sum the user works out aloud for one charge (six hours at 85, so 510) does not become a second line. A total for the whole job (all in, comes to, total) is never a line. If it differs from what the checked lines add up to, Check the lines says so: You said the total was $1,200. These lines add to $1,150.
+
+**Acceptance**
+
+- [ ] Six hours at 85, so 510 gives one line of $510.00.
+- [ ] A spoken total that matches the lines shows no note; one that differs shows the note.
+
+#### VOICE-41 · Categories
+
+**Priority:** Must
+
+A rate in hours or days is Time. Otherwise: labor, helper and crew words give Time; fee, permit, rental, dump, disposal, mileage, trip and delivery give Other; everything else is Materials.
+
+**Acceptance**
+
+- [ ] Tile at 520 a day is Time. Dumpster was 225 is Other. Paint was 210 is Materials.
+
+#### VOICE-42 · Descriptions
+
+**Priority:** Must
+
+A description uses the speaker's own words for the item, without filler, numbers or prices, starting with a capital, up to about 60 characters.
+
+**Acceptance**
+
+- [ ] Um so the dumpster fee was like 225 gives a line described Dumpster fee.
+
+#### VOICE-43 · Other units
+
+**Priority:** Must
+
+Units outside the six (yards, gallons, bags, miles and so on) are read as Each, with the unit kept in the description.
+
+**Acceptance**
+
+- [ ] Three yards of mulch at 40 a yard gives Each, 3 × $40.00, described Mulch, yards.
+
+#### VOICE-44 · Things that are not lines
+
+**Priority:** Must
+
+| Said | What happens |
+| --- | --- |
+| Plus tax | No line. A one-time note says tax is set in Settings. |
+| Ten percent off, knock 50 off | A description-only line that starts unchecked, so nothing is silently dropped |
+| They paid 500 down | A description-only line that starts unchecked |
+| It's for Dana at 31 Harbor View | No line. The words stay in What you said. |
+| Price includes haul-away | No line. The words stay in What you said. |
+
+**Acceptance**
+
+- [ ] 240 for lumber plus tax gives one $240.00 line and no tax line.
+- [ ] They paid 500 down gives an unchecked line with no amount.
+
+#### VOICE-45 · Words that made no line
+
+**Priority:** Must
+
+Words the reader could not turn into a line are not made into lines. They stay visible in What you said, without a highlight, so the user can see what was left out.
+
+**Acceptance**
+
+- [ ] The customer was a pain, anyway six hours at 85 gives one line, with the first part shown plain in What you said.
+
+#### VOICE-46 · Same words, same lines
+
+**Priority:** Must
+
+The same description always gives the same lines on the same version of the app.
+
+**Acceptance**
+
+- [ ] Typing one description 20 times gives identical lines each time.
+
+#### VOICE-47 · "And" inside a name
+
+**Priority:** Should
+
+Pairs such as nuts and bolts or screws and hardware stay one line unless each part has its own amount.
+
+**Acceptance**
+
+- [ ] 60 in screws and hardware gives one line.
+
+### 12.5 Number safety
+
+A wrong price on a customer's invoice is the failure users forgive least. These requirements apply to every line, whichever reader made it.
+
+#### VOICE-08 · Numbers must be heard
+
+**Priority:** Must
+
+Every quantity and price on a staged line must be a number that appears in the user's words. A number that does not is cleared and shown as a missing value.
+
+**Acceptance**
+
+- [ ] No staged line ever carries a price or quantity that is absent from What you said.
+- [ ] Forcing a reader to return a price that was not said shows that line with No price heard. Tap to add one.
+
+#### VOICE-48 · The app does the arithmetic
+
+**Priority:** Must
+
+A line's amount is always its quantity times its price, worked out by the app. No amount is taken from a reader.
+
+**Acceptance**
+
+- [ ] Every staged amount equals quantity × price to the cent.
+
+#### VOICE-49 · Doubtful numbers are marked
+
+**Priority:** Must
+
+A number is doubtful when the phone was unsure it heard it, when it is one of the sound-alike pairs (13 and 30, 14 and 40, 15 and 50, 16 and 60, 17 and 70, 18 and 80, 19 and 90), when its spoken form has two readings (VOICE-31), when two readers disagree on it, or when a spoken sum does not match it. The line stays checked and counted, the number is underlined in ochre, and Check this number shows under the line.
+
+**Acceptance**
+
+- [ ] Fifteen hours at 85 shows the hours underlined with Check this number.
+- [ ] Six hours at 85, so 500 shows Check this number on the line.
+
+#### VOICE-50 · Fixing a doubtful number
+
+**Priority:** Must
+
+Tapping an underlined number opens the number pad on that field. Confirming or changing the value removes the mark.
+
+**Acceptance**
+
+- [ ] Tapping the underlined number, then Done without changing it, removes Check this number.
+
+#### VOICE-51 · A number is used once
+
+**Priority:** Must
+
+A number said once supplies one value on one line. It is not reused on another line unless the user referred back to it (same rate).
+
+**Acceptance**
+
+- [ ] Six hours at 85 and two hours for cleanup gives a second line with 2 hr and no price, not $85.00.
+
+#### VOICE-52 · No silent zero
+
+**Priority:** Must
+
+No line shows $0.00 because a value could not be read. An unreadable value is a missing value.
+
+**Acceptance**
+
+- [ ] A line whose price fails to read shows a dash for its amount, not $0.00.
+
+### 12.6 Check the lines
+
+#### VOICE-03 · Lines at once
+
+**Priority:** Must
+
+Done talking (or Done, when typing) opens Check the lines with the basic reader's lines within 1 second, on every device. The screen shows the What you said card with an Edit button, the staged lines, the amount they add to the document, Talk more and Add n lines. Nothing changes in the document until Add n lines.
+
+**Acceptance**
+
+- [ ] On an iPhone 11, lines show within 1 second of Done talking.
+- [ ] Cancel at any point leaves the document unchanged.
+
+#### VOICE-53 · What you said
+
+**Priority:** Must
+
+The card shows the description with understood numbers highlighted. It grows to about five lines of text; beyond that it shows five lines and Show all, which expands it in place. Edit lets the user change the words; the lines for that round are then made again.
+
+**Acceptance**
+
+- [ ] Editing two twenty five to 225 changes the resulting line's price.
+- [ ] A description longer than five lines shows Show all, with the first staged line still visible.
+
+#### VOICE-54 · Line states
+
+**Priority:** Must
+
+| State | Looks like | Starts | Counted in the amount |
+| --- | --- | --- | --- |
+| Complete | Detail in gray (Time · 6 hr × $85.00) | Checked | Yes |
+| Doubtful number | Number underlined in ochre; Check this number under the line | Checked | Yes |
+| Missing value | Problem in red (No price heard. Tap to add one.); a dash for the amount | Unchecked | No |
+| Not a line (discount, deposit) | Description only | Unchecked | No |
+| Left out by the user | Empty circle; text and amount dimmed | Unchecked | No |
+
+**Acceptance**
+
+- [ ] A line with no price starts unchecked, shows the red detail and is not counted.
+- [ ] Adding a price to it in the line sheet checks it and adds its amount.
+
+#### VOICE-55 · Choosing lines
+
+**Priority:** Must
+
+Tapping a line's circle (a 44-point target) includes or leaves it out. Tapping elsewhere on the line opens it in the line sheet. While any line is left out, Check all shows and checks every line. With no line checked, the button reads Add lines and is disabled. The app asks no questions.
+
+**Acceptance**
+
+- [ ] Unticking one of three lines changes the button to Add 2 lines and lowers the amount.
+- [ ] With every line left out, Add lines cannot be tapped.
+
+#### VOICE-56 · Where a line came from
+
+**Priority:** Should
+
+Tapping a line highlights the words it came from in What you said. Tapping highlighted words selects their line.
+
+**Acceptance**
+
+- [ ] Tapping the Labor line highlights labor was six hours, call it 85 an hour.
+
+#### VOICE-57 · Quick changes
+
+**Priority:** Should
+
+Tapping a line's detail offers category and unit in a short menu, without opening the line sheet. Swiping a line offers Delete.
+
+**Acceptance**
+
+- [ ] Changing Materials to Other from the menu updates the detail in place.
+
+#### VOICE-58 · Talk more
+
+**Priority:** Must
+
+Talk more starts a new round and never starts over. The new round's lines are added below the staged ones, checked and tinted. Earlier lines keep their checks and changes. What you said shows earlier rounds as one faded line each and the newest in full; tapping a faded round opens it for editing, and only its lines are made again. Each round lasts up to 3 minutes; there is no fixed number of rounds. At 100 staged lines Talk more is disabled with Add these lines first.
+
+**Acceptance**
+
+- [ ] With 3 lines staged and one left out, Talk more and 3 more lines shows 6 lines and Add 5 lines.
+- [ ] Editing the newest round redoes only its lines.
+
+#### VOICE-59 · Cancel asks when lines are staged
+
+**Priority:** Must
+
+With lines staged, Cancel and swiping the sheet down ask once: Discard 4 lines? The lines from your description haven't been added to the estimate. Buttons: Discard and Keep editing. With nothing staged, they close at once.
+
+**Acceptance**
+
+- [ ] With 4 lines staged, swiping down shows the question; Keep editing returns with every line intact.
+
+#### VOICE-60 · Many lines
+
+**Priority:** Should
+
+With 20 or more lines the list scrolls, and the amount and Add n lines stay in view.
+
+**Acceptance**
+
+- [ ] With 25 staged lines, Add 25 lines is visible without scrolling.
+
+#### VOICE-61 · One conversion at a time
+
+**Priority:** Must
+
+While lines are being made for a round, Talk more and Edit wait until it finishes.
+
+**Acceptance**
+
+- [ ] Tapping Talk more immediately after Done talking never loses or duplicates lines.
+
+### 12.7 Adding the lines and Undo
+
+#### VOICE-14 · Adding
+
+**Priority:** Must
+
+Add n lines adds every checked line, from every round, in order, after the lines already on the document. If the document's only line is completely empty, it is replaced. The sheet closes, the page scrolls to the first new line, and Preview never opens by itself. A line added with a missing value is flagged by the editor as any incomplete line is.
+
+**Acceptance**
+
+- [ ] Two added lines appear at the end, with the page scrolled to the first.
+
+#### VOICE-62 · Marking added lines
+
+**Priority:** Must
+
+Added lines are tinted and labelled FROM YOUR DESCRIPTION · CHECK IT, whether the description was spoken or typed, with the note From your description. Tap each line to check it. above them. The tint stays until the user opens the line or confirms the document at Preview. A line that was marked Check this number keeps that mark in the editor until its number is confirmed.
+
+**Acceptance**
+
+- [ ] Lines from a typed description carry the same label as lines from a spoken one.
+
+#### VOICE-19 · Undo
+
+**Priority:** Must
+
+After adding, n lines added · Undo shows for about 5 seconds. Undo removes exactly those lines and reopens Check the lines with the same words, lines and choices. The lines are not made again.
+
+**Acceptance**
+
+- [ ] Undo removes the three added lines and reopens Check the lines with the same lines ticked.
+- [ ] After the message goes, Undo is no longer offered.
+
+#### VOICE-63 · If the draft changed elsewhere
+
+**Priority:** Should
+
+Lines are added to the latest version of the draft. If the draft was finalized or deleted on another device while the sheet was open, the app says so, keeps the staged lines on screen and offers to add them to a new document.
+
+**Acceptance**
+
+- [ ] Finalizing the draft on a second device while lines are staged leads to the note and the offer, with no lines lost.
+
+### 12.8 Apple Intelligence
+
+Apple's on-device model is a second opinion on devices that have it. It never runs alone and is never required.
+
+#### VOICE-06 · Second opinion only
+
+**Priority:** Must
+
+On a device where Apple Intelligence is ready, the Apple model may also read the description after the basic reader's lines are showing. Its lines are subject to every requirement in 12.5 (Number safety).
+
+**Acceptance**
+
+- [ ] With Apple Intelligence on, Check the lines still opens within 1 second with the basic reader's lines.
+
+#### VOICE-64 · When its lines are shown
+
+**Priority:** Must
+
+If the Apple model's checked lines differ from the lines showing, they replace the list in one step with a quiet Lines updated note, but only within about 5 seconds and only if the user has not yet touched Check the lines. Otherwise its result is dropped and nothing is said.
+
+**Acceptance**
+
+- [ ] After the user unticks a line, the list never changes by itself.
+- [ ] If the model takes longer than about 5 seconds, the list does not change.
+
+#### VOICE-09 · No notices and no blame
+
+**Priority:** Must
+
+No screen in the flow mentions Apple Intelligence: not when it is off, downloading, unsupported or failing. If the model refuses a description, runs out of room or fails, the basic reader's lines stand and the user is not asked to reword or split anything.
+
+**Acceptance**
+
+- [ ] With Apple Intelligence off, Check the lines shows no message about it.
+- [ ] A description the model refuses still shows the basic reader's lines with no error.
+
+#### VOICE-65 · Used only where it is better
+
+**Priority:** Must
+
+The Apple model is used on an iOS version only after it has been measured on that version to make more lines exactly right than the basic reader with no more number errors (12.12). On an iOS version that has not been measured, it is not used.
+
+**Acceptance**
+
+- [ ] On a new iOS version the app has not been tested on, lines come from the basic reader only.
+
+#### VOICE-66 · No dependence on it
+
+**Priority:** Must
+
+2.0 may ship with the Apple model not used at all if the basic reader meets the bars and the model does not beat it.
+
+**Acceptance**
+
+- [ ] Every other requirement in this document passes with Apple Intelligence turned off.
+
+### 12.9 When things go wrong
+
+#### VOICE-67 · Nothing said is lost
+
+**Priority:** Must
+
+No failure loses the user's words: not a call, leaving the app, the 3-minute limit, a crash, a force-quit, low memory or a failed reader.
+
+**Acceptance**
+
+- [ ] Every row of the table in VOICE-15 ends with the words still available to the user.
+
+#### VOICE-68 · Pick up where you left off
+
+**Priority:** Must
+
+The words are saved on the device every few seconds while listening and whenever Check the lines changes. If the app is closed or crashes, opening that draft again offers Pick up where you left off, which reopens Check the lines with the words and lines as they were.
+
+**Acceptance**
+
+- [ ] Force-quitting the app mid-sentence, then reopening the draft, offers to pick up, with the words spoken before the quit.
+
+#### VOICE-15 · What the user sees
+
+**Priority:** Must
+
+| Situation | What the user sees |
+| --- | --- |
+| Microphone not allowed | Typing, with a link to Settings |
+| Language not supported for voice | Typing, with This language isn't supported for voice yet. You can type instead. |
+| Voice still downloading | Getting voice ready, with progress; typing available |
+| Voice cannot download | One line with the reason; typing available |
+| No words for 10 seconds | Didn't catch anything yet |
+| Too quiet or too noisy | Hard to hear you. Move the phone closer, or type instead. |
+| Done talking with no words | Didn't catch anything, with Try again and Type instead |
+| Call, left the app, microphone taken | Check the lines with a note saying why, and Talk more |
+| Time limit | Countdown, then Check the lines |
+| App closed or crashed | Pick up where you left off |
+| Reader found no charges | The words pinned above the lines in the editor as a card the user can dismiss |
+| Number not said | Missing value on the line |
+| Number in doubt | Check this number |
+| Spoken total differs | The total note (VOICE-40) |
+| Draft changed elsewhere | The note and offer in VOICE-63 |
+| Any failure of the Apple model | Nothing |
+
+**Acceptance**
+
+- [ ] Each row can be produced on a device and shows what the table says.
+
+#### VOICE-69 · Messages only when the user can act
+
+**Priority:** Must
+
+A message appears only when the user needs to do something. No message names a model, a framework or an error code.
+
+**Acceptance**
+
+- [ ] No message in the flow contains the words error, model or Apple Intelligence.
+
+### 12.10 Privacy and Settings
+
+#### VOICE-70 · On the device
+
+**Priority:** Must
+
+Speech is turned into words, and words into lines, on the device. In the App Store app, no audio and no words are sent anywhere.
+
+**Acceptance**
+
+- [ ] A full round completes in airplane mode.
+- [ ] Network monitoring during a round shows no traffic from the app.
+
+#### VOICE-71 · Audio is never kept
+
+**Priority:** Must
+
+The microphone is on only while the listening screen shows. Audio is never saved.
+
+**Acceptance**
+
+- [ ] The microphone indicator goes off as soon as listening stops.
+
+#### VOICE-72 · The words stay on this device
+
+**Priority:** Must
+
+The user's words and staged lines are kept only on the device they were said on. They do not sync through iCloud and are not in device backups. They are removed once the lines are added and Undo has passed, when the user discards them, when the draft is deleted or finalized, and after 7 days at most. Only the added lines sync, as part of the document.
+
+**Acceptance**
+
+- [ ] With lines staged on an iPhone, the same draft on an iPad shows no words and no staged lines.
+- [ ] After adding lines and waiting for Undo to pass, no copy of the words remains on the device.
+
+#### VOICE-73 · Nothing in logs
+
+**Priority:** Must
+
+The user's words and line text never appear in logs, crash reports or diagnostics.
+
+**Acceptance**
+
+- [ ] A crash report produced during a round contains none of the words spoken.
+
+#### VOICE-74 · Disclosures
+
+**Priority:** Must
+
+The microphone prompt uses the text in VOICE-24. If iOS shows a second prompt for speech recognition, its text matches. The App Store privacy label states that no data is collected.
+
+**Acceptance**
+
+- [ ] Each prompt that appears on a clean install has its agreed text.
+
+#### VOICE-75 · Describe the job in Settings
+
+**Priority:** Must
+
+Settings has a Describe the job group that only reports state; the app cannot change it. Values are plain gray text.
+
+| Row | Values |
+| --- | --- |
+| Microphone | Allowed, or Not allowed with a link to iOS Settings |
+| Voice | Ready, Getting ready, or Not available in this language |
+| Apple Intelligence | On, Off, Getting ready, or Not on this device |
+
+A footer reads: Describe the job works on every iPhone. Where Apple Intelligence is on, it's used as a second check.
+
+**Acceptance**
+
+- [ ] On an iPhone 13 the Apple Intelligence row reads Not on this device and voice still works.
+
+#### VOICE-76 · No switches
+
+**Priority:** Must
+
+There is no setting to turn Describe the job on or off, to choose a reader, or to choose a speech engine.
+
+**Acceptance**
+
+- [ ] Settings has no toggle in the Describe the job group.
+
+### 12.11 Accessibility and iPad
+
+#### VOICE-77 · Typing is a full path
+
+**Priority:** Must
+
+Anyone who cannot or prefers not to speak gets the same result by typing: the same reader, checks and Check the lines.
+
+**Acceptance**
+
+- [ ] Every requirement in sections 4 to 8 passes with typed descriptions.
+
+#### VOICE-78 · When speech isn't working for someone
+
+**Priority:** Should
+
+After two rounds in which no line was found, the listening screen shows once: Having trouble? You can type instead.
+
+**Acceptance**
+
+- [ ] Two rounds with no lines show the suggestion; it does not show again in that sheet.
+
+#### VOICE-79 · VoiceOver
+
+**Priority:** Must
+
+While listening, VoiceOver announces each new line in the tray once and never reads the live words. When listening stops it announces how many lines were found. A doubtful number is read as Check this number, followed by the field and value. Check the lines opens with focus on its heading.
+
+**Acceptance**
+
+- [ ] With VoiceOver on, saying two charges announces two lines and no running words.
+
+#### VOICE-80 · Largest text and small screens
+
+**Priority:** Must
+
+At the largest text sizes and on the smallest supported screen, the live words scroll, the tray shrinks to a count with the amount, and Done talking stays in view. On Check the lines the amount and Add n lines stay in view.
+
+**Acceptance**
+
+- [ ] On an iPhone SE at the largest accessibility size, Done talking and Add n lines are visible without scrolling.
+
+#### VOICE-81 · Voice Control and Switch Control
+
+**Priority:** Should
+
+Every action has a unique spoken name and can be reached without touch.
+
+**Acceptance**
+
+- [ ] Voice Control can activate Done talking, Type instead, Cancel, Talk more and Add n lines by name.
+
+#### VOICE-82 · iPad
+
+**Priority:** Must
+
+On iPad the sheet is a centred form sheet over the list and document. With a keyboard, Shift-Command-D opens it, Return means Done talking while listening, and Escape means Cancel, with the same discard question (VOICE-59).
+
+**Acceptance**
+
+- [ ] On iPad, Escape with lines staged shows Discard n lines?
+
+### 12.12 Quality bars and test builds
+
+The figures here are proposed starting points and have not been measured.
+
+#### VOICE-83 · Graded on real descriptions
+
+**Priority:** Must
+
+Quality is measured on a set of at least 200 real descriptions from real users, each with the correct lines written by hand, as text and as recordings in a quiet room, in a vehicle and on a job site with tools running. Examples written or generated by the team are never used to grade, and the real set is never used to train a reader.
+
+**Acceptance**
+
+- [ ] The set exists, has at least 200 descriptions and three recording conditions, and is refreshed each test round.
+
+#### VOICE-84 · Reader bars
+
+**Priority:** Must
+
+| Measure | Bar |
+| --- | --- |
+| Lines exactly right (category, unit, quantity, price, sensible description) | 85% or more |
+| Quantities and prices right where said | 97% or more |
+| Invented or divided prices | None |
+| Wrong number shown without Check this number | Fewer than 1 in 100 lines |
+
+The bars apply to whichever reader ships on each kind of device in 12.1.
+
+**Acceptance**
+
+- [ ] The scoring run on the real set meets every bar on each kind of device.
+
+#### VOICE-85 · Speech bars
+
+**Priority:** Must
+
+| Measure | Quiet room | Vehicle | Job site |
+| --- | --- | --- | --- |
+| Words heard right | 95% | 90% | 85% |
+| Numbers heard right | 98% | 95% | 92% |
+
+The bars apply to both speech engines, so older devices are held to the same standard.
+
+**Acceptance**
+
+- [ ] The recordings, played through each engine, meet the bars.
+
+#### VOICE-16 · Speed
+
+**Priority:** Must
+
+Words appear within about 1 second of being spoken. Check the lines shows its first lines within 1 second of Done talking on the slowest supported device. A second opinion, where used, arrives within about 5 seconds or not at all.
+
+**Acceptance**
+
+- [ ] Both timings hold on an iPhone 11.
+
+#### VOICE-86 · Devices and iOS versions
+
+**Priority:** Must
+
+Every voice build is tested on one device of each kind in 12.1, on iOS 26 and iOS 27, before it goes to testers. Devices with Apple Intelligence are tested with it on, off and downloading.
+
+**Acceptance**
+
+- [ ] A test record exists for each device kind and iOS version for the release build.
+
+#### VOICE-87 · Core test builds leave voice out
+
+**Priority:** Must
+
+The first TestFlight builds do not contain Describe the job: no button, no Settings group and no microphone prompt. The feature is left out of those builds, not hidden. In a core test build the editor's Preview button stays where it will ship, with the space for Describe the job left empty, so nothing moves when the feature arrives. The App Store version includes it.
+
+**Acceptance**
+
+- [ ] A core test build shows no Describe the job button and never asks for the microphone.
+
+#### VOICE-88 · Send this description
+
+**Priority:** Must
+
+In TestFlight builds only, Check the lines ends with Send this description and the line Test builds only. Sends the words and lines above to the Out Loud Invoicing team. Tapping it opens a message the tester sends themselves, containing the words, the lines the reader made, the lines after the tester's changes, and the device and build. Nothing is sent without that tap. It is not in the App Store app.
+
+**Acceptance**
+
+- [ ] The App Store build has no Send this description.
+- [ ] In a test build, nothing leaves the device unless the tester sends the message.
+
+#### VOICE-89 · Build label
+
+**Priority:** Should
+
+In TestFlight builds, Settings › About › Version shows Core test or Full test after the build number, and full test builds show the reader's version in the Describe the job group. The App Store build shows the version and build number only.
+
+**Acceptance**
+
+- [ ] A full test build reads 2.0 (n) · Full test.
+
+#### VOICE-90 · Building the basic reader
+
+**Priority:** Must
+
+The basic reader is a small word-labelling model trained for this job, together with the app's own number reader and line builder. It is the reader from the first voice round; no rules-only reader is planned for release. It is trained on examples generated for the purpose, written the way the device's speech engines write (from real transcripts collected in round V0), and it is graded only on the real set (VOICE-83). A simple rule-based labeller is kept in the code as a yardstick for scoring and as an emergency fallback; it becomes the shipping reader only by an explicit decision. Whatever is trained ships inside the app, runs on every device and changes only with an app update.
+
+**Acceptance**
+
+- [ ] The notes for each test round state the reader's version and its scores on the real set, beside the yardstick's.
+- [ ] The trained reader scores higher than the yardstick on the real set before outside testers receive it.
+- [ ] No reader or word list is downloaded or changed outside an app update.
+
+#### VOICE-91 · Test rounds and launch
+
+**Priority:** Must
+
+The App Store release of 2.0 includes Describe the job in full; it is never added in a later update. Testing runs in two waves in TestFlight: core builds without voice first (VOICE-87), then full builds. Voice is tested in rounds, and a round ends when its condition is met, not on a date.
+
+| Round | In the build | Testers | Ends when |
+| --- | --- | --- | --- |
+| V0 · Collect | Listening on both speech engines, Check the lines, Send this description; the yardstick labeller only | Internal, on at least three kinds of iPhone | About 50 real transcripts are collected, the real set is started, and no path loses words |
+| V1 · Trained reader | The trained basic reader (VOICE-90) | Internal | It meets the reader bars (VOICE-84) on the real set; otherwise it is retrained and the round repeats |
+| V2 · Apple model | The Apple model as a second opinion on eligible devices | Internal, with Apple Intelligence | It qualifies under VOICE-65 and is kept, or it does not and stays off |
+| V3 · Outside testers | The winning setup, on testers' real jobs | 5 to 15 outside testers | The bars hold on real descriptions for two weeks |
+
+If the Apple model does not qualify, the app launches with the basic reader alone. If the basic reader does not meet the bars, the launch waits; Describe the job is not removed to keep a date.
+
+**Acceptance**
+
+- [ ] The build submitted to the App Store contains Describe the job and met VOICE-84 to VOICE-16 in round V3.
+- [ ] Outside testers receive a full build only after round V1 has ended.
+
+### 12.13 Not in 2.0
+
+| Item | Priority | Note |
+| --- | --- | --- |
+| Filling the customer, address or notes from voice | Later | The words stay in What you said |
+| Discount and deposit lines | Later | Kept as unchecked description lines (VOICE-44) |
+| Languages other than English | Later | Spanish is the first candidate |
+| Split and merge lines on Check the lines | Later | Talk more and the line sheet cover it |
+| Saying "done" to finish | Later | Risks cutting people off mid-sentence |
+| Starting a description from the Action button or a Shortcut | Later |  |
+| A cloud model | Later | 2.0 is fully on-device |
+| Collecting descriptions from the App Store app | Later | Would change the privacy label |
 
 ---
 
@@ -1995,10 +2819,33 @@ The lists show no example dates.
 
 **Priority:** Must
 
-The app cannot turn the microphone or Apple Intelligence on or off; the Describe the job group only reports their state. Values are plain secondary text, never colored.
+The app cannot turn the microphone, voice or Apple Intelligence on or off; the Describe the job group only reports their state (VOICE-75, VOICE-76). Values are plain secondary text, never colored.
 
 | Row | State | Value | Tap |
 | --- | --- | --- | --- |
+| Microphone | Allowed | Allowed | Opens Out Loud Invoicing's page in the Settings app |
+| Microphone | Denied | Not allowed | Opens Out Loud Invoicing's page in the Settings app |
+| Microphone | Not asked yet | Not asked yet | Shows the system permission prompt |
+| Microphone | Restricted | Restricted | Opens Out Loud Invoicing's page in the Settings app |
+| Voice | Speech files ready | Ready | Nothing (no chevron) |
+| Voice | Speech files downloading | Getting ready | Nothing |
+| Voice | Device language not supported | Not available in this language | Nothing |
+| Apple Intelligence | Available | On | Nothing |
+| Apple Intelligence | Turned off | Off | Nothing |
+| Apple Intelligence | Model still downloading | Getting ready | Nothing |
+| Apple Intelligence | Device not eligible | Not on this device | Nothing |
+
+One footer shows in every state: Describe the job works on every iPhone. Where Apple Intelligence is on, it's used as a second check. (On iPad it reads every iPad.) Microphone Not allowed or Restricted adds: You can still type the job instead. The footer never suggests turning Apple Intelligence on, and never names a menu path inside the Settings app.
+
+**Acceptance**
+
+- [ ] With microphone access denied, the row reads Not allowed in gray, tapping it opens Out Loud Invoicing's page in the Settings app, and the footer includes You can still type the job instead.
+- [ ] Before the first Describe the job, the Microphone row reads Not asked yet and tapping it shows the system prompt.
+- [ ] On an iPhone 13 the Apple Intelligence row reads Not on this device, the Voice row reads Ready, and voice works.
+- [ ] With Apple Intelligence turned off, the row reads Off and no text asks the user to turn it on.
+- [ ] Changing microphone access in the Settings app and returning to Out Loud Invoicing updates the rows without restarting.
+
+--- | --- | --- | --- |
 | Microphone | Allowed | Allowed | Opens Out Loud Invoicing's page in the Settings app |
 | Microphone | Denied | Not allowed | Opens Out Loud Invoicing's page in the Settings app |
 | Microphone | Not asked yet | Not asked yet | Shows the system permission prompt |
@@ -2366,7 +3213,7 @@ The app has an Out Loud Invoicing app icon and logo mark, to be designed separat
 | PERF-03 | Search update per keystroke, 5,000 documents, including line descriptions and notes | Under 100 ms |
 | PERF-04 | Typing in any field | No visible lag; no store save per keystroke |
 | PERF-05 | Preview of a three-page document | Under 1 second |
-| PERF-06 | Voice conversion of a 50-word transcript with Apple Intelligence | Under 5 seconds after warm start |
+| PERF-06 | Describe the job: first lines on Check the lines after Done talking, on the slowest supported device (VOICE-16) | Under 1 second; an Apple model second opinion within about 5 seconds or not at all |
 | PERF-07 | Storage for 1,000 finalized one-page documents | Under 300 MB including PDFs and thumbnails |
 | PERF-08 | Editor scrolling, one document with 200 lines | Steady 60 frames per second |
 | PERF-09 | Preview of a 10-page document | Under 2 seconds |
@@ -2392,7 +3239,7 @@ The app has no accounts, no analytics, no advertising and no third-party SDKs. C
 
 **Priority:** Must
 
-The microphone is used only while the listening screen is showing. The permission prompt explains that it is for describing jobs out loud.
+The microphone is used only while the listening screen is showing, and audio is never saved (VOICE-71). The permission prompt uses the text in VOICE-24.
 
 **Acceptance**
 
@@ -2402,12 +3249,12 @@ The microphone is used only while the listening screen is showing. The permissio
 
 **Priority:** Must
 
-Speech recognition and line extraction run on the device. Transcripts are stored only as the draft's working text until lines are created, then cleared from the store. A copy is kept in memory, never saved, only while the Undo message after adding is showing (VOICE-19), then discarded.
+Speech recognition and line making run on the device, and in the App Store app no audio and no words are sent anywhere (VOICE-70). The words of a description and its staged lines are kept only in a file on the device they were said on: never in the synced document, never in iCloud and never in device backups. They are removed once the lines are added and the Undo message has gone (VOICE-19), when the user discards them, when the draft is deleted or finalized, and after 7 days at most (VOICE-72). The words and line text never appear in logs or crash reports (VOICE-73).
 
 **Acceptance**
 
-- [ ] After the lines are added, the transcript is no longer stored.
-- [ ] Once the Undo message has gone, the transcript is not in memory or in the store.
+- [ ] With lines staged on an iPhone, the same draft on an iPad shows no words and no staged lines.
+- [ ] Once the Undo message has gone, no copy of the words remains on the device.
 
 #### PRIV-04 · Privacy manifest
 
@@ -2570,9 +3417,9 @@ Finalize a second invoice with terms Due on receipt and advance the device date 
 
 Start a new version of INV-0001 (paid): confirm the prompt, change a price, finalize. Expect one INV-0001 v2 in the list showing Unpaid, and the original reachable from Previous versions with its original PDF. (LIFE-04, LIFE-05)
 
-#### E. Voice with and without Apple Intelligence
+#### E. Describe the job on every kind of device
 
-On an Apple Intelligence device, tap Describe the job and say: I had 35 hours at 75 dollars an hour, my helper did 38 hours at 65, 30 sheets of plywood at 35 each, the dumpster fee was 225. Watch the lines build in the tray while talking. On Check the lines, fix any misheard word with Edit, then Add 4 lines. Expect four lines ($2,625, $2,470, $1,050, $225), tinted and marked as voice-added, a 4 lines added · Undo message, and no preview. Repeat on a device without Apple Intelligence: the built-in parser produces the same four lines. Repeat with microphone access denied: the sheet opens to typing. (VOICE)
+On an iPhone 13 in airplane mode, tap Describe the job and say: I had 35 hours at 75 dollars an hour, my helper did 38 hours at 65, 30 sheets of plywood at 35 each, the dumpster fee was 225. Watch the lines build in the tray while talking. On Check the lines, the four lines are showing within a second ($2,625, $2,470, $1,050, $225); tap a line and its words are highlighted in What you said. Add 4 lines: they arrive tinted and labeled FROM YOUR DESCRIPTION · CHECK IT, with 4 lines added · Undo and no preview. Repeat on an iPhone 11 or SE 2nd generation: talking works and gives the same four lines. Repeat on a device with Apple Intelligence on: the same lines show at once, and no line shows a number that was not said. Say a price as fifteen or fifty: the line is marked Check this number. Force-quit while listening and reopen the draft: Pick up where you left off is offered. Repeat with microphone access denied: the sheet opens to typing. (VOICE)
 
 #### F. Tax
 
@@ -2671,7 +3518,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Payment status | None | Unpaid, Overdue, Paid; Owed to you |
 | Estimate status | None | Open, Accepted, Declined, Expired |
 | Tax and due dates | None | Optional tax; due dates with default terms |
-| Voice | Beta switch; keyboard dictation; string prices; one error message | Always on; built-in listening; review step; typed output; parser fallback |
+| Voice | Beta switch; keyboard dictation; string prices; one error message | Always on; built-in listening on every device; the app's own trained reader; every number checked against the words; review step |
 | Sync | Off by default; toggle needs restart | On by default; one-time choice at first launch; changeable in Settings without restart |
 | Look | Custom pale blue, forced light mode, gradients | Native iOS 26, Coastal Deep palette, dark mode |
 | Devices and languages | iPhone, English, USD | iPhone, iPad, iPhone Duo; built for Spanish |
@@ -2741,7 +3588,7 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Due dates | Field with default terms; drives Overdue |
 | Deposits | In Notes for now |
 | Numbering | EST-0001 and INV-0001, assigned at finalize, starting number setting |
-| Voice | Review step kept; on-device model, built-in parser fallback, no cloud |
+| Voice | Review step kept; the app's own trained reader on every device, the Apple model as a checked second opinion, no cloud |
 | iCloud sync | Automatic by default per Apple guidance; one-time choice at first launch; changeable in Settings without restart |
 | Devices | iPhone, iPad and iPhone Duo |
 | Markets | US first, built for Spanish later |
@@ -2768,6 +3615,18 @@ The model below is the starting point for the SwiftData schema. Every attribute 
 | Tax-exempt customers | Per line; no exemption switch in 2.0 (TAX-03) |
 | Partial payments | Deferred; Mark paid means paid in full (27.1) |
 | Describe the job limits | 3 minutes with a 30-second countdown; interruptions stop and keep the words (VOICE-02) |
+| Describe the job: main reader (December 13) | The app's own reader on every device; the Apple model only as a checked second opinion where it measures better (VOICE-06, VOICE-65) |
+| Describe the job: how the reader is built | A trained word-labelling model from the first voice round; a rule labeller only as yardstick and emergency fallback (VOICE-90) |
+| Describe the job: training and grading | Generated examples train it; at least 200 real descriptions grade it (VOICE-83) |
+| Send this description | In TestFlight builds only, opt-in each time (VOICE-88) |
+| Older iPhones (11, SE 2nd generation) | They can talk, using the dictation speech engine (VOICE-05) |
+| Doubtful numbers | Marked Check this number; the line stays checked (VOICE-49) |
+| When the Apple model's lines differ | Basic reader's lines at once; replaced in one step within about 5 seconds if they pass the checks and the user has touched nothing (VOICE-64) |
+| Discounts, deposits, customer and notes said aloud | Lines only in 2.0; discounts and deposits kept as unchecked description lines (VOICE-44) |
+| The words on the device | A device-only file, never synced (VOICE-72) |
+| Describe the job quality bars | Adopted as proposed; not yet measured (VOICE-84 to VOICE-16) |
+| Release | One App Store launch with Describe the job included, after two waves of TestFlight testing (VOICE-91) |
+| Two-wave testing details (confirmed December 13) | Preview stays in place in core builds with the left side empty; internal testers first, then 5 to 15 outside users; voice goes to internal testers first while outside testers stay on core builds; test builds show Core test or Full test beside the version; phases end on conditions, not dates (VOICE-87, VOICE-89, VOICE-91) |
 | App lock | None in 2.0; iOS Require Face ID (PRIV-05) |
 | iPad sheets | Centered form sheets; Preview replaces the document pane (ADAPT-02) |
 | Right-to-left | Not in 2.0; layouts use leading and trailing (L10N-03) |
