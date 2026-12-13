@@ -12,12 +12,12 @@ The documents remain the source of truth for *what* the app does. If this note a
 
 | What | Where | Notes |
 | --- | --- | --- |
-| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.9: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps and 1.9 inconsistencies 3 to 5. Markdown is the source of truth. |
+| Requirements | `Requirements/Out Loud Invoicing Requirements v2.md` (+ `.docx`) | Change history runs to 1.10: 1.6 is the earlier December 12 work, 1.7 the top-five gaps, 1.8 the remaining 17 gaps, 1.9 inconsistencies 3 to 5 and screen 23, 1.10 invoicing from a draft estimate. Markdown is the source of truth. |
 | Technical design | `Design/Out Loud Invoicing Technical Design v2.md` (+ `.docx`) | Same rules as the Requirements. |
 | Styling Guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` (+ `.docx`) | v0.8. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md`, and the Claude Doc https://claude.ai/artifact/FFcUUNamyLXhrQEWEUWMaF | The next round of work. The Claude Doc may carry the owner's comments; check it first. |
 | Agent instructions | `CLAUDE.md` | Doc map, working rules, engineering and UI rules in short form. |
-| Golden screens | `Design/Golden Screens/` | 93 PNGs, named by screen number (section 6). |
+| Golden screens | `Design/Golden Screens/` | 95 PNGs, named by screen number (section 6). |
 | Design canvas | https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k | The editable source of every golden screen. Explained in section 5. |
 | Canvas tools | `tools/canvas/` | `expand.py` and `render_board.py` turn a canvas board into a golden PNG. See its README. |
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
@@ -44,6 +44,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Version labels | https://claude.ai/artifact/Rhdmq9NPfxvkFRMxNNn1uB | v2, plus a tappable v2 on 34b |
 | Document card spacing | https://claude.ai/artifact/AyTnmjJnwPfT5PJWH6MVJg | A, 6 pt gap |
 | Add line item | https://claude.ai/artifact/TyLkLDPjWUuakFpJMFyhdC | B, tinted full-width button |
+| Invoice from a draft estimate | https://claude.ai/artifact/7Ek7vRaK7pCSjJkBactYnJ | W2 (ask once), Undo yes, no ••• menu item; screens 11c, 14e |
 | Inconsistencies 3 to 5 | https://claude.ai/artifact/CJAXkgPtnRR4mVm2GjdAdA | 3 A (switch stays at the end of Documents) and it syncs, 4 A (Replaced in gray), 5 A (Reissue with a new number); screen 39c |
 | Remaining 17 undefined requirements | https://claude.ai/artifact/AVRg5EAzpZqtomro1nFxLS | A for all 17; screens 05e, 08b, 14c, 14d, 19c, 20e, 28b, 36, 46b |
 | Top five undefined requirements | https://claude.ai/artifact/XTmWnEoLVMwFgaghwQGz8i | 1 B, 2 B, 3 B, 4 A, 5 A, 6 B (footer: Printed under your contact details.); screens 02, 11, 11b, 12c, 25g, 36, 38, 40, 40b |
@@ -113,7 +114,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 
 ### Top five gaps (late December 12, Requirements 1.7)
 - **Backup with Only on this iPhone (SYNC-05, EXP-01).** Plain wording: "Deleting the app deletes your documents" on screens 02 and 40. When that mode is chosen, Settings › iCloud adds Your copy: Last export (device-only date, or Never) and Export documents, with a footer noting the iPhone backup includes the documents (screen 40b). No reminder alerts. A restorable backup is deferred, because the iPhone's own backup already covers a lost phone; only deleting the app is unrecoverable.
-- **Draft estimates can be invoiced (NEW-04, NEW-05, LIFE-10).** Screen 11 already showed one. The invoice copies the draft but records no source, so no Re: line and no automatic Accepted. Rejected: hiding drafts (forces retyping when an estimate was never sent) and asking to finalize first.
+- **Draft estimates can be invoiced (NEW-04, NEW-05, LIFE-10), revised in 1.10.** Screen 11 lists drafts. Choosing one shows "Finalize and accept this estimate?" (11c); confirming finalizes it as EST-0019, marks it Accepted and opens the invoice draft with Re: EST-0019 and a five-second "EST-0019 finalized and accepted · Undo" (14e). Undo removes the invoice draft, returns the estimate to a draft and skips the number. The first version (copy but don't link) was dropped because it left orphaned drafts and no duplicate warning. Also considered: hiding drafts with a View drafts link (page https://claude.ai/artifact/Uwnk2jxL1uhuJaBQF5b63H), auto-finalizing without asking, and a Start invoice item in the draft's ••• menu (owner said no).
 - **Already-invoiced estimates (NEW-04, NEW-06).** The picker's status detail names the invoice (Accepted · INV-0042) and choosing it shows an action sheet: Open INV-0042, Start another invoice, Cancel (screen 11b). Blocking was rejected because deposit and phased billing are common. In the sample, INV-0042 comes from Morgan Ruiz's EST-0017.
 - **Turning tax off (TAX-01).** Drafts drop tax at once with no alert, finished documents keep theirs, lines keep isTaxable. Tax stays off by default; the owner asked and agreed it's right (most sole proprietors don't charge it, and defaulting on would need a rate, against TAX-06). Screen 38's footer says so.
 - **No business name (EDIT-06, SEND-10).** Only when there's no name and no logo (a logo can carry the name). The editor shows Add your business name in action blue, never printed (screen 12c); the finalize confirmation adds a note with Add business name and no don't-mention option (screen 25g). Never blocks.
@@ -172,7 +173,7 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | --- | --- | --- |
 | 10,226 | Getting started | 01–04 |
 | 11,320 | Documents list | 05, 05b, 06–09, 05c, 05d, 05e, 08b |
-| 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c, 14c, 14d |
+| 12,414 | Creating and editing | 10–18, then 16b, 16c, 12b, 11b, 12c, 14c, 14d, 11c, 14e |
 | 13,508 | Describe the job | 19–23, then 19b, 20b, 20c, 20d, 19c, 20e |
 | 14,602 | Preview and send | 24–26, then 24b, 25b–25g |
 | 15,696 | Finished documents | 27–34, then 33b, 34b, 27b, 28b |
@@ -229,6 +230,7 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 14d | Golden2cEditorVersionTax | 19c | Voice1dListeningLimit |
 | 20e | Voice2dReviewInterrupted | 28b | Golden4bInvoiceShareFailed |
 | 46b | S37bIPadVoice | 39c | S30cDuplicateReissue |
+| 11c | S10cChooseEstimateDraft | 14e | Golden2dInvoiceFromDraft |
 
 ### How a board is built
 
@@ -258,7 +260,7 @@ Check these before changing any shared part:
 
 ## 6. Golden screens
 
-- 93 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
+- 95 PNGs in `Design/Golden Screens/`, named `<number> <title>.png`. The names use only letters, digits, spaces, dots and hyphens.
 - **Sample business:** Cedar Line Carpentry, 212 Mill St, Westbrook, Lic. 104-2231, (207) 555-0142.
 - **Sample customers:** Morgan Ruiz (INV-0042, $820, Unpaid; v2 at $880 on 34), Pat Lindqvist (INV-0039, $640, Overdue), Dana Whitfield (EST-0018, $4,310, Open; Accepted on 27b), José Ortega (EST-0019 draft, $2,950), Hollis Property (INV-0041, $1,265.50, Paid), Ray Okafor (INV-0040, $1,480, Paid).
 
