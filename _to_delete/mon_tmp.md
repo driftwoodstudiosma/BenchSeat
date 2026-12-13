@@ -1,2124 +1,518 @@
-- **Document version:** 1.30 (draft)
+- **Document version:** 0.27 (working draft)
 - **Date:** December 13, 2026
-- **Status:** Draft for review
-- **Implements:** [Out Loud Invoicing Requirements v2](../Requirements/Out%20Loud%20Invoicing%20Requirements%20v2.md)
-- **Source of truth:** This Markdown file. The .docx next to it is a review copy.
-- **Change history:** 1.1: TD-07 iCloud choice and in-place switching; Coastal Deep tokens. 1.2: StatusLine, AmountText and ChambrayRule components; sample estimate; template and milestone updates. 1.3: LineUnit.choices(for:) and days; NewLineSheet and LineFields (TD-11); VoiceModel with live parser view, QuestionPicker and Undo (TD-12); thumbnail drawing (TD-09). 1.4: dark tokens match the golden screens; LineCategory.materials. Overdue fill #F7E8E2; no row Mark Paid button. Undo toast after Mark paid. Owed to you header collapse. Date buttons with popover picker. QuestionPicker and ClarifyingQuestion removed. Line sheet action is Delete. 1.5: calendar footer Reset label (section 9.5); endDatePickedByUser and date recompute at finalize (sections 4.6, 5.3, 5.8); What you said card capped at five lines with Show all (section 9.8); drafts display today's date and default-following dates from today (sections 4.6, 9.5); listening text capped at six lines with Show all (section 9.8); in-memory UndoSnapshot for voice Undo (sections 7.5, 9.8); Describe the job status rows (section 9.9); one revision draft per document and Previous versions (sections 5.8, 9.7); logo prints at 36 pt height for both shapes (section 7.6); centered header arrangement dropped (section 7.1); cropper fit, accessibility, transparent fill and PDF import (section 7.6); templates are Classic, Compact and Statement (section 7.1); TemplatePickerView and TemplatePreviewView (section 9.9); layout omits Subtotal and Tax rows when tax does not apply (section 7.1); currency set from region at first launch, no Automatic (section 5.3); paper size likewise, with a fixed Letter country list (section 11); PaymentTerms.days replaces net (section 4.6); void is terminal in conflicts (section 6.4); export saves a folder to Files, zip only for sharing; selection, naming, progress and cleanup rules (section 7.8); highestXNumberUsed and prefix validation (sections 4.8, 5.3, 6.4); superseded versions read-only, chain delete and restore (sections 5.8, 9.7); per-document currency fixed at creation, zero-decimal entry, ISO code on foreign-currency PDFs (sections 4.1, 5.3, 7.1); Owed to you grouped by currency (section 9.3); DocumentRow uses ViewThatFits to move the amount under the name when it does not fit (section 9.3). 1.6: rebrand to Out Loud Invoicing: packages OutLoudDomain, OutLoudPersistence, OutLoudServices; bundle ID com.<company>.outloud; display name Out Loud (sections 2, 3); finalize and share split: FinalizePrompt, FinalizedSheet, share card, navigation reset after finalize, remindMissingCustomer setting (section 9.6); finalized revisions always start Open or Unpaid (section 4.7); Expired is computed only for open estimates; finalizing an invoice marks its source estimate accepted in the same transaction; Undo for Mark Accepted and Declined (section 4.7); unit short labels, amount limit and amountTooLarge (sections 4.2, 4.5); line Undo, Add + another template and duplicateLine (section 9.5); AddressCompleter lists the user's earlier addresses first and degrades silently offline (section 7.7); Document.siteAddress renamed address; customer name suggestions with Choose from Contacts, Check the lines inclusion, Check all, amber Needs hints and Talk more segments (section 9.8); FileNamer drops the kind and keeps accented letters (section 7.8); tappable vn on replaced versions (section 9.7); document rows as separate cards with 6 pt gaps (section 9.3); revision renamed version in code and UI: version (Int), versions, newVersion, replace and replaced state; display INV-0042 v2 (sections 4.7, 4.8, 5.3, 5.8, 9.7); LineCategory.labor renamed .time (no shipped data, no migration) and parser outputs Time (sections 4.2, 4.9, 5.3, 7.5), phone formatting and the Check this email hint (section 9.5). 1.7: CompanyProfile replaces licenseNumber with idLabel1, idNumber1, idLabel2 and idNumber2 (SchemaV1 is unreleased, so no migration) and the layout prints filled ID numbers after the phone and email (sections 5.3, 7.1); convertToInvoice links only finalized estimates, and EstimatePickerView shows an existing invoice and asks first (sections 5.8, 9.4); drafts always take the tax rate from current settings, so turning tax off removes it from drafts (section 4.3); FinalizePrompt adds missingBusiness and DocumentPageView shows the Add your business name placeholder (section 9.5); ExportService records lastExportDate in UserDefaults, shown in Settings › iCloud when the mode is deviceOnly (sections 7.8, 9.9). 1.8: searchText also folds line descriptions and notes, and a new primarySearchText sorts primary matches first and drives the match hint (TD-06, sections 5.3, 5.7); Owed to you narrows the list (section 9.3); duplicate starts fresh dates and shows an Undo toast (section 5.8); new Document.taxFromOriginal keeps a version draft on its original's tax (sections 4.3, 5.3, 5.8); CompanyProfile.website (sections 5.3, 7.1); voice listening stops at 3 minutes and on interruptions, and VoiceOver announces new lines only (sections 7.5, 9.8); iPad presentation and keyboard commands (section 9.3); share preparation failure alert (section 9.6); performance tests for long documents (section 14.1). 1.9: DuplicateNumberDetector skips reissued and deleted documents, and new DocumentStore.reissue (sections 5.3, 5.8, 6.4); remindMissingCustomer confirmed as synced (section 9.6). Check the lines: lines with validator issues start unchecked with a red detail (section 9.8). 1.10: convertToInvoice finalizes and accepts a draft source in the same transaction, and new undoDraftConversion (section 5.8); picker action sheet and Undo toast (section 9.4). 1.11: IssuedDocumentView puts Mark Accepted and Mark Declined in the More menu for estimates; Start Invoice is the only button (section 9.7). 1.12: Estimate or Quote: DocumentTerm and the synced documentTerm setting, Document.issuedTerm, estimatePrefixIsDefault, and DocumentTerm-driven strings (sections 4.8, 5.3, 9); setup gains a first step (section 9.9). 1.13: NumberWords and the parser handle halves, quarters and minutes, with a heardMinutes note on StagedLine (section 7.5); QuantityFormatter drops trailing zeros (section 4.2); keypad-bar quick amounts in LineFields (section 9.5). 1.14: VoidStamper becomes StatusStamper, drawing VOID or PAID (section 7.4). 1.15: markUnpaid needs no confirmation, clears paidAt and keeps it for Undo; Undo messages announced; paid status settles by later save. 1.16: The newVersion transition is labelled Replace with new version; confirmation strings for LIFE-05 (screen 31d). 1.17: New lastActivityAt is the list sort key (LIST-09); set by user actions only, restored by Undo; ties by number then version; synced reorders deferred while the list is touched. 1.18: TemplateSpec values for the three templates (Inter embedded, sizes, colors); three-line company block; thin continuation header; Due on receipt placement; no overdue stamp (sections 7.1, 7.4). 1.19: IssuedDocumentView action pair: the main action filled with Share outlined beside it (SEND-04). 1.20: sample identity renamed to Brindle Falls Woodworks and Rosa Kettering in examples and accessibility labels. 1.21: TemplateSpec values for the plain document look: Helvetica Neue, ink #111111, Stone band #ECEAE6, no rule above the totals, header rule, vertical-bar separators (sections 7.1, 7.4); Inter no longer bundled for documents; the editor page uses the same DocumentStyle. 1.22: display name and every user-facing string use Out Loud Invoicing; code names (OutLoudDomain and the like) are unchanged. 1.23: iPhone Duo follows Apple's published guidance: base SDK iOS 27 or later (3.2), orientation list note (3.3), TD-10 additions for side bars, the fold, Split View and toolbar items (9.2), test matrix, M10 and the risk table (PLAT-02, ADAPT-01 to ADAPT-05). 1.24: Describe the job redesigned from the standalone Describe the job technical design and the ten decisions of December 13. Sections 4.9 (tidy step, trained basic reader, yardstick labeller, line builder), 4.10 (verification), 7.5 (device tiers, two speech engines, Apple model as a checked second opinion, device-only TranscriptStore, failure handling), 9.8 (voice sheet and Check the lines) and 14.3 (test sets, quality bars, training pipeline) rewritten; new 15.6 (build variants and rollout). Document.transcript removed; StoredLine.needsNumberCheck added. TD-12 replaced by TD-12 to TD-16; M7 split into M7a to M7c; risks and traceability updated (VOICE-01 to VOICE-91). 1.25: Labor or Time (TERM-10 to TERM-15): LineCategory.time renamed .labor; CompanySettings.laborWord; display name from the setting; PDFs take the word at finalize (4, 5, 9.9; TD-17). 1.26: PDF page view rule (SEND-11): one PageView wrapper with paper proportions, fit-width up to actual size; editor page width cap (9.6, 9.7). 1.27: Clean-up after the December 13 review of gaps and inconsistencies (Requirements 1.27). TD-08 rewritten: one measured layout for the preview and the PDF, and a native SwiftUI editor page that shares DocumentStyle, labels and totals (7.1, 9.5, 12, 18, 19). SchemaV1 gains subtotalAmount, taxAmount and totalAmount on Document and remindMissingCustomer on CompanyProfile; CompanySettings references now say CompanyProfile (5.3, 5.4, 5.8, 9.3, 9.6, 9.9). Finalizing wins in sync (SYNC-06) and duplicate detection ignores the prefix (6.4, 14.4). The delivery plan is reordered around the two TestFlight waves, with a schema review gate in M2, the production CloudKit deploy before wave 1 (M12) and a release milestone M13 (15.4, 16). Release-candidate round, core-build checks and test-wave housekeeping (15.6); release checklist rewritten (15.5); new 15.7 Operations after launch. M1 spikes extended to iCloud sign-out and account change and to observing sync errors (6.2, 16, 18). Microphone text matches VOICE-24 and the export-compliance key is set (3.3). The Apple model's output schema is written out (7.5). PDF font wording, PAID stamp on export, privacy manifest wording, 52 pt primary buttons, two-tier contrast test, status refresh at midnight, and stale references fixed (4.6, 4.10, 7.2, 7.5, 7.8, 10.2, 12, 15.1, 15.3, 17). The page-on-screen rule is now SEND-12. 1.28: The owner's decisions from the December 13 review (Requirements 1.28). First launch without an iCloud account stays device-only and asks once when an account appears (6.1, 9.9). Documents use the bundled Arimo face (7.1, 7.2, 18). One window on iPad (3.3). Describe the job and Preview stay at the bottom on iPad (9.2). No swipe actions on document rows (9.3). Digits written by the speech engine are not doubtful by form (4.9, 4.10). Recovery screen and About rows tied to ERR-06 and SET-04 (6.1, 13.3). Real test set collection (14.3). 1.29: Support wording and the PLAT-07 rating prompt (15.7). 1.30: All code lives in OutLoudInvoicingCodebase/ inside the repository, now named OutLoudInvoicing (3.1).
+- **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
+- **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Golden Screens/iPhone/Light mode/.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1). 0.19: documents restyled as plain business paperwork (section 10): Helvetica Neue, black ink and rules, bold normal-case labels, vertical bars, a Stone (#ECEAE6) total band; the chambray rule is retired; the editor page follows. 0.20: the name is always Out Loud Invoicing; the short name is retired. 0.21: iPad and iPhone Duo note replaced with the rule for wide and folding screens; golden screens for iPad and for three iPhone Duo poses added. 0.22: Describe the job (4.5): Check this number state, words-to-line highlight, discard question, getting-ready and hard-to-hear messages, the FROM YOUR DESCRIPTION label, and no notices about Apple Intelligence on working screens (Requirements 1.24). 0.23: Line category is Labor by default, or Time by the user's setting (sections 3, 4.4, 10; Requirements TERM-10 to TERM-15). 0.24: A PDF on screen is always a page (4.5 note; Requirements SEND-11). 0.25: Clean-up after the December 13 review: list rows show the number alone (INV-0042), Estimate draft and Draft · Today, as the golden screens do (4.1, 4.2, 7); the first-use target says the business step is skipped, since the Estimate or Quote step cannot be (2.5); the page-on-screen rule is Requirements SEND-12. 0.26: Owner decisions of December 13: documents use the bundled Arimo face in place of Helvetica Neue (10.1); document rows have no swipe actions (2.6). 0.27: The keyboard is the system's, drawn on golden screens as iOS draws it in light and dark mode (section 4).
 
 ## Contents
 
-- [1. Introduction](#1-introduction)
-- [2. Architecture overview](#2-architecture-overview)
-- [3. Project setup](#3-project-setup)
-- [4. Domain layer](#4-domain-layer)
-- [5. Persistence](#5-persistence)
-- [6. Sync](#6-sync)
-- [7. Services](#7-services)
-- [8. Concurrency model](#8-concurrency-model)
-- [9. Features layer](#9-features-layer)
-- [10. Design system implementation](#10-design-system-implementation)
-- [11. Localization](#11-localization)
-- [12. Accessibility](#12-accessibility)
-- [13. Errors, logging and diagnostics](#13-errors-logging-and-diagnostics)
-- [14. Testing strategy](#14-testing-strategy)
-- [15. Build, release and operations](#15-build-release-and-operations)
-- [16. Delivery plan](#16-delivery-plan)
-- [17. Requirements traceability](#17-requirements-traceability)
-- [18. Risks and open technical questions](#18-risks-and-open-technical-questions)
-- [19. Design decision record](#19-design-decision-record)
+- [1. About these guidelines](#1-about-these-guidelines)
+- [2. Feel and principles](#2-feel-and-principles)
+- [3. Voice and tone](#3-voice-and-tone)
+- [4. Layout, spacing and native components](#4-layout-spacing-and-native-components)
+- [5. Color](#5-color)
+- [6. Typography and icons](#6-typography-and-icons)
+- [7. Status display](#7-status-display)
+- [8. Motion](#8-motion)
+- [9. Empty states and sample data](#9-empty-states-and-sample-data)
+- [10. PDF documents](#10-pdf-documents)
+- [11. Never do](#11-never-do)
+- [12. Brand identity](#12-brand-identity)
+- [13. Sources and decisions](#13-sources-and-decisions)
 
 ---
 
-## 1. Introduction
+## 1. About these guidelines
 
-### 1.1 Purpose
+These guidelines describe how Out Loud Invoicing looks, feels and reads. The requirements say what the app does; the technical design says how it is built; this document says how it should come across to a small business owner holding a phone (often a tradesperson in a truck), and to the customer reading the estimate at their kitchen table.
 
-This document describes how Out Loud Invoicing 2.0 will be built. What the product is and why (the document is the product; Describe the job as the lead feature) is set out in Requirements section 2.1; this document only follows it. It turns the behavior specified in Out Loud Invoicing Requirements v2 into an architecture, a data model, algorithms, component designs, a test strategy and a delivery plan. A developer should be able to start the Xcode project from this document and know where every requirement lives in code.
+They are written for two audiences: people designing and reviewing screens, and AI coding agents building them. Section 2 describes the feel and how to check it. Section 11 lists each rule with the reason for it and how strictly to apply it. Rules marked Hard are never broken; rules marked Default apply unless a person decides otherwise for a specific screen.
 
-### 1.2 Audience
-
-The primary readers are the engineers building the app, including AI coding agents working from this document. The product owner should read sections 2, 3 and 18 to confirm that the plan matches the product.
-
-### 1.3 Related documents
-
-- Out Loud Invoicing Requirements v2 (Requirements/Out Loud Invoicing Requirements v2.md). Requirement IDs such as LIST-05 and VOICE-12 refer to it.
-- v1 code review (Claude Doc titled “BenchSeat v1 code review”): what was wrong with v1 and what to keep.
-- the design canvas: document list, editor with line sheet, voice flow, color directions.
-
-### 1.4 Conventions
-
-- Design decisions are numbered TD-nn and state the decision and the reason. Changing one requires updating this document.
-- Code is illustrative Swift that uses APIs available from iOS 26; the app is built with the current SDK (iOS 27 or later, PLAT-02). It shows shape and intent. Exact API signatures must be checked against the SDK at implementation time, especially for frameworks that are new in iOS 26 (SpeechAnalyzer, Foundation Models).
-- Names in code font are proposed type, file and module names.
-
-### 1.5 Guiding constraints
-
-Five constraints shape almost every decision below.
-
-- No servers and no accounts. Everything runs on the device and in the user's private iCloud database (PRIV-01, SYNC-01).
-- No third-party dependencies (PLAT-03). Every capability comes from Apple frameworks or from code in this repository.
-- Finalized documents are immutable (LIFE-02). This removes most sync conflicts and makes the issued PDF the legal record.
-- The CloudKit production schema can only grow (DATA-03). The model must be right before the first production deploy.
-- v1 failed in specific, known ways: logic in views, string-typed data, saving on every keystroke, file I/O while drawing rows, unchecked model output. Each has a named countermeasure in this design.
+> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.7 adds tappable valid-until and due dates, makes Owed to you smaller (28 pt) and collapsing on scroll, sets the overdue fill to #F7E8E2, adds drag handles to editor lines, matches dark colors to the golden screens, relaxes the one-primary-button rule and uses Owed to you. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
 
 ---
 
-## 2. Architecture overview
+## 2. Feel and principles
 
-### 2.1 Layers
+### The document is the product
 
-The app is split into four layers with one-way dependencies. Lower layers never import higher ones.
+Out Loud Invoicing is a mobile-first, document-focused invoicing app. Every design decision serves the documents themselves:
 
-| Layer | Contents | May depend on | Must not depend on |
+- The Documents list is a good place to land. Its page thumbnails, drawn from the real documents, are a signature of the app and should always look like real paper (section 4.2).
+- What the user is owed is shown from their documents at the top of that list, quietly and never dominating it (section 9).
+- The editor looks like the document. The user edits on the page the customer will see, never on a form that only becomes a document later. Screen 14 is the reference:
+
+  ![Screen 14: the estimate editor looks like the finished document](img/g14.png)
+
+- Documents leave through the iPhone's own share sheet, by email, text or whatever the user already uses. The app never builds its own sending flow.
+- There is no customer database to look after and no data entry that a document doesn't need.
+
+Describe the job is the modern edge and the feature that opens the app beyond the trades. It must be the easiest, most comfortable screen in the app for anyone: plain words, large type, clear feedback and nothing to learn first. The current Describe the job golden screens (19 to 23, 19b, 20b) set that bar. Copy and examples stay general enough for any small business, not only tradespeople.
+
+The name is Out Loud Invoicing. The full name is used everywhere, including the Home Screen, iOS Settings and the app's own text; the short form "Out Loud" is never used alone.
+
+### 2.1 The feel in one line
+
+Calm at a glance, quick in the hand. An Out Loud Invoicing screen looks uncluttered the moment it opens, and the work gets done in very few taps. Speed comes from removing steps, never from cramming more onto the screen.
+
+### 2.2 Personality
+
+Out Loud Invoicing should feel like a good tool: sturdy, plain and trustworthy, with a warm, human voice. Each pair below names the quality and the version of it that goes too far.
+
+| Out Loud Invoicing is | But not | In practice |
+| --- | --- | --- |
+| Sturdy | Heavy | Solid type, clear edges, generous targets. No thick borders, dark slabs or industrial clichés (diamond plate, stencil fonts, caution tape). |
+| Calm | Empty | Room to breathe, one focal point per screen. Still shows enough documents to be useful (section 2.5). |
+| Fast | Rushed | Fewer taps, smart defaults, autosave. Never hides confirmation for things that cost money or cannot be undone. |
+| Warm | Cute | Plain, kind words and human sample data. No mascots, jokes, emoji or celebration animations. |
+| Plain | Bland | Simple words and layouts, with real craft in the details: aligned numbers, the total band, a well-set PDF. |
+| Confident | Loud | Big, clear numbers where money matters (Owed to you, Amount due). Everything else stays quiet. |
+
+### 2.3 Resolving the tensions
+
+| Tension | How Out Loud Invoicing resolves it |
+| --- | --- |
+| Calm and uncluttered vs fast and no-nonsense | Calm is the look; fast is the flow. Screens stay spacious, and speed comes from fewer steps: one-tap Mark paid on the invoice, + Another line, Describe the job, Start invoice from estimate in the row menu. |
+| Older, less technical users vs fast power users | Every action is visible and labeled for the first user, and has a shortcut for the second. Swipe actions, long-press menus and keyboard shortcuts always duplicate a visible button or menu item; nothing is gesture-only. |
+| Warm vs professional | Warmth lives in the words and the sample data, never in decoration. The PDF stays strictly professional. |
+| Distinctive vs native | Native for every control; distinctive only in the documents themselves (thumbnails, the page, the total band) and the big money numbers. |
+
+### 2.4 Reference apps
+
+Borrow the named quality, not the look as a whole.
+
+| App | Borrow | Do not borrow |
+| --- | --- | --- |
+| Adobe Scan | Documents as physical objects: real page thumbnails with a paper shadow, the document filling attention, a list that reads like a stack of paperwork. | Its blue-heavy chrome and upsell banners. |
+| Apple Wallet | One confident number per object (the balance), large and immediately readable; the card or document as the hero; very few words. | The stacked-card animation and glossy card art. |
+| Apple Weather | Glanceable hierarchy: the one number that matters first and biggest, then a short plain-language line, then details. | Animated backgrounds, gradients and full-bleed imagery. |
+| Apple Notes and Reminders (baseline) | Native controls behaving exactly as expected, which is what makes an app feel easy to older users. | Nothing to avoid; this is the floor, not the ceiling. |
+
+### 2.5 Measurable targets
+
+These make "clean, easy, accessible" checkable. A screen that misses one is not finished.
+
+| Area | Target |
+| --- | --- |
+| Glanceability | The most important number on a screen (Owed to you, Amount due, Estimate total) is the largest number on it and readable in under 2 seconds. |
+| Density | At default text size, at least 5 document rows visible on a standard iPhone (the larger Adobe Scan style thumbnails trade one row for recognizable pages); at the largest accessibility size, the amount and status of each row are still fully visible (the row grows, nothing truncates the amount). |
+| Color | At most two non-neutral colors visible at once besides status words: action blue plus one status color is the norm. |
+| Actions | Usually one filled primary button per screen; avoid a second where appropriate. Other actions are outlined or text buttons, toolbar symbols or menu items. A document screen may pair its filled main action with an outlined Share of equal width beside it (Mark paid · Share, Start invoice · Share); the pair stacks at large text sizes. An outlined button is never the only main action. |
+| Type | At most three text styles per screen region; amounts use tabular figures and right alignment. |
+| Taps | Start invoice from estimate: 2 taps from the list. Mark paid: 1 tap on the invoice, 2 from the list (long-press menu). Share a finished document: 1 tap from the list. New estimate to typing the first line: 3 taps (New, New estimate, Add line item). Add another line: 1 tap (Add + another). |
+| One hand | Primary actions sit in the bottom half of the screen within thumb reach: New, Describe the job, Preview, Done, Add line, Add + another, Done talking. |
+| Targets | At least 44 by 44 pt everywhere; at least 52 pt tall for primary buttons and line-sheet fields, so they work with work gloves. |
+| Sunlight | Body text and amounts meet 7:1 contrast against their background (WCAG AAA); everything else at least 4.5:1. Status is never color alone. |
+| Words | Button labels of three words or fewer. One-line empty states. No paragraph of instructions on any working screen. |
+| Interruptions | Leaving the app mid-edit loses nothing: autosave within a second, the same screen and line on return. |
+| First use | From first launch to a previewed estimate in under two minutes without reading anything, with the business step of setup skipped. |
+
+### 2.6 Designing for the hardest users
+
+| User | What they need | How Out Loud Invoicing provides it |
+| --- | --- | --- |
+| Older, less technical | Obvious labels, few choices, nothing hidden, reassurance that nothing is lost | Text labels on actions, native controls, no gesture-only actions, autosave, plain confirmations that say what will happen, large text supported everywhere |
+| On a job site | Gloves, bright sun, one hand, constant interruptions, poor signal | Large targets, 7:1 contrast, bottom-half actions, voice entry, autosave, full offline use |
+| Fast power user | Many documents a week, minimal friction | Row menus, Add + another, Return to move on, keyboard shortcuts on iPad, Start invoice from estimate in one step, voice for whole jobs |
+
+### 2.7 Principles
+
+- Native first. Search, sharing, text fields, menus and navigation behave exactly as an iPhone user expects. Spend design effort on what a contractor looks at all day: documents, line items and totals.
+- The document is the product. Customer names, job details, work descriptions and amounts get the best space on every screen and every page.
+- One distinctive idea: the total band. A warm gray (Stone, #ECEAE6) band holds the total on every document. It appears on the PDF, in the in-app preview, on the editor page and in document thumbnails, and nowhere else. Documents are otherwise plain black on white, so they look like ordinary business paperwork and not like an app. (Until 0.19 this was a thin blue "chambray rule" above a pale blue band.)
+- Quiet by default. Color, weight and motion are spent only where they carry meaning: an action, a total, a status that needs attention.
+- Plainspoken. The app talks the way someone would explain the job to a customer, not like a marketing page.
+
+### 2.8 Review checklist
+
+Run on every screen before it is accepted, by a person or an agent, on a device.
+
+| Test | Pass when |
+| --- | --- |
+| Five-second test | Someone seeing the screen for five seconds can say what it is for and point to the most important number. |
+| Squint test | Squinting, the eye lands first on the document or the money, not on a button, banner or color. |
+| One-thumb test | Every frequent action is reachable with the thumb of the hand holding the phone. |
+| Sunlight test | At full brightness in grayscale (Accessibility > Color Filters), everything is still readable and every status still distinguishable by its word. |
+| Largest-text test | At the largest accessibility text size, no amount, status or button label is cut off. |
+| VoiceOver test | The main task on the screen can be completed with VoiceOver alone. |
+| Plain-words test | Every label is something a carpenter would say out loud to a customer. |
+| AI-tells scan | None of the patterns in section 11 appear: gradients, glass, pills everywhere, cards in cards, sparkles, eyebrow labels, hype words, decorative motion. |
+| Golden-screen check | The screen matches the spacing, type and color of the golden screens on the design canvas. |
+
+> **Note:** Golden screens for every screen in the app (01 to 46, numbered in the order a user moves through the app), a color and type key, and a do/don't mood board are saved as images in Golden Screens/iPhone/Light mode/ in the repository; their editable source is the the design canvas, where each screen carries the same number. When a written rule and a golden screen disagree, raise it; do not guess.
+
+---
+
+## 3. Voice and tone
+
+Use plain working words: job, time, materials, amount due, estimate, invoice. Name the action on the button. When something goes wrong, say what happened and what the person can do next, in one or two short sentences. Use sentence case for titles and actions.
+
+| Moment | Use | Avoid |
+| --- | --- | --- |
+| Start a document | New estimate · New invoice | Create a new project document |
+| Introduce voice entry | Describe the job. Hint: "For example, 6 hours at $85 an hour, plus $240 for lumber." | Tell us about your project and let AI do the heavy lifting. |
+| Review the transcript | Check what you said · Turn into lines | Review your AI-generated results |
+| Use an existing estimate | Start invoice from estimate | Convert your workflow in one tap |
+| Delete a line | Delete line item (Delete inside the line sheet) | Are you sure you want to proceed? |
+| Record a payment | Mark paid | Celebrate getting paid! |
+| Change a finished document | Replace with new version. Paid invoice: "Replace INV-0041 with a new version? You'll get an editable copy, INV-0041 v2. INV-0041 stays Paid until v2 is finalized; then v2 replaces it and starts Unpaid." | New version (reads like Duplicate), Revise, Edit invoice |
+| Undo a payment | Mark unpaid. Toast: "INV-0041 marked unpaid · Undo" | Are you sure you want to revert this payment? |
+| Cancel an invoice | Void invoice. "INV-0042 stays in your records, marked Void, and won't count as owed." | This action cannot be undone. Proceed? |
+| PDF creation fails | "Couldn't create the PDF. Your invoice is saved. Try again." | Oops! Something went wrong. |
+| Voice not available | "Voice isn't available on this iPhone. You can type the job instead." | Unsupported device detected. |
+
+### 3.1 Word list
+
+| Prefer | Instead of |
+| --- | --- |
+| Job | Project, engagement |
+| Line item | Entry, row, record |
+| Labor (or Time, when the user has chosen it in Settings), Materials, Other | Services, goods, miscellaneous; both words on one screen outside the setting |
+| Amount due, Estimate total | Grand total, balance (on estimates) |
+| Owed to you | Outstanding receivables |
+| 1.5 hr, 0.25 hr, 2.5 days | 1.50 hr, ¼ hr, 1½ hr, 2 1/2 days |
+| Delete (lines, drafts and estimates), Void (invoices) | Trash, destroy, discard |
+| Describe the job | AI assistant, smart entry, magic |
+| Replace with new version (the action); v2, Previous versions, Replaced (the result) | New version, Revise, Edit (as action names) |
+| Mark paid, Mark unpaid (sentence case) | Mark Paid, Mark as paid, Record payment, Revert payment |
+
+Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powered, exclamation points, "Let's get started", "Oops".
+
+### 3.2 Estimate or Quote
+
+The user chooses the word (Requirements TERM). Every example in these guidelines uses Estimate, the golden screens' default; with Quote chosen, each use changes as below. Get the article right (an estimate, a quote). Finished documents keep the word they were finalized with. The Settings label and its screen title are written **Estimate or Quote**, with both capitals: a deliberate exception to sentence case, because it names the two words as choices.
+
+| Where | Estimate | Quote |
+| --- | --- | --- |
+| List filter, Export switch | Estimates | Quotes |
+| New sheet | New estimate · Invoice from an estimate · Copy an estimate's lines into a new invoice. | New quote · Invoice from a quote · Copy a quote's lines into a new invoice. |
+| Picker | Choose an estimate · Search estimates | Choose a quote · Search quotes |
+| Row type, editor and PDF title | Estimate draft · Estimate | Quote draft · Quote |
+| Totals | Estimate total | Quote total |
+| Describe the job | Adds to the estimate | Adds to the quote |
+| Finalize and share | Finalize EST-0019? · Share estimate · There's no customer on this estimate. | Finalize QUO-0019? · Share quote · There's no customer on this quote. |
+| Draft from the picker | Finalize and accept this estimate? · EST-0019 finalized and accepted | Finalize and accept this quote? · QUO-0019 finalized and accepted |
+| Already invoiced | EST-0017 already has INV-0042 | QUO-0017 already has INV-0042 |
+| Estimate menu | Delete estimate | Delete quote |
+| Settings | Estimates valid for · Next estimate · View sample estimate | Quotes valid for · Next quote · View sample quote |
+| Setup and Company footers | every estimate and invoice | every quote and invoice |
+| Start invoice from estimate (voice examples) | Start invoice from estimate | Start invoice from quote |
+
+Unchanged with either word: status words (Open, Accepted, Declined, Expired), Prepared for, Valid until, and all invoice copy.
+
+When pointing people to iOS settings, say "the Settings app" and name the feature ("You can turn it on in the Settings app"), never a menu path such as Settings › Apple Intelligence & Siri: Apple renames and moves those pages, and the copy would go stale. Status values in Settings (Allowed, Not allowed, On, Off, Getting ready) are plain secondary text, not status colors. Settings footers explain consequences; they make no privacy promises.
+
+> **Note:** Voice entry never asks the user a question. Check the lines shows how each line was read in its detail line (Flat rate, 6 hr × $85.00), and the user taps a line to change it.
+
+---
+
+## 4. Layout, spacing and native components
+
+Every screen has a clear title, a clear primary action and a consistent place for amounts.
+
+| Use native iOS for | Design for this app |
+| --- | --- |
+| Navigation bar and large title, search field, the All / Estimates / Invoices / Drafts segmented control | Document rows with a page thumbnail, customer and job, the status line, and a right-aligned amount |
+| Keyboard, text fields, date pickers, menus, share sheet | The document page in the editor, and the line sheet |
+| Confirmation dialogs and destructive actions | The running total, the preview and the printed PDF |
+| List editing and reordering conventions | Entry points for new documents (the New sheet) |
+
+**The keyboard is the system's.** The app never styles, tints or replaces the iOS keyboard; it uses the system keyboard and gets its dark appearance from iOS. Golden screens and mockups draw it the way iOS draws it, never in the app's palette: in light mode a light gray tray (#D3D9DF) with white letter keys and gray shift, delete, 123 and return keys (#B5BEC8); in dark mode a near-black tray (#1C1C1E) with gray letter keys (#4B4B50), darker gray shift, delete, 123 and return keys (#2E2E32) and white glyphs. These values are approximations for pictures only, to be checked against a screenshot from a real device; they never appear in app code. What the app owns is above the keyboard (the search bar, the input accessory row with +¼, +½, +1 and Done) and follows section 5.
+
+### 4.1 Spacing
+
+- Starting values for custom layouts: 20 pt side margins, 8 pt between related lines of text, 24 pt between sections. Native components keep their system spacing.
+- Each document row is its own white card (12 pt corner radius) with a 6 pt gap of background between rows, so every thumbnail reads as a separate page (as in the Blue Collar Billing prototype). No dividers between document rows. Spacing, not boxes, groups fields inside the editor and sheets. Settings and other native grouped lists keep their system style.
+- Rows grow with Dynamic Type. A two-line job name is fine; let the row grow before shrinking type.
+- No card inside a card. Use a divider or a change in spacing.
+- No eyebrow label above a screen title. Documents is enough. An upper label is allowed only when it adds real context, such as INV-0042 above a customer name.
+
+### 4.2 Document row and thumbnail
+
+The list uses rows, not a grid. A grid of large pages was tried on the design canvas and rejected: it shows only four documents and hides the details people scan for.
+
+- Left: the page thumbnail, about 58 pt wide at the page's own proportions.
+- Middle: the number in secondary text (INV-0042; on a draft, Estimate draft or Invoice draft), customer name in headline weight, job or address in secondary text, then the status line (section 7).
+- Right: the amount alone, right-aligned at the top of the row with tabular figures. Keeping it alone gives long names room in the middle column. If the amount and the name still don't both fit (a long foreign-currency amount, or large text), the amount moves under the name in the middle column, in the same weight; the name is never truncated to make room for the amount (screen 05c).
+- Trailing: the share button (square.and.arrow.up), 44 by 44 pt.
+
+The thumbnail keeps the Adobe Scan look v1 users liked. It is a miniature of the real first page, not an icon:
+
+- White page with a soft, layered paper shadow: a hairline edge (ink at 10%), a tight contact shadow (ink at 16%, 1 pt down, 1.5 pt blur) and a wider soft shadow below. This is the only shadow on the list.
+- Inside, drawn from the document: the company header as short bars, the customer name, a rule, one row per line (so a six-line job looks fuller than a two-line one), and on finished documents the Stone total band.
+- Drafts: the same miniature with a dashed outline and a paler band, so finished and unfinished paperwork read differently at a glance.
+- No rounded corners beyond 2 pt; the page should look like paper, not an app icon.
+
+### 4.3 Editor line
+
+On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge by, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing. Each line starts with a small six-dot drag handle in light gray (#A9B4BF), so reordering is visible and not gesture-only; the handle is never printed on the PDF. Dates the user can change on the page (the valid-until date on an estimate and the due date on an invoice) are shown in action blue, with no chevron or icon; tapping one opens a compact calendar over the page whose footer names the default in secondary text (30 days (your default)) and the special choice (No end date, or Due on receipt). Once the user picks another date, the default label becomes an action-blue Reset to 30 days (or Reset to 15 days); gray means nothing to reset. The document date in the header is not editable this way.
+
+### 4.4 Adding a line: the new line sheet
+
+The Add line item button sits under the last line: a full-width pale blue bar (accent tint #E0EAF3, 46 pt tall, 12 pt corners) with a plus and Add line item in action blue, 16 pt semibold. It is easy to see and hit with gloves while staying quieter than the navy Preview button. Add line item opens a full-height sheet titled New line item that covers the page. Hiding the page means a new line is never confused with the lines already there, and the keyboard would cover most of the page anyway.
+
+- Top: Cancel on the left, New line item as the title. Under it, one summary line on a light gray fill with a small document symbol: Estimate for Rosa Kettering · 3 lines, and $820.00 at the right. This keeps the user's place.
+- Fields, in order: Description (focused, keyboard up); Category (Labor, Materials, Other; Labor reads Time when the user has chosen it); Charge by; then the number fields joined by ×.
+- Charge by shows only the choices for the category. Labor: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other: Each, Flat. Materials are never priced by the hour.
+- Field labels follow the choice: Hours × Rate per hour, Days × Day rate, Qty × Price each, Feet × Price per ft, Sq ft × Price per sq ft. Flat shows one Amount field.
+- Bottom, above the buttons, after a divider: This line with the live amount in the large amount style, and New estimate total in secondary text under it.
+- Buttons: Add + another (outlined) and Add line (filled, the one primary). Both 56 pt tall.
+
+Editing an existing line still uses the shorter line sheet over the page, with the line tinted, because there the user needs to see the line in context. Its Charge by row follows the same category rules.
+
+### 4.5 Describe the job
+
+v1's talk-and-text feature felt basic: a text box, then lines appeared. In 2.0 the user sees it working while they talk and checks the result before anything is added. Three steps:
+
+| Step | What the user sees | Rules |
+| --- | --- | --- |
+| 1. Listening | Sheet over the dimmed editor: Cancel, Describe the job, elapsed time. A small red dot and Listening. The words in large type (about 23 pt), oldest at the top; past about six lines they end with an ellipsis and a Show all text button (action blue), never scrolling on their own (screen 19b). Recognized hours, quantities and prices get a blue-tint highlight in semibold; the words still being recognized are gray. Under it, a Line items so far tray with a running total; the newest line is briefly tinted. A live waveform, then Type instead (text button with a keyboard symbol) and Done talking (filled). | The highlight is the only feedback that the app understood; no sparkles, no orb. Hint under the tray: Keep talking. Lines appear as you name them. |
+| 2. Check the lines | Title Check the lines. A What you said card with the highlighted transcript and Edit. The card grows to about five lines, then ends with a Show all text button (action blue) that expands it in place; it never scrolls inside itself (screen 20b). 3 LINE ITEMS with Tap a line to change it. Each line has a filled blue checkmark to include it, its description, detail line and amount. Adds to the estimate with the amount. Talk more (outlined, mic) and Add 3 lines (filled). | No questions: each line's detail (Flat rate, 6 hr × $85.00) shows how it was read, and tapping a line changes it. The button says how many lines will be added. |
+| 3. Lines added | The editor, with the new lines tinted under a small note: From your description. Tap each line to check it. A dark toast near the bottom: 3 lines added · Undo, for about five seconds. | Tint stays until each line is opened or Preview is tapped. Undo is the only action on the toast. |
+
+**States and messages added in 0.22** (Requirements section 12):
+
+| Element | How it looks | Why |
+| --- | --- | --- |
+| Check this number | Under the line's detail text: Check this number in ochre (#7A5410, dark #E0B062), 13 pt semibold. The doubtful number in the detail text is underlined in ochre, 2 pt. The line keeps its filled blue checkmark and its amount. Tapping the number opens the number pad on that field. | A doubtful number is still the best reading, so the line stays included; ochre is the app's "look at this" color, never red, which means missing. |
+| Missing value | As before: No price heard (or No hours heard) in destructive red in the detail text, an em dash for the amount, and the checkmark empty until the value is filled. | Red is only for something that stops the line being added. |
+| Where a line came from | Tapping a line gives its words in What you said the blue-tint highlight; the other highlights fade to plain semibold. Tapping highlighted words selects their line. Words that made no line stay plain. | Shows the user what was and was not understood, without a legend. |
+| Discard question | When lines are staged, Cancel or a swipe down shows an action sheet: Discard 4 lines? The lines from your description haven't been added to the estimate. Discard (destructive) and Keep editing. With nothing staged the sheet just closes. | One question protects minutes of talking; never a second one. |
+| Getting voice ready | In place of the waveform: Getting voice ready with a thin progress bar in action blue, and Type instead available at once. If it cannot download, one plain line says why. | First use only; typing is never blocked. |
+| Hard to hear | Under the waveform, secondary text: Hard to hear you. Move the phone closer, or type instead. After 10 seconds with no words: Didn't catch anything yet. | Plain, and always with something the user can do. |
+| Lines updated | If a second opinion replaces the lines before the user has touched anything, the list changes in one step with Lines updated in secondary text for about two seconds. | The only trace of the Apple model on a working screen. |
+| Added lines | Tinted, under the label FROM YOUR DESCRIPTION · CHECK IT, whether spoken or typed. | Typed descriptions were never "voice". |
+| Send this description | TestFlight builds only: a last row on Check the lines in action blue, with Test builds only. Sends the words and lines above to the Out Loud Invoicing team. in secondary text. | Never in the App Store app. |
+
+No working screen mentions Apple Intelligence, a model, the device's age or an error code; those states live only in Settings (SET-02). The basic reader notice on screen 23 is retired.
+
+> **Note:** iPad and iPhone Duo use the same colors, type and components as iPhone; only the arrangement changes, and iOS decides most of it (Requirements ADAPT-01 to ADAPT-05). On iPhone Duo, iOS moves icon toolbar buttons to a bar down the side of the display when it is folded and when it is open and held wide; never draw that bar by hand. The golden screens in Golden Screens/iPad and Golden Screens/iPhone Duo are a first pass drawn from Apple's written guidance, to be redrawn from a real build.
+
+> **Note:** A PDF on screen is always a page: paper-shaped, scaled as one piece, centered on the app background with the standard page shadow, fitted to the width and never wider than actual size until the user zooms (Requirements SEND-12). It never ends where its content ends. On wide screens the editor page is capped at the same width and centered.
+
+> **Note:** TO DO: density checks at the largest text sizes.
+
+---
+
+## 5. Color
+
+Palette: Coastal Deep, the navy-forward variant of Chambray Coastal (chosen December 8, 2026). Most of every screen is ink, white and blue-gray. Blue guides the eye to a control or a document total.
+
+| Role | Light | Dark | Used for |
 | --- | --- | --- | --- |
-| Domain | Value types and pure logic: money, lines, totals, tax, dates, numbering, document states and transitions, Describe the job reading and verification (text tidier, number reader, line builder, yardstick labeller, verifier) | Foundation only | SwiftUI, SwiftData, UIKit, PDFKit |
-| Persistence | SwiftData models, schema versions, migration plan, store operations, profile singleton, queries | Domain, SwiftData | SwiftUI, UIKit |
-| Services | PDF layout and rendering, thumbnails, voice capture, the trained reader, the Apple model reader, the device-only transcript store, export, logo processing, address completion, sync status | Domain, Persistence, Apple frameworks | SwiftUI views |
-| Features | SwiftUI views, @Observable view models, navigation, design system components | All layers | Nothing above it |
+| Ink | #0B2033 | #E6EDF3 | Titles, document names, amounts, body text, the Owed to you total |
+| Action blue | #1B5D8C | #6FB2E3 | Primary buttons, text links, actionable toolbar and share icons, the open-line outline |
+| Blue tint | #E0EAF3 | #16324A | Brief emphasis for a new line or a line from a description, the open line inset |
+| Background | #EEF2F6 | #08111A | Behind lists, grouped forms and the document page |
+| Surface | #FFFFFF | #111D28 | Document rows, forms, sheets |
+| Separator | #DEE5EC | #1F2D3B | Hairlines between rows and sections |
+| Secondary text | #4A5866 | #9BAAB8 | Labels, dates, document type and number, status details |
+| Paid | #1E6B47 | #6FCB98 | The words Paid and Accepted |
+| Unpaid | #7A5410 | #E0B062 | The words Unpaid and Expired |
+| Overdue | #93391C | #EF8B6B | The word Overdue only |
+| Destructive | #B42318 | #FF7A6E | Delete and Void actions and validation errors |
+| Selected filter | White on #DDE5ED, ink text | #2A3B4C with #E6EDF3 text | The selected segment of the Documents filter |
+| Emphasis fills | Paid #DCEFE4, Unpaid #F5ECD6, Overdue #F7E8E2 | Paid #173A2A, Unpaid #3A2D12, Overdue #3F1E15 | Only where the status is the task, for example the Overdue banner on an invoice detail screen |
 
-> **TD-01 · Local Swift packages enforce the layers**
->
-> **Decision:** Domain, Persistence and Services are local Swift packages inside the repository (OutLoudInvoicingCodebase/Packages/OutLoudDomain and so on). The app target holds the Features layer.
->
-> **Why:** A package cannot import a module it does not declare, so the compiler enforces the dependency rules. Domain tests run in seconds without a simulator.
+### 5.1 Where blue is allowed
 
-### 2.2 Module map
+- Solid blue on the primary action of a screen; avoid more than one solid blue button where appropriate.
+- Blue text or icons on quiet interactive controls.
+- The Stone total band on documents.
+- Headers, ordinary dividers, document amounts and row backgrounds stay neutral.
+- Green, ochre and rust are reserved for status. Document types never get their own accent colors.
+- Status color always comes with a word; color alone never carries meaning.
 
-| Module | Key types |
-| --- | --- |
-| OutLoudDomain | Money, CurrencyCode, DecimalInput, LineCategory, LineUnit, LineValues, Totals, TaxSettings, PaymentTerms, ValidityPeriod, DocumentKind, DocumentState, DisplayStatus, Transition, StateMachine, DocumentNumber, NumberAllocator, TextTidier, NumberReader, TradeWords, LineReader, MoneyAnchoredReader, LineBuilder, LineVerifier, StagedLine, ValidationIssue, LineValidator |
-| OutLoudPersistence | SchemaV1 (Document, LineItem, CompanyProfile), OutLoudMigrationPlan, StoreFactory, DocumentStore (@ModelActor), ProfileStore, DocumentQueries, CompanySnapshot, PurgeJob, DuplicateNumberDetector |
-| OutLoudServices | DocumentLayoutEngine, TemplateSpec, PageModel, PDFRendererService, ThumbnailService, StatusStamper, SpeechCaptureService, TranscriptStore, TaggedReader, ModelReader, ModelPolicy, ExportService, CSVWriter, LogoProcessor, AddressCompleter, SyncStatusMonitor, FileNamer |
-| OutLoud (app) | OutLoudApp, AppModel, Router, DocumentListView, DocumentRowView, DocumentThumbnailView, NewDocumentSheet, EstimatePickerView, EditorView, DocumentPageView, LineSheet, NewLineSheet, LineFields, VoiceSheet, VoiceModel, PreviewView, IssuedDocumentView, SettingsView, ProfileView, LogoCropperView, ExportView, RecentlyDeletedView, design system (Palette, StatusLine, PrimaryActionButton) |
-
-### 2.3 Data flow for one edit
-
-Following one change end to end shows how the layers cooperate and how v1's per-keystroke saving is avoided.
-
-- The user taps a line on the page. EditorView presents LineSheet with a LineDraft, a plain value copied from the LineItem.
-- The user types a price. LineSheet updates the LineDraft. The page shows the live amount by asking Domain for Totals of the document's lines with the draft substituted. No store write happens.
-- The user taps Done, + Another line, another line on the page, or dismisses the sheet. EditorModel validates the draft and writes it into the LineItem in one change, then schedules a save.
-- SaveScheduler coalesces writes and calls modelContext.save() once after one second of inactivity, and immediately when the editor disappears or the app moves to the background.
-- SwiftData mirrors the change to CloudKit in the background. The list's @Query updates the row. ThumbnailService regenerates the draft thumbnail off the main thread.
-
-### 2.4 Countermeasures for v1 failures
-
-| v1 problem | Countermeasure in this design |
-| --- | --- |
-| Business logic inside views | Domain package with no UI imports; view models call Domain; views only bind (TD-01, section 9) |
-| Numbers and kinds stored as strings | Enums and Decimal in the schema; text only inside input fields (section 5) |
-| Save on every keystroke | LineDraft plus SaveScheduler (section 2.3, 9.6) |
-| File reads and writes while drawing list rows | Thumbnails stored as data and decoded off the main thread with a memory cache (section 7.3) |
-| Model returned prices as unchecked text | The app's own reader on every device; every number checked against the words by LineVerifier (sections 4.9, 4.10) |
-| One error message for every voice failure | Typed errors mapped to specific messages and fallbacks (section 7.5) |
-| Schema not frozen; no migration plan | VersionedSchema from day one; CloudKit deploy checklist (sections 5.5, 15.4) |
-| Duplicate company profiles after sync | Fixed-identity singleton plus merge on launch (section 5.6) |
-| Three navigation styles mixed | One Router with value-based navigation (section 9.2) |
-| Hard-coded colors and forced light mode | Asset-catalog palette with dark variants (section 10) |
+> **Note:** TO DO: Verify every pair at 4.5:1 in the app, and have the identity designer confirm the final values.
 
 ---
 
-## 3. Project setup
+## 6. Typography and icons
 
-### 3.1 Repository layout
+SF Pro through Dynamic Type text styles only, so everything scales with the user's text size. The app feels sharp because names and numbers line up.
 
-```text
-OutLoudInvoicing/                 The repository (github.com/driftwoodstudiosma/OutLoudInvoicing)
-  CLAUDE.md  HANDOFF.md  .gitignore
-  Requirements/                   Requirements documents
-  Design/                         This document, the Styling Guidelines, the test set plan
-  Golden Screens/                 The screens to copy
-  Go Live Plan/  Monetizations Plan/  Claude outputs/  tools/
-  OutLoudInvoicingCodebase/       All code. Nothing outside this folder is built.
-    OutLoud.xcodeproj
-    OutLoud/                      App target (Features layer)
-      App/                        OutLoudApp, AppModel, Router
-      Features/
-        DocumentList/  NewDocument/  Editor/  Preview/  IssuedDocument/
-        Voice/  Settings/  Profile/  Export/  RecentlyDeleted/
-      DesignSystem/               Palette, StatusLine, buttons, typography helpers
-      Resources/
-        Assets.xcassets           Colors (light/dark), app icon
-        Localizable.xcstrings     String Catalog
-        PrivacyInfo.xcprivacy
-    Packages/
-      OutLoudDomain/            Sources/, Tests/
-      OutLoudPersistence/       Sources/, Tests/
-      OutLoudServices/          Sources/, Tests/
-    OutLoudUITests/
-```
-
-Agents and Xcode tools are started at the repository root, so `CLAUDE.md` and the documents are in reach; build and test commands name the project inside `OutLoudInvoicingCodebase/`. Code names such as OutLoud.xcodeproj and OutLoudDomain stay (PLAT-04).
-
-### 3.2 Targets and build settings
-
-| Setting | Value | Why |
+| Element | Text style | Notes |
 | --- | --- | --- |
-| Deployment target | iOS 26.0 (iPhone and iPad) | PLAT-02; SpeechAnalyzer and Foundation Models need iOS 26 |
-| Base SDK | Latest released (iOS 27 or later; Xcode 27.1 at the time of writing) | PLAT-02; an app built with an earlier SDK runs at ordinary iPhone size on iPhone Duo and does not fill its displays |
-| Devices | iPhone, iPad (universal) | PLAT-01; iPhone Duo uses the iPhone slice |
-| Swift language mode | Swift 6 | ENG-01 |
-| Strict concurrency | Complete | ENG-01 |
-| Default actor isolation (app target) | MainActor | UI code is main-actor by default; packages stay nonisolated |
-| Treat warnings as errors | Yes in Release | Keeps the build at zero warnings |
-| Bundle identifier | com.<company>.outloud | PLAT-04; final value set by the owner |
-| Display name (CFBundleDisplayName) | Out Loud Invoicing | PLAT-04; the same as the App Store name. iOS may shorten it with an ellipsis under the icon. No user-facing string uses Out Loud alone; package and target names (OutLoudDomain, OutLoud.xcodeproj) are code names and stay |
-| iCloud container | iCloud.com.<company>.outloud | PLAT-04 |
+| Screen titles (Documents) | Large Title | System navigation bar large title |
+| Section headings | Title 3, semibold |  |
+| Document and customer names | Headline | Up to two lines in rows |
+| Supporting text, metadata, status details | Subheadline or Footnote | Secondary text color |
+| Amounts in lists | Headline, tabular figures | Right-aligned so $820.00 and $1,265.50 line up |
+| Amount due on a detail screen | Title 2, bold, tabular figures | The strongest type on the screen |
+| Owed to you on the Documents list | Title 1 size (28 pt), semibold, tabular figures | Deliberately smaller than the 40 to 44 pt amounts on document screens, so the list starts higher. Label above, count line under it. Folds into the navigation bar as small text when the list scrolls. With more than one currency owed, the count line ends with a blue +n currency that expands other currencies in place (17 pt totals, secondary counts) with Show less; it never adds a second large number. |
 
-### 3.3 Capabilities and Info.plist
+### 6.1 Icons
 
-| Item | Value |
-| --- | --- |
-| iCloud | CloudKit, container iCloud.com.<company>.outloud |
-| Background Modes | Remote notifications (CloudKit pushes for sync) |
-| NSMicrophoneUsageDescription | Out Loud Invoicing listens only while you describe a job, to turn what you say into line items. Audio isn't saved or sent anywhere. (VOICE-24; left out of core test builds, section 15.6) |
-| NSSpeechRecognitionUsageDescription | Included if the speech framework requires it for the chosen API; text explains on-device recognition. |
-| UIApplicationSupportsMultipleScenes | NO in 2.0: one window. The app still resizes and shares the screen with other apps (ADAPT-03); a second window is deferred (Requirements 27.1) |
-| ITSAppUsesNonExemptEncryption | NO (the app uses only the system's encryption, so uploads are not asked about export compliance) |
-| Supported orientations | All on iPad; portrait and landscape on iPhone. The iPhone Duo inner display does not honor this list, so no layout code reads orientation (ADAPT-05) |
-
-### 3.4 Configurations
-
-- Debug: CloudKit development environment, development APNs, extra logging categories enabled, an in-memory store option for UI tests (launch argument -uiTestingInMemoryStore).
-- Release: CloudKit production environment, production APNs, logging at default levels only.
-- A launch argument -seedFixtures loads the fixture set used by acceptance scenarios A to J.
+- SF Symbols only: square.and.arrow.up for Share, magnifyingglass for Search, plus for New, mic for Describe the job.
+- Icon-only controls have an accessibility label and at least a 44 by 44 pt hit area.
+- Unfamiliar actions use text labels, for example Start invoice from estimate. Never an unlabeled symbol.
+- No decorative icon beside every field.
 
 ---
 
-## 4. Domain layer
+## 7. Status display
 
-The Domain package is the heart of the app. Everything here is a value type, Sendable, deterministic and covered by unit tests. Nothing here knows about storage or screens.
+Status sits on a short line under the amount. Only the status word takes color; the date or age stays in secondary text. One status per row, with room around it. No capsule, dot or outlined badge in lists.
 
-### 4.1 Money
-
-> **TD-02 · Decimal with explicit rounding, currency carried alongside**
->
-> **Decision:** All amounts are Foundation Decimal. Rounding uses NSDecimalRound with .plain (half up) at the currency's minor-unit scale. A Money value pairs an amount with a currency code.
->
-> **Why:** Binary floating point cannot represent cents exactly (MONEY-01). Keeping the currency with the amount prevents mixing currencies after a settings change (MONEY-03).
-
-```swift
-public struct CurrencyCode: Hashable, Codable, Sendable {
-    public let identifier: String            // "USD", "MXN"
-    public var minorUnits: Int {             // 2 for USD and MXN, 0 for JPY
-        // Derived from Locale.Currency / NumberFormatter.maximumFractionDigits
-    }
-}
-
-public struct Money: Hashable, Codable, Sendable {
-    public var amount: Decimal
-    public var currency: CurrencyCode
-
-    public func rounded() -> Money {
-        var value = amount, result = Decimal()
-        NSDecimalRound(&result, &value, currency.minorUnits, .plain)
-        return Money(amount: result, currency: currency)
-    }
-}
-```
-
-### 4.2 Lines
-
-```swift
-public enum LineCategory: String, Codable, CaseIterable, Sendable { case labor, materials, other }
-
-public enum LineUnit: String, Codable, CaseIterable, Sendable {
-    case hours, days, each, feet, squareFeet, flat
-    public var usesQuantity: Bool { self != .flat }
-
-    /// Charge-by choices offered for a category, in display order (LINE-11).
-    public static func choices(for c: LineCategory) -> [LineUnit] {
-        switch c {
-        case .labor:    [.hours, .days, .flat]
-        case .materials: [.each, .feet, .squareFeet, .flat]
-        case .other:    [.each, .flat]
-        }
-    }
-    public static func defaultUnit(for c: LineCategory) -> LineUnit {
-        switch c { case .labor: .hours; case .materials: .each; case .other: .flat }
-    }
-    /// Keeps the unit when the new category offers it, otherwise the default (LINE-04).
-    public func adjusted(for c: LineCategory) -> LineUnit {
-        Self.choices(for: c).contains(self) ? self : Self.defaultUnit(for: c)
-    }
-}
-
-public struct LineValues: Hashable, Codable, Sendable {
-    public var description: String
-    public var category: LineCategory
-    public var unit: LineUnit
-    public var quantity: Decimal?     // ignored when unit == .flat
-    public var price: Decimal?
-    public var isTaxable: Bool
-
-    public func amount(in currency: CurrencyCode) -> Money {
-        let q = unit.usesQuantity ? (quantity ?? 0) : 1
-        return Money(amount: q * (price ?? 0), currency: currency).rounded()   // MONEY-02
-    }
-}
-```
-
-The UI only offers LineUnit.choices(for:) for the line's category, and changing the category calls adjusted(for:). The model itself does not reject an unusual pair (for example a material line in hours from an older draft or a voice result): it is displayed and kept until the user changes it, so no data is lost. Field labels come from the unit: hours gives Hours × Rate per hour, days gives Days × Day rate, each gives Qty × Price each, feet gives Feet × Price per ft, squareFeet gives Sq ft × Price per sq ft, flat gives one Amount field (LINE-03). Short unit text for the page, PDF and thumbnails comes from LineUnit.shortLabel: hr, days, ea, ft, sq ft, with no singular forms; LineUnit.columnLabel gives hr, day(s), ea, ft, sq ft for places with no quantity, such as the export CSV (EDIT-07).
-
-LineValues is shared by the editor draft, the persistence model (which converts to and from it), the PDF layout engine and the voice pipeline. One type means one set of rules.
-
-### 4.3 Totals and tax
-
-```swift
-public struct TaxSettings: Hashable, Codable, Sendable {
-    public var isEnabled: Bool
-    public var rate: Decimal            // percent, e.g. 6.625
-    public var label: String            // "Sales tax", "IVA"
-    public var taxableByDefault: Set<LineCategory>
-}
-
-public struct Totals: Equatable, Sendable {
-    public let subtotal: Money
-    public let taxableBase: Money
-    public let tax: Money?              // nil when tax does not apply
-    public let total: Money
-
-    public static func compute(_ lines: [LineValues], currency: CurrencyCode,
-                               taxRate: Decimal?) -> Totals {
-        let amounts = lines.map { $0.amount(in: currency) }
-        let subtotal = amounts.reduce(Decimal(0)) { $0 + $1.amount }
-        let base = zip(lines, amounts).filter { $0.0.isTaxable }
-                                      .reduce(Decimal(0)) { $0 + $1.1.amount }
-        guard let rate = taxRate else {
-            let s = Money(amount: subtotal, currency: currency)
-            return Totals(subtotal: s, taxableBase: Money(amount: 0, currency: currency),
-                          tax: nil, total: s)
-        }
-        let tax = Money(amount: base * rate / 100, currency: currency).rounded() // TAX-04
-        return Totals(subtotal: Money(amount: subtotal, currency: currency),
-                      taxableBase: Money(amount: base, currency: currency),
-                      tax: tax, total: Money(amount: subtotal + tax.amount, currency: currency))
-    }
-}
-```
-
-Tax is rounded once on the taxable base, not per line. A draft passes taxRate from the current TaxSettings every time its totals are computed, or nil when tax is off, unless taxFromOriginal is true: a new version draft keeps the rate and label copied from its original until the user chooses Use current, Remove tax or Add sales tax, which clears the flag (LIFE-04); a finalized document passes the taxRate it captured at finalize (TAX-05). Turning tax off therefore removes tax from every draft at once without rewriting them, and turning it back on restores it, because each line keeps isTaxable (TAX-01). Worked check: taxable base 500.00 at 6.625% is 33.125, which rounds half up to 33.13.
-
-### 4.4 Decimal input
-
-Text fields hold strings while the user types (so "2." survives a redraw). DecimalInput converts between field text and Decimal using the user's locale, and implements LINE-10.
-
-```swift
-public enum DecimalInput {
-    /// Accepts the locale's decimal separator, strips grouping separators,
-    /// currency symbols and spaces. Rejects negatives.
-    /// Max 9 integer digits, 3 fraction digits.
-    public static func parse(_ text: String, locale: Locale) -> Decimal?
-    public static func format(_ value: Decimal?, locale: Locale) -> String
-}
-```
-
-- Pasting "$1,500.00" in en_US gives 1500.
-- In es_MX, "2,5" gives 2.5 because the decimal separator comes from the locale.
-- Text with a trailing separator ("2.") parses to 2 for the live amount, and the field keeps the text as typed.
-- A minus sign anywhere makes the value invalid.
-
-### 4.5 Validation
-
-```swift
-public enum ValidationIssue: Hashable, Sendable {
-    case missingDescription
-    case missingPrice
-    case invalidPrice
-    case quantityNotPositive     // unit uses quantity and quantity <= 0 or nil
-    case amountTooLarge          // line amount above Money.maximum (LINE-10)
-}
-
-public enum LineValidator {
-    public static func issues(for line: LineValues) -> [ValidationIssue]
-    public static func documentIssues(_ lines: [LineValues]) -> DocumentIssues
-    // DocumentIssues: .noLines, or [lineIndex: [ValidationIssue]]
-}
-```
-
-Validation runs only when the user taps Preview (VAL-01, VAL-02). Missing customer or job details are never issues (VAL-03). Each issue maps to one localized message, for example quantityNotPositive with unit hours gives "Enter hours greater than 0." Money.maximum is 999,999,999.99 (999,999,999 for zero-decimal currencies); amountTooLarge applies to a line, and documentIssues also reports a total above the maximum ("This amount is too large").
-
-### 4.6 Dates, terms and derived status
-
-```swift
-public enum PaymentTerms: Hashable, Codable, Sendable {
-    case dueOnReceipt
-    case days(Int)                   // 7, 15, 30 or a custom number of days
-}
-
-public enum ValidityPeriod: Hashable, Codable, Sendable {
-    case none
-    case days(Int)                   // 15, 30, 60, custom
-}
-
-public enum DisplayStatus: Equatable, Sendable {
-    case draft
-    case open, expired, accepted(Date), declined(Date)
-    case unpaid(daysSinceIssue: Int), overdue(daysPastDue: Int), paid(Date)
-    case void, replaced
-}
-```
-
-Overdue and Expired are calculated, never stored (DATE-03, DATE-04). Expired applies only to an estimate whose stored state is open; accepted and declined estimates never become expired (LIFE-03). StatusCalculator takes the stored state, issue date, due or valid-until date and "today" in the user's calendar and time zone, and returns a DisplayStatus. "Today" is injected so tests can move the clock. The list and an open document work DisplayStatus out again on the system's day-change and time-zone-change notifications and when the scene becomes active (DATE-03). Comparisons use calendar days (startOfDay), so an invoice due March 16 is Unpaid all of March 16 in the user's time zone and Overdue from March 17.
-
-The due or valid-until date has two modes, recorded by `endDatePickedByUser` (DATE-02, DATE-04). While it is false, the date follows the document's terms: `EndDateResolver` computes it from the issue date and `termsData`, on the draft (from today's date) and at finalize (from the finalize date), so the editor matches the preview and a draft finalized a week late still gives the customer the full period. A draft's issueDate stays nil; the editor and preview display today's date in its place (DATE-01), using the same injected "today" as StatusCalculator. Picking a date in the calendar, or choosing Due on receipt or No end date, stores that choice and sets the flag to true; finalize then keeps the stored date. Reset sets `termsData` from the current Settings default and the flag back to false. Changing the Settings default never touches existing documents, because each draft keeps its own `termsData`.
-
-### 4.7 Document states and transitions
-
-```swift
-public enum DocumentKind: String, Codable, Sendable { case estimate, invoice }
-
-/// The user's word for estimates (TERM-01). The kind stays .estimate internally; only display changes.
-public enum DocumentTerm: String, Codable, Sendable { case estimate, quote }
-// Every user-facing string that names the type (title, plural, article, total label, prefix default)
-// is looked up from DocumentTerm through the String Catalog; no view hard-codes "estimate".
-// A finished estimate uses its own issuedTerm; drafts and new UI use the current setting.
-
-public enum DocumentState: String, Codable, Sendable {
-    case draft
-    case open, accepted, declined          // estimates
-    case unpaid, paid, void                 // invoices
-    case replaced, deleted                // both
-}
-
-public enum Transition: Sendable {
-    case finalize, markAccepted, markDeclined, reopen
-    case markPaid, markUnpaid, void
-    case newVersion                           // creates a new draft; original unchanged. UI label: "Replace with new version" (never "New version")
-    case replace                            // original, when its new version is finalized
-    case delete, restore
-}
-
-public enum StateMachine {
-    public static func canApply(_ t: Transition, kind: DocumentKind,
-                                state: DocumentState) -> Bool
-    public static func apply(_ t: Transition, kind: DocumentKind,
-                             state: DocumentState) throws -> DocumentState
-    public static func needsConfirmation(_ t: Transition, kind: DocumentKind,
-                                         state: DocumentState) -> Bool
-}
-```
-
-| From | Transition | To | Confirm | Requirement |
-| --- | --- | --- | --- | --- |
-| draft (including a version draft, whatever the status of the version it replaces) | finalize | open / unpaid | Yes | LIFE-01, LIFE-05, SEND-02 |
-| open (including expired) | markAccepted / markDeclined | accepted / declined | No (Undo message) | LIFE-03 |
-| open, declined (source estimate) | markAccepted, automatic when an invoice with this sourceEstimate is finalized; applied to the current version of the estimate's chain inside the same finalize transaction; skipped if already accepted or deleted | accepted | No | LIFE-10 |
-| accepted, declined | reopen | open (shown Expired if past valid-until) | No | LIFE-03 |
-| unpaid | markPaid | paid | No | LIST-05 |
-| paid (current version only) | markUnpaid | unpaid, shown Overdue if past the due date | No (Undo message) | LIST-05 |
-| unpaid | void | void | Yes | LIFE-06 |
-| paid | void | void | Yes (stronger) | LIFE-06 |
-| open, unpaid | newVersion | unchanged; new draft | No | LIFE-04 |
-| accepted, declined, paid | newVersion | unchanged; new draft | Yes (screen 31d: "Replace INV-0041 with a new version?", buttons Replace with new version and Cancel; skipped when a version draft exists) | LIFE-05 |
-| any finalized | replace | replaced | No (automatic) | LIFE-04 |
-| draft, any estimate | delete | deleted | Yes | LIFE-07 |
-| deleted | restore | previous state | No | LIFE-08 |
-
-markUnpaid clears paidAt and returns the previous value to the caller, which holds it for the five-second Undo; Undo reapplies markPaid with that date rather than today. Because the stamp follows state (section 7.4), a cleared paidAt also means no PAID stamp. A version draft of the invoice is not touched.
-
-Every action button in the UI asks StateMachine.canApply before it is shown, so the actions table in Requirements section 9.2 is implemented in one place. Invoices never accept delete, which is how "no Delete on finalized invoices" is guaranteed. Restoring needs the previous state, so Document stores stateBeforeDeletion.
-
-### 4.8 Numbering
-
-Numbers are counted per DocumentKind, not per prefix, so switching DocumentTerm changes only the prefix of the next number (EST-0019, then QUO-0020; TERM-04). When estimatePrefixIsDefault is true, changing the term sets estimatePrefix to EST or QUO; editing the prefix in Settings sets it false. finalize writes issuedTermRaw from the current setting; new versions copy issuedTermRaw and the number from their original (TERM-05). DuplicateNumberDetector groups by kind and value, ignoring prefix.
-
-```swift
-public struct DocumentNumber: Hashable, Codable, Sendable {
-    public var prefix: String        // "EST", "INV", "FAC"
-    public var value: Int            // 42
-    public var version: Int          // 1 = original, shown with no label
-    public var display: String {     // "INV-0042", "INV-0042 v2"
-        let digits = String(format: "%04d", value)   // grows past 9999 naturally
-        return version > 1 ? "\(prefix)-\(digits) v\(version)" : "\(prefix)-\(digits)"
-    }
-}
-
-public enum NumberAllocator {
-    /// highestExisting: the profile's highestXNumberUsed for this kind (NUM-06),
-    /// which survives purged deletions, so numbers are never reused.
-    /// configuredNext: the user's "next number" setting.
-    public static func next(highestExisting: Int?, configuredNext: Int) -> Int {
-        max((highestExisting ?? 0) + 1, configuredNext)
-    }
-}
-```
-
-> **TD-03 · Allocate at finalize from the local store; detect, never fix, cross-device duplicates**
->
-> **Decision:** The number is computed on the device that finalizes, from the highest number already in its copy of the store. New versions keep the original number and increase version. If two offline devices finalize the same number, DuplicateNumberDetector flags both after sync (NUM-05). Nothing renumbers automatically.
->
-> **Why:** CloudKit gives no atomic counter without a server, and a server is out of scope. Once a PDF has been shared, its number is part of a business record and must not change silently. Duplicates need two devices finalizing the same document type while both are offline, which is rare for a one-person business.
-
-The configured "next number" is stored in the profile. After each finalize, the profile's next number is raised to the allocated value plus one, so the settings screen always shows the true next number. Finalize also raises the profile's highestXNumberUsed to the allocated value. Settings never stores a configured value lower than highestXNumberUsed + 1: on end of editing it resets the field to that value and shows the in-place footer message (NUM-03). Prefixes are validated as 1 to 6 ASCII letters or digits, uppercased, non-empty and different between kinds (NUM-04). When profiles merge (TD-05 and section 6.4), highestXNumberUsed takes the maximum of both values, never the later save.
-
-### 4.9 Describe the job: reading words into lines
-
-The pure value code that turns a description into staged lines: the tidy step, the trained basic reader, the yardstick labeller and the line builder. Capture, the Apple model, storage and failure handling are in section 7.5; verification is in section 4.10; the screens are in section 9.8. This section replaces the fixed-pattern voice phrase parser of versions up to 1.23.
-
-**Core types**
-
-```swift
-public struct TidyToken: Sendable {
-    public var text: String            // tidied form, e.g. "225"
-    public var original: Range<String.Index>   // range in the user's words
-    public var kind: Kind              // .number(Decimal), .money(Decimal), .word, .unit(LineUnit), .marker(Marker)
-    public var confidence: Double?     // from the recognizer, when available
-}
-
-public struct StagedLine: Sendable, Identifiable {
-    public var id: UUID
-    public var description: String
-    public var category: LineCategory
-    public var unit: LineUnit
-    public var quantity: Decimal?
-    public var price: Decimal?
-    public var sourceRanges: [Range<String.Index>]   // words this line came from
-    public var heardMinutes: Int?
-    public var flags: Set<LineFlag>    // see section 4.10
-    public var isChecked: Bool
-    public var source: ReaderSource    // .rules, .tagger, .appleModel
-}
-```
-
-`sourceRanges` is what lets Check the lines highlight the words behind a line, and what the heard check uses.
-
-#### The tidy step
-
-TextTidier turns raw words into a list of TidyTokens that every reader shares. Doing this once, in plain code, means both speech engines, typed text and both readers see the same numbers.
-
-The passes run in this order:
-
-1. **Tokenize** on whitespace and punctuation, keeping each token's range in the original words.
-2. **Profanity mask.** Words on a short list are dropped from the tidied text. They never belong in a line, and they can trip the Apple model's safety filter.
-3. **Filler.** `um`, `uh`, `like`, `so`, `you know`, `basically`, `and then` at clause starts are marked as filler, not deleted, so highlights still line up.
-4. **Trade words.** TradeWords maps what recognizers tend to write to the right term before numbers are read, so `two by four` becomes one item token, not two quantities.
-5. **Numbers.** NumberReader converts every number form to a Decimal token (table below).
-6. **Money and units.** Dollar words mark the nearest number as money. Unit words and per-unit markers (`an hour`, `a day`, `each`, `apiece`, `a foot`, `per square foot`) become unit tokens.
-7. **Markers.** Correction words, total words and refer-back words become marker tokens.
-
-**NumberReader forms**
-
-| Said or written | Read as | Note |
-| --- | --- | --- |
-| `85`, `$85`, `85 dollars`, `85 bucks` | 85 |  |
-| `eighty five`, `eighty-five` | 85 |  |
-| `two twenty five` | 225 | Never 2.25 or 220 and 5 |
-| `twelve fifty` | 1,250 | Can also mean 12.50, so always marked doubtful |
-| `a hundred and fifty`, `one fifty` | 150 |  |
-| `eighty five hundred` | 8,500 |  |
-| `two grand`, `2k`, `1.5k` | 2,000, 2,000, 1,500 |  |
-| `a buck fifty` | 1.50 |  |
-| `sixty two fifty` | 62.50 | Two two-digit groups read as dollars and cents; marked doubtful |
-| `half an hour`, `an hour and a half`, `a quarter hour`, `three quarters of an hour` | 0.5, 1.5, 0.25, 0.75 |  |
-| `45 minutes`, `90 minutes`, `20 minutes` | 0.75, 1.5, 0.333 hr | `heardMinutes` kept for the detail |
-| `a dozen`, `a pair`, `a couple`, `a few` | 12, 2, empty, empty | Vague amounts stay empty and marked |
-| `two to three`, `2-3` | empty | Ranges stay empty and marked |
-
-Ambiguous forms produce a `doubtful` mark on the token when NumberReader converts them from words, so the verifier flags the line. A price that arrives already in digits, written by the speech engine or typed ($62.50), is taken as written; it is doubtful only through low recognizer confidence or a sound-alike pair (VOICE-31, section 4.10).
-
-**TradeWords**
-
-A table shipped in the app, grown from tester reports. Each row has the forms a recognizer writes and the term to show.
-
-| Recognizer writes | Term |
+| Display | Treatment |
 | --- | --- |
-| two by four, 2 by 4, two by fours | 2×4 |
-| sheet rock | Sheetrock |
-| pecs, pex pipe | PEX |
-| row mex, romex | Romex |
-| g f c i, gfi | GFCI |
-| so fit | soffit |
+| Unpaid · Due Dec 18 | Ochre for Unpaid; the due date tells the contractor when to follow up |
+| Overdue · 17 days | Rust for Overdue, the days past due in secondary text |
+| Paid · Dec 1 | Muted green for Paid |
+| Draft · Today | Secondary ink for the whole line; Today, Yesterday, then the date of the last edit |
+| Open · Valid until Dec 31 | Secondary ink for an estimate awaiting an answer |
+| Expired · Dec 31 | Ochre for Expired |
+| Accepted · Dec 7 | Muted green, estimates |
+| Declined · Dec 7 | Secondary ink, estimates |
+| Void · Dec 7 | Secondary ink; on the detail screen the amount stays legible and is struck through |
+| Replaced · Dec 8 | Secondary ink, earlier versions under Previous versions |
+| Unpaid · Duplicate number | The status word keeps its color; Duplicate number in rust, a warning that needs a fix (NUM-05) |
 
-When DictationTranscriber is the engine, the terms are also passed as contextualStrings (up to about 100 phrases).
+Example: the row for Rosa Kettering shows $820.00 at the upper right in headline weight, and Unpaid · Due Dec 18 in the middle column under the job line. Where collecting payment is the task (an overdue invoice's detail screen), Overdue may get an emphasis fill from section 5.
 
-**Markers**
+---
 
-| Marker | Words | Effect in the reader |
+## 8. Motion
+
+Standard iOS navigation, sheet and keyboard transitions. For custom behavior, move only what the user just acted on.
+
+- Adding a line reveals it in place. The total updates directly, never counting up.
+- Reordering follows the finger and settles once when released.
+- Changing the Documents filter swaps the rows; the header and filter stay still. The list never slides.
+- When a document moves to the top after an action or a synced change, the row moves with a short, plain animation, never while a finger is on the list, and the list never scrolls by itself.
+- A line from a description keeps a pale blue background until the user reviews it.
+- While listening, a small live waveform shows the microphone level. No pulsing orb.
+- A checkmark confirms that a PDF was saved. No confetti.
+- Quick, reversible actions (Mark paid, Mark unpaid, adding voice lines) confirm with a dark toast and Undo for about five seconds instead of a dialog.
+- With Reduce Motion on, custom state changes appear immediately.
+
+---
+
+## 9. Empty states and sample data
+
+An empty state explains the current view in one line and offers the next action when there is one. It sits where the content would appear, without illustrations.
+
+| Situation | Title and text | Actions |
 | --- | --- | --- |
-| correction | no wait, actually, I mean, scratch that, make that, sorry | The next value of the same kind replaces the previous one |
-| computedTotal | so, that's, which is, comes to (directly after a quantity and price) | Checked against quantity times price, then dropped |
-| grandTotal | total, all in, altogether, comes to, all told (not attached to one charge) | Never a line; compared with the sum |
-| referBack | of them, of those, same rate, same price, each (after a pause) | Attaches to the previous charge |
-| notALine | plus tax, tax, percent off, discount, deposit, paid down | Handled by section 4.9 rules |
+| First launch | No documents yet · "Start with an estimate, or create an invoice for work you've already done." | New estimate, New invoice, View sample estimate |
+| No drafts | No drafts · "Estimates and invoices you start but don't finish appear here." | None |
+| Search finds nothing | No documents match "Parker deck" · "Try the customer's name or street address." | None |
+| New document, no lines | No line items yet | Add line item, Describe the job |
 
-#### The basic reader: trained word tagger
+### 9.1 The sample job
 
-TaggedReader is the basic reader. A small trained model labels each word's role, in place of the yardstick's boundary and attachment rules. LineBuilder, the tidy step and the verifier are unchanged, so the model has one narrow job and cannot invent a number.
+Every screenshot, preview, demo and test fixture uses one coherent job, and the figures match in the editor, the list and the PDF:
 
-It runs on every tier, offline, through Apple's Natural Language framework, and ships inside the app. It is the reader from round V1, and it must beat the yardstick and meet the bars on the real test set before outside testers receive it (R7, VOICE-90, VOICE-91).
-
-**Labels**
-
-| Label | Meaning | Example words |
-| --- | --- | --- |
-| B-ITEM, ITEM | What was done or bought; B- starts a new charge | treads, labor, dumpster |
-| QTY | Quantity of the charge | four, six, 35 |
-| UNIT | Unit of the quantity | hours, days, sheets, feet |
-| PRICE | Rate or total for the charge | 62.50, 85 |
-| PER | Per-unit marker | an hour, each, a foot |
-| TOTAL | The amount is a total for the charge | total, all together (within a charge) |
-| WHO | Who did the work | my helper, the crew |
-| BACK | Refers to the previous charge | of them, same rate |
-| FIX | Correction marker | no wait, actually |
-| SUM | Computed or grand total, not a charge | so 510, comes to 1,200 |
-| SKIP | Not part of a line | tax, deposit, customer names, asides |
-| O | Filler and connectives | um, and, was, I needed |
-
-The tagger sees tidied tokens, so numbers arrive as one token each and trade words as single terms. That keeps the model small and its vocabulary stable.
-
-**Training and loading**
-
-```swift
-// On a Mac, in a training script (Create ML)
-let data = try MLDataTable(contentsOf: corpusURL)        // columns: tokens, labels
-let (train, validation) = data.randomSplit(by: 0.9, seed: 7)
-let tagger = try MLWordTagger(
-    trainingData: train, tokenColumn: "tokens", labelColumn: "labels",
-    parameters: .init(validationData: validation))
-try tagger.write(to: outputURL, metadata: .init(version: "dj-tagger-0.1"))
-
-// In the app
-let model = try NLModel(contentsOf: bundledModelURL)
-let scheme = NLTagScheme("OutLoudRole")
-let nl = NLTagger(tagSchemes: [scheme])
-nl.setModels([model], forTagScheme: scheme)
-nl.string = tidy.joined
-nl.enumerateTags(in: range, unit: .word, scheme: scheme, options: [.omitWhitespace]) { tag, r in
-    roles.append((r, tag?.rawValue ?? "O")); return true
-}
-```
-
-Create ML documents this path: a word tagger is trained from token and label columns, saved as a model file, loaded as an NLModel and attached to an NLTagger ([MLWordTagger](https://developer.apple.com/documentation/createml/mlwordtagger), [NLModel](https://developer.apple.com/documentation/naturallanguage/nlmodel)).
-
-**Guard rails around the model**
-
-- Tokenization must match between training and the app. Training data is produced by the same TextTidier code, compiled for the Mac.
-- A PRICE or QTY label on a token that is not a number is ignored.
-- If the tagger yields no B-ITEM or PRICE at all for text that contains money tokens, the conversion falls back to the yardstick labeller for that description.
-- The model file carries a version, shown in Settings › Describe the job in TestFlight builds. It changes only with an app update.
-- Expected size and speed (small file, milliseconds per description) are estimates until the first model is trained.
-
-#### Yardstick labeller: split around the money
-
-MoneyAnchoredReader is rules only. It is not a release candidate: it gives the trained reader a score to beat, drives round V0 while real transcripts are collected, and is the emergency fallback (VOICE-90). Every money amount anchors one charge; the nearest quantity, unit and item words attach to it wherever they were said. It replaces the 12 fixed phrase patterns of the earlier design, which got 2 of 6 natural sentences right in a hand trace.
-
-**Algorithm**
-
-1. **Find anchors.** Every money token is an anchor, after corrections are applied (a corrected value replaces the earlier one and is not an anchor).
-2. **Remove totals.** A computedTotal that equals quantity times price of the charge before it is dropped. A grandTotal is set aside for the verifier.
-3. **Draw boundaries.** A boundary falls at a sentence end, at `and`, `plus`, `then` or `also` when the words after it contain their own anchor or a quantity with a unit, and between two anchors with no connective.
-4. **Attach.** Within each span, attach the unit marker nearest the anchor (rate), the number nearest a unit word or item (quantity), and referBack phrases to the previous span.
-5. **Charges without money.** A span with a quantity and a unit or item but no anchor becomes a line with the price empty.
-6. **Rate without quantity.** An anchor with a per-unit marker and no quantity becomes a line with the quantity empty.
-7. **Leftovers.** Words that fall in no span are not turned into lines. They stay visible, un-highlighted, in What you said.
-8. **Build** each span into a StagedLine with LineBuilder.
-
-**LineBuilder rules**
-
-| Field | Rule |
-| --- | --- |
-| Unit | Per-unit marker if present (hour, day, each, foot, square foot). A money amount with no marker is Flat. Other spoken units (yards, gallons, bags, miles) are Each, with the unit word kept in the description. |
-| Quantity | The attached number. With a Flat total, a stated count goes into the description (35 2×4s). |
-| Price | The anchor. Never computed, never divided (R4). |
-| Category | A rate in hours or days is Labor. Otherwise by keyword: hours, labor, helper, crew, install time give Labor; fee, permit, rental, dump, disposal, mileage, trip, delivery give Other; everything else is Materials. A rate unit beats a keyword. |
-| Description | The span's naming words (nouns and their modifiers from NLTagger lexical classes), without filler, numbers or markers, in sentence case, at most 60 characters. |
-| Not a line | Tax words are ignored and raise a one-time note that tax is set in Settings. Discount and deposit phrases become a description-only line that starts unchecked. Customer, address and scope remarks are left in What you said. |
-
-**Worked example**
-
-Words: "Treads were 62.50, I needed four of them, and labor was six hours, call it 85 an hour."
-
-| Span | Anchor | Attached | Line |
+| Line | Category and unit | Qty × price | Amount |
 | --- | --- | --- | --- |
-| Treads were 62.50, I needed four of them | 62.50 | four (referBack), item treads | Treads · Materials · Each · 4 × $62.50 |
-| labor was six hours, call it 85 an hour | 85, per hour | six hours | Labor · Labor · Hours · 6 × $85.00 |
+| Remove and rebuild lower stair treads | Labor, hours | 6 × $85.00 | $510.00 |
+| Pressure-treated treads | Materials, each | 4 × $62.50 | $250.00 |
+| Exterior screws and hardware | Materials, flat | Flat rate | $60.00 |
+| Total |  |  | $820.00 |
 
-The reader is deterministic, has no state, and is expected to run in a few milliseconds (to be measured), which is what allows the live tray while talking (VOICE-17) and instant lines at Done talking.
+Business: Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734. Customer: Rosa Kettering. Job: Back stair repair. Sample documents open from View sample estimate and never appear in the user's own document list. All sample names, addresses, phone numbers and websites are invented: Brindle Falls, IA 51734 is not a real town or ZIP code, 555-01xx numbers are reserved for fiction, and .example domains are reserved for examples.
 
-### 4.10 Describe the job: verification
+---
 
-LineVerifier runs on every set of staged lines, from any reader, before the user sees them. It is the single place that enforces rules R2 to R4.
+## 10. PDF documents
 
-**Checks, in order**
+A finished document should look as considered on the customer's kitchen table as on the contractor's phone, and hold up on a black-and-white office printer.
 
-| Check | Rule | Result when it fails |
+- Page: US Letter by default (A4 where customary), white, black ink, margins of about half an inch.
+- Look: plain business paperwork. Black text, solid black rules, no accent color, no tinted blocks other than the Stone total band, no spaced capital labels and no middle dots.
+- Header: company name and contact details on the left; Estimate or Invoice, the number and the dates on the right. The logo gets a small, fixed area; with no logo, the company name carries the header.
+- Customer and job: name, job name and address in their own compact block. If more than one address appears, each is labeled.
+- Work and prices: the description gets the widest column. Short scope text that wraps cleanly when longer.
+- Totals: Subtotal and tax appear only when tax applies, aligned with the price column; with no tax, the band holds the only total, so no figure repeats. A Stone (#ECEAE6) band with square corners holds Estimate total or Amount due and the figure; there is no rule above it. Everything reads clearly in grayscale.
+- After the totals: payment instructions (invoices) and notes, when present.
+- Status stamps: a void invoice shows a large rotated VOID in destructive red, and a paid invoice a large rotated PAID in paid green, both semi-transparent, on the page in the app and on every shared or exported copy. No date on either. Never on thumbnails.
+- Continuation: table headings repeat on later pages; individual line items stay together; the totals block stays intact if it moves to the next page.
+- Hard rule: branding never pushes the customer, the work or the amount off page one of a short document.
+
+### 10.1 Templates
+
+| Template | Line table | Character |
 | --- | --- | --- |
-| Heard | Each quantity and price must equal a number token in the line's source words, or anywhere in the description if the reader gave no source range | The value is cleared; flag `missingPrice`, `missingQuantity` or `missingHours` |
-| Range | 0 or more, at most 9 integer and 3 fraction digits (Requirements LINE-10) | The value is cleared and flagged as missing |
-| Used once | A number token may supply only one value across all lines, unless it was said twice | The later use is cleared |
-| Doubtful hearing | The token is marked doubtful by NumberReader, has low recognizer confidence, or is one of the sound-alike pairs 13/30, 14/40, 15/50, 16/60, 17/70, 18/80, 19/90 | Flag `checkNumber` on that field |
-| Reader agreement | Where two readers ran and disagree on a number for the same source words | The basic reader's value is used if it passes Heard; flag `checkNumber` |
-| Computed total | A spoken "so 510" that differs from quantity times price | Flag `checkNumber` on the price |
-| Grand total | A spoken grand total that differs from the sum of checked lines | A note on Check the lines: You said the total was $1,200. These lines add to $1,150. |
-| Empty | No description and no numbers | The line is removed |
+| Classic | Description, Qty, Rate, Amount columns; units shown with quantities; a flat item shows Flat rate under Rate | Traditional invoice layout, familiar to customers and bookkeepers |
+| Compact | Description and Amount, with a detail line under each description (Materials, 4 ea × $62.50) | The same reading pattern as the editor page; fits more on one page |
+| Statement | Same columns as Classic | Built for getting paid: a Stone summary block under the header puts the customer on the left and Amount due (Estimate total on estimates) in large type on the right, with by (due date) or Valid until (date) under it. The totals band still closes the line table. |
 
-**Flags and how they show**
+#### Type and spacing (all templates)
 
-```swift
-public enum LineFlag: Sendable {
-    case missingPrice, missingQuantity, missingHours   // red, line starts unchecked (VOICE-03)
-    case checkNumber(Field)                             // ochre, line stays checked
-    case notALine                                       // discount or deposit: starts unchecked
-}
-```
-
-- Missing values keep today's behaviour: red detail, a dash for the amount, unchecked.
-- `checkNumber` is new: the line stays checked and counted, the doubtful number is underlined in ochre with Check this number under it, and tapping the number opens the number pad on that field.
-- Amounts are always recomputed by our code from quantity and price (R3).
-
-**What the verifier cannot catch**
-
-A number that was misheard confidently and is not a sound-alike pair (for example "85" heard as "95") passes every check. Check the lines, the highlighted words and the grand-total comparison are the remaining defences, and the speech bars in section 14.3 limit how often it happens.
-
----
-
-## 5. Persistence
-
-### 5.1 Store choice
-
-> **TD-04 · SwiftData with CloudKit mirroring**
->
-> **Decision:** Use SwiftData with a ModelConfiguration whose cloudKitDatabase is the private database of the app's container.
->
-> **Why:** It is the native way to get local storage plus private iCloud sync with no server and no accounts, which is the product's core promise. v1 proved it works for this shape of data.
-
-### 5.2 CloudKit compatibility rules
-
-These rules apply to every model in every schema version. Code review rejects a model change that breaks one.
-
-- Every stored property has a default value or is optional.
-- No @Attribute(.unique) and no #Unique.
-- Every relationship is optional and has an inverse.
-- No .deny delete rules.
-- Enumerations are stored as their String raw value through a backing property, so that unknown future values from a newer app version decode safely.
-- Large binary data (PDFs, thumbnails, logo) uses @Attribute(.externalStorage).
-
-### 5.3 Schema version 1
-
-```swift
-enum SchemaV1: VersionedSchema {
-    static let versionIdentifier = Schema.Version(1, 0, 0)
-    static var models: [any PersistentModel.Type] {
-        [Document.self, LineItem.self, CompanyProfile.self]
-    }
-
-    @Model final class Document {
-        #Index<Document>([\.lastActivityAt], [\.modifiedAt], [\.kindRaw, \.numberValue], [\.stateRaw])
-
-        var id: UUID = UUID()
-        var kindRaw: String = DocumentKind.estimate.rawValue
-        var issuedTermRaw: String?            // DocumentTerm set at finalize, never changed afterward (TERM-05)
-        var stateRaw: String = DocumentState.draft.rawValue
-        var stateBeforeDeletionRaw: String?
-
-        // Numbering (nil while draft)
-        var numberPrefix: String?
-        var numberValue: Int?
-        var version: Int = 1
-        var duplicateNumberFlag: Bool = false
-
-        // Customer and job (all optional by design)
-        var customerName: String = ""
-        var jobName: String = ""
-        var address: String = ""            // shown as Address
-        var customerPhone: String = ""
-        var customerEmail: String = ""
-        var notes: String = ""
-        var searchText: String = ""          // denormalized, folded: primary fields plus line descriptions and notes (TD-06)
-        var primarySearchText: String = ""   // folded customer, job, address, phone, email and number only; sorts first (LIST-08)
-
-        // Dates
-        var createdAt: Date = Date()
-        var modifiedAt: Date = Date()
-        var lastActivityAt: Date = Date()     // list order (LIST-09): set by create, finalize, transitions, restore and editor close after a change; never by autosave, sync, overdue/expired, open or share
-        var issueDate: Date?
-        var dueDate: Date?
-        var validUntil: Date?
-        var termsData: Data?                 // encoded PaymentTerms / ValidityPeriod
-        var endDatePickedByUser: Bool = false // false: due or valid-until date follows termsData and moves at finalize
-        var finalizedAt: Date?
-        var paidAt: Date?
-        var acceptedAt: Date?
-        var declinedAt: Date?
-        var voidedAt: Date?
-        var deletedAt: Date?
-
-        // Captured settings
-        var currencyCode: String = "USD"       // set from the profile when created, never changed (MONEY-03); copied by convert and newVersion
-        var paperSizeRaw: String = "letter"
-        var templateID: String = "classic"
-        var taxRate: Decimal?
-        var taxLabel: String?
-        var taxFromOriginal: Bool = false    // version draft keeps its original's tax (LIFE-04)
-        var reissuedAs: UUID?                // copy made by Reissue with a new number (NUM-05)
-        var companySnapshotData: Data?       // encoded CompanySnapshot at finalize
-
-        // Stored amounts: written at finalize and kept current on drafts whenever lines or tax change, so list rows,
-        // Owed to you and export never load lines (LIST-12, PERF-02), and a finished document's figures cannot drift from its PDF (SYNC-06)
-        var subtotalAmount: Decimal = 0
-        var taxAmount: Decimal = 0
-        var totalAmount: Decimal = 0
-
-        // Issued artifacts
-        @Attribute(.externalStorage) var pdfData: Data?
-        @Attribute(.externalStorage) var thumbnailData: Data?
-
-        // Relationships
-        @Relationship(deleteRule: .cascade, inverse: \LineItem.document)
-        var lines: [LineItem]? = []
-        @Relationship(inverse: \Document.versions) var previousVersion: Document?
-        var versions: [Document]? = []
-        @Relationship(inverse: \Document.invoicesFromThis) var sourceEstimate: Document?
-        var invoicesFromThis: [Document]? = []
-        var sourceEstimateNumberDisplay: String?   // survives deletion of the estimate
-
-        init() {}
-    }
-
-    @Model final class LineItem {
-        var id: UUID = UUID()
-        var position: Int = 0
-        var itemDescription: String = ""
-        var categoryRaw: String = LineCategory.labor.rawValue
-        var unitRaw: String = LineUnit.hours.rawValue
-        var quantity: Decimal?
-        var price: Decimal?
-        var isTaxable: Bool = false
-        var addedByVoice: Bool = false          // from a description, spoken or typed (EDIT-10)
-        var needsNumberCheck: Bool = false      // Check this number, until confirmed (VOICE-62)
-        var document: Document?
-        init() {}
-    }
-
-    @Model final class CompanyProfile {
-        var singletonKey: String = "company"   // fixed identity (section 5.6)
-        var name: String = ""
-        var address: String = ""
-        var phone: String = ""
-        var email: String = ""
-        var website: String = ""             // printed without scheme or trailing slash (PROF-02)
-        var idLabel1: String = "Lic."            // PROF-02: label is editable, number optional
-        var idNumber1: String = ""
-        var idLabel2: String = "Tax ID"
-        var idNumber2: String = ""
-        var paymentInstructions: String = ""
-        @Attribute(.externalStorage) var logoData: Data?
-        var logoShapeRaw: String = "square"
-        var templateID: String = "classic"
-        var paperSizeRaw: String = "letter"   // set from the region at first launch (PDF-02)
-        var currencyCode: String?             // set from the region at first launch (MONEY-03); nil only before setup
-        var invoiceTermsData: Data?           // PaymentTerms, default 15 days
-        var estimateValidityData: Data?       // ValidityPeriod, default 30 days
-        var taxSettingsData: Data?            // TaxSettings, default disabled
-        var estimatePrefix: String = "EST"
-        var estimatePrefixIsDefault: Bool = true  // follows documentTerm (EST/QUO) until the user edits it (TERM-04)
-        var documentTermRaw: String = DocumentTerm.estimate.rawValue  // synced; set by the first setup step (TERM-01, TERM-02)
-        var invoicePrefix: String = "INV"
-        var laborWordRaw: String = "labor"     // Labor or Time (TERM-10); display only
-        var remindMissingCustomer: Bool = true   // Remind if no customer (SET-03, SEND-10); synced
-        var nextEstimateNumber: Int = 1
-        var nextInvoiceNumber: Int = 1
-        var highestEstimateNumberUsed: Int = 0   // NUM-06: never decreases, merged by max
-        var highestInvoiceNumberUsed: Int = 0
-        var editedAt: Date = Date()
-        init() {}
-    }
-}
-```
-
-> **Note:** Decimal storage with SwiftData and CloudKit must be verified in the first spike (milestone M1). If Decimal does not round-trip exactly through CloudKit, store amounts as String in a fixed invariant format behind a computed Decimal property. The rest of the design is unaffected.
-
-### 5.4 Typed access
-
-Raw backing properties are never used outside the Persistence package. Extensions expose typed values and conversions to Domain types.
-
-```swift
-extension Document {
-    var kind: DocumentKind {
-        get { DocumentKind(rawValue: kindRaw) ?? .estimate }
-        set { kindRaw = newValue.rawValue }
-    }
-    var state: DocumentState { ... }
-    var number: DocumentNumber? { ... }        // nil while draft
-    var orderedLines: [LineItem] { (lines ?? []).sorted { $0.position < $1.position } }
-    var lineValues: [LineValues] { orderedLines.map(\.values) }
-    var currency: CurrencyCode { CurrencyCode(identifier: currencyCode) }
-    var totals: Totals { Totals.compute(lineValues, currency: currency, taxRate: taxRate) }
-    // The editor uses totals. List rows, Owed to you and export read the stored subtotalAmount, taxAmount and totalAmount.
-}
-```
-
-### 5.5 Versioning and migration
-
-```swift
-enum OutLoudMigrationPlan: SchemaMigrationPlan {
-    static var schemas: [any VersionedSchema.Type] { [SchemaV1.self] }
-    static var stages: [MigrationStage] { [] }
-}
-```
-
-- Model classes live only inside their SchemaVn enum. Typealiases (typealias Document = SchemaV1.Document) point the rest of the code at the current version, so a future SchemaV2 freezes V1 by construction. This fixes v1's "V4 that silently follows the live models" problem.
-- Every new version adds a migration stage, even a lightweight one, and a test that opens a fixture store from the previous version.
-- Because of CloudKit, new versions may only add optional or defaulted properties and new models. Renames and removals are forbidden after the production schema is deployed.
-
-### 5.6 The company profile singleton
-
-> **TD-05 · Fixed key plus merge on launch**
->
-> **Decision:** There is one CompanyProfile, found by singletonKey == "company". ProfileStore.current() fetches all profiles; if there are several (two devices created one before syncing), it merges them field by field, preferring non-empty values from the record with the latest editedAt, deletes the extras and saves.
->
-> **Why:** CloudKit cannot enforce uniqueness, so duplicates are possible on first sync. A deterministic merge on launch and on remote-change notifications keeps exactly one (PROF-01).
-
-### 5.7 Search
-
-Search must match customer, job name, address, phone, email and number, ignoring case and accents (LIST-08), and stay under 100 ms for 5,000 documents (LIST-12).
-
-> **TD-06 · A denormalized, folded search field**
->
-> **Decision:** Document.searchText is rebuilt whenever a searchable field changes, including any line's description and the notes (LIST-08): the fields and the number display joined with spaces, folded with case and diacritic insensitivity (String.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)). Queries fold the user's text the same way and use a predicate with contains on searchText. Results whose primarySearchText also contains the query sort first; for the others, the view model finds the first line description or the notes containing the query and passes it to the row as a matchHint (Line: …, Notes: …), shown in place of the status line.
->
-> **Why:** Predicates over many fields with case- and accent-insensitive comparisons are slow and not fully supported in SwiftData predicates. One pre-folded field makes the query simple and fast.
-
-```swift
-func listDescriptor(filter: ListFilter, query: String) -> FetchDescriptor<Document> {
-    let folded = Search.fold(query)
-    let deleted = DocumentState.deleted.rawValue
-    let replaced = DocumentState.replaced.rawValue
-    var d = FetchDescriptor<Document>(
-        predicate: #Predicate { doc in
-            doc.stateRaw != deleted && doc.stateRaw != replaced &&
-            (folded.isEmpty || doc.searchText.contains(folded))
-            // plus the filter's kind/state condition
-        },
-        sortBy: [SortDescriptor(\.lastActivityAt, order: .reverse),
-                 SortDescriptor(\.numberValue, order: .reverse),
-                 SortDescriptor(\.version, order: .reverse)])   // LIST-09; the Owed to you view sorts by dueDate ascending instead
-    d.propertiesToFetch = [...]   // row fields only; PDF data is never fetched for the list
-    return d
-}
-```
-
-### 5.8 Store operations
-
-All multi-step writes go through DocumentStore, a @ModelActor that owns a background ModelContext. Each operation is one transaction: it either saves completely or rolls back and throws.
-
-| Operation | Steps | Requirement |
-| --- | --- | --- |
-| createDraft(kind) | Create a Document in memory; insert only when first meaningful content is committed | NEW-03 |
-| convertToInvoice(estimateID) | New invoice; copy customer, job fields, notes, lines (new IDs, same order); set sourceEstimate and sourceEstimateNumberDisplay; save. A draft source is first finalized (as finalize) and marked accepted with today's date in the same transaction, and the operation returns an UndoToken holding the allocated number | NEW-04, NEW-05, LIFE-10 |
-| undoDraftConversion(token) | Only while the toast shows and the invoice is unedited: hard-delete the invoice draft, return the estimate to draft (clear number, issue date, stored PDF, accepted date); highestEstimateNumberUsed is not lowered, so the number is skipped (NUM-06) | NEW-04 |
-| existingInvoice(for: estimateID) | The most recent invoice in invoicesFromThis that is neither void nor deleted, if any; used by the picker's status line and the already-invoiced action sheet | NEW-04, NEW-06 |
-| reissue(id) | For a flagged duplicate: duplicate(id), then void it (invoices) or soft-delete it (estimates) in the same transaction, and set reissuedAs to the copy's id; the Void · Reissued as INV-0044 detail reads the copy's number once it is finalized | NUM-05, LIFE-06 |
-| duplicate(id) | Same copy as conversion, same kind, no source link, no version; issue date today and endDatePickedByUser = false so the end date follows the default; currency kept; returns the new id for the Copied from · Undo toast, whose Undo hard-deletes the never-finalized copy | NEW-07 |
-| finalize(id, rendered:) | Validate; allocate number; set the issue date; recompute the due or valid-until date from it unless endDatePickedByUser (section 4.6); capture snapshot, template, paper, tax and currency; write the stored amounts; store PDF and thumbnail bytes; set state; mark the previous version replaced if this is a new version; raise next number; save | LIFE-01, NUM-02 |
-| transition(id, t) | StateMachine.apply; set the matching date; bump modifiedAt and lastActivityAt (returning the previous lastActivityAt so Undo can restore it); save | LIFE-03, LIST-05, LIFE-06, LIST-09 |
-| newVersion(id) | If a draft already has previousVersion = original, return it (LIFE-04); otherwise copy as a draft with same kind, same prefix and number, version + 1, previousVersion = original, the original's taxRate and taxLabel, and taxFromOriginal = true | LIFE-04 |
-| softDelete(id) / restore(id) | Record stateBeforeDeletion and deletedAt / restore both | LIFE-07, LIFE-08 |
-| purgeExpired(now) | Hard-delete documents with deletedAt older than 30 days | LIFE-08 |
-
-Finalize is the most sensitive operation. Rendering happens before the transaction (it is slow and pure), and the transaction then writes everything at once. If the save fails, nothing is finalized and no number is consumed (ERR-01).
-
-### 5.9 Empty-document rule
-
-NEW-03 requires that an untouched new document leaves no record. The editor works on an EditorModel that holds an uninserted Document. The first time meaningful content is committed (customer name, any job detail, notes, or a line with any content), EditorModel inserts the Document and its lines into the context. When the editor closes, a draft that is still empty (an existing draft the user emptied out) is kept, which matches v1 behavior and avoids surprise data loss.
-
----
-
-## 6. Sync
-
-### 6.1 How sync works
-
-SwiftData mirrors the store to the user's private CloudKit database through NSPersistentCloudKitContainer under the hood. The app does no manual CloudKit record handling.
-
-> **TD-07 · Sync on by default, one-time choice, switchable without restart**
->
-> **Decision:** Following Apple's iCloud guidance, the app syncs automatically by default. At first launch, if an iCloud account is available, the user chooses once between Use iCloud and Only on this device (SYNC-05). The choice is stored per device and can be changed in Settings. Both modes use the same store file; switching rebuilds the ModelContainer with or without the CloudKit configuration while the app is running.
->
-> **Why:** Apple recommends that iCloud just works, and that any choice be offered once, simply, for all data. v1's switch failed because it needed a restart; rebuilding the container in place removes that. One store file means no data is hidden or lost when the mode or the account changes.
-
-```swift
-enum SyncMode: String { case iCloud, deviceOnly }      // stored in UserDefaults (device setting)
-
-enum StoreFactory {
-    static let storeURL = URL.applicationSupportDirectory.appending(path: "OutLoud.store")
-
-    static func make(mode: SyncMode, inMemory: Bool = false) throws -> ModelContainer {
-        let schema = Schema(versionedSchema: SchemaV1.self)
-        let config: ModelConfiguration
-        if inMemory {
-            config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true,
-                                        cloudKitDatabase: .none)
-        } else {
-            config = ModelConfiguration(schema: schema, url: storeURL,
-                cloudKitDatabase: mode == .iCloud
-                    ? .private("iCloud.com.<company>.outloud") : .none)
-        }
-        return try ModelContainer(for: schema, migrationPlan: OutLoudMigrationPlan.self,
-                                  configurations: config)
-    }
-}
-
-@Observable @MainActor
-final class AppModel {
-    private(set) var container: ModelContainer
-    func setSyncMode(_ mode: SyncMode) async throws {
-        try await flushAllEditors()             // SaveScheduler.flush on open editors
-        container = try StoreFactory.make(mode: mode)   // views re-bind via .modelContainer
-        UserDefaults.standard.set(mode.rawValue, forKey: "syncMode")
-    }
-}
-```
-
-#### Switching modes
-
-- Device only to iCloud: the rebuilt container begins mirroring; existing records upload. Because both modes use the same store file and record identities, existing documents are not duplicated.
-- iCloud to device only: the rebuilt container stops mirroring. Local data stays intact. Copies already in iCloud remain there; Settings explains that they can be removed from iOS Settings > Apple Account > iCloud.
-- While switching, open editors are flushed, sheets are dismissed and a short progress state is shown. Navigation returns to the document list.
-- The first-launch choice is part of the setup flow (PROF-06). If no iCloud account is available, the question is skipped, setup shows two steps, and the mode is deviceOnly with a device flag iCloudChoicePending. SyncStatusMonitor watches for an account becoming available; the first time it does, the app presents the same choice once as a sheet over Documents, the answer sets the mode through setSyncMode, and the flag is cleared (SYNC-05). Nothing syncs before the user answers.
-
-> **Note:** Spike in M1 together with the Decimal check: confirm that switching cloudKitDatabase on the same store file in-process is reliable, uploads existing records without duplicates, and survives repeated switching. If it is not reliable, fall back to applying the change on the next launch with a clear message, which still meets the "no surprise" intent.
-
-If container creation fails (a corrupt store, a failed migration), the app shows the recovery screen in ERR-06 (Couldn't open your documents, with Try again and Share diagnostics). It never silently creates a new empty store.
-
-### 6.2 Account changes
-
-SyncStatusMonitor checks CKContainer.accountStatus at launch and on CKAccountChanged notifications. When the account changes from one Apple Account to another, the mirrored store is reset by the system so the new account's data appears (SYNC-04). The app shows a short notice that documents now reflect the current iCloud account.
-
-> **Note:** Open until the M1 spike. SYNC-01 and scenario H expect the app to keep working locally after sign-out, and TD-07 expects one store file to mean nothing is hidden, but a mirrored store may be cleared by the system when the account signs out or changes. The spike must record what happens to documents on sign-out, on sign-in to the same account and on sign-in to a different account, including documents created while signed out (SYNC-04 forbids merging two accounts). The rule, the notice text and the Settings › iCloud state for "not signed in" are written after the spike; see the owner's open items.
-
-### 6.3 Sync status
-
-SwiftData does not expose detailed sync progress. SyncStatusMonitor therefore reports what can be known reliably: the user's chosen mode (Only on this device is shown as such), account status (available, no account, restricted, temporarily unavailable), whether the network is reachable, and the time of the last remote change (from NSPersistentStoreRemoteChange notifications). Settings shows On this iPhone only, Syncing with iCloud, or Up to date as of a time (SYNC-02). The app does not claim a particular document has synced.
-
-### 6.4 Conflicts
-
-- Finalizing is terminal in the same way as void (SYNC-06). If either side of a conflict has finalizedAt set, the merged record keeps the finalized side's fields, number, PDF, thumbnail and stored amounts, and line changes from the draft side are discarded. If both sides finalized the same draft, the earlier finalizedAt wins and the other number is skipped (highestXNumberUsed already covers it). The remote change coordinator reapplies this after each import and raises the one-time notice on the device whose version was discarded.
-- Finalized documents never change content, so their only conflicts are state changes (paid on one device while voided on another). Each state change also sets modifiedAt; the record with the later save wins (so a later Mark unpaid beats an earlier Mark paid on another device, and the reverse), with one exception: void is terminal (LIFE-06). If either side has voidedAt set, the merged record stays void with the earliest voidedAt, whatever the save order. The remote change coordinator reapplies this after each import.
-- Drafts edited on two devices at once: the later save wins for the record. This is acceptable for a single-user app and is stated in SYNC-03.
-- The company profile merge (TD-05) runs on each remote change as well as at launch. The highest-number-used fields merge by maximum, never by later save (NUM-06).
-- DuplicateNumberDetector runs after remote changes: it groups finalized, non-replaced documents that are not deleted and have no reissuedAs by kind and number value, ignoring the prefix (TERM-04), and sets duplicateNumberFlag on any group larger than one, clearing it elsewhere (NUM-05). The later-finalized member of a group offers Reissue.
-
-### 6.5 Remote changes and derived data
-
-A RemoteChangeCoordinator listens for NSPersistentStoreRemoteChange, debounces for one second, then runs the profile merge, duplicate detection and draft thumbnail regeneration for changed drafts on a background actor.
-
----
-
-## 7. Services
-
-### 7.1 Document layout engine
-
-The preview and the PDF must be identical, and the editor page must show the same content and figures (ENG-03). v1 drew the PDF by hand with Core Text and magic numbers. Out Loud Invoicing uses one layout description for the preview and the PDF, and one DocumentStyle shared with the editor page.
-
-> **TD-08 · One measured layout for the preview and the PDF; a native page for the editor**
->
-> **Decision:** DocumentLayoutEngine takes the document content and a TemplateSpec and produces a PageModel: pages, each a list of positioned blocks (text runs, rules, fills, images) with exact frames in points. PDFRendererService draws a PageModel into a PDF with UIGraphicsPDFRenderer, and Preview and every other place a PDF is shown display those rendered bytes. The editor's DocumentPageView does not draw the PageModel. It is a native SwiftUI page that shares DocumentStyle (type, ink, the Stone band), the String Catalog labels, the content order and Domain's Totals with the layout engine, so the two always show the same content and figures. The editor keeps Dynamic Type text and one layout (Description and Amount with a detail line) whichever template is chosen (EDIT-01, golden screens 12 to 14f).
->
-> **Why:** Measuring once with the same fonts and widths guarantees that wrapping, pagination and totals match between the preview and the finalized PDF. The editor is an editing surface for a phone, with real text fields and 52 pt targets, and a Letter page scaled down to it would not be usable. Alternatives were weighed: HTML rendered through WebKit gives free layout but makes page numbering, exact measurement and the interactive page hard; SwiftUI ImageRenderer cannot paginate long tables. A small custom engine is the most predictable.
-
-#### Inputs
-
-```swift
-struct LayoutInput {
-    var kind: DocumentKind
-    var number: DocumentNumber?          // nil = provisional "Draft" or preview number
-    var provisional: Bool
-    var issueDate: Date
-    var dueOrValid: DueLine?             // "Due Mar 16, 2027" / "Due on receipt" / "Valid until"
-    var company: CompanySnapshot
-    var customer: CustomerBlock          // only non-empty fields
-    var sourceEstimate: String?          // "Re: EST-0012"
-    var lines: [LineValues]
-    var totals: Totals
-    var paymentInstructions: String?     // invoices only
-    var notes: String?
-    var paper: PaperSize                 // letter 612x792, a4 595x842 points
-    var locale: Locale                   // labels and formatting
-}
-```
-
-#### Template specification
-
-Templates are data, not code paths. Fonts are Arimo Regular and Bold, an open-licensed face (Apache 2.0) close to Helvetica. The two font files are bundled in the app, registered at launch, named in TemplateSpec, and embedded by UIGraphicsPDFRenderer through the attributed strings; the licence notice is shown in Settings › About › Acknowledgements (SET-04). This replaces Helvetica Neue, whose licence for embedding in shared PDFs could not be confirmed (owner decision, December 13). Characters the face lacks fall back to the system's fonts, and the snapshot set includes such names. The values are those in the Styling Guidelines section 10.1: margins 44 pt at the sides, 40 pt top, 36 pt bottom, company name 15 pt Bold, title 22 pt Bold, line text 10.5 pt, small text 9.5 pt, labels 9 pt Bold in normal case with no tracking, band label and total 12 pt Bold, Statement total 26 pt Bold, page number 8 pt; ink #111111, secondary #444444, row hairline #CFCFCF, a 1 pt ink rule under the header and under the table headings, band and Statement block fill #ECEAE6 (Stone) with square corners, and no rule above the totals. These document colors live in a DocumentStyle separate from the app's style tokens, and DocumentPageView (the editor page) uses the same DocumentStyle. A TemplateSpec declares fonts, sizes, colors, margins, the header arrangement (logo left with metadata right, or compact single row; no centered letterhead layout, by product decision), and whether the summary band is shown. Three templates ship: Classic, Compact and Statement (PDF-01). Statement is Classic's spec plus a summary block after the header. Adding a template means adding a TemplateSpec and its snapshot tests.
-
-#### Algorithm
-
-- Measure every text block with NSAttributedString.boundingRect(with:options:[.usesLineFragmentOrigin]) using the template's fonts and the block's width, rounding heights up to whole points.
-- The company block prints, only when filled: the name, then up to three lines in a fixed order: the address; phone, email and website (scheme and trailing slash removed) joined by vertical bars; the ID numbers whose number is filled ("Lic. 104-2231"), joined by vertical bars. Empty lines are dropped (PROF-02, PDF-03).
-- The document block prints the title in sentence case, the number, the issue date and the DueLine. DueLine.onReceipt renders the String Catalog's "Due on receipt" in the due date's place; Statement's summary block shows it under the amount in place of "by (date)".
-- Lay out the header (logo, company block, document block) and the customer block on page one. The total band appends the ISO currency code when the document's currency differs from the region's default currency (MONEY-03). The totals block omits the Subtotal and Tax rows when the document has no tax (EDIT-11).
-- Lay out the line table. Each row is description (wrapping in the description column) plus a detail line, with the amount beside the first description line. A row that fits on the current page is never split. A single row taller than a page is split by text lines.
-- When a row does not fit, start a new page: draw the continuation header (one 10 pt line: company name at the left; document type and number | job | customer at the right, with a hairline under it; no logo) and repeat the table headings while inside the table (PDF-05).
-- Lay out totals, then payment instructions, then notes, keeping the totals block together.
-- After all pages are known, add "Page X of Y" footers (PDF-05); the footer holds nothing else.
-
-Text is measured and drawn with the same attributed strings, so measurement cannot disagree with drawing. Emoji, long unbroken words and right-to-left text are part of the snapshot test set.
-
-### 7.2 PDF rendering
-
-```swift
-struct PDFRendererService {
-    func render(_ pages: PageModel) -> Data {
-        let format = UIGraphicsPDFRendererFormat()
-        format.documentInfo = [kCGPDFContextCreator as String: "Out Loud Invoicing"]
-        let renderer = UIGraphicsPDFRenderer(bounds: pages.paperRect, format: format)
-        return renderer.pdfData { ctx in
-            for page in pages.pages {
-                ctx.beginPage()
-                page.draw(in: ctx.cgContext)        // the only drawing code for document pages
-            }
-        }
-    }
-}
-```
-
-- Fonts: the template's face (Arimo, bundled; section 7.1) is embedded as a subset by the PDF renderer, so the PDF looks the same on any viewer (PDF-07).
-- Colors are fixed per template and never read from the current trait collection, so dark mode cannot affect output.
-- The preview renders with provisional: true and the predicted number from NumberAllocator; finalize re-runs layout with the real number and renders the stored bytes. The two differ only in the number area (SEND-01).
-
-### 7.3 Thumbnails
-
-> **TD-09 · Stored thumbnails, decoded off the main thread**
->
-> **Decision:** At finalize, ThumbnailService renders page one of the PageModel at 2x the row size (116 by 152 points, for a 58 by 76 point thumbnail), so the thumbnail is a true miniature: company header, customer, one row per line, and on finished documents the total band (LIST-03). The paper shadow and the draft dashed outline are drawn by DocumentThumbnailView in SwiftUI, not baked into the image, so they stay crisp and follow the style tokens. The image is stored as a HEIC or JPEG of about 15 KB in thumbnailData. Drafts get the same thumbnail regenerated in the background two seconds after the last change and cached in a local file cache keyed by document ID and modifiedAt (not synced). Rows load thumbnails through ThumbnailCache, which decodes on a background task and keeps an NSCache of decoded images.
->
-> **Why:** v1 opened each PDF with PDFKit while drawing the row, which stutters with many documents (LIST-03, PERF-02). Rendering from the PageModel is faster than parsing a PDF.
-
-### 7.4 Status stamps
-
-StatusStamper (formerly VoidStamper) takes stored PDF bytes and a stamp, .void or .paid, and returns new bytes with a large, rotated, semi-transparent VOID (destructive red) or PAID (paid green, same opacity and angle, no date) drawn over each page (PDF-06, PDF-11). The stamp follows the current state: paid invoices get PAID, void ones VOID, everything else none, overdue included (there is no overdue stamp); thumbnails are never stamped. It opens the PDF with PDFKit, draws each page into a new UIGraphicsPDFRenderer context, and draws the stamp on top. The stored bytes are never modified (LIFE-02, PDF-06). Stamped output is produced at share or display time and cached in memory.
-
-### 7.5 Describe the job: pipeline, capture and storage
-
-Describe the job turns what a user says or types into line items they check before anything is added. The design makes it work on every iPhone and iPad that runs iOS 26, offline, using Apple frameworks only.
-
-The design rests on three choices:
-
-- **Our own reader is the main reader on every device.** Most iPhones in use cannot run Apple Intelligence, so the reader we build is the product. Apple's on-device model is an optional second opinion.
-- **No number nobody said.** Every quantity and price on a line must be found in the user's words, whichever reader produced it. Doubtful numbers are marked for the user.
-- **Each device gets the best path it supports, with the same screens.** Two speech engines and two readers sit behind one flow, chosen at run time.
-
-**Not verified in code.** Nothing here has been built or measured. API details marked "confirm" must be checked on a device, and every figure marked "estimate" must be measured.
-
-#### Goals and design rules
-
-**Goals**
-
-- Voice works on every device that runs iOS 26, including iPhone 11 and SE 2nd generation.
-- Typing always works, with the same reader and the same checks.
-- Lines appear within 1 second of Done talking on every device.
-- Nothing the user said is ever lost: not by a crash, a call, a cancel by mistake or a model failure.
-- Fully on-device. No audio or text leaves the phone in the App Store build.
-- The same words always give the same lines.
-
-**Non-goals for 2.0**
-
-- Filling the customer, address or notes from voice.
-- Discount and deposit lines.
-- Languages other than English.
-- A cloud model, custom adapters for Apple's model, or any third-party speech or language library.
-- Spoken commands such as "done".
-
-**Design rules**
-
-| Rule | Meaning |
+| Element | Specification |
 | --- | --- |
-| R1 Our reader first | The basic reader runs on every conversion. Apple's model never runs alone. |
-| R2 Numbers must be heard | A quantity or price not found in the words is cleared and the line is marked. |
-| R3 Code does the arithmetic | Amounts are always quantity times price computed by our code. |
-| R4 Never invent, never divide | No reader may create a price or turn a total into a rate. |
-| R5 Silent fallback | When a better path is unavailable, use the next one and say nothing on the working screens. Reasons appear only in Settings. |
-| R6 The user decides | Nothing reaches the document until Add n lines. |
-| R7 Measured, not assumed | A path is used only where it meets the bars in section 14.3 on real descriptions. |
+| Typeface | Arimo (Regular, Bold), an open-licensed face close to Helvetica, bundled with the app and embedded (Requirements PDF-01). Serif type is allowed in templates (section 11) but none ships in 2.0. |
+| Colors | Ink #111111; secondary #444444; row hairline #CFCFCF; total band and Statement block Stone #ECEAE6. No other color; the logo keeps its own. |
+| Margins | 44 pt sides, 40 pt top, 36 pt bottom (about half an inch), on US Letter and A4 |
+| Company name | 15 pt Bold, ink |
+| Document title | 22 pt Bold, ink, sentence case |
+| Header rule | 1 pt ink under the header, full width |
+| Contact lines, document number and dates | 9.5 pt Regular, ink, 1.4 line height; number and dates as label and value pairs (Invoice no., Date, Due) |
+| Labels (Billed to, Job, Description, Payment, Notes) | 9 pt Bold, ink, normal case, no tracking |
+| Line text | 10.5 pt Regular, ink; rows separated by a 0.5 pt hairline (#CFCFCF) |
+| Table heading rule | 1 pt ink |
+| Totals | Subtotal and tax 9.5 pt; the band is Stone, square corners, no rule above, with the label and the figure 12 pt Bold |
+| Statement total | 26 pt Bold |
+| Page number | 8 pt, secondary, bottom right |
 
-#### Device tiers: what every device gets
+#### Header
 
-Every device gets voice, the full flow and the same screens. Only the engine behind each step differs, and the app picks it at run time from capability checks, never from a list of model names.
+- Logo at the left (36 pt high, PROF-04), then the company name and up to three lines: address; phone | email | website; ID numbers. Items on a line are separated by a vertical bar. Empty items drop out.
+- Document block at the right: the title in sentence case (Invoice, Estimate, Quote), then number, date and the due or valid-until date. Due on receipt takes the due date's place.
+- Compact puts everything on one row: company name and one wrapped contact line at the left, the title with the number and dates at the right, the 1 pt rule under it.
+- Pages after the first: one thin 10 pt line, company name at the left and Invoice number | job | customer at the right, with a hairline. No logo.
 
-| Tier | Typical devices | Speech engine | Reader | Second opinion |
-| --- | --- | --- | --- | --- |
-| T1 Older hardware | iPhone 11, 11 Pro, 11 Pro Max, SE 2nd generation, older iPads | DictationTranscriber | Basic reader | None |
-| T2 Newer speech, no Apple Intelligence | iPhone 12 to 15 (non-Pro), SE 3rd generation, many iPads | SpeechTranscriber | Basic reader | None |
-| T3 Apple Intelligence capable but not usable | iPhone 15 Pro and later with it off, downloading, short of storage, or with mismatched device and Siri languages | SpeechTranscriber | Basic reader | None, silently |
-| T4 Apple Intelligence ready | iPhone 15 Pro and later, recent iPads | SpeechTranscriber | Basic reader | Apple model, where it passes section 14.3 for that iOS version |
-| T0 No microphone access | Any device with access denied or restricted | None | Basic reader on typed text | As its tier allows |
+#### After the totals and footer
 
-Device lists are indicative. Apple does not publish which devices support SpeechTranscriber and recommends a run-time check with a fallback ([Apple forum](https://developer.apple.com/forums/thread/802863)). Developers report it unavailable on the iPhone 11 family and SE 2nd generation ([Apple forum](https://developer.apple.com/forums/thread/807739)), and Apple directs older hardware to DictationTranscriber ([Apple forum](https://developer.apple.com/forums/thread/801197)).
+- Payment, then Notes. The footer is Page X of Y only; no thank-you line or app branding.
 
-**How each limitation is solved**
+#### Template details
 
-| Limitation | Affects | Solution |
+- Statement's summary block: Stone fill (#ECEAE6), square corners, no rule; Bill to and Job at the left, Amount due label, 26 pt total and by (date) or Due on receipt at the right.
+- Compact's detail line: 8.5 pt secondary gray under the description, written with a comma (Materials, 4 ea × $62.50).
+- The editor page follows the same look: Arimo, black text and rules, bold normal-case Description and Amount headings, and the total in a Stone band. The app's own controls on the page (Job details, dates, Add line item) keep action blue.
+- Classic has no fills other than the total band.
+- PDFs are never marked Overdue. PAID and VOID are the only stamps (PDF-06, PDF-11).
+
+---
+
+## 11. Never do
+
+These rules keep Out Loud Invoicing from looking machine-made and keep the work in front of the user. Hard means never broken. Default means it applies unless a person decides otherwise for a specific screen. Home, onboarding and App Store screenshots have more room for brand expression than the document list and editor.
+
+| Rule | Why it exists | Strictness |
 | --- | --- | --- |
-| SpeechTranscriber unavailable | T1 | Use DictationTranscriber, which Apple documents as compatible with older devices. Same screen, no message. |
-| No Apple Intelligence | T1, T2 | The basic reader is the main reader and must meet the launch bars alone (sections 4.9 and 14.3). |
-| Apple Intelligence off or not ready | T3 | Same as T2. No prompt to turn it on; the state shows in Settings › Describe the job. |
-| Apple model changes with iOS | T4 | A per-iOS-version allow switch in code; the model is used only where measured better (section 7.5). |
-| Speech model not yet downloaded | All | Download starts when the editor first opens; typing works meanwhile (section 7.5). |
-| Offline | All | Every step runs on-device. Only the first speech model download needs a connection. |
-| Low memory or thermal pressure | Mostly T1, T2 | The basic reader is small and fast; the second opinion is skipped under pressure (section 7.5). |
-| Small screens and largest text | SE models | Layout rules in section 9.8. |
-| Microphone denied or restricted | T0 | The sheet opens in typing mode with a link to Settings. |
-| Speech the recognizer handles badly | Any | After two rounds with nothing usable, suggest Type instead once (section 9.8). |
-
-**Capability check**
-
-```swift
-enum SpeechEngine { case transcriber, dictation, none }
-enum SecondOpinion { case appleModel, none }
-
-struct VoiceCapabilities {
-    var speech: SpeechEngine
-    var secondOpinion: SecondOpinion
-
-    static func current(locale: Locale) async -> VoiceCapabilities {
-        let speech: SpeechEngine
-        if AVAudioApplication.shared.recordPermission == .denied {
-            speech = .none
-        } else if SpeechTranscriber.isAvailable,
-                  await SpeechTranscriber.supportedLocale(equivalentTo: locale) != nil {
-            speech = .transcriber
-        } else if await DictationTranscriber.supportedLocale(equivalentTo: locale) != nil {
-            speech = .dictation
-        } else {
-            speech = .none
-        }
-        let model: SecondOpinion =
-            (SystemLanguageModel.default.availability == .available
-             && ModelPolicy.allowedOnThisOS) ? .appleModel : .none
-        return VoiceCapabilities(speech: speech, secondOpinion: model)
-    }
-}
-```
-
-The check runs each time the sheet opens and again before each conversion, because availability can change while the sheet is open. Exact method names are to be confirmed against the iOS 26 and iOS 27 SDKs.
-
-#### Architecture
-
-A description passes through six steps. Steps 2, 4 and 5 are our code and identical on every device, which is what makes results predictable and testable.
-
-1. **Hear.** Speech becomes words on-device (section 7.5). Typed text skips this step.
-2. **Tidy.** Number forms, money words, trade words, corrections and filler are normalized, keeping a map back to the original words (section 4.9).
-3. **Read.** The basic reader turns the tidied words into staged lines (section 4.9). On T4 devices the Apple model also reads them, in the background (section 7.5).
-4. **Verify.** Every number is checked against the words, the readers are compared and totals are checked (section 4.10).
-5. **Check the lines.** The user sees, fixes and chooses lines (section 9.8).
-6. **Add.** Checked lines are appended to the draft with Undo, as in VOICE-14 and VOICE-19.
-
-**Modules**
-
-| Module | Package | Responsibility |
-| --- | --- | --- |
-| SpeechCaptureService | OutLoudServices | Engine choice, audio session, asset download, live and final words, stop reasons |
-| TranscriptStore | OutLoudServices | Device-only working file for the words; crash recovery |
-| TextTidier | OutLoudDomain | NumberReader, money words, TradeWords, corrections, filler; token map |
-| LineReader (protocol) | OutLoudDomain | `read(_ tidy: TidyText) -> [StagedLine]` |
-| MoneyAnchoredReader | OutLoudDomain | Yardstick labeller: rules only. Used to score the trained reader, in round V0 and as an emergency fallback; not a release candidate |
-| TaggedReader | OutLoudServices | The basic reader: trained word tagger plus the same LineBuilder |
-| LineBuilder | OutLoudDomain | Assembles lines from labelled tokens; category and description rules |
-| ModelReader | OutLoudServices | Apple model through guided generation |
-| LineVerifier | OutLoudDomain | Heard check, reader comparison, total check, flags |
-| VoiceModel | App | Sheet state, rounds, timers, Undo snapshot |
-| VoiceSheet, CheckLinesView | App | SwiftUI screens |
-
-Everything in OutLoudDomain is pure Swift value code with no framework imports, so it runs in unit tests on a Mac without a device.
-
-#### Speech capture
-
-SpeechCaptureService runs the iOS 26 SpeechAnalyzer with one of two transcriber modules, chosen by the capability check in section 7.5. Both stream words on-device from AVAudioEngine microphone buffers.
-
-**Engines**
-
-|  | SpeechTranscriber | DictationTranscriber |
-| --- | --- | --- |
-| Used on | T2, T3, T4 | T1, and any device where SpeechTranscriber reports unavailable for the locale |
-| Strength | Apple's newer long-form model | Runs on older hardware; same models as system dictation |
-| Vocabulary hints | Not documented; developers report no effect | Documented through AnalysisContext.contextualStrings |
-| Live words | Volatile and final results | Volatile and final results (confirm options) |
-
-Both publish the same `CaptureEvent` stream to VoiceModel (`.volatile(text)`, `.final(text, tokens)`, `.level(Float)`, `.stopped(StopReason)`), so nothing above this service knows which engine ran.
-
-Whether newer phones should also use DictationTranscriber, to gain vocabulary hints, is decided by measurement in the first voice round: both engines transcribe the same trade-word recordings and the better one per tier is kept.
-
-**Assets**
-
-- The speech model is a system asset fetched through AssetInventory. The app requests it the first time an editor opens, not when the button is tapped.
-- While it downloads, the sheet shows Getting voice ready with progress, and Type instead works.
-- Offline or out of storage: one line stating the reason, with Type instead. The request is retried the next time the editor opens.
-- Locale: the device's English region through `supportedLocale(equivalentTo:)`. Supported at launch: en-US, en-CA, en-GB, en-AU, en-IN. Any other language opens typing.
-
-**Audio session**
-
-- Category `.record`, activated when listening starts and deactivated as soon as it stops, with other audio notified to resume.
-- Mode: `.measurement` and voice processing on the input node are both tested against the noise recordings; the better one per engine is kept. This is not assumed.
-- Input: whatever route iOS has selected, including AirPods, wired headsets and CarPlay.
-- On a route change, capture restarts on the new input and keeps every word. If it cannot restart, it stops with `.microphoneTaken`.
-- A light haptic marks start and stop. No sounds.
-
-**Stop reasons**
-
-`done`, `timeLimit` (3 minutes per round, countdown from 2:30), `call`, `background`, `microphoneTaken`, `failed`. Every reason except `done` opens Check the lines with the words so far and a one-line note, as VOICE-02 defines.
-
-**Signal checks**
-
-- **Silence:** SpeechDetector (or the level meter if unavailable) reports no speech for 10 seconds. The screen shows Didn't catch anything yet and keeps listening.
-- **Too noisy or too quiet:** the input level stays outside a usable band for 5 seconds. The screen shows Hard to hear you. Move the phone closer, or type instead.
-- **Nothing at Done talking:** Didn't catch anything, with Try again and Type instead. Check the lines never opens empty.
-
-**Confidence**
-
-The transcriber is asked for per-run confidence where the engine offers it (confirm the attribute option on each engine). Confidence is stored on each TidyToken and used only by the verifier, to mark doubtful numbers. If an engine offers none, the sound-alike rule in section 4.10 still applies.
-
-**Saving words while listening**
-
-Every 3 seconds, and on every final result, the words so far are written to TranscriptStore (section 7.5). Audio is never written anywhere.
-
-#### Apple model as a checked second opinion
-
-On T4 devices, ModelReader also reads the description with Apple's on-device model through guided generation. Its lines are shown only if they pass every check in section 4.10 and the model is allowed for the running iOS version.
-
-**Why it is not the main reader**
-
-- It is unavailable on most devices.
-- It changes with each iOS release, and it cannot be tuned: Apple has ended custom adapters from OS 27 ([Apple forum](https://developer.apple.com/forums/thread/831314)).
-- Its safety filter can refuse ordinary job descriptions.
-- Whether it reads better than our reader has never been measured.
-
-**Flow**
-
-1. At Done talking, the basic reader's lines open Check the lines at once.
-2. If `VoiceCapabilities.secondOpinion == .appleModel`, ModelReader starts with a 5-second limit.
-3. Its lines go through LineVerifier. Lines with a number that was not heard are corrected from the basic reader or cleared.
-4. If the verified model lines differ from the basic lines, and the user has not yet touched Check the lines, the list is replaced in one step with a quiet Lines updated note.
-5. On timeout, refusal, error, memory or thermal pressure, or once the user has interacted, the result is dropped silently.
-
-**Schema and session**
-
-The model is asked for a typed result through guided generation, never free text:
-
-```swift
-@Generable struct GenItems { var items: [GenItem] }
-
-@Generable struct GenItem {
-    var description: String
-    var category: GenCategory     // labor, materials, other
-    var unit: GenUnit             // hours, days, each, feet, squareFeet, flat
-    var quantity: Decimal?        // a number, never text; nil when not said
-    var price: Decimal?           // a number, never text; nil when not said
-}
-```
-
-The exact macro and the number type it allows (Decimal, or Double converted through a string) are confirmed in the M1 spike. Around that schema:
-
-- **Input is the tidied text**, so the model sees `225`, not `two twenty five`, and no profanity.
-- **Guardrails:** use the setting intended for transforming the user's own text if the SDK offers it (confirm), and treat `guardrailViolation` as a silent drop.
-- **Determinism:** the most deterministic sampling option, a fresh session per conversion, no shared history.
-- **Budget:** the context limit is read from the system at run time. Reports give about 4,096 tokens on iOS 26 and more on some iOS 27 hardware ([write-up](https://deployedwork.com/writing/apple-foundation-models-primer)). Instructions and examples are held under 800 tokens (estimate). If the text will not fit, it is split at the basic reader's charge boundaries and converted in pieces.
-- **Prewarm** when the sheet opens (VOICE-16).
-
-**Per-iOS policy**
-
-```swift
-enum ModelPolicy {
-    /// Set from test-set results for each iOS version. Not a user setting.
-    static let allowed: [OperatingSystemVersion: Bool] = [/* 26.x: ..., 27.x: ... */]
-    static var allowedOnThisOS: Bool { /* lookup; unknown versions default to false */ }
-}
-```
-
-An iOS version the app has not been tested on defaults to off, so a model change in a new iOS release cannot make results worse before it is measured.
-
-#### Data, storage and privacy
-
-No audio is stored, and the user's words never leave the device in the App Store build. The words are kept in a device-only file, not in the synced document.
-
-**What is stored where**
-
-| Data | Where | Lifetime | Synced |
-| --- | --- | --- | --- |
-| Audio | Memory buffers only | While listening | No |
-| Words (raw and tidied), staged lines and checks | TranscriptStore: one file per draft in Application Support, complete file protection, excluded from backup | Until lines are added and the Undo message ends, or the user discards | No |
-| Undo snapshot | Memory | About 5 seconds after Add n lines | No |
-| Added lines, with the from-description marker | The draft, as today | With the document | Yes |
-| Tagger model, TradeWords, profanity list | App bundle | App version | Not applicable |
-
-The words are never a property of Document: a synced draft could carry them to the user's other devices (PRIV-03).
-
-**TranscriptStore**
-
-- Written every 3 seconds while listening and on every state change in checking.
-- Read when a draft opens. If a file exists, the editor offers Pick up where you left off.
-- Deleted when lines are added and Undo expires, on Discard, when the draft is deleted or finalized, and for any file older than 7 days.
-- If the draft is finalized or deleted on another device while the sheet is open, the staged lines stay on screen with a note, and can be added to a new document.
-
-**Logging**
-
-Words and line text are never logged. Logs carry counts, durations, engine, reader and error kinds only, with `OSLog` privacy set to private for anything else. A unit test fails the build if TidyText or StagedLine text reaches the logger.
-
-**Permissions and disclosures**
-
-- Microphone purpose text: Out Loud Invoicing listens only while you describe a job, to turn what you say into line items. Audio isn't saved or sent anywhere.
-- Whether the on-device engines also trigger the speech recognition permission prompt is to be confirmed on a clean device on each tier. If they do, its text matches.
-- App Store privacy label: no data collected. The microphone purpose text is in Info.plist; the privacy manifest lists required-reason APIs only (section 15.3).
-
-**TestFlight-only sharing**
-
-Send this description appears at the bottom of Check the lines in TestFlight builds only and is compiled out of the App Store build. Each tap is an explicit choice: it opens a mail composer (or the share sheet when Mail is not set up) addressed to the team's mailbox, which the owner names before round V0, with the words, the lines the reader produced, the lines after the tester's changes, the engine, the reader, its version and the device model. Nothing is sent automatically.
-
-#### Failure handling
-
-Every failure keeps the user's words and leaves a way forward. Messages appear only when the user must do something.
-
-| Situation | What the app does | What the user sees |
-| --- | --- | --- |
-| Microphone denied or restricted | Opens in typing | Text box, with a link to Settings |
-| SpeechTranscriber unavailable | Uses DictationTranscriber | Nothing |
-| Both engines unavailable for the language | Opens in typing | This language isn't supported for voice yet. You can type instead. |
-| Speech model downloading | Waits; typing available | Getting voice ready, with progress |
-| Download failed, offline or no storage | Retries next time | One line with the reason, and Type instead |
-| Silence for 10 seconds | Keeps listening | Didn't catch anything yet |
-| Level unusable for 5 seconds | Keeps listening | Hard to hear you. Move the phone closer, or type instead. |
-| Done talking with no words | Stays on the sheet | Didn't catch anything, with Try again and Type instead |
-| Call, background, microphone taken | Stops; keeps words | Check the lines with the VOICE-02 note and Talk more |
-| Route change (AirPods removed) | Restarts capture on the new input | Nothing, unless restart fails |
-| 3-minute limit | Stops at 3:00 | Countdown from 2:30, then Check the lines |
-| App killed or crashed | Words restored from TranscriptStore | Pick up where you left off |
-| Tagger fails to load or returns nothing usable | Uses the yardstick labeller | Nothing |
-| Basic reader finds no charges | No lines staged | The words pinned in the editor as a reference card (VOICE-15) |
-| Apple model off, downloading, ineligible, not allowed for this iOS | Second opinion skipped | Nothing; the state is in Settings |
-| Apple model timeout, refusal, context overflow or error | Result dropped | Nothing |
-| Low memory or serious thermal state | Second opinion skipped | Nothing |
-| Number not heard | Value cleared | Red missing-value detail; line unchecked |
-| Doubtful number | Flagged | Check this number in ochre |
-| Spoken total differs from the lines | Noted | You said the total was X. These lines add to Y. |
-| Draft finalized or deleted elsewhere | Staged lines kept on screen | A note, with the option to add them to a new document |
-| Cancel or swipe-down with lines staged | Asks once | Discard n lines? |
-
-These replace the model error messages of the earlier design ("That's a lot at once", "Try rewording"), which ask the user to work around a limitation they did not cause.
-
-### 7.6 Logo processing
-
-LogoCropperView presents the chosen image in a fixed frame (square, or 3:1 wide), initially aspect-fitted inside it; Fit restores that state. The user pans and pinches; the view tracks a normalized crop rectangle. For VoiceOver the image is an accessibilityAdjustableAction element (increment and decrement zoom) with accessibilityActions to move it, so no gesture is required (PROF-04). Importers accept .jpeg, .png, .heic and .pdf; a PDF's first page is rendered with PDFKit to an image at 1000 px on its long side before cropping; anything else fails with ERR-04. LogoProcessor then:
-
-- Loads the original through Core Transferable from PhotosPicker or a file importer, using CGImageSource to downsample very large images without loading full resolution into memory.
-- Crops to the selected rectangle and scales so the long side is at most 1000 pixels. Areas of the frame not covered by the image are transparent; if any exist, the result is encoded as PNG.
-- Encodes as PNG when the source has an alpha channel, otherwise JPEG starting at quality 0.85 and stepping down until the result is under 300 KB (PROF-04).
-- Stores the bytes and shape in CompanyProfile. Templates draw the logo at a fixed height of 36 pt, so its width follows the shape (36 pt Square, 108 pt Wide); the company block is always drawn beside it (PROF-04). Finalized documents keep their own copy inside companySnapshotData, so a later logo change never affects them (PROF-05).
-
-### 7.7 Address completion
-
-AddressCompleter wraps MKLocalSearchCompleter with resultTypes = .address and a region biased to the device's current region (no location permission is requested). Suggestions appear under the Address field as the user types; choosing one resolves it with MKLocalSearch and fills the formatted address (EDIT-05). Free text is always accepted. Before Apple's results, AddressCompleter lists distinct address values from non-deleted documents that contain the typed text (case- and accent-insensitive, the same matching as search), most recently modified first, at most three. If MKLocalSearchCompleter fails or there is no network, only these local matches show and the failure is not surfaced.
-
-### 7.8 Export
-
-```swift
-struct ExportService {
-    func export(range: DateInterval, kinds: Set<DocumentKind>) async throws -> URL {
-        // 1. Fetch finalized, non-replaced, non-deleted documents whose issueDate is in range
-        //    (inclusive, calendar days), sorted by issueDate then number (background context).
-        // 2. Write each PDF (void ones stamped VOID and paid ones PAID, PDF-06 and PDF-11) into a temp folder using FileNamer; on a name
-        //    collision append " (2)", " (3)" before the extension. Report progress; honor cancellation.
-        // 3. Write "<folder name>.csv" with CSVWriter (RFC 4180 quoting, UTF-8 with BOM for Excel),
-        //    one row per exported document in the same order.
-        // 4. Save to Files: hand the folder to UIDocumentPickerViewController(forExporting:)
-        //    (or SwiftUI fileExporter with a directory FileWrapper), so it is written unzipped.
-        // 5. Share as zip: zip the folder with NSFileCoordinator(.forUploading), which produces
-        //    a .zip of a directory with no third-party code, and pass the zip URL to the share sheet.
-        // 6. Delete temp files afterwards, including after cancel or failure; nothing partial is
-        //    handed to the picker or share sheet. An empty selection throws .nothingToExport (EXP-01).
-        // 7. On completion only (the picker wrote the folder, or the share sheet reports the zip
-        //    was shared), set UserDefaults "lastExportDate"; a device setting, never synced (EXP-01).
-    }
-}
-```
-
-CSV columns follow EXP-02 exactly. Dates are ISO 8601 (yyyy-MM-dd); amounts use a dot decimal and no grouping, regardless of the device locale, so spreadsheets read them as numbers.
-
-### 7.9 File naming
-
-FileNamer builds names from the number display (with its version label) and the customer name, never the kind, and uses the number alone when there is no customer. It replaces "&" with "and", keeps Unicode letters (CharacterSet.letters, so accented names survive) and digits, spaces, dots, hyphens and underscores, removes every other character, collapses repeated spaces and trims to 80 characters (SEND-05). Example: INV-0042 v2 OBrien and Sons.pdf.
+| No gradients, glowing borders, glass panels or layered shadows on custom controls | A solid blue primary button is easy to find on a calm screen. If every surface has its own effect, the screen loses its focal point. Gradients are the clearest sign of a generated app. | Default. Native iOS materials follow system conventions; designer-made identity work is exempt. |
+| No cream or beige backgrounds with serif headlines and clay accents | That combination is a recognizable AI default look and does not fit the palette. | Hard in the app. Serif type is allowed in PDF templates. |
+| Never hide the navigation bar or replace it with a custom header | Custom headers lose the back gesture, collapsing titles, accessibility and iPad behavior. | Hard |
+| No hero banners, slogans, stock photos, illustrations or motivational lines on working screens | On the document list and editor they push documents and prices down the screen. | Hard for the document list and editor. Onboarding and App Store screenshots may use photography. |
+| No eyebrow labels above screen titles | A label like YOUR WORKSPACE takes a line and tells the user nothing. | Default. Allowed when it adds real context, such as a document number above a name. |
+| No card inside a card; no stacks of cards as the default container | Nested cards add padding around every row, so less of the estimate fits on screen. | Default. Cards only for physical objects such as document thumbnails; the open line may get a tinted inset. |
+| Shadows only on things that represent paper | A shadow on a thumbnail says "this is a document". Shadows on rows and buttons are noise. | Default |
+| No decorative colored stripes or left-border accents | They decorate rather than inform, and are a common generated-UI tell. | Default. Allowed when the color encodes data. |
+| No pill for every status, and no accent color per document type | The eye should land on the customer and the amount first; colored capsules compete with them. | Default. Overdue may get an emphasis fill where collecting payment is the task. |
+| No sparkles, orbs or hype words for voice entry | "Describe the job" tells a contractor what to do; "let AI work its magic" leaves them guessing. | Hard. A mic icon and a small live waveform are useful feedback. |
+| No emoji as icons; no decorative icon beside every field; no unlabeled icons for unfamiliar actions | Emoji render inconsistently and are read aloud by VoiceOver. A symbol for Start invoice from estimate makes the user guess. | Default. Familiar symbols (share, search, plus, mic) are fine. |
+| No animated totals, bouncing buttons, confetti, idle pulsing or sliding lists | When someone changes 6 hours to 7, they want to check the new total immediately. | Default. Motion that explains a change is kept (section 8). |
+| No color literals in views | Dark mode, consistency and a future palette change all depend on one source of colors. | Hard. PDF template colors live in the template definitions. |
+| No marketing words or exclamation points in interface copy | Tradespeople distrust hype; plain words read as competent. | Hard in the app. App Store copy may be warmer. |
+| No placeholder names or prices in screenshots and demos | A coherent job with totals that add up shows how the app really works; John Doe and arbitrary amounts waste the example. | Hard for public screenshots and demos. Developers may use placeholders while testing. |
+| No settings switches that hide unfinished features | v1 hid voice behind a beta switch, so most users would never have found it. | Hard. Use build flags. Real preferences (tax, iCloud) are fine. |
+| Branding never pushes the job or amount off page one of a short PDF | The customer wants to see whose estimate it is, what they are paying for and how much. | Hard |
 
 ---
 
-## 8. Concurrency model
+## 12. Brand identity
 
-| Context | Isolation | Used for |
-| --- | --- | --- |
-| Views, view models, Router | @MainActor | All UI state; the main ModelContext for @Query and simple edits |
-| DocumentStore | @ModelActor (background) | Finalize, convert, duplicate, newVersion, purge, duplicate detection |
-| Layout, rendering, thumbnails | Nonisolated async functions on value types | CPU work off the main thread; inputs and outputs are Sendable |
-| SpeechCaptureService | Own actor | Audio engine and analyzer lifetime |
-| ModelReader | @MainActor class with async calls and a timeout | Session ownership; model work runs inside the framework |
-| TaggedReader | Nonisolated; called off the main actor | NLTagger over a short string; milliseconds |
+Inputs for the identity designer: the Coastal Deep palette, the plain document with its Stone total band as the recurring detail, and the principle that the document is the product.
 
-- Persistent models never cross actors. Code passes PersistentIdentifier between actors and re-fetches on the other side.
-- Domain types are Sendable structs and enums, so they move freely between actors.
-- Long work checks Task.isCancelled; leaving a screen cancels its tasks (for example, a draft thumbnail render).
-- After DocumentStore saves on its background context, the main context picks up changes automatically through the shared container.
+> **Note:** TO DO: Brief for a human designer: wordmark, logo mark and app icon (light, dark and tinted), onboarding and App Store imagery.
 
 ---
 
-## 9. Features layer
-
-### 9.1 App structure
-
-```swift
-@main
-struct OutLoudApp: App {
-    @State private var appModel = AppModel()          // container, services, sync monitor
-    var body: some Scene {
-        WindowGroup {
-            RootView()
-                .environment(appModel)
-                .modelContainer(appModel.container)
-        }
-        .commands { OutLoudCommands() }               // ADAPT-04 keyboard shortcuts
-    }
-}
-```
-
-AppModel creates the container once, starts the purge job and the remote-change coordinator, and holds service instances. Views receive services through the environment, which keeps them replaceable in tests and previews.
-
-### 9.2 Navigation
-
-> **TD-10 · NavigationSplitView with a Router**
->
-> **Decision:** RootView is a two-column NavigationSplitView: the document list in the sidebar column and the selected document in the detail column. On compact width it collapses to a stack automatically. A main-actor Router holds the selection and the detail path; every navigation happens by changing Router state.
->
-> **Why:** This gives iPhone, iPad and both iPhone Duo postures from one structure (ADAPT-01, ADAPT-02), and one owner for navigation (ENG-04).
-
-```swift
-@Observable @MainActor
-final class Router {
-    var selection: PersistentIdentifier?       // selected document
-    var detailPath: [DetailRoute] = []         // .preview, .previousVersions, ...
-    var sheet: SheetRoute?                     // .newDocument, .estimatePicker, .settings, .voice
-    func open(_ id: PersistentIdentifier) { selection = id; detailPath = [] }
-}
-```
-
-Scene state (selected document, open line, scroll anchor) is saved with @SceneStorage so folding, rotating or Stage Manager resizing restores the same place (ADAPT-03).
-
-**iPhone Duo (ADAPT-01 to ADAPT-05).** The app adds no iPhone Duo code path. It follows Apple's guides (Designing for iPhone Duo in the Human Interface Guidelines; Preparing your app for iPhone Duo), and the points below are what that means for this app. Check both guides again before M10, because they are new and may change.
-
-- Layout reads horizontalSizeClass, verticalSizeClass, safe areas and container size only. It never reads the interface idiom, the interface orientation or screen bounds.
-- Opening, closing or half folding the device arrives as a size-class and trait change in the running scene, not a scene disconnect. State therefore survives without extra work, and @SceneStorage remains the backstop.
-- Vertical bars are the system's job. On the outer display, and for the detail column on the inner display held wide, iOS presents the toolbar down the side. All toolbar content is declared with .toolbar on the NavigationSplitView and NavigationStack columns, never drawn as a custom bar. Sidebar and inspector bars stay horizontal; so do centered sheets.
-- Every ToolbarItem uses a Label with a title and a system image. Items are grouped with ToolbarItemGroup and semantic placements (.cancellationAction, .topBarPinnedTrailing for Done). Share has a higher visibility priority than More, so it is the last to move into the overflow menu. The system overflow menu is used; the app does not draw its own.
-- Sheets whose bar holds only text buttons (Cancel, Done, Add line) keep a horizontal bar on the outer display with .toolbarVerticalBehavior. The New button and the editor's Describe the job and Preview buttons are content pinned with safeAreaInset, not toolbar items, so they stay horizontal in every pose and sit at the bottom of the document pane on iPad as on iPhone (VOICE-01); the search field is the system's (.searchable) and goes wherever iOS places it.
-- The fold: NavigationSplitView and system sheets, alerts and menus avoid the folding region automatically. The only custom-drawn surface wide enough to cross it is the page in Preview; PreviewView reads GeometryProxy.reservedRegions and keeps the page within one side when the fold is active. ArrangementView is not needed in 2.0.
-- Split View multitasking on the inner display gives the app a narrower window; it then shows the compact or regular layout by size class like any other resize, and respects the safe area on both edges.
-- These APIs (toolbarVerticalBehavior, reservedRegions, visibilityPriority) are iOS 27 and are wrapped in availability checks; on iOS 26 the modifiers are skipped.
-
-### 9.3 Document list
-
-- List order (LIST-09): EditorView sets lastActivityAt once on disappear when the draft changed during the session (EDIT-14 change tracking), so autosave never reorders the list. Undo writes back the saved lastActivityAt. Synced changes carry the sender's lastActivityAt; when an import would reorder rows while a touch or scroll is in progress on the list, DocumentListView holds the previous order and applies the new one with a short animation once the gesture ends (no animation with Reduce Motion). The list never changes its scroll position for a reorder.
-- DocumentListView uses @Query with the descriptor from section 5.7; filter and search text live in the view model; the filter is stored in @AppStorage (LIST-07).
-- The Owed to you header runs a separate lightweight query for unpaid invoices and sums their stored totalAmount (LIST-06). It is the list's first scrolling section; an onScrollGeometryChange observer sets a collapsed flag once it scrolls under the bar, and a toolbar principal item then shows Documents with the small Owed to you line. No custom navigation bar is drawn. Totals are grouped by currencyCode and never converted; the main group is the profile currency if non-empty, otherwise the group with the most invoices (ties by larger total). Other groups render behind a +n currency button that expands in place; the expanded state is view-local and resets when the list reappears (LIST-06). DocumentRow wraps the name and amount in ViewThatFits: the preferred layout puts the amount at the right; the fallback stacks it under the name, so names are never truncated to make room for the amount (LIST-02).
-- Document rows are separate cards: the list uses a LazyVStack(spacing: 6) inside a ScrollView (or List with .listRowSeparator(.hidden), .listRowBackground of a 12 pt rounded white shape and 3 pt vertical row insets), never the default divided style. Document rows have no swipe actions in 2.0 (LIST-10).
-- DocumentRowView receives a small RowSnapshot (title, number, customer, job line, total, DisplayStatus, has PDF) computed once per row update, and a thumbnail from ThumbnailCache. It does no I/O.
-- Mark paid in an unpaid row's context menu, and Mark unpaid in a paid row's (after Share), call DocumentStore.transition; the status line changes in place (no animated totals). There is no Mark paid button on the row in 2.0 (LIST-05). After the transition, DocumentListView (or IssuedDocumentView) shows a five-second Undo toast (the same toast component as VOICE-19): "INV-0042 marked paid" or "INV-0041 marked unpaid". Undo applies the reverse transition and restores the previous paid date. The toast posts AccessibilityNotification.Announcement ("INV-0041 marked unpaid. Undo available") and exposes Undo as an accessibility action while visible.
-- Row context menus are built from StateMachine.canApply for the row's state.
-- Search uses the system .searchable modifier; the query is debounced by 150 ms for very large stores only.
-- Tapping the Owed to you total or count line sets filter = .invoices and an owedOnly flag in the view model (not @AppStorage): the query adds state in [unpaid, overdue] and sorts by due date ascending, and a Showing n unpaid · Show all row heads the list. Show all, a second tap, or any filter change clears it (LIST-06).
-- Keyboard commands are SwiftUI .keyboardShortcut on the matching buttons, so they appear in the hold-Command menu: ⌘N New, ⌘F search, ⌘P Preview, ⇧⌘S Share, ⇧⌘D Describe the job, ⌘D Duplicate the selected row (ADAPT-04).
-- At regular width, the New sheet and VoiceSheet use .presentationSizing(.form); Preview is pushed in the detail column's NavigationStack in place of the document; Settings is a form sheet with its own NavigationStack (ADAPT-02).
-- View sample estimate (SAMPLE-01) builds the sample job from a bundled fixture in an in-memory value, renders it through the same layout engine and shows it read-only. It never touches the store, so it cannot sync or consume a number. The same fixture feeds UI tests and App Store screenshots.
-
-### 9.4 New document and estimate picker
-
-NewDocumentSheet shows the three choices (NEW-01). Choosing New Estimate or New Invoice routes to an EditorView holding an uninserted Document (NEW-03). Invoice from an Estimate pushes EstimatePickerView inside the same sheet, which has its own search field and a query limited to estimates; choosing one calls DocumentStore.convertToInvoice and opens the result. Rows for estimates with DocumentStore.existingInvoice show the invoice in the status line in place of the date (Accepted · INV-0042, or Open · Invoice draft). Choosing such a row, or Start invoice on that estimate, first presents a confirmationDialog with Open INV-0042 (or Open draft), Start another invoice and Cancel; it replaces the declined-estimate question when both apply (NEW-04, NEW-06). Choosing a draft row presents a confirmationDialog (Finalize, accept and start invoice, Cancel); on confirm the editor opens with the five-second toast EST-0019 finalized and accepted · Undo, which calls undoDraftConversion and pops back to the picker. Any edit or leaving the editor dismisses the toast.
-
-### 9.5 Editor
-
-EditorView combines DocumentPageView (the page) and LineSheet (line editing), coordinated by EditorModel.
-
-```swift
-@Observable @MainActor
-final class EditorModel {
-    let document: Document                      // may be uninserted (NEW-03)
-    var openLineID: UUID?                       // line in the sheet
-    var lineDraft: LineDraft?                   // value copy being edited
-    var sessionNewLineIDs: Set<UUID> = []       // EDIT-10 tint
-    var lastDeleted: (line: LineValues, index: Int)?  // Line deleted · Undo, about 5 s (EDIT-08, LINE-09)
-    var nextNewLineTemplate: (LineCategory, LineUnit, Bool)?  // Add + another keeps category, unit, taxable (LINE-07)
-    // customerSuggestions(prefix): distinct customer names from non-deleted documents, latest first, max 3; choosing one fills
-    //   phone and email from that customer's latest document only where empty, never the address (EDIT-03)
-    // Choose from Contacts presents CNContactPickerViewController (no Contacts entitlement or permission); maps
-    //   name, first mobile or other phone, first email into empty fields; nothing from Contacts is stored beyond those fields
-    // phone is formatted with the region's pattern as typed (PhoneFormatter); email shows a hint when it lacks @ or a dot after it (EDIT-04)
-    // duplicateLine(id): saves the draft, inserts a copy at index + 1, adds it to sessionNewLineIDs, opens it (LINE-13)
-    var validation: DocumentIssues?             // set when Preview is tapped
-    private let saver: SaveScheduler
-
-    func openLine(_ id: UUID)                   // commits current draft, opens another
-    var newLineDraft: LineDraft?                // New line item sheet (EDIT-15)
-    var lastVoiceAdd: [UUID] = []               // for the Undo toast (VOICE-19)
-
-    func beginNewLine()                         // EDIT-09: presents NewLineSheet
-    func addNewLine(keepOpen: Bool)             // Add line / Add + another (LINE-07)
-    func cancelNewLine()
-    func addVoiceLines(_ lines: [LineValues])   // VOICE-14
-    func undoVoiceAdd()                         // VOICE-19
-    func commitDraft()                          // Done, swipe down, switch (LINE-08)
-    func deleteLine(_ id: UUID)                 // with UndoManager registration (LINE-09)
-    func moveLines(from: IndexSet, to: Int)     // EDIT-08
-    func setCustomerField(_ field: CustomerField, _ value: String)  // debounced save
-    func previewTapped() -> Bool                // runs validation (VAL-01, VAL-02)
-}
-```
-
-#### The page
-
-- DocumentPageView is a native SwiftUI page laid out for the available width with Dynamic Type text. It is not the PageModel and does not scale. It shows the company header, document block, customer, Job details, dates, the Description and Amount list with a detail line per line, Add line item, totals and notes, styled from DocumentStyle; each of these is its own control.
-- When the profile has no name and no logo, DocumentPageView overlays an Add your business name button in action blue where the company block would be; it opens ProfileView. It exists only in the editor page and never in LayoutInput, so the preview and PDF never contain it (EDIT-06).
-- The valid-until date (estimates) and due date (invoices) are Buttons styled as action-blue text over their region. Tapping presents a popover (a sheet at compact width when space is short) with a graphical DatePicker and a footer: the default from settings, as secondary text while the date equals the default ("30 days (your default)" or "15 days (your default)") and as an action-blue Button once the user has picked another date ("Reset to 30 days" or "Reset to 15 days"), which restores the default date, and one special choice (No end date, or Due on receipt). The chosen value is stored on the document only and sets endDatePickedByUser; Reset clears it (DATE-02, DATE-04, section 4.6). The document date in the header is not a control; on a draft it shows today's date (DATE-01).
-- Customer name, job detail fields and notes are real SwiftUI text fields in the page, so typing works with all keyboard features.
-- Lines are not editable inline. Tapping a line calls openLine.
-- Reordering: a long press on a line's handle starts a drag implemented with .draggable and .dropDestination on line regions; dropping calls moveLines. Swipe-to-delete is a horizontal drag gesture on the line region showing a Delete button.
-- Invalid lines get a red outline and reason overlay from EditorModel.validation.
-
-#### The line sheet
-
-- Compact width: a .sheet with detents [.medium, .large], .presentationBackgroundInteraction(.enabled(upThrough: .medium)) so the page above stays tappable (LINE-06), and .interactiveDismissDisabled(false) with commit on dismiss.
-- Regular width: the same LineSheet content in an .inspector beside the page (ADAPT-02).
-- Quick amounts: when the quantity field is focused and the unit is hours or days, a ToolbarItemGroup(placement: .keyboard) shows +¼, +½, +1 (hours) or +½, +1 (days) and Done; each adds a Decimal to the LineDraft quantity (EDIT-15, LINE-03). Quantities display through QuantityFormatter: Decimal with no trailing zeros, minimum 0 and maximum 3 fraction digits, locale decimal separator, never fractions (EDIT-07).
-- Fields: a multi-line TextField for the description; a segmented Picker for category; a Charge by segmented Picker built from LineUnit.choices(for:); quantity and price TextFields with the decimal keypad and DecimalInput binding, labeled per unit; a Toggle for taxable shown only when tax is enabled; Delete and Done.
-- LineSheet edits existing lines only. New lines use NewLineSheet (below).
-- When the sheet opens, the page scrolls the open line to sit above the sheet's top edge (LINE-01) using ScrollViewReader and the measured detent height.
-
-#### The new line sheet
-
-- NewLineSheet is presented with the .large detent only, so it covers the page (EDIT-15). It shares a LineFields subview with LineSheet so both follow the same Charge by rules.
-- Header: Cancel and the title New line item in the toolbar; a summary row computed from the document (kind, customer, line count, current total).
-- Footer, pinned with .safeAreaInset(edge: .bottom): This line (live amount) and New estimate total or New invoice total, then Add + another (bordered) and Add line (borderedProminent).
-- Add line calls addNewLine(keepOpen: false); Add + another calls addNewLine(keepOpen: true), which clears the draft and moves focus to the description. The page behind updates but is not visible until the sheet closes. Cancel with typed content asks once before discarding.
-- Focus: @FocusState moves to the description when the sheet opens. On iPad, Return triggers Add + another (ADAPT-04). Regular width presents NewLineSheet as a form sheet over the split view.
-
-#### Saving
-
-```swift
-@MainActor
-final class SaveScheduler {
-    private var pending: Task<Void, Never>?
-    func schedule(_ context: ModelContext, delay: Duration = .seconds(1)) {
-        pending?.cancel()
-        pending = Task { [weak context] in
-            try? await Task.sleep(for: delay)
-            guard !Task.isCancelled, let context, context.hasChanges else { return }
-            try? context.save()                // errors surfaced via ErrorCenter (ERR-01)
-        }
-    }
-    func flush(_ context: ModelContext) { pending?.cancel(); if context.hasChanges { try? context.save() } }
-}
-```
-
-flush runs when the editor disappears and when the scene phase becomes background. modifiedAt is updated only when content actually changes (EDIT-14): field setters compare old and new values before touching the model.
-
-### 9.6 Preview and finalize
-
-- PreviewView shows the provisional PDF in a PDFView (UIViewRepresentable) with zoom. One wrapper, PDFPageView, is used everywhere a PDF is shown (Preview, IssuedDocumentView, previous versions, the sample estimate, the template preview) so the rule in SEND-12 lives in one place: single-page continuous display; autoScales off; the starting and minimum scale are min(1, (available width − 40) ÷ page width), so the page fits the width but never opens larger than actual size; maximum scale 4; the app background behind the page and the standard page shadow; the page centered horizontally. The scale is recomputed on size changes (rotation, fold, Split View) unless the user has zoomed. No view draws a document as SwiftUI text for display. The editor's DocumentPageView is native text, not a PDF: at regular width it sets a maximum width equal to the paper's width in points (612 or 595) and centres itself (EDIT-01). Its toolbar menu holds only Delete draft (SEND-01). The row menu's Finalize pushes PreviewView; nothing else calls DocumentStore.finalize.
-- Finalize shows a confirmationDialog built by FinalizePrompt, a pure function of the draft, today, the terms and settings that returns the title, message, optional notes and buttons (SEND-02, SEND-10): missingCustomer when the customer name is empty and settings.remindMissingCustomer is true; pastEndDate when endDatePickedByUser is true and the end date is before today's issue date; new-version wording when version > 1, with the Paid and Unpaid sentence when the current version is a paid invoice, and the Accepted or Declined and Open sentence when it is an accepted or declined estimate. When both notes apply, only the date buttons are returned. FinalizePrompt is unit-tested for every combination.
-- On confirm: apply the chosen date action (resetEndDateToDefault or keep), set remindMissingCustomer = false if that button was chosen, render the final PDF and thumbnail (background), call DocumentStore.finalize, then replace the navigation path so the stack is Documents → IssuedDocumentView (SEND-11) and present FinalizedSheet (SEND-08). The share sheet is never presented automatically. Writing the temporary file for any share (FinalizedSheet, the share card, the row's Share) goes through one SharePreparer; if it throws, the view shows an alert, Couldn't prepare the PDF, with Cancel and Try again, and nothing is changed (ERR-05).
-- FinalizedSheet (.presentationDetents([.medium])) offers Share (UIActivityViewController with the stored bytes written to a temporary URL by FileNamer) and Done. IssuedDocumentView takes a showsShareCard flag, set when FinalizedSheet closes by Done or swipe and cleared when the card's share sheet closes or the view disappears; it is view state only and never stored or synced (SEND-09).
-- FinalizePrompt also returns zeroTotal when the document total is 0 (SEND-10).
-- FinalizePrompt returns missingBusiness when the profile has no name and no logo, with an Add business name button that routes to ProfileView and leaves the draft unfinalized; when it combines with another note, Add business name is added above Cancel and the don't-mention button is dropped (SEND-10).
-- PreviewView observes the draft's modifiedAt; a change re-renders the provisional PDF and dismisses an open confirmationDialog (SEND-01). Finalize re-reads the draft inside DocumentStore and refuses if modifiedAt differs from the value the preview rendered, so a race cannot finalize unseen content.
-- If DocumentStore.finalize throws, PreviewView shows the Couldn't finalize alert with Try again; no state has changed (SEND-02, ERR-01).
-- On iPad (horizontalSizeClass regular), FinalizedSheet uses .presentationSizing(.form) and the activity controller's popoverPresentationController is anchored to the tapped Share button (SEND-08).
-- The sample estimate's PreviewView is created with canFinalize: false (SAMPLE-01).
-- VoiceOver focus: FinalizedSheet's heading and the share card use @AccessibilityFocusState, set on appear, so VoiceOver starts there; the card is one combined element followed by its button (A11Y-02).
-- remindMissingCustomer is a synced Bool on CompanyProfile, default true, shown as the Remind if no customer switch at the end of Settings › Documents (SET-03).
-
-### 9.7 Issued document view
-
-IssuedDocumentView shows the stored PDF (stamped if void or paid) and the actions allowed by StateMachine for its state; for estimates the buttons are Start Invoice (filled) with Share (outlined) beside it, and Mark Accepted and Mark Declined lead the More menu (LIFE-03); unpaid and overdue invoices show Mark paid with Share beside it; for a paid invoice, Share is the only button and Mark unpaid leads the More menu (LIST-05). The pair is an ActionPair view: two equal-width 52 pt buttons in an HStack that switches to a VStack (ViewThatFits) at accessibility sizes; the outlined Share is hidden while the share card (SEND-09) is visible. The top bar keeps its ShareLink on every finished document (SEND-04). The actions are: Share, Start Invoice, Mark Accepted or Declined, Mark paid or Mark unpaid, Replace with new version, Void, Duplicate, Previous versions. Destructive or confirmable transitions use confirmationDialog with the wording from the String Catalog. Previous versions appears in the More menu only when previousVersion is set (LIFE-09). PreviousVersionsView walks the previousVersion chain newest first and reuses DocumentRow; share hands over each version's stored pdfData unchanged, with no stamp. Replaced documents are excluded from list queries, search and the Owed to you sum. Opening a replaced version shows IssuedDocumentView in read-only mode: a Replaced · by vn on (date) line (the label in action blue; the whole line is a Button that pops the navigation path back to the current version, which is always the screen beneath Previous versions), Share, and Duplicate only; Replace with new version is offered only on the newest version. softDelete and restore act on the whole previousVersion chain of an estimate together; void sets voidedAt on the current version only.
-
-### 9.8 Voice sheet and Check the lines
-
-The screens stay as designed in VOICE-01 to VOICE-19 and golden screens 19 to 23. This section covers the state behind them and the behaviour this design adds.
-
-**VoiceModel states**
-
-| State | Entered from | Leaves to |
-| --- | --- | --- |
-| preparing | Sheet opens; assets or permission not ready | listening, typing |
-| listening | preparing, checking (Talk more) | checking (any stop reason), typing, closed |
-| typing | Type instead, T0, speech unavailable | checking, listening, closed |
-| checking | listening, typing, recovery after a crash | listening (Talk more), typing (Edit), added, closed |
-| added | Add n lines | closed; back to checking through Undo |
-
-One conversion runs at a time. Talk more and Edit wait for a running conversion to finish.
-
-**Rounds**
-
-- Each Talk more round is a separate description with its own tidied text and lines (VOICE-03).
-- 3 minutes per round, no fixed number of rounds, at most 100 staged lines. At the limit Talk more is disabled with Add these lines first.
-- Undo and reopening Check the lines show the stored lines. They never convert again, so results cannot change.
-
-**Behaviour added by this design**
-
-| Behaviour | Detail |
-| --- | --- |
-| Words to line | Tapping a line highlights its `sourceRanges` in What you said; tapping highlighted words selects the line. Words that made no line are plain text. |
-| Check this number | section 4.10. Tapping the underlined number opens the number pad on that field. |
-| Lines updated | Shown once, only when a verified second opinion replaced the list before any interaction (section 7.5). |
-| Cancel with lines staged | Cancel and swipe-down ask once: Discard 4 lines? with Discard and Keep editing. With nothing staged they close at once. Implemented with `interactiveDismissDisabled` while lines are staged. |
-| Quick changes | Tapping a line's detail offers category and unit in a menu. Swipe to delete a line. |
-| Many lines | With 20 or more lines the list scrolls; the amount and Add n lines stay pinned. |
-| Label on added lines | FROM YOUR DESCRIPTION · CHECK IT, for spoken and typed descriptions alike. |
-| Pick up where you left off | After a crash or force-quit, opening the draft offers to reopen Check the lines from the saved words (section 7.5). |
-| No reader notices | Check the lines never mentions Apple Intelligence or which reader ran (R5). |
-
-**Live tray while talking**
-
-The tray (VOICE-17) uses the same basic reader on the words so far, re-run on each final result. Because Check the lines now opens with that same reader's lines, the tray and the first lines shown always match.
-
-#### Accessibility, small screens and iPad
-
-Typing is a full path, not a fallback: it uses the same tidy step, reader, verifier and Check the lines, so anyone who cannot or prefers not to speak gets the same result.
-
-- **Speech the recognizer handles badly:** after two rounds in which no line was staged, the listening screen shows Having trouble? You can type instead. once per sheet.
-- **VoiceOver:** as A11Y-02. Each new tray line is announced once at low priority; live words are not read. A `checkNumber` line reads "Check this number: price 62 dollars 50".
-- **Voice Control and Switch Control:** every action has a unique spoken name. Done talking, Type instead and Cancel are reachable without touch.
-- **Largest text sizes and small screens (SE):** the live words scroll, the tray collapses to a count with the running amount, and Done talking stays pinned. On Check the lines the amount and Add n lines stay pinned.
-- **Haptics:** a light tap on start and stop, and a warning haptic when listening stops for a reason other than Done talking.
-- **iPad:** a centered form sheet (ADAPT-02, screen 46b). Shift-Command-D opens it, Return means Done talking while listening, Escape means Cancel with the same discard question.
-- **Not in 2.0:** a spoken "done" command and an Action button or Shortcut that starts listening.
-
-### 9.9 Settings, profile and data screens
-
-SettingsView is a native Form with the groups in Requirements section 14. Documents starts with Estimate or Quote, a choice list (TERM-02); choosing the other term runs TermSwitchPrompt, which counts estimate drafts and finished estimates and returns the Call them quotes? or Call them estimates? sheet, or nil when both counts are 0 (TERM-03). Setup gains a first step, TermSetupView, with no Skip and Continue disabled until a term is chosen (TERM-01). ICloudSettingsView shows a Your copy section only when SyncMode is deviceOnly: Last export from UserDefaults "lastExportDate" (Never when absent) and an Export documents row that pushes ExportView (SYNC-05). The tax switch only sets TaxSettings.enabled; no document is rewritten (section 4.3). Each group edits CompanyProfile through ProfileStore, saving on each committed change. Recently Deleted lists soft-deleted documents with swipe actions for Restore and Delete Now. Export presents range and type pickers, then Save to Files (the folder, through the document picker) or Share as zip (the share sheet) (EXP-01).
-
-TemplatePickerView (PDF-01) lists the TemplateSpecs with thumbnails from ThumbnailRenderer, laid out from the first that exists of: the most recently finalized non-deleted, non-replaced invoice; the most recently finalized such estimate; the sample job (drafts are never used, and the screens do not name the source); it never renders the stored PDF bytes of a finalized document, so the preview always shows the candidate template. Tapping anywhere on a row pushes TemplatePreviewView, which renders the full page at the Settings paper size and screen scale in a zoomable view; only Use writes CompanyProfile.templateID, then pops back to the list. The template is a Settings row only; CompanyProfileView has no template row, and the Preview screen's template label is static text.
-
-Labor or Time (TERM-10 to TERM-15) is a display word, not data. The stored category is LineCategory.labor whichever word is chosen. CompanyProfile.laborWord (.labor or .time, default .labor, synced with the other company settings) is read through the environment, and every view and message gets the category's name from LineCategory.displayName(for: laborWord), backed by String Catalog entries for both words in their capitalized and lowercase forms; no view hard-codes either word. The choice screen is a plain list with a checkmark and switches at once. Nothing in the app observes or suggests the setting: there is no onboarding step, tip or prompt for it. The layout engine receives the word as part of its input when a document is finalized, so a stored PDF keeps the word it was finalized with and is never redrawn (TERM-14). The reader's category rules and the training corpus use the stored category, not the word (TERM-15). A later language adds its own pair of catalog entries and nothing else.
-
-The Describe the job group (SET-02) is read-only status. Microphone state comes from AVAudioApplication.shared.recordPermission (undetermined shows the system prompt via AVAudioApplication.requestRecordPermission); denied and restricted rows open UIApplication.openSettingsURLString. The Voice row comes from SpeechCaptureService (speech assets installed is Ready; downloading is Getting ready; no supported locale is Not available in this language). Apple Intelligence state comes from SystemLanguageModel.default.availability: available is On; unavailable(.appleIntelligenceNotEnabled) is Off; unavailable(.modelNotReady) is Getting ready; unavailable(.deviceNotEligible) is Not on this device. One footer shows in every state (SET-02); no text asks the user to turn Apple Intelligence on. Both are re-read when the scene becomes active, so changes made in the Settings app show on return. No copy names a path inside the Settings app; footer strings live in the String Catalog.
-
----
-
-## 10. Design system implementation
-
-### 10.1 Colors
-
-All colors live in Assets.xcassets as named color sets with Any and Dark appearances, exposed through a Palette enum. Views never use color literals (VIS-01).
-
-| Token | Light | Dark (proposed) | Use |
-| --- | --- | --- | --- |
-| ink | #0B2033 | #E6EDF3 | Primary text, Done buttons, voice button background, Owed to you total |
-| accent | #1B5D8C | #6FB2E3 | Tint, New button, links, open-line outline |
-| tint | #E0EAF3 | #16324A | New and voice-added line tint |
-| background | #EEF2F6 | #08111A | List and page background |
-| card | #FFFFFF | #111D28 | Rows and grouped content |
-| separator | #DEE5EC | #1F2D3B | Hairlines |
-| secondary | #4A5866 | #9BAAB8 | Secondary text |
-| paid | #1E6B47 (fill #DCEFE4) | #6FCB98 (fill #173A2A) | The words Paid and Accepted; fill only for emphasis |
-| due | #7A5410 (fill #F5ECD6) | #E0B062 (fill #3A2D12) | The words Unpaid and Expired |
-| overdue | #93391C (fill #F7E8E2) | #EF8B6B (fill #3F1E15) | The word Overdue; fill on payment-focused detail screens |
-| danger | #B42318 | #FF7A6E | Delete, validation errors |
-| segmentSelected | #FFFFFF on #DDE5ED | #2A3B4C (text #E6EDF3) | Selected filter segment |
-
-Values follow the Coastal Deep palette in the Styling Guidelines, which is the source of truth for colors. Dark values must pass the contrast check in section 12. The document page and PDFs always use the light paper colors (PLAT-05, PDF-07).
-
-### 10.2 Components
-
-- StatusLine(DisplayStatus): the status word in its color plus a detail in secondary text ("Unpaid · Due Dec 18"); no capsule; accessibility label spells out the status (LIST-04). StatusEmphasis adds a fill only on detail screens where the status is the task.
-- AmountText: right-aligned, tabular figures (.monospacedDigit()), so amounts line up in lists.
-- TotalBand: the Stone (#ECEAE6) band behind the total, drawn by the PDF layout engine, thumbnails and the editor page, never in app chrome. There is no rule above the totals (PDF-09; the earlier ChambrayRule is removed).
-- PrimaryActionButton, SecondaryActionButton: at least 52 points tall (Styling Guidelines 2.5); every other target at least 44 points; Dynamic Type aware.
-- UnitPicker and CategoryPicker: grids that switch to vertical stacks at accessibility sizes.
-- ThumbnailView: fixed aspect ratio, dashed border for drafts.
-- Typography: system text styles only (.body, .headline, .caption) so Dynamic Type works everywhere (VIS-02).
-
----
-
-## 11. Localization
-
-- All strings, including PDF labels, live in Localizable.xcstrings with comments for translators. Plurals use the catalog's plural variations (for example "%lld unpaid invoices").
-- PDF labels are looked up in the app's language when the document is finalized. The stored PDF is never redrawn, so a document stays in the language it was issued in (PDF-08).
-- Formatting uses FormatStyle: Decimal.FormatStyle.Currency(code:locale:) for money, Date.FormatStyle for dates; parsing uses DecimalInput (section 4.4).
-- Paper size is set once at first launch from Locale.current.region: Letter for US, CA, MX, CO, CR, GT, SV, HN, NI, PA, DO and PH; A4 for every other region (PDF-02). There is no automatic value, and later region changes are ignored.
-- Search folding is diacritic-insensitive, which matters for Spanish names (LIST-08).
-- A pseudo-localization scheme in Xcode (double-length strings and accented characters) runs in UI tests to catch truncation (L10N-03).
-- Spanish later (L10N-04): translations, Spanish number forms and markers for TextTidier, a Spanish TradeWords table, a Spanish training corpus and tagger model, and Spanish examples in the Apple model instructions. TextTidier is structured as per-language rule sets and the tagger is one model file per language, so Spanish is an addition, not a rewrite.
-
----
-
-## 12. Accessibility
-
-- Every interactive element has an accessibilityLabel; rows combine children into one element with label "Invoice INV-0042, Rosa Kettering, $820.00, Unpaid, 4 days" and custom actions for Mark paid (or Mark unpaid) and Share (A11Y-02).
-- DocumentPageView exposes each line region as an accessibility element ("Line 2, Lumber, Materials, flat rate, $500.00") with an activate action that opens the sheet.
-- Dynamic Type: all text uses text styles; layouts switch from HStack to VStack with ViewThatFits or dynamicTypeSize checks at accessibility sizes (A11Y-01). The editor page uses text styles like the rest of the app; a PDF on screen scales as one piece and supports zoom.
-- Reduce Motion: scroll-to-line and sheet transitions use .animation(nil) or fades; the listening indicator is static (A11Y-04).
-- Contrast: a unit test computes WCAG contrast from the asset catalog values and checks 7:1 for primary text and amounts (ink on background and on card) and 4.5:1 for every other text pair in section 10.1 (A11Y-03, Styling Guidelines 2.5).
-- Xcode accessibility audits (performAccessibilityAudit in UI tests) run on each main screen.
-
----
-
-## 13. Errors, logging and diagnostics
-
-### 13.1 Error handling
-
-```swift
-enum AppError: LocalizedError {
-    case saveFailed(underlying: Error)          // ERR-01
-    case storageFull                            // ERR-02
-    case pdfUnavailable                         // ERR-03 (not yet downloaded)
-    case logoUnreadable                         // ERR-04
-    case finalizeValidationFailed(DocumentIssues)
-    case storeOpenFailed(underlying: Error)
-}
-```
-
-An ErrorCenter on the main actor receives errors from view models and stores, de-duplicates them and presents one alert or inline banner at a time with a recovery action (Try Again, Open Settings). Text the user typed is never cleared because of an error.
-
-### 13.2 Logging
-
-Logging uses os.Logger with subsystem com.<company>.outloud and categories store, sync, layout, voice, export and ui. Customer data is never logged in clear: names and addresses use privacy: .private. The words of a description and line text are never logged at all (VOICE-73, section 7.5). Signposts (OSSignposter) mark finalize, layout, thumbnail and voice conversion for Instruments.
-
-### 13.3 Diagnostics
-
-Settings > About has Help and support, Share diagnostics and Acknowledgements rows (SET-04). Share diagnostics collects app version, OS version, device model, document counts by state, sync status and recent log entries for the outloud subsystem (with private values redacted) into a text file shared through the share sheet. Nothing is sent automatically (PRIV-01).
-
----
-
-## 14. Testing strategy
-
-### 14.1 Test pyramid
-
-| Level | Tool | Scope | Runs |
-| --- | --- | --- | --- |
-| Unit | Swift Testing | Domain (all), Persistence store operations on in-memory containers, layout engine measurements, cleaners, file naming, CSV | Every change |
-| Snapshot | XCTest with custom image comparison | PDF templates (one-page, multi-page, long words, emoji, every optional field on and off, grayscale), list rows, status lines | Every change |
-| UI | XCTest UI tests | Acceptance scenarios A to D, F, G, I and J with -seedFixtures and an in-memory store (E, voice, and H, sync, are run by hand on devices) | Every change on main |
-| Performance | XCTest metrics | Launch, list scroll, search with 5,000 documents (lines and notes included), preview render, 200-line editor scroll, 10-page preview and finalize (PERF-08 to PERF-10) | Nightly |
-| Device | Manual matrix | Sync (scenario H), voice on eligible and ineligible devices, iPhone Duo poses (folded, open held wide, open held tall, half folded, Split View), accessibility | Before each TestFlight |
-
-### 14.2 Key unit test suites
-
-- MoneyTests: rounding at half cents, 1 × 1.005 twice equals 2.02, zero prices, large values at the 9-digit limit, currencies with zero minor units.
-- TaxTests: base 500.00 at 6.625% equals 33.13; mixed taxable lines; tax disabled; rate change on draft but not finalized.
-- DecimalInputTests: en_US and es_MX inputs, pasted currency strings, negatives rejected, trailing separators.
-- StateMachineTests: every row of the transition table, every disallowed transition, confirmation flags.
-- NumberAllocatorTests: first numbers, configured next numbers, gaps from deletion not reused, padding past 9999, versions.
-- StatusCalculatorTests: due today, due yesterday, due on receipt, expired estimates, accepted and declined estimates past valid-until stay accepted or declined, time zone boundaries.
-- TextTidierTests, NumberReaderTests, LineBuilderTests and LineVerifierTests: parameterized tables covering every number form, marker, correction and check in sections 4.9 and 4.10. Reader scoring on the real set is in section 14.3.
-- LineVerifierTests also cover hostile reader output: NaN, negatives, out-of-range numbers, empty descriptions, flat items with quantities, and numbers not present in the words.
-- ProfileMergeTests and DuplicateNumberDetectorTests on in-memory containers.
-
-### 14.3 Describe the job: test sets, quality bars and training
-
-A path ships only where it meets these bars on real descriptions. Generated examples are never used to grade.
-
-**Test sets**
-
-| Set | Contents | Used for |
-| --- | --- | --- |
-| Real text set | At least 200 real descriptions as the recognizer wrote them, each with the correct lines written by hand. Never used for training. Refreshed each round. | Grading every reader |
-| Real audio set | The same descriptions recorded in three conditions: quiet room, vehicle, job site with tools running | Grading speech and the whole chain |
-| Rule fixtures | Every row of the NumberReader, TradeWords, marker and LineBuilder tables, plus the VOICE-07 and VOICE-12 acceptance phrases | Unit tests |
-| Generated set | section 14.3 | Training the tagger only |
-| Synthetic audio | Generated voices mixed with recorded job-site noise | A wider, cheaper regression check; not a bar |
-
-**Bars (proposed starting points)**
-
-| Measure | Bar |
-| --- | --- |
-| Lines exactly right (description sensible, category, unit, quantity, price) | 85% or more of lines, for whichever reader ships on a tier |
-| Quantities and prices right where present | 97% or more |
-| Invented or divided prices | 0 |
-| Wrong number shown without a mark | Fewer than 1 in 100 lines |
-| Words right, quiet room / job site | 95% / 85% |
-| Numbers right, quiet room / job site | 98% / 92% |
-| Done talking to lines on screen | Under 1 second on the slowest tier (iPhone 11) |
-| Words lost in any failure path | 0 |
-
-**Automated tests**
-
-- **Unit:** TextTidier, NumberReader, MoneyAnchoredReader, LineBuilder and LineVerifier run on a Mac with no device, on every build.
-- **Reader scoring:** a test target runs the yardstick labeller, the trained reader and (on a T4 device) the Apple model over the real text set and prints the bars. A build whose score drops does not go out.
-- **Audio chain:** the real audio set is fed as files through each speech engine, then the tidy step and reader, and scored end to end. Run on one device per tier before each TestFlight round.
-- **Determinism:** the same words converted 20 times must give identical lines.
-- **Privacy:** the logging test in section 7.5.
-
-**Device and iOS matrix**
-
-| Tier | Test device | iOS |
-| --- | --- | --- |
-| T1 | iPhone 11 or SE 2nd generation | 26 and 27 |
-| T2 | iPhone 13 or 14 | 26 and 27 |
-| T3 | iPhone 15 Pro or later with Apple Intelligence off, and again while downloading | 26 and 27 |
-| T4 | iPhone 15 Pro or later with Apple Intelligence on | 26 and 27 |
-| iPad | One without and one with Apple Intelligence | 26 and 27 |
-
-The T4 rows are re-run on each iOS release and beta, because Apple's model changes with the system; the result sets `ModelPolicy.allowed` for that version.
-
-#### Training pipeline for the tagger
-
-The tagger is trained on generated examples and graded only on real ones. Generation and training happen on a Mac; nothing in the shipped app calls a server.
-
-**Loop**
-
-1. **Collect the recognizer's style.** About 50 real transcripts from the first voice build show how each engine writes numbers, money and punctuation. Generated text must look like this, not like typed prose.
-2. **Generate, answer first.** Start from correct lines (item, category, unit, quantity, price). Render each set of lines into many spoken versions. Because the lines exist first, every token's label is known and correct.
-3. **Tidy with the app's own code.** The generator runs TextTidier, so training tokens match what the app will see.
-4. **Train** with Create ML (section 4.9), holding out 10% of generated data for validation.
-5. **Grade** on the real text and audio sets against the yardstick labeller and the Apple model (section 14.3).
-6. **Ship to TestFlight and harvest misses.** Testers' Send this description reports show what failed. Each kind of miss becomes a new cell in the grid. Repeat.
-
-**Generation grid**
-
-| Dimension | Values |
-| --- | --- |
-| Kind of business | Carpentry, electrical, plumbing, painting, landscaping, roofing, HVAC, handyman, cleaning, dog grooming, tutoring, photography, catering, auto detailing, bookkeeping |
-| Charges per description | 1, 2 to 3, 4 to 7, 8 to 15 |
-| Word order | Quantity-price-item, item-price-quantity, price first, item then "that was", quantity and price in separate sentences, refer-back |
-| Number forms | Every row of the NumberReader table |
-| Rate or total | Per hour, per day, each, per foot, per square foot, flat, count with a flat total, rate without quantity, quantity without price |
-| Speech habits | Filler, restarts, corrections, computed totals, grand totals, ranges, vague amounts, asides |
-| Not lines | Tax, discounts, deposits, customer and address, scope remarks, other units |
-| Recognizer quirks | No punctuation, wrong sentence breaks, split trade words, sound-alike numbers, dropped small words |
-
-First training run: about 5,000 examples spread evenly over the grid, growing toward 20,000 as misses show gaps. These sizes are starting points, not measured needs.
-
-**File format**
-
-```json
-{ "tokens": ["treads","were","62.50","i","needed","4","of them","and","labor","was","6","hours","call it","85","an hour"],
-  "labels": ["B-ITEM","O","PRICE","O","O","QTY","BACK","O","B-ITEM","O","QTY","UNIT","O","PRICE","PER"],
-  "lines":  [{"description":"Treads","category":"materials","unit":"each","quantity":4,"price":62.5},
-             {"description":"Labor","category":"labor","unit":"hours","quantity":6,"price":85}],
-  "cell": "carpentry/2-3/item-price-qty/digits/rate/referback" }
-```
-
-`lines` is not used by Create ML; it lets the scoring test check that LineBuilder turns the labels back into the intended lines, which catches generator mistakes.
-
-**Collecting the real sets**
-
-The real text and audio sets come from working business owners, not the team (VOICE-83). Before outside testers have Describe the job, 10 to 20 people in different trades and services record voice memos of real jobs outside the app, with written consent; the same descriptions are then re-recorded in the vehicle and job-site conditions. From round V0 on, Send this description reports add to the text set. The steps, consent wording, labelling and retention are in Design/Describe the job real test set plan.md.
-
-**Known limits**
-
-- Generated text cannot teach how microphones and recognizers fail. The real audio set and tester reports cover that.
-- A model can learn the generator's habits. The defences are many phrasings per cell, real misses fed back into the grid, and grading only on real data.
-- Tester reports contain real customer details. They are used to write new grid cells and test cases with the names and addresses replaced, and the originals are deleted after 90 days.
-
-### 14.4 Sync testing
-
-Sync is tested manually on two signed devices per Requirements scenario H, plus these cases: creating profiles on two devices before first sync (merge), offline finalize on two devices (duplicate flag), account sign-out, sign-in to the same account and sign-in to a different one, a draft edited on one device while it is finalized offline on another and the same draft finalized offline on both (SYNC-06), a third device joining with 500 documents (download and thumbnails), and deletion propagating to Recently Deleted on the other device.
-
----
-
-## 15. Build, release and operations
-
-### 15.1 Continuous integration
-
-Xcode Cloud runs three workflows: Pull Request (build, unit and snapshot tests), Main (adds UI tests and archives a TestFlight build to internal testers) and Nightly (performance tests and reader scoring on the real text set, which needs no device). The audio chain and the device matrix cannot run in Xcode Cloud; they are a manual step before each voice build, with a record kept (VOICE-86).
-
-### 15.2 Versioning
-
-Marketing version starts at 2.0.0 to continue from the v1 project lineage; build numbers come from Xcode Cloud. The schema version (section 5.5) is independent of the marketing version.
-
-### 15.3 Privacy deliverables
-
-- PrivacyInfo.xcprivacy declares no tracking, no collected data types, and the required-reason APIs used (UserDefaults for device preferences; file timestamp APIs if used by the export or cache code; disk space APIs if ERR-02 reads free space).
-- App Store privacy label: Data Not Collected (PRIV-01).
-- Data protection: files use the default complete-until-first-user-authentication class.
-
-### 15.4 CloudKit schema deployment checklist
-
-- Schema reviewed against section 5.2 rules.
-- Development environment schema generated by running the app with every model and every property populated at least once (initializeCloudKitSchema equivalent during development).
-- Two-device sync test passed in development.
-- Schema review gate passed at the end of M2: every model and property the 2.0 release needs is in SchemaV1, including the ones only Describe the job uses (addedByVoice, needsNumberCheck).
-- Schema deployed to production in the CloudKit Console before the first TestFlight build of any kind. TestFlight builds always use the production environment, so this happens before wave 1 (M12), not at the end.
-- After deployment: record that the schema is now additive-only, and that every future model change needs a new schema version.
-
-### 15.5 Release checklist
-
-- All Must requirements pass; Should requirements either pass or have a recorded deferral.
-- Acceptance scenarios A to J pass on iPhone, iPad and iPhone Duo.
-- Accessibility audit and contrast tests pass; VoiceOver walkthrough of scenario A done by a person.
-- Performance targets PERF-01 to PERF-10 met on an iPhone 13-class device (PERF-06 on the slowest supported device).
-- Describe the job met VOICE-84, VOICE-85 and VOICE-16 in round V3, with a test record for each device kind and iOS version (VOICE-86, VOICE-91).
-- App icon (VIS-03) in place.
-- The release-candidate build ran with testers for a week with no new blocking problem, and that exact build is the one submitted (section 15.6).
-- Privacy manifest validates; the App Privacy answers in App Store Connect match PRIV-01.
-- App Store Connect is complete: name, subtitle, description, keywords, category, price and countries, age rating, privacy policy address, support address, screenshots for iPhone and iPad made from the sample job, App Review notes and contact, and the Accessibility Nutrition Labels the app passes.
-- The support and privacy pages are live at the addresses given in the listing.
-
----
-
-### 15.6 Build variants and the Describe the job rollout
-
-One codebase produces three kinds of build. Features are compiled in or out, never hidden at run time, which keeps every build within App Review guideline 2.5.19 on hidden or dormant features.
-
-| Build | Describe the job | Send this description | Reader switch for testers | Version label in Settings |
-| --- | --- | --- | --- | --- |
-| Core test | Compiled out | No | No | 2.0 (n) · Core test |
-| Full test | In | Yes | Yes: trained reader or yardstick, with or without second opinion | 2.0 (n) · Full test |
-| App Store | In | Compiled out | Compiled out | 2.0 (n) |
-
-Compilation conditions: `VOICE` (the feature), `TESTER_TOOLS` (sharing and the reader switch). Core test builds contain no microphone purpose string and never ask for the microphone. They start no speech asset download (VOICE-25), and a UI test fails any core build that shows the Describe the job button, its Settings group or a microphone prompt. Their editor keeps Preview in its shipping position with the Describe the job space empty (VOICE-87).
-
-**Voice rounds in TestFlight**
-
-| Round | In the build | Testers | Exit |
-| --- | --- | --- | --- |
-| V0 Collect | Both speech engines, tidy step, yardstick labeller, verifier, Check this number, TranscriptStore, Send this description. Second opinion off. | Internal, on T1, T2 and T4 devices | No words lost in any failure path; about 50 real transcripts collected; real test set started; engine choice per tier measured |
-| V1 Trained reader | TaggedReader as the reader, with the tester switch to compare it against the yardstick; automated audio chain | Internal | It meets the bars on the real text set; otherwise retrain and repeat the round |
-| V2 Second opinion | Apple model behind the verifier on T4, iOS 26 and 27 | Internal with T4 devices | It beats the basic reader with no more number errors, or stays off for that iOS version |
-| V3 Outside testers | The winning setup | 5 to 15 outside testers on real jobs | section 14.3 bars met on real descriptions for two weeks |
-| RC Release candidate | The App Store build itself, tester tools compiled out, distributed through TestFlight | Every tester | One week with no new blocking problem; that exact build is submitted |
-| App Store | Same code with tester tools compiled out | Everyone |  |
-
-It is acceptable to launch without the second opinion if the trained reader alone meets the bars. If it does not, the launch waits (VOICE-91); the yardstick labeller ships as the reader only by an explicit decision. The App Store release always includes Describe the job.
-
-**Running the test waves**
-
-- The App Store build is a third variant, so it is tested as itself: the release candidate goes to every tester through TestFlight, and the build that passes is the build submitted. No new build is made for submission.
-- TestFlight builds stop working 90 days after upload. Upload a build at least every two months while testing runs.
-- Testers' documents carry into the released app, because test and release builds share the bundle ID and iCloud container. Every schema change after wave 1 starts is therefore a production change (section 15.4), and the tester notes say that real jobs are safe to enter.
-- One notes file in the repository gets an entry per build: what changed, known problems and, for voice builds, the reader version and its scores beside the yardstick's (VOICE-90).
-
-**Build order**
-
-1. TextTidier and NumberReader with fixtures.
-2. MoneyAnchoredReader, LineBuilder, LineVerifier with fixtures.
-3. SpeechCaptureService with both engines; TranscriptStore.
-4. VoiceModel and the screens, including Check this number, words-to-line and the discard question.
-5. Tester tools and the scoring test target.
-6. Generator, first training run, TaggedReader (the release reader).
-7. ModelReader as second opinion and ModelPolicy.
-
-### 15.7 Operations after launch
-
-There is no server and no analytics, so these are the only ways problems are found and fixed.
-
-- **Support.** The listing's support address and the About screen lead to one support page with a way to make contact (Apple requires one). No staffed inbox is planned: publicly it is "the support team", and no reply time is promised. Share diagnostics (section 13.3) is what a user is asked to send.
-- **Ratings.** PLAT-07: a small RatingPrompt in OutLoudServices calls StoreKit's review request when the Router returns to Documents after a finalize, if at least three documents are finalized and this app version has not asked before. The last version asked is a device preference in UserDefaults. No result is read or stored.
-- **Releases.** The first release and each update use phased release, so a bad build can be paused. A point release (2.0.1) follows the same path as any build: tests, release candidate through TestFlight, submit.
-- **Each new iOS version.** Re-run scenario I in Device Hub (ADAPT-05) and the T4 rows of the device matrix. The Apple model stays off on an iOS version until it has been measured there and an app update allows it (VOICE-65, ModelPolicy).
-- **TestFlight stays open** for a small group after launch, so fixes can be tried on real jobs before release.
-
----
-
-## 16. Delivery plan
-
-Work is organized as vertical milestones. Each ends with something runnable and a test suite that stays green. They are listed in build order: the core app first (M0 to M6, M8 to M11), then wave 1 of TestFlight (M12), then the Describe the job rounds as wave 2 (M7a to M7c), then release (M13). Milestone numbers are kept from earlier versions of this plan, which is why M7 comes after M12. The Describe the job code in OutLoudDomain (tidy step, number reader, line builder, verifier) has no screens and can be written any time after M1.
-
-| Milestone | Scope | Exit criteria |
-| --- | --- | --- |
-| M0 Project | Repository layout, packages, build settings, CI, palette, String Catalog, privacy manifest | Empty app builds with zero warnings in CI |
-| M1 Domain and spikes | All Domain types and tests; spikes for Decimal through CloudKit, switching sync mode in place, what happens to the local store on iCloud sign-out and account change (section 6.2), whether sync events and errors such as a full iCloud account can be observed (SYNC-02), SpeechAnalyzer streaming, Foundation Models typed output | Domain tests pass; spike findings recorded in this document |
-| M2 Persistence | SchemaV1, StoreFactory, DocumentStore operations, profile singleton, search field, purge | Store tests pass on in-memory containers; schema review gate passed (15.4) |
-| M3 Document list | List, rows, status lines, thumbnails placeholder, search, filters, Owed to you, Mark paid and Mark unpaid, New sheet, empty states, sample estimate | Scenario rows from LIST requirements pass with fixtures |
-| M4 Layout engine and PDF | TemplateSpec, layout, PDF renderer, Classic and Compact templates plus a third, total band, page-one rule, snapshots, thumbnails | Snapshot suite green including multi-page |
-| M5 Editor | Page view, line sheet, validation, saving, reorder, delete with undo, Job details, address completion | Scenario A to preview works on iPhone |
-| M6 Lifecycle | Finalize, Finalized sheet and share card, numbering, issued view, estimate and invoice states, new version, void, Recently Deleted, conversion | Scenarios A to D and G pass |
-| M8 Settings and profile | Profile, logo cropper, tax, terms, numbering settings, paper and currency | Scenario F passes |
-| M9 Sync and export | CloudKit configuration, first-launch iCloud choice, mode switching, remote change coordinator, status, duplicate detection, export | Scenario H passes on two devices |
-| M10 Adaptive layout | Split view, inspector sheet, scene storage, keyboard shortcuts, toolbar items with titles and priorities, iPhone Duo poses in Device Hub and on a device | Scenario I passes |
-| M11 Quality | Accessibility, pseudo-localization, performance work, diagnostics | Scenario J and performance targets pass |
-| M12 Core beta (wave 1) | CloudKit production deploy (15.4); core test builds without Describe the job, to internal testers and then outside testers (VOICE-87); fixes | Testers complete scenarios A to D and F to J; no open problem that loses data |
-| M7a Voice round V0 | TextTidier, NumberReader, LineBuilder, LineVerifier, yardstick labeller; SpeechCaptureService with both engines; TranscriptStore; voice sheet and Check the lines; tester tools and the scoring target | No path loses words; about 50 real transcripts collected; real test set started |
-| M7b Voice round V1 | Generator, training runs, TaggedReader; automated audio chain | The trained reader meets the bars on the real text set (VOICE-84) |
-| M7c Voice rounds V2 and V3 | ModelReader and ModelPolicy; outside testers on full builds | Scenario E passes on every device tier; the bars hold for two weeks (VOICE-91) |
-| M13 Release | Release candidate through TestFlight (15.6); App Store listing, review and release | Release checklist (15.5) complete |
-
----
-
-## 17. Requirements traceability
-
-| Requirement area | Primary components |
-| --- | --- |
-| PLAT | Project setup (section 3), design system (10) |
-| LIST | DocumentListView, DocumentRowView, DocumentThumbnailView, ThumbnailCache, DocumentQueries, StatusCalculator |
-| NEW | NewDocumentSheet, EstimatePickerView, DocumentStore.convertToInvoice and duplicate, EditorModel (uninserted document) |
-| EDIT, LINE | EditorView, EditorModel, DocumentPageView, LineSheet, NewLineSheet, LineFields, LineUnit.choices(for:), SaveScheduler, DecimalInput, AddressCompleter |
-| VAL | LineValidator, EditorModel.previewTapped |
-| MONEY, TAX, DATE | Money, Totals, TaxSettings, PaymentTerms, ValidityPeriod, StatusCalculator |
-| NUM | DocumentNumber, NumberAllocator, DocumentStore.finalize, DuplicateNumberDetector |
-| LIFE | StateMachine, DocumentStore operations, IssuedDocumentView, RecentlyDeletedView, PurgeJob |
-| SEND | PreviewView, PDFRendererService, FileNamer, share presentation |
-| PDF | DocumentLayoutEngine, TemplateSpec, PDFRendererService, StatusStamper |
-| VOICE | VoiceSheet, CheckLinesView, VoiceModel, SpeechCaptureService, TranscriptStore, TextTidier, NumberReader, LineBuilder, TaggedReader, MoneyAnchoredReader, ModelReader, ModelPolicy, LineVerifier; build variants (15.6) |
-| PROF | ProfileStore, ProfileView, LogoCropperView, LogoProcessor, CompanySnapshot |
-| SET | SettingsView, CompanyProfile settings fields, @AppStorage device settings |
-| DATA, SYNC | SchemaV1, OutLoudMigrationPlan, StoreFactory, AppModel.setSyncMode, first-launch setup, SyncStatusMonitor, RemoteChangeCoordinator |
-| EXP | ExportService, CSVWriter |
-| ADAPT | RootView split view, Router, inspector line sheet, @SceneStorage, OutLoudCommands |
-| L10N | String Catalog, FormatStyle usage, DecimalInput, Search.fold, per-language TextTidier rules and tagger models |
-| A11Y, VIS | Design system components, Palette, contrast tests, accessibility audits |
-| PERF | Thumbnails (TD-09), search field (TD-06), SaveScheduler, signposts, performance tests |
-| PRIV | Privacy manifest, audio session handling, device-only TranscriptStore, no description text in logs |
-| ERR | AppError, ErrorCenter, DocumentStore transactions |
-| ENG | Package structure (TD-01), Router (TD-10), test strategy (section 14) |
-
----
-
-## 18. Risks and open technical questions
-
-| Risk or question | Impact | Mitigation or next step |
-| --- | --- | --- |
-| Decimal storage through CloudKit may lose precision or fail to sync | High | Spike in M1; fall back to invariant-format strings behind computed properties |
-| Switching sync mode in place may misbehave (duplicates, stalled mirroring) | Medium | Spike in M1; fall back to applying the change on next launch |
-| SpeechAnalyzer and Foundation Models APIs are new and may differ from this document | Medium | Spikes in M1; update sections 7.5 and 9.8 with verified signatures |
-| Speech accuracy on job sites is below the bar: wrong or missing numbers before any reader runs | Medium | Level warning, Type instead, sound-alike marks, measured engine and audio-mode choice per tier |
-| DictationTranscriber is weaker for long descriptions on T1: older phones get worse results | Medium | Measure in V0; Talk more encourages shorter rounds; typing is a full path |
-| The yardstick labeller misses common phrasings in round V0: lines missing or merged, for internal testers only | Medium | It is not the release reader; words that made no line stay visible; misses feed the generation grid |
-| The trained reader does not meet the bars: the launch waits | Medium | More real transcripts, a wider grid, retrain; the yardstick labeller only as an explicit last-resort decision (VOICE-91) |
-| Apple's model changes or regresses: T4 results change after an iOS update | Medium | Off by default on untested iOS versions; never the only reader |
-| A confidently misheard number: a wrong price reaches the document | Medium | Check the lines, highlighted words, grand-total comparison; speech bars |
-| Tester reports carry customer details: privacy | Medium | Opt-in per report, TestFlight only, names replaced, deleted after 90 days |
-| The native editor page could drift from the PDF in content, labels or figures | Medium | Shared DocumentStyle, labels and Totals; a test compares lines, labels and totals with the PDF (ENG-03) |
-| Custom layout engine edge cases (very long text, right-to-left scripts) | Medium | Snapshot suite with hostile inputs; split oversized rows by line |
-| Duplicate numbers from offline devices | Low | Detection and user-driven fix (TD-03) |
-| iPhone Duo behaviors (side bars, fold, new poses) and later changes by Apple | Low to medium | No device-specific code; standard split view, toolbar, inspector and sheets so the system adapts them (ADAPT-05); build with the current SDK; re-run scenario I in Device Hub for each iOS release; redraw iPhone Duo golden screens from a real build in M10 |
-| CloudKit schema mistakes after production deploy are permanent | High | Deployment checklist (15.4); review gate on every model change |
-| No server means no remote fix for data problems | Medium | Diagnostics export (13.3); conservative migrations |
-| The bundled document face (Arimo) lacks a character in a customer's name or a currency symbol | Low | System font fallback in attributed strings; snapshot tests with accented, Cyrillic, CJK and currency-symbol text |
-| iCloud sign-out or account change may clear the local store | High | M1 spike (section 6.2); the requirement is written from what the spike shows |
-
----
-
-### 18.1 Describe the job: to confirm on a device
-
-- [ ] Exact availability and locale calls for both transcribers on iOS 26 and 27.
-- [ ] Whether each engine reports per-word confidence, and how useful it is for numbers.
-- [ ] Whether DictationTranscriber gives live (volatile) results suitable for the live words and tray.
-- [ ] Whether contextualStrings helps trade words on DictationTranscriber, and whether it has any effect on SpeechTranscriber.
-- [ ] Whether a speech recognition permission prompt appears in addition to the microphone prompt.
-- [ ] The Apple model's real context size, guardrail options and sampling options on iOS 26 and 27.
-- [ ] Time and memory for both readers on an iPhone 11.
-- [ ] Voice processing on or off, per engine, against the noise recordings.
-
-### 18.2 Describe the job: sources
-
-- Apple: [SpeechTranscriber](https://developer.apple.com/documentation/speech/speechtranscriber), [DictationTranscriber](https://developer.apple.com/documentation/speech/dictationtranscriber), [TestFlight overview](https://developer.apple.com/help/app-store-connect/test-a-beta-version/overview-of-testflight/), [Create ML word tagger](https://developer.apple.com/documentation/createml/mlwordtagger), [NLModel](https://developer.apple.com/documentation/naturallanguage/nlmodel), [adapter training](https://developer.apple.com/apple-intelligence/foundation-models-adapter).
-- Apple developer forums: [hardware requirements for SpeechTranscriber](https://developer.apple.com/forums/thread/801197), [supported devices](https://developer.apple.com/forums/thread/807739), [run-time check advice](https://developer.apple.com/forums/thread/802863), [adapters ended from OS 27](https://developer.apple.com/forums/thread/831314).
-- Developer write-ups, not Apple statements: [vocabulary hints per transcriber](https://simplememofast.com/en/blog/ios26-speechanalyzer-custom-vocabulary), [Foundation Models context size in OS 27](https://deployedwork.com/writing/apple-foundation-models-primer).
-
----
-
-## 19. Design decision record
-
-| ID | Decision |
-| --- | --- |
-| TD-01 | Local Swift packages enforce the four layers |
-| TD-02 | Decimal money with explicit half-up rounding; currency carried with every amount |
-| TD-03 | Numbers allocated at finalize from the local store; cross-device duplicates detected, never auto-fixed |
-| TD-04 | SwiftData with CloudKit private database mirroring |
-| TD-05 | Company profile as a fixed-key singleton merged on launch and remote change |
-| TD-06 | Denormalized, case- and accent-folded search field |
-| TD-07 | Sync on by default; one-time iCloud choice; mode switchable in place without restart |
-| TD-08 | One measured layout (PageModel) for the preview and the PDF; the editor page is native SwiftUI sharing DocumentStyle, labels and totals |
-| TD-09 | Stored thumbnails decoded off the main thread with a memory cache |
-| TD-10 | NavigationSplitView with a single Router for all navigation |
-| TD-11 | New lines are entered in a full-height NewLineSheet; existing lines in the shorter LineSheet; both share LineFields |
-| TD-12 | The app's own basic reader runs on every device and every conversion, and drives the live tray; the Apple model is only a checked second opinion (4.9, 7.5) |
-| TD-13 | The basic reader is a trained word tagger (Create ML, NLModel) with our own number reader and line builder; a rule labeller is kept as yardstick and emergency fallback only (4.9, 14.3) |
-| TD-14 | Every number on a line must be found in the words; our code does the arithmetic; doubtful numbers are flagged (4.10) |
-| TD-15 | The words of a description live in a device-only TranscriptStore, never in the synced document (7.5) |
-| TD-16 | Two speech engines behind one service: SpeechTranscriber where available, DictationTranscriber on older hardware (7.5) |
-| TD-17 | Labor or Time is a synced display word over one stored category (LineCategory.labor); PDFs take the word at finalize (9.9) |
+## 13. Sources and decisions
+
+- Out Loud Invoicing Requirements v2 (Requirements/), especially PLAT-05, LIST-04, VOICE-01, PDF-09, PDF-10, SAMPLE-01 and VIS-01 to VIS-03.
+- Out Loud Invoicing Technical Design v2 (Design/), section 10 Design system implementation.
+- Apple Human Interface Guidelines for iOS and iPadOS.
+- External Chambray Coastal style guide, reviewed December 8, 2026. Adopted: the chambray rule, voice and tone table, "Describe the job", quiet status text, amount alignment, motion rules, empty states, the sample job, the PDF specification and the rule-by-rule rationale. Adjusted: fixed point sizes became text styles; Qty, Rate and Amount columns became the Classic template. Rejected: a photograph on Home, a missing-details warning at Preview, a Save draft button, a tab bar and E-1042 style numbers.
