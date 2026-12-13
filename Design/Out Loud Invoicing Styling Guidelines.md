@@ -2,11 +2,11 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.9 (working draft)
+- **Document version:** 0.10 (working draft)
 - **Date:** December 12, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Design/Golden Screens/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose.
 
 ## Contents
 
@@ -176,6 +176,28 @@ Use plain working words: job, time, materials, amount due, estimate, invoice. Na
 | Describe the job | AI assistant, smart entry, magic |
 
 Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powered, exclamation points, "Let's get started", "Oops".
+
+### 3.2 Estimate or Quote
+
+The user chooses the word (Requirements TERM). Every example in these guidelines uses Estimate, the golden screens' default; with Quote chosen, each use changes as below. Get the article right (an estimate, a quote). Finished documents keep the word they were finalized with. The Settings label and its screen title are written **Estimate or Quote**, with both capitals: a deliberate exception to sentence case, because it names the two words as choices.
+
+| Where | Estimate | Quote |
+| --- | --- | --- |
+| List filter, Export switch | Estimates | Quotes |
+| New sheet | New estimate · Invoice from an estimate · Copy an estimate's lines into a new invoice. | New quote · Invoice from a quote · Copy a quote's lines into a new invoice. |
+| Picker | Choose an estimate · Search estimates | Choose a quote · Search quotes |
+| Row type, editor and PDF title | Estimate draft · Estimate | Quote draft · Quote |
+| Totals | Estimate total | Quote total |
+| Describe the job | Adds to the estimate | Adds to the quote |
+| Finalize and share | Finalize EST-0019? · Share estimate · There's no customer on this estimate. | Finalize QUO-0019? · Share quote · There's no customer on this quote. |
+| Draft from the picker | Finalize and accept this estimate? · EST-0019 finalized and accepted | Finalize and accept this quote? · QUO-0019 finalized and accepted |
+| Already invoiced | EST-0017 already has INV-0042 | QUO-0017 already has INV-0042 |
+| Estimate menu | Delete estimate | Delete quote |
+| Settings | Estimates valid for · Next estimate · View sample estimate | Quotes valid for · Next quote · View sample quote |
+| Setup and Company footers | every estimate and invoice | every quote and invoice |
+| Start invoice from estimate (voice examples) | Start invoice from estimate | Start invoice from quote |
+
+Unchanged with either word: status words (Open, Accepted, Declined, Expired), Prepared for, Valid until, and all invoice copy.
 
 When pointing people to iOS settings, say "the Settings app" and name the feature ("You can turn it on in the Settings app"), never a menu path such as Settings › Apple Intelligence & Siri: Apple renames and moves those pages, and the copy would go stale. Status values in Settings (Allowed, Not allowed, On, Off, Getting ready) are plain secondary text, not status colors. Settings footers explain consequences; they make no privacy promises.
 

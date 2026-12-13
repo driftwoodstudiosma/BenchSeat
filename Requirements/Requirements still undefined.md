@@ -52,7 +52,7 @@ These five were settled first, because they affect data or what the customer rec
 
 ## Inconsistencies to fix
 
-1. **Total labels disagree.** PDF-03 says Estimated total and Total due; PDF-09 and the golden screens say Estimate total and Amount due. **Fixed:** PDF-03 now says Estimate total and Amount due. Calling estimates quotes is an open item for after 2.0 (27.2).
+1. **Total labels disagree.** PDF-03 says Estimated total and Total due; PDF-09 and the golden screens say Estimate total and Amount due. **Fixed:** PDF-03 now says Estimate total and Amount due. Later on December 12 the owner made Estimate or Quote a user choice in 2.0 (TERM-01 to TERM-09), so the label becomes Quote total when Quote is chosen.
 2. **Autocomplete is listed as deferred (27.1)**, but customer name and address suggestions are now in 2.0 (EDIT-03, EDIT-05). The deferred item should cover autocomplete for lines only. **Fixed:** only line autocomplete is deferred.
 3. **The Settings table in section 14** does not list the new Remind if no customer switch in the Documents row. **Fixed:** kept at the end of Settings › Documents, and it syncs (section 14, SET-01).
 4. **VIS-01 status colors** do not list Replaced. It should use secondary text, like Draft and Void. **Fixed:** Replaced uses secondary text (VIS-01, Styling Guidelines).
