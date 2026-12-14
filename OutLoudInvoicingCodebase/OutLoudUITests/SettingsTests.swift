@@ -261,6 +261,12 @@ final class SettingsTests: XCTestCase {
 
         open(app, "settings-paper")
         element(app, "choice-A4").tap()
+        XCTAssertTrue(element(app, "paper-page-a4").isSelected)
+        // The pictures choose too.
+        element(app, "paper-page-letter").tap()
+        XCTAssertTrue(element(app, "choice-US Letter").isSelected)
+        element(app, "paper-page-a4").tap()
+        XCTAssertTrue(element(app, "choice-A4").isSelected)
         back(app)
         XCTAssertTrue(reads(app, "settings-paper", "A4"))
 

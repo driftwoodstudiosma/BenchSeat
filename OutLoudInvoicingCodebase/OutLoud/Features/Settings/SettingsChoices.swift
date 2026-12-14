@@ -347,7 +347,17 @@ struct PaperSizeView: View {
                 VStack(spacing: 10) {
                     HStack(alignment: .bottom, spacing: 36) {
                         ForEach(PaperSize.allCases, id: \.self) { size in
-                            page(size, selected: profile.paperSize == size)
+                            // The pictures choose too, like the rows under them (PDF-02).
+                            Button {
+                                choose(size)
+                            } label: {
+                                page(size, selected: profile.paperSize == size)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel("\(size.label), \(size.dimensions)")
+                            .accessibilityAddTraits(profile.paperSize == size ? .isSelected : [])
+                            .accessibilityIdentifier("paper-page-\(size.rawValue)")
                         }
                     }
                     Text("Drawn to scale. A4 is slightly narrower and taller.")
@@ -357,20 +367,21 @@ struct PaperSizeView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
-                .accessibilityElement(children: .combine)
             }
             Section {
                 ForEach(PaperSize.allCases, id: \.self) { size in
-                    ChoiceRow(title: size.label, isSelected: profile.paperSize == size) {
-                        guard size != profile.paperSize else { return }
-                        Task { await app.update(.paperSize(size)) }
-                    }
+                    ChoiceRow(title: size.label, isSelected: profile.paperSize == size) { choose(size) }
                 }
             } footer: {
                 Text("Finished documents keep their size.")
             }
         }
         .settingsScreen(String(localized: "Paper size"))
+    }
+
+    private func choose(_ size: PaperSize) {
+        guard size != profile.paperSize else { return }
+        Task { await app.update(.paperSize(size)) }
     }
 
     /// One tenth of a point per point of paper, so the two keep their true proportions.
@@ -394,5 +405,6 @@ struct PaperSizeView: View {
             Text(size.label).font(.footnote).foregroundStyle(Palette.ink)
             Text(size.dimensions).font(.footnote).foregroundStyle(Palette.secondary)
         }
+        .contentShape(.rect)
     }
 }
