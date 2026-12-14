@@ -166,6 +166,29 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(shows(app, "No documents match \"zzz\""))
     }
 
+    // LIST-11
+    func testEmptyStatesOnEachFilter() {
+        let app = launchApp(fixture: "empty")
+        app.buttons["Estimates"].tap()
+        XCTAssertTrue(shows(app, "No estimates yet"))
+        XCTAssertTrue(shows(app, "Estimates appear here once you finalize them."))
+        XCTAssertTrue(app.buttons["empty-new-estimate"].hasLabel("New estimate"))
+        XCTAssertTrue(app.buttons["View sample estimate"].exists)
+
+        app.buttons["Invoices"].tap()
+        XCTAssertTrue(shows(app, "Invoices appear here once you finalize them."))
+        XCTAssertTrue(app.buttons["empty-new-invoice"].hasLabel("New invoice"))
+
+        app.buttons["Drafts"].tap()
+        XCTAssertTrue(shows(app, "No drafts"))
+        XCTAssertTrue(app.buttons["New estimate"].exists && app.buttons["New invoice"].exists)
+        XCTAssertTrue(app.buttons["View sample estimate"].exists)
+
+        app.buttons["Invoices"].tap()
+        app.buttons["empty-new-invoice"].tap()
+        XCTAssertTrue(app.navigationBars["New invoice"].appears())
+    }
+
     // LIST-11, SAMPLE-01
     func testFirstLaunchAndSampleEstimate() {
         let app = launchApp(fixture: "empty")

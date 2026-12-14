@@ -25,6 +25,21 @@ extension DocumentTerm {
         }
     }
 
+    /// The Estimates filter with nothing finished yet (LIST-11).
+    var noneYetTitle: String {
+        switch self {
+        case .estimate: String(localized: "No estimates yet")
+        case .quote: String(localized: "No quotes yet")
+        }
+    }
+
+    var noneYetDetail: String {
+        switch self {
+        case .estimate: String(localized: "Estimates appear here once you finalize them.")
+        case .quote: String(localized: "Quotes appear here once you finalize them.")
+        }
+    }
+
     var newTitle: String {
         switch self {
         case .estimate: String(localized: "New estimate")

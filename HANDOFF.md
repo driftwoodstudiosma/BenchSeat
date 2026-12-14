@@ -244,7 +244,7 @@ A review of every document and 76 iPhone light screens listed 87 gaps and incons
 Decisions the owner made while the list and the document page were being built:
 
 - An open estimate reads Open · Valid until (date), never Until. An invoice paid today reads Paid · Today; any other day shows the date.
-- The Estimates and Invoices filters show an empty list with no message when nothing matches.
+- The Estimates and Invoices filters show the first-launch white card, with their own words and start button, when nothing is finished yet ("No estimates yet" with New estimate; "No invoices yet" with New invoice). The Drafts filter uses the same card with both start buttons and the sample. Changed December 14 in testing; before that Estimates and Invoices were blank and No drafts was plain text (LIST-11).
 - Built differently from the design is fine as long as it is logged in the Technical Design (the as-built notes in sections 7 and 9).
 - On the page, the customer and job print as two labelled columns, as on screen 35c; the one-line arrangement on screens 24c and 28 is retired.
 - The tax row adds the taxed amount (on $1,400.00) when only part of the subtotal is taxed, and still prints with $0.00 when tax is on and nothing is taxable.

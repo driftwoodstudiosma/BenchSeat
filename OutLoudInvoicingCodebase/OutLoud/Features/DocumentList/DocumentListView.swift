@@ -192,13 +192,13 @@ private struct DocumentRows: View {
                 title: String(localized: "No documents match \"\(query)\""),
                 detail: String(localized: "Try the customer's name or street address."))
         } else if filter == .drafts {
-            EmptyStateText(
-                title: String(localized: "No drafts"),
-                detail: term == .estimate
-                    ? String(localized: "Estimates and invoices you start but don't finish appear here.")
-                    : String(localized: "Quotes and invoices you start but don't finish appear here."))
+            StartCard(term: term, scope: .drafts)
         } else if filter == .all {
-            FirstLaunchState(term: term)
+            StartCard(term: term, scope: .all)
+        } else if filter == .estimates {
+            StartCard(term: term, scope: .estimates)
+        } else if filter == .invoices, !owedOnly {
+            StartCard(term: term, scope: .invoices)
         }
     }
 }
@@ -222,39 +222,42 @@ private struct EmptyStateText: View {
     }
 }
 
-/// First launch (LIST-11, screen 03): one line, the two ways to start and the sample.
-private struct FirstLaunchState: View {
+/// Nothing to list yet (LIST-11, screen 03): the same card on every filter,
+/// with the ways to start that belong to that filter.
+private struct StartCard: View {
+    enum Scope { case all, estimates, invoices, drafts }
+
     @Environment(AppModel.self) private var app
     let term: DocumentTerm
+    let scope: Scope
 
     var body: some View {
         VStack(spacing: 12) {
             HStack(spacing: 8) {
                 DocumentThumbnailView(image: nil, isDraft: true)
-                DocumentThumbnailView(image: nil, isDraft: true)
+                if scope == .all || scope == .drafts { DocumentThumbnailView(image: nil, isDraft: true) }
             }
             .padding(.bottom, 4)
-            Text("No documents yet")
+            Text(title)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink)
-            Text(
-                term == .estimate
-                    ? "Start with an estimate, or create an invoice for work you've already done."
-                    : "Start with a quote, or create an invoice for work you've already done."
-            )
-            .font(.subheadline)
-            .foregroundStyle(Palette.secondary)
-            .multilineTextAlignment(.center)
+            Text(detail)
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondary)
+                .multilineTextAlignment(.center)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 12) { startButtons }
                 VStack(spacing: 12) { startButtons }
             }
             .padding(.top, 8)
-            Button(term.viewSample) { app.router.sheet = .sampleEstimate }
-                .fontWeight(.semibold)
-                .buttonStyle(.borderless)
-                .foregroundStyle(Palette.accent)
-                .frame(minHeight: 44)
+            // The sample is an estimate, so the Invoices card leaves it out.
+            if scope != .invoices {
+                Button(term.viewSample) { app.router.sheet = .sampleEstimate }
+                    .fontWeight(.semibold)
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 32)
@@ -263,10 +266,40 @@ private struct FirstLaunchState: View {
         .padding(.horizontal, -4)
     }
 
+    private var title: String {
+        switch scope {
+        case .all: String(localized: "No documents yet")
+        case .estimates: term.noneYetTitle
+        case .invoices: String(localized: "No invoices yet")
+        case .drafts: String(localized: "No drafts")
+        }
+    }
+
+    private var detail: String {
+        switch scope {
+        case .all:
+            term == .estimate
+                ? String(localized: "Start with an estimate, or create an invoice for work you've already done.")
+                : String(localized: "Start with a quote, or create an invoice for work you've already done.")
+        case .estimates: term.noneYetDetail
+        case .invoices: String(localized: "Invoices appear here once you finalize them.")
+        case .drafts:
+            term == .estimate
+                ? String(localized: "Estimates and invoices you start but don't finish appear here.")
+                : String(localized: "Quotes and invoices you start but don't finish appear here.")
+        }
+    }
+
     @ViewBuilder private var startButtons: some View {
-        Button(term.newTitle) { app.router.startNew(.estimate) }
-            .buttonStyle(OutlinedButtonStyle())
-        Button("New invoice") { app.router.startNew(.invoice) }
-            .buttonStyle(OutlinedButtonStyle())
+        if scope != .invoices {
+            Button(term.newTitle) { app.router.startNew(.estimate) }
+                .buttonStyle(OutlinedButtonStyle())
+                .accessibilityIdentifier(scope == .estimates ? "empty-new-estimate" : "")
+        }
+        if scope != .estimates {
+            Button("New invoice") { app.router.startNew(.invoice) }
+                .buttonStyle(OutlinedButtonStyle())
+                .accessibilityIdentifier(scope == .invoices ? "empty-new-invoice" : "")
+        }
     }
 }
