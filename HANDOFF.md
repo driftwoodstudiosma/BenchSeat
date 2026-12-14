@@ -24,6 +24,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
 | Code | `OutLoudInvoicingCodebase/` | Empty until milestone M0. The Xcode project, app target, packages and UI tests all go here (Technical Design 3.1). Start agents at the repository root, not inside this folder. |
 | Go live plan | `Go Live Plan/Out Loud Invoicing Go Live and Go To Market Plan.md` | Stages and gates to the App Store, the listing drafts, the message and channels, and the owner's decisions of December 13. |
+| Execution plan | `Milestones and Execution Plan/Out Loud Invoicing Milestones and Execution Plan.md` | The owner's step-by-step plan: a tracker, the loop for every milestone with the prompt to start one, and each milestone's builds, owner steps and done-when. Follows Technical Design section 16; if they disagree, the Technical Design wins. |
 | Monetization plan | `Monetizations Plan/Out Loud Invoicing Monetization Plan.md` | Free at launch, pricing possibly later; the owner's decisions of December 13. |
 | Repository | `github.com/driftwoodstudiosma/OutLoudInvoicing`; the folder is `OutLoudInvoicing` | Renamed on December 13 from the old folder and repository name. A root `.gitignore` covers Xcode and Swift package build output. |
 

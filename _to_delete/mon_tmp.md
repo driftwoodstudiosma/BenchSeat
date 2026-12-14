@@ -1,518 +1,351 @@
-- **Document version:** 0.27 (working draft)
-- **Date:** December 13, 2026
-- **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
-- **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Golden Screens/iPhone/Light mode/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1). 0.19: documents restyled as plain business paperwork (section 10): Helvetica Neue, black ink and rules, bold normal-case labels, vertical bars, a Stone (#ECEAE6) total band; the chambray rule is retired; the editor page follows. 0.20: the name is always Out Loud Invoicing; the short name is retired. 0.21: iPad and iPhone Duo note replaced with the rule for wide and folding screens; golden screens for iPad and for three iPhone Duo poses added. 0.22: Describe the job (4.5): Check this number state, words-to-line highlight, discard question, getting-ready and hard-to-hear messages, the FROM YOUR DESCRIPTION label, and no notices about Apple Intelligence on working screens (Requirements 1.24). 0.23: Line category is Labor by default, or Time by the user's setting (sections 3, 4.4, 10; Requirements TERM-10 to TERM-15). 0.24: A PDF on screen is always a page (4.5 note; Requirements SEND-11). 0.25: Clean-up after the December 13 review: list rows show the number alone (INV-0042), Estimate draft and Draft · Today, as the golden screens do (4.1, 4.2, 7); the first-use target says the business step is skipped, since the Estimate or Quote step cannot be (2.5); the page-on-screen rule is Requirements SEND-12. 0.26: Owner decisions of December 13: documents use the bundled Arimo face in place of Helvetica Neue (10.1); document rows have no swipe actions (2.6). 0.27: The keyboard is the system's, drawn on golden screens as iOS draws it in light and dark mode (section 4).
+## How to use this plan
 
-## Contents
+- Work top to bottom. Tick each box when it is done. Do not start a milestone until the one before it has met its "Done when".
+- Each milestone says what Claude Code builds, what you do, and how you know it is finished. Your steps are the ones only you can do: decisions, accounts, devices, testers, commits.
+- The milestones, their scope and their exit criteria come from the Technical Design, section 16. If this plan and the Technical Design ever disagree, the Technical Design wins; ask Claude Code to fix this plan.
+- No dates yet. After M2, write a target date beside each remaining milestone in the tracker, based on how long M0 to M2 took.
 
-- [1. About these guidelines](#1-about-these-guidelines)
-- [2. Feel and principles](#2-feel-and-principles)
-- [3. Voice and tone](#3-voice-and-tone)
-- [4. Layout, spacing and native components](#4-layout-spacing-and-native-components)
-- [5. Color](#5-color)
-- [6. Typography and icons](#6-typography-and-icons)
-- [7. Status display](#7-status-display)
-- [8. Motion](#8-motion)
-- [9. Empty states and sample data](#9-empty-states-and-sample-data)
-- [10. PDF documents](#10-pdf-documents)
-- [11. Never do](#11-never-do)
-- [12. Brand identity](#12-brand-identity)
-- [13. Sources and decisions](#13-sources-and-decisions)
+## Tracker
 
----
-
-## 1. About these guidelines
-
-These guidelines describe how Out Loud Invoicing looks, feels and reads. The requirements say what the app does; the technical design says how it is built; this document says how it should come across to a small business owner holding a phone (often a tradesperson in a truck), and to the customer reading the estimate at their kitchen table.
-
-They are written for two audiences: people designing and reviewing screens, and AI coding agents building them. Section 2 describes the feel and how to check it. Section 11 lists each rule with the reason for it and how strictly to apply it. Rules marked Hard are never broken; rules marked Default apply unless a person decides otherwise for a specific screen.
-
-> **Note:** Status: working draft. Sections 2 to 9 and 11 are in force. Sections marked TO DO are still to be designed. Version 0.7 adds tappable valid-until and due dates, makes Owed to you smaller (28 pt) and collapsing on scroll, sets the overdue fill to #F7E8E2, adds drag handles to editor lines, matches dark colors to the golden screens, relaxes the one-primary-button rule and uses Owed to you. Version 0.6 adds the thumbnail, new line sheet and Describe the job specifications (sections 4.2, 4.4 and 4.5). Version 0.5 adds the feel (section 2). Version 0.4 merged the adopted parts of an external Chambray Coastal style guide reviewed on December 8, 2026 (see section 13).
-
----
-
-## 2. Feel and principles
-
-### The document is the product
-
-Out Loud Invoicing is a mobile-first, document-focused invoicing app. Every design decision serves the documents themselves:
-
-- The Documents list is a good place to land. Its page thumbnails, drawn from the real documents, are a signature of the app and should always look like real paper (section 4.2).
-- What the user is owed is shown from their documents at the top of that list, quietly and never dominating it (section 9).
-- The editor looks like the document. The user edits on the page the customer will see, never on a form that only becomes a document later. Screen 14 is the reference:
-
-  ![Screen 14: the estimate editor looks like the finished document](img/g14.png)
-
-- Documents leave through the iPhone's own share sheet, by email, text or whatever the user already uses. The app never builds its own sending flow.
-- There is no customer database to look after and no data entry that a document doesn't need.
-
-Describe the job is the modern edge and the feature that opens the app beyond the trades. It must be the easiest, most comfortable screen in the app for anyone: plain words, large type, clear feedback and nothing to learn first. The current Describe the job golden screens (19 to 23, 19b, 20b) set that bar. Copy and examples stay general enough for any small business, not only tradespeople.
-
-The name is Out Loud Invoicing. The full name is used everywhere, including the Home Screen, iOS Settings and the app's own text; the short form "Out Loud" is never used alone.
-
-### 2.1 The feel in one line
-
-Calm at a glance, quick in the hand. An Out Loud Invoicing screen looks uncluttered the moment it opens, and the work gets done in very few taps. Speed comes from removing steps, never from cramming more onto the screen.
-
-### 2.2 Personality
-
-Out Loud Invoicing should feel like a good tool: sturdy, plain and trustworthy, with a warm, human voice. Each pair below names the quality and the version of it that goes too far.
-
-| Out Loud Invoicing is | But not | In practice |
-| --- | --- | --- |
-| Sturdy | Heavy | Solid type, clear edges, generous targets. No thick borders, dark slabs or industrial clichés (diamond plate, stencil fonts, caution tape). |
-| Calm | Empty | Room to breathe, one focal point per screen. Still shows enough documents to be useful (section 2.5). |
-| Fast | Rushed | Fewer taps, smart defaults, autosave. Never hides confirmation for things that cost money or cannot be undone. |
-| Warm | Cute | Plain, kind words and human sample data. No mascots, jokes, emoji or celebration animations. |
-| Plain | Bland | Simple words and layouts, with real craft in the details: aligned numbers, the total band, a well-set PDF. |
-| Confident | Loud | Big, clear numbers where money matters (Owed to you, Amount due). Everything else stays quiet. |
-
-### 2.3 Resolving the tensions
-
-| Tension | How Out Loud Invoicing resolves it |
-| --- | --- |
-| Calm and uncluttered vs fast and no-nonsense | Calm is the look; fast is the flow. Screens stay spacious, and speed comes from fewer steps: one-tap Mark paid on the invoice, + Another line, Describe the job, Start invoice from estimate in the row menu. |
-| Older, less technical users vs fast power users | Every action is visible and labeled for the first user, and has a shortcut for the second. Swipe actions, long-press menus and keyboard shortcuts always duplicate a visible button or menu item; nothing is gesture-only. |
-| Warm vs professional | Warmth lives in the words and the sample data, never in decoration. The PDF stays strictly professional. |
-| Distinctive vs native | Native for every control; distinctive only in the documents themselves (thumbnails, the page, the total band) and the big money numbers. |
-
-### 2.4 Reference apps
-
-Borrow the named quality, not the look as a whole.
-
-| App | Borrow | Do not borrow |
-| --- | --- | --- |
-| Adobe Scan | Documents as physical objects: real page thumbnails with a paper shadow, the document filling attention, a list that reads like a stack of paperwork. | Its blue-heavy chrome and upsell banners. |
-| Apple Wallet | One confident number per object (the balance), large and immediately readable; the card or document as the hero; very few words. | The stacked-card animation and glossy card art. |
-| Apple Weather | Glanceable hierarchy: the one number that matters first and biggest, then a short plain-language line, then details. | Animated backgrounds, gradients and full-bleed imagery. |
-| Apple Notes and Reminders (baseline) | Native controls behaving exactly as expected, which is what makes an app feel easy to older users. | Nothing to avoid; this is the floor, not the ceiling. |
-
-### 2.5 Measurable targets
-
-These make "clean, easy, accessible" checkable. A screen that misses one is not finished.
-
-| Area | Target |
-| --- | --- |
-| Glanceability | The most important number on a screen (Owed to you, Amount due, Estimate total) is the largest number on it and readable in under 2 seconds. |
-| Density | At default text size, at least 5 document rows visible on a standard iPhone (the larger Adobe Scan style thumbnails trade one row for recognizable pages); at the largest accessibility size, the amount and status of each row are still fully visible (the row grows, nothing truncates the amount). |
-| Color | At most two non-neutral colors visible at once besides status words: action blue plus one status color is the norm. |
-| Actions | Usually one filled primary button per screen; avoid a second where appropriate. Other actions are outlined or text buttons, toolbar symbols or menu items. A document screen may pair its filled main action with an outlined Share of equal width beside it (Mark paid · Share, Start invoice · Share); the pair stacks at large text sizes. An outlined button is never the only main action. |
-| Type | At most three text styles per screen region; amounts use tabular figures and right alignment. |
-| Taps | Start invoice from estimate: 2 taps from the list. Mark paid: 1 tap on the invoice, 2 from the list (long-press menu). Share a finished document: 1 tap from the list. New estimate to typing the first line: 3 taps (New, New estimate, Add line item). Add another line: 1 tap (Add + another). |
-| One hand | Primary actions sit in the bottom half of the screen within thumb reach: New, Describe the job, Preview, Done, Add line, Add + another, Done talking. |
-| Targets | At least 44 by 44 pt everywhere; at least 52 pt tall for primary buttons and line-sheet fields, so they work with work gloves. |
-| Sunlight | Body text and amounts meet 7:1 contrast against their background (WCAG AAA); everything else at least 4.5:1. Status is never color alone. |
-| Words | Button labels of three words or fewer. One-line empty states. No paragraph of instructions on any working screen. |
-| Interruptions | Leaving the app mid-edit loses nothing: autosave within a second, the same screen and line on return. |
-| First use | From first launch to a previewed estimate in under two minutes without reading anything, with the business step of setup skipped. |
-
-### 2.6 Designing for the hardest users
-
-| User | What they need | How Out Loud Invoicing provides it |
-| --- | --- | --- |
-| Older, less technical | Obvious labels, few choices, nothing hidden, reassurance that nothing is lost | Text labels on actions, native controls, no gesture-only actions, autosave, plain confirmations that say what will happen, large text supported everywhere |
-| On a job site | Gloves, bright sun, one hand, constant interruptions, poor signal | Large targets, 7:1 contrast, bottom-half actions, voice entry, autosave, full offline use |
-| Fast power user | Many documents a week, minimal friction | Row menus, Add + another, Return to move on, keyboard shortcuts on iPad, Start invoice from estimate in one step, voice for whole jobs |
-
-### 2.7 Principles
-
-- Native first. Search, sharing, text fields, menus and navigation behave exactly as an iPhone user expects. Spend design effort on what a contractor looks at all day: documents, line items and totals.
-- The document is the product. Customer names, job details, work descriptions and amounts get the best space on every screen and every page.
-- One distinctive idea: the total band. A warm gray (Stone, #ECEAE6) band holds the total on every document. It appears on the PDF, in the in-app preview, on the editor page and in document thumbnails, and nowhere else. Documents are otherwise plain black on white, so they look like ordinary business paperwork and not like an app. (Until 0.19 this was a thin blue "chambray rule" above a pale blue band.)
-- Quiet by default. Color, weight and motion are spent only where they carry meaning: an action, a total, a status that needs attention.
-- Plainspoken. The app talks the way someone would explain the job to a customer, not like a marketing page.
-
-### 2.8 Review checklist
-
-Run on every screen before it is accepted, by a person or an agent, on a device.
-
-| Test | Pass when |
-| --- | --- |
-| Five-second test | Someone seeing the screen for five seconds can say what it is for and point to the most important number. |
-| Squint test | Squinting, the eye lands first on the document or the money, not on a button, banner or color. |
-| One-thumb test | Every frequent action is reachable with the thumb of the hand holding the phone. |
-| Sunlight test | At full brightness in grayscale (Accessibility > Color Filters), everything is still readable and every status still distinguishable by its word. |
-| Largest-text test | At the largest accessibility text size, no amount, status or button label is cut off. |
-| VoiceOver test | The main task on the screen can be completed with VoiceOver alone. |
-| Plain-words test | Every label is something a carpenter would say out loud to a customer. |
-| AI-tells scan | None of the patterns in section 11 appear: gradients, glass, pills everywhere, cards in cards, sparkles, eyebrow labels, hype words, decorative motion. |
-| Golden-screen check | The screen matches the spacing, type and color of the golden screens on the design canvas. |
-
-> **Note:** Golden screens for every screen in the app (01 to 46, numbered in the order a user moves through the app), a color and type key, and a do/don't mood board are saved as images in Golden Screens/iPhone/Light mode/ in the repository; their editable source is the the design canvas, where each screen carries the same number. When a written rule and a golden screen disagree, raise it; do not guess.
-
----
-
-## 3. Voice and tone
-
-Use plain working words: job, time, materials, amount due, estimate, invoice. Name the action on the button. When something goes wrong, say what happened and what the person can do next, in one or two short sentences. Use sentence case for titles and actions.
-
-| Moment | Use | Avoid |
-| --- | --- | --- |
-| Start a document | New estimate · New invoice | Create a new project document |
-| Introduce voice entry | Describe the job. Hint: "For example, 6 hours at $85 an hour, plus $240 for lumber." | Tell us about your project and let AI do the heavy lifting. |
-| Review the transcript | Check what you said · Turn into lines | Review your AI-generated results |
-| Use an existing estimate | Start invoice from estimate | Convert your workflow in one tap |
-| Delete a line | Delete line item (Delete inside the line sheet) | Are you sure you want to proceed? |
-| Record a payment | Mark paid | Celebrate getting paid! |
-| Change a finished document | Replace with new version. Paid invoice: "Replace INV-0041 with a new version? You'll get an editable copy, INV-0041 v2. INV-0041 stays Paid until v2 is finalized; then v2 replaces it and starts Unpaid." | New version (reads like Duplicate), Revise, Edit invoice |
-| Undo a payment | Mark unpaid. Toast: "INV-0041 marked unpaid · Undo" | Are you sure you want to revert this payment? |
-| Cancel an invoice | Void invoice. "INV-0042 stays in your records, marked Void, and won't count as owed." | This action cannot be undone. Proceed? |
-| PDF creation fails | "Couldn't create the PDF. Your invoice is saved. Try again." | Oops! Something went wrong. |
-| Voice not available | "Voice isn't available on this iPhone. You can type the job instead." | Unsupported device detected. |
-
-### 3.1 Word list
-
-| Prefer | Instead of |
-| --- | --- |
-| Job | Project, engagement |
-| Line item | Entry, row, record |
-| Labor (or Time, when the user has chosen it in Settings), Materials, Other | Services, goods, miscellaneous; both words on one screen outside the setting |
-| Amount due, Estimate total | Grand total, balance (on estimates) |
-| Owed to you | Outstanding receivables |
-| 1.5 hr, 0.25 hr, 2.5 days | 1.50 hr, ¼ hr, 1½ hr, 2 1/2 days |
-| Delete (lines, drafts and estimates), Void (invoices) | Trash, destroy, discard |
-| Describe the job | AI assistant, smart entry, magic |
-| Replace with new version (the action); v2, Previous versions, Replaced (the result) | New version, Revise, Edit (as action names) |
-| Mark paid, Mark unpaid (sentence case) | Mark Paid, Mark as paid, Record payment, Revert payment |
-
-Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powered, exclamation points, "Let's get started", "Oops".
-
-### 3.2 Estimate or Quote
-
-The user chooses the word (Requirements TERM). Every example in these guidelines uses Estimate, the golden screens' default; with Quote chosen, each use changes as below. Get the article right (an estimate, a quote). Finished documents keep the word they were finalized with. The Settings label and its screen title are written **Estimate or Quote**, with both capitals: a deliberate exception to sentence case, because it names the two words as choices.
-
-| Where | Estimate | Quote |
-| --- | --- | --- |
-| List filter, Export switch | Estimates | Quotes |
-| New sheet | New estimate · Invoice from an estimate · Copy an estimate's lines into a new invoice. | New quote · Invoice from a quote · Copy a quote's lines into a new invoice. |
-| Picker | Choose an estimate · Search estimates | Choose a quote · Search quotes |
-| Row type, editor and PDF title | Estimate draft · Estimate | Quote draft · Quote |
-| Totals | Estimate total | Quote total |
-| Describe the job | Adds to the estimate | Adds to the quote |
-| Finalize and share | Finalize EST-0019? · Share estimate · There's no customer on this estimate. | Finalize QUO-0019? · Share quote · There's no customer on this quote. |
-| Draft from the picker | Finalize and accept this estimate? · EST-0019 finalized and accepted | Finalize and accept this quote? · QUO-0019 finalized and accepted |
-| Already invoiced | EST-0017 already has INV-0042 | QUO-0017 already has INV-0042 |
-| Estimate menu | Delete estimate | Delete quote |
-| Settings | Estimates valid for · Next estimate · View sample estimate | Quotes valid for · Next quote · View sample quote |
-| Setup and Company footers | every estimate and invoice | every quote and invoice |
-| Start invoice from estimate (voice examples) | Start invoice from estimate | Start invoice from quote |
-
-Unchanged with either word: status words (Open, Accepted, Declined, Expired), Prepared for, Valid until, and all invoice copy.
-
-When pointing people to iOS settings, say "the Settings app" and name the feature ("You can turn it on in the Settings app"), never a menu path such as Settings › Apple Intelligence & Siri: Apple renames and moves those pages, and the copy would go stale. Status values in Settings (Allowed, Not allowed, On, Off, Getting ready) are plain secondary text, not status colors. Settings footers explain consequences; they make no privacy promises.
-
-> **Note:** Voice entry never asks the user a question. Check the lines shows how each line was read in its detail line (Flat rate, 6 hr × $85.00), and the user taps a line to change it.
-
----
-
-## 4. Layout, spacing and native components
-
-Every screen has a clear title, a clear primary action and a consistent place for amounts.
-
-| Use native iOS for | Design for this app |
-| --- | --- |
-| Navigation bar and large title, search field, the All / Estimates / Invoices / Drafts segmented control | Document rows with a page thumbnail, customer and job, the status line, and a right-aligned amount |
-| Keyboard, text fields, date pickers, menus, share sheet | The document page in the editor, and the line sheet |
-| Confirmation dialogs and destructive actions | The running total, the preview and the printed PDF |
-| List editing and reordering conventions | Entry points for new documents (the New sheet) |
-
-**The keyboard is the system's.** The app never styles, tints or replaces the iOS keyboard; it uses the system keyboard and gets its dark appearance from iOS. Golden screens and mockups draw it the way iOS draws it, never in the app's palette: in light mode a light gray tray (#D3D9DF) with white letter keys and gray shift, delete, 123 and return keys (#B5BEC8); in dark mode a near-black tray (#1C1C1E) with gray letter keys (#4B4B50), darker gray shift, delete, 123 and return keys (#2E2E32) and white glyphs. These values are approximations for pictures only, to be checked against a screenshot from a real device; they never appear in app code. What the app owns is above the keyboard (the search bar, the input accessory row with +¼, +½, +1 and Done) and follows section 5.
-
-### 4.1 Spacing
-
-- Starting values for custom layouts: 20 pt side margins, 8 pt between related lines of text, 24 pt between sections. Native components keep their system spacing.
-- Each document row is its own white card (12 pt corner radius) with a 6 pt gap of background between rows, so every thumbnail reads as a separate page (as in the Blue Collar Billing prototype). No dividers between document rows. Spacing, not boxes, groups fields inside the editor and sheets. Settings and other native grouped lists keep their system style.
-- Rows grow with Dynamic Type. A two-line job name is fine; let the row grow before shrinking type.
-- No card inside a card. Use a divider or a change in spacing.
-- No eyebrow label above a screen title. Documents is enough. An upper label is allowed only when it adds real context, such as INV-0042 above a customer name.
-
-### 4.2 Document row and thumbnail
-
-The list uses rows, not a grid. A grid of large pages was tried on the design canvas and rejected: it shows only four documents and hides the details people scan for.
-
-- Left: the page thumbnail, about 58 pt wide at the page's own proportions.
-- Middle: the number in secondary text (INV-0042; on a draft, Estimate draft or Invoice draft), customer name in headline weight, job or address in secondary text, then the status line (section 7).
-- Right: the amount alone, right-aligned at the top of the row with tabular figures. Keeping it alone gives long names room in the middle column. If the amount and the name still don't both fit (a long foreign-currency amount, or large text), the amount moves under the name in the middle column, in the same weight; the name is never truncated to make room for the amount (screen 05c).
-- Trailing: the share button (square.and.arrow.up), 44 by 44 pt.
-
-The thumbnail keeps the Adobe Scan look v1 users liked. It is a miniature of the real first page, not an icon:
-
-- White page with a soft, layered paper shadow: a hairline edge (ink at 10%), a tight contact shadow (ink at 16%, 1 pt down, 1.5 pt blur) and a wider soft shadow below. This is the only shadow on the list.
-- Inside, drawn from the document: the company header as short bars, the customer name, a rule, one row per line (so a six-line job looks fuller than a two-line one), and on finished documents the Stone total band.
-- Drafts: the same miniature with a dashed outline and a paler band, so finished and unfinished paperwork read differently at a glance.
-- No rounded corners beyond 2 pt; the page should look like paper, not an app icon.
-
-### 4.3 Editor line
-
-On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge by, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing. Each line starts with a small six-dot drag handle in light gray (#A9B4BF), so reordering is visible and not gesture-only; the handle is never printed on the PDF. Dates the user can change on the page (the valid-until date on an estimate and the due date on an invoice) are shown in action blue, with no chevron or icon; tapping one opens a compact calendar over the page whose footer names the default in secondary text (30 days (your default)) and the special choice (No end date, or Due on receipt). Once the user picks another date, the default label becomes an action-blue Reset to 30 days (or Reset to 15 days); gray means nothing to reset. The document date in the header is not editable this way.
-
-### 4.4 Adding a line: the new line sheet
-
-The Add line item button sits under the last line: a full-width pale blue bar (accent tint #E0EAF3, 46 pt tall, 12 pt corners) with a plus and Add line item in action blue, 16 pt semibold. It is easy to see and hit with gloves while staying quieter than the navy Preview button. Add line item opens a full-height sheet titled New line item that covers the page. Hiding the page means a new line is never confused with the lines already there, and the keyboard would cover most of the page anyway.
-
-- Top: Cancel on the left, New line item as the title. Under it, one summary line on a light gray fill with a small document symbol: Estimate for Rosa Kettering · 3 lines, and $820.00 at the right. This keeps the user's place.
-- Fields, in order: Description (focused, keyboard up); Category (Labor, Materials, Other; Labor reads Time when the user has chosen it); Charge by; then the number fields joined by ×.
-- Charge by shows only the choices for the category. Labor: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other: Each, Flat. Materials are never priced by the hour.
-- Field labels follow the choice: Hours × Rate per hour, Days × Day rate, Qty × Price each, Feet × Price per ft, Sq ft × Price per sq ft. Flat shows one Amount field.
-- Bottom, above the buttons, after a divider: This line with the live amount in the large amount style, and New estimate total in secondary text under it.
-- Buttons: Add + another (outlined) and Add line (filled, the one primary). Both 56 pt tall.
-
-Editing an existing line still uses the shorter line sheet over the page, with the line tinted, because there the user needs to see the line in context. Its Charge by row follows the same category rules.
-
-### 4.5 Describe the job
-
-v1's talk-and-text feature felt basic: a text box, then lines appeared. In 2.0 the user sees it working while they talk and checks the result before anything is added. Three steps:
-
-| Step | What the user sees | Rules |
-| --- | --- | --- |
-| 1. Listening | Sheet over the dimmed editor: Cancel, Describe the job, elapsed time. A small red dot and Listening. The words in large type (about 23 pt), oldest at the top; past about six lines they end with an ellipsis and a Show all text button (action blue), never scrolling on their own (screen 19b). Recognized hours, quantities and prices get a blue-tint highlight in semibold; the words still being recognized are gray. Under it, a Line items so far tray with a running total; the newest line is briefly tinted. A live waveform, then Type instead (text button with a keyboard symbol) and Done talking (filled). | The highlight is the only feedback that the app understood; no sparkles, no orb. Hint under the tray: Keep talking. Lines appear as you name them. |
-| 2. Check the lines | Title Check the lines. A What you said card with the highlighted transcript and Edit. The card grows to about five lines, then ends with a Show all text button (action blue) that expands it in place; it never scrolls inside itself (screen 20b). 3 LINE ITEMS with Tap a line to change it. Each line has a filled blue checkmark to include it, its description, detail line and amount. Adds to the estimate with the amount. Talk more (outlined, mic) and Add 3 lines (filled). | No questions: each line's detail (Flat rate, 6 hr × $85.00) shows how it was read, and tapping a line changes it. The button says how many lines will be added. |
-| 3. Lines added | The editor, with the new lines tinted under a small note: From your description. Tap each line to check it. A dark toast near the bottom: 3 lines added · Undo, for about five seconds. | Tint stays until each line is opened or Preview is tapped. Undo is the only action on the toast. |
-
-**States and messages added in 0.22** (Requirements section 12):
-
-| Element | How it looks | Why |
-| --- | --- | --- |
-| Check this number | Under the line's detail text: Check this number in ochre (#7A5410, dark #E0B062), 13 pt semibold. The doubtful number in the detail text is underlined in ochre, 2 pt. The line keeps its filled blue checkmark and its amount. Tapping the number opens the number pad on that field. | A doubtful number is still the best reading, so the line stays included; ochre is the app's "look at this" color, never red, which means missing. |
-| Missing value | As before: No price heard (or No hours heard) in destructive red in the detail text, an em dash for the amount, and the checkmark empty until the value is filled. | Red is only for something that stops the line being added. |
-| Where a line came from | Tapping a line gives its words in What you said the blue-tint highlight; the other highlights fade to plain semibold. Tapping highlighted words selects their line. Words that made no line stay plain. | Shows the user what was and was not understood, without a legend. |
-| Discard question | When lines are staged, Cancel or a swipe down shows an action sheet: Discard 4 lines? The lines from your description haven't been added to the estimate. Discard (destructive) and Keep editing. With nothing staged the sheet just closes. | One question protects minutes of talking; never a second one. |
-| Getting voice ready | In place of the waveform: Getting voice ready with a thin progress bar in action blue, and Type instead available at once. If it cannot download, one plain line says why. | First use only; typing is never blocked. |
-| Hard to hear | Under the waveform, secondary text: Hard to hear you. Move the phone closer, or type instead. After 10 seconds with no words: Didn't catch anything yet. | Plain, and always with something the user can do. |
-| Lines updated | If a second opinion replaces the lines before the user has touched anything, the list changes in one step with Lines updated in secondary text for about two seconds. | The only trace of the Apple model on a working screen. |
-| Added lines | Tinted, under the label FROM YOUR DESCRIPTION · CHECK IT, whether spoken or typed. | Typed descriptions were never "voice". |
-| Send this description | TestFlight builds only: a last row on Check the lines in action blue, with Test builds only. Sends the words and lines above to the Out Loud Invoicing team. in secondary text. | Never in the App Store app. |
-
-No working screen mentions Apple Intelligence, a model, the device's age or an error code; those states live only in Settings (SET-02). The basic reader notice on screen 23 is retired.
-
-> **Note:** iPad and iPhone Duo use the same colors, type and components as iPhone; only the arrangement changes, and iOS decides most of it (Requirements ADAPT-01 to ADAPT-05). On iPhone Duo, iOS moves icon toolbar buttons to a bar down the side of the display when it is folded and when it is open and held wide; never draw that bar by hand. The golden screens in Golden Screens/iPad and Golden Screens/iPhone Duo are a first pass drawn from Apple's written guidance, to be redrawn from a real build.
-
-> **Note:** A PDF on screen is always a page: paper-shaped, scaled as one piece, centered on the app background with the standard page shadow, fitted to the width and never wider than actual size until the user zooms (Requirements SEND-12). It never ends where its content ends. On wide screens the editor page is capped at the same width and centered.
-
-> **Note:** TO DO: density checks at the largest text sizes.
-
----
-
-## 5. Color
-
-Palette: Coastal Deep, the navy-forward variant of Chambray Coastal (chosen December 8, 2026). Most of every screen is ink, white and blue-gray. Blue guides the eye to a control or a document total.
-
-| Role | Light | Dark | Used for |
+| # | Milestone | Status | Target date |
 | --- | --- | --- | --- |
-| Ink | #0B2033 | #E6EDF3 | Titles, document names, amounts, body text, the Owed to you total |
-| Action blue | #1B5D8C | #6FB2E3 | Primary buttons, text links, actionable toolbar and share icons, the open-line outline |
-| Blue tint | #E0EAF3 | #16324A | Brief emphasis for a new line or a line from a description, the open line inset |
-| Background | #EEF2F6 | #08111A | Behind lists, grouped forms and the document page |
-| Surface | #FFFFFF | #111D28 | Document rows, forms, sheets |
-| Separator | #DEE5EC | #1F2D3B | Hairlines between rows and sections |
-| Secondary text | #4A5866 | #9BAAB8 | Labels, dates, document type and number, status details |
-| Paid | #1E6B47 | #6FCB98 | The words Paid and Accepted |
-| Unpaid | #7A5410 | #E0B062 | The words Unpaid and Expired |
-| Overdue | #93391C | #EF8B6B | The word Overdue only |
-| Destructive | #B42318 | #FF7A6E | Delete and Void actions and validation errors |
-| Selected filter | White on #DDE5ED, ink text | #2A3B4C with #E6EDF3 text | The selected segment of the Documents filter |
-| Emphasis fills | Paid #DCEFE4, Unpaid #F5ECD6, Overdue #F7E8E2 | Paid #173A2A, Unpaid #3A2D12, Overdue #3F1E15 | Only where the status is the task, for example the Overdue banner on an invoice detail screen |
+| 0 | Before any code | Not started | |
+| M0 | Project | Not started | |
+| M1 | Domain and spikes | Not started | |
+| M2 | Persistence | Not started | |
+| M3 | Document list | Not started | |
+| M4 | Layout engine and PDF | Not started | |
+| M5 | Editor | Not started | |
+| M6 | Lifecycle | Not started | |
+| M8 | Settings and profile | Not started | |
+| M9 | Sync and export | Not started | |
+| M10 | Adaptive layout | Not started | |
+| M11 | Quality | Not started | |
+| M12 | Core beta (TestFlight wave 1) | Not started | |
+| M7a | Describe the job, round V0 | Not started | |
+| M7b | Describe the job, round V1 | Not started | |
+| M7c | Describe the job, rounds V2 and V3 | Not started | |
+| M13 | Release | Not started | |
 
-### 5.1 Where blue is allowed
+M7 comes after M12 on purpose: the core app goes to testers first, and Describe the job follows in a second wave. The numbers are kept from earlier plans.
 
-- Solid blue on the primary action of a screen; avoid more than one solid blue button where appropriate.
-- Blue text or icons on quiet interactive controls.
-- The Stone total band on documents.
-- Headers, ordinary dividers, document amounts and row backgrounds stay neutral.
-- Green, ochre and rust are reserved for status. Document types never get their own accent colors.
-- Status color always comes with a word; color alone never carries meaning.
+## The loop for every milestone
 
-> **Note:** TO DO: Verify every pair at 4.5:1 in the app, and have the identity designer confirm the final values.
+Every milestone runs the same way.
 
----
+1. **Start a fresh Claude Code session at the repository root** (`Desktop/OutLoudInvoicing`), not inside the code folder.
+2. **Give it the milestone.** Use the prompt below, changing the milestone name.
+3. **Read its plan before it codes.** It should list the requirement IDs, the golden screens and the tests it will write. Say yes, or correct it.
+4. **Let it build.** It works inside `OutLoudInvoicingCodebase/` and runs the tests itself.
+5. **Ask for a review pass.** At the end, have it check its own work against the requirement IDs, the golden screens and Styling Guidelines section 2.8, and fix what it finds.
+6. **Try it yourself.** Run the app in the Simulator, and on a phone from M3 on. Use the sample job.
+7. **Commit.** Message names the milestone and the main requirement IDs, for example `M3: Document list (LIST-01 to LIST-11)`.
+8. **Tick the tracker** and do your own steps for the next milestone.
 
-## 6. Typography and icons
+### The prompt to start a milestone
 
-SF Pro through Dynamic Type text styles only, so everything scales with the user's text size. The app feels sharp because names and numbers line up.
+> Read CLAUDE.md and HANDOFF.md. We are starting milestone M3 (Document list) in Technical Design section 16. Before writing code, list the requirement IDs, the golden screens and the tests this milestone covers, and anything in the documents that conflicts or is undecided. Then build it in OutLoudInvoicingCodebase/, with tests, until its exit criteria pass. Update the requirements or technical design Markdown if behavior or architecture changes. Do not commit.
 
-| Element | Text style | Notes |
-| --- | --- | --- |
-| Screen titles (Documents) | Large Title | System navigation bar large title |
-| Section headings | Title 3, semibold |  |
-| Document and customer names | Headline | Up to two lines in rows |
-| Supporting text, metadata, status details | Subheadline or Footnote | Secondary text color |
-| Amounts in lists | Headline, tabular figures | Right-aligned so $820.00 and $1,265.50 line up |
-| Amount due on a detail screen | Title 2, bold, tabular figures | The strongest type on the screen |
-| Owed to you on the Documents list | Title 1 size (28 pt), semibold, tabular figures | Deliberately smaller than the 40 to 44 pt amounts on document screens, so the list starts higher. Label above, count line under it. Folds into the navigation bar as small text when the list scrolls. With more than one currency owed, the count line ends with a blue +n currency that expands other currencies in place (17 pt totals, secondary counts) with Show less; it never adds a second large number. |
+### Rules to hold Claude Code to
 
-### 6.1 Icons
-
-- SF Symbols only: square.and.arrow.up for Share, magnifyingglass for Search, plus for New, mic for Describe the job.
-- Icon-only controls have an accessibility label and at least a 44 by 44 pt hit area.
-- Unfamiliar actions use text labels, for example Start invoice from estimate. Never an unlabeled symbol.
-- No decorative icon beside every field.
+- One milestone per session. A long session that wanders across milestones loses track.
+- If it says two documents conflict, decide, and have it write the decision into the document.
+- It never builds anything from Requirements 27.1 (deferred) or "Requirements still undefined" without your say.
+- Model: Fable for every milestone while budget allows; drop to Opus with `/model` for routine stretches if usage climbs.
 
 ---
 
-## 7. Status display
+## 0. Before any code
 
-Status sits on a short line under the amount. Only the status word takes color; the date or age stays in secondary text. One status per row, with room around it. No capsule, dot or outlined badge in lists.
+Nothing can be signed, uploaded or tested on a phone without these.
 
-| Display | Treatment |
+- [ ] A Mac with the latest Xcode (iOS 27 SDK or later) and Claude Code installed.
+- [ ] Apple Developer Program membership under the seller name (Driftwood Studios, or the name you choose).
+- [ ] Decide the bundle ID and the iCloud container name. The container can never be renamed. Write both into Technical Design section 3.2 (Claude Code can do it once you give the names).
+- [ ] Reserve the name "Out Loud Invoicing" in App Store Connect, and record the trademark check.
+- [ ] Order or borrow the test devices: an iPhone 11 or SE 2nd generation, an iPhone 13 or 14, an iPhone 15 Pro or later, an iPad with and one without Apple Intelligence, an iPhone Duo. Keep one of each on iOS 26.
+- [ ] Commit everything in the repository, and empty `_to_delete/`.
+
+**Done when:** you can sign in to App Store Connect, the bundle ID and container are chosen, and a phone is plugged into the Mac.
+
+---
+
+## M0 · Project
+
+**Goal:** an empty app that builds cleanly.
+
+**Claude Code builds:** the Xcode project and folder layout in `OutLoudInvoicingCodebase/` (Technical Design 3.1); the three local packages; build settings (Swift 6, strict concurrency, zero warnings); the palette in the asset catalog; the String Catalog; the privacy manifest; continuous integration.
+
+**You:**
+- [ ] Give it the bundle ID, container and team.
+- [ ] Open the project in Xcode once and run it on your phone.
+- [ ] Check that `CLAUDE.md` "Build and test" now holds the real build, test and lint commands.
+
+**Done when:** the empty app builds with zero warnings in CI.
+
+---
+
+## M1 · Domain and spikes
+
+**Goal:** every business rule in code with tests, and answers to the risky questions before anything is built on them.
+
+**Claude Code builds:** all Domain types (money, documents, lines, numbering, states) with Swift Testing tests. Short experiments ("spikes") on: Decimal through CloudKit; switching iCloud on and off without restarting; what happens to documents on iCloud sign-out and account change; whether sync errors such as a full iCloud account can be seen; streaming speech recognition; Apple's on-device model.
+
+**You:**
+- [ ] Read the spike findings it writes into the Technical Design.
+- [ ] Decide the two items waiting on the spike: what happens to documents on iCloud sign-out (A5), and what the sync status line may claim (B11). Then have it draw Settings › iCloud when not signed in, and update screen 40.
+
+**Done when:** Domain tests pass and the spike findings are recorded.
+
+---
+
+## M2 · Persistence
+
+**Goal:** documents can be saved, found and deleted safely, in a shape iCloud can sync.
+
+**Claude Code builds:** SchemaV1 (every model and field 2.0 needs, including the ones only Describe the job uses), the store, document operations, the company profile, search, Recently deleted purge.
+
+**You:**
+- [ ] Nothing to decide unless it raises a conflict. This is the milestone where the schema is fixed: once it reaches production in M12, it can only be added to.
+
+**Done when:** store tests pass and the schema review gate is passed (Technical Design 15.4).
+
+**Then:** write target dates for the remaining milestones in the tracker.
+
+---
+
+## M3 · Document list
+
+**Goal:** the first screen people see, working with sample data.
+
+**Claude Code builds:** the Documents list, rows with page thumbnails, status lines, search, filters, Owed to you, Mark paid and Mark unpaid, the New sheet, empty states, the sample estimate.
+
+**Golden screens:** 03, 04, 05 to 05h, 06, 06b, 07, 08, 08b, 09, 10, 10b, 11 to 11c.
+
+**You:**
+- [ ] Hold the app beside the golden screens on a real phone. Check five rows fit, amounts line up, status is quiet text.
+- [ ] Try it with large text (Settings › Accessibility on the phone).
+
+**Done when:** the list's requirement scenarios pass with sample data.
+
+---
+
+## M4 · Layout engine and PDF
+
+**Goal:** the document itself, exactly as the customer will receive it.
+
+**Claude Code builds:** the page layout, the PDF renderer, the Classic, Compact and Statement templates, the Stone total band, real thumbnails, snapshot tests including multi-page documents.
+
+**Golden screens:** 24, 24c, 35b, 35c, and the template pictures.
+
+**You:**
+- [ ] Open the sample PDFs on your Mac and print one. Check the total, the fonts and the page breaks.
+
+**Done when:** the snapshot suite is green, including multi-page.
+
+---
+
+## M5 · Editor
+
+**Goal:** writing an estimate by hand, start to preview.
+
+**Claude Code builds:** the editor page, both line sheets, validation, saving without lag, reorder, delete with undo, Job details, address suggestions.
+
+**Golden screens:** 12 to 18, 12b, 12c, 14b to 14f, 15b, 16b, 16c, 17b.
+
+**You:**
+- [ ] Write a real estimate from one of your own jobs on the phone, standing up, one-handed.
+- [ ] Note anything slow or awkward and give it to Claude Code before moving on.
+
+**Done when:** scenario A works up to Preview on iPhone.
+
+---
+
+## M6 · Lifecycle
+
+**Goal:** finalize, send, invoice, get paid.
+
+**Claude Code builds:** finalize and the Finalized sheet, numbering, the finished document screens, estimate and invoice states, Replace with new version, void, Recently deleted, invoice from estimate.
+
+**Golden screens:** 24 to 34b, including 25b to 25g, 27b to 27d, 28b, 31b to 31d, 33b.
+
+**You:**
+- [ ] Run scenarios A to D yourself: estimate, invoice, overdue and void, new version.
+- [ ] Share a PDF to yourself by Messages and by email; open it on another device.
+
+**Done when:** scenarios A to D and G pass.
+
+---
+
+## M8 · Settings and profile
+
+**Goal:** the business details and preferences.
+
+**Claude Code builds:** company profile and logo cropper, tax, Estimate or Quote, Labor or Time, numbering, invoices due, estimates valid for, paper size, currency, About (Help and support, Share diagnostics, Acknowledgements).
+
+**Golden screens:** 35 to 39c, 35d to 35j, 38, 42.
+
+**You:**
+- [ ] Decide how the support page takes contact (a form or an address), so Help and support has somewhere to go.
+- [ ] Turn tax on and run scenario F.
+
+**Done when:** scenario F passes.
+
+---
+
+## M9 · Sync and export
+
+**Goal:** documents on all the user's devices, and a copy they can keep.
+
+**Claude Code builds:** iCloud sync, the first-launch iCloud choice (and the later sheet when there was no account), switching without restarting, duplicate handling, the sync status, Export, the "Couldn't open your documents" screen.
+
+**Golden screens:** 01 to 02b, 03b, 40, 40b, 41 to 41e.
+
+**You:**
+- [ ] Sign in to the same Apple Account on two devices and run scenario H: edit on one, see it on the other; go offline and back.
+- [ ] Export, then open the files in the Files app.
+
+**Done when:** scenario H passes on two devices.
+
+---
+
+## M10 · Adaptive layout
+
+**Goal:** iPad and iPhone Duo.
+
+**Claude Code builds:** the split view, the line panel, window resizing, keyboard shortcuts, toolbar buttons with titles, iPhone Duo folded, open and tall.
+
+**Golden screens:** everything in `Golden Screens/iPad/` and `Golden Screens/iPhone Duo/`, plus 46 and 46b. Where a picture and standard iOS behavior disagree, iOS wins.
+
+**You:**
+- [ ] Use it on an iPad with a keyboard and on the iPhone Duo in each pose.
+- [ ] Have it redraw the iPad and iPhone Duo golden screens from the real build (review item D8).
+
+**Done when:** scenario I passes.
+
+---
+
+## M11 · Quality
+
+**Goal:** fast, accessible and steady.
+
+**Claude Code builds:** accessibility work (VoiceOver, large text, contrast), longer-text checks, performance work, diagnostics.
+
+**You:**
+- [ ] Turn on VoiceOver and complete scenario A yourself.
+- [ ] Compare dark mode on a real phone with the dark golden screens, including the keyboard colors (review item D9).
+- [ ] Note which Accessibility Nutrition Labels pass; you will claim only those in App Store Connect.
+
+**Done when:** scenario J and the performance targets pass.
+
+---
+
+## M12 · Core beta (TestFlight wave 1)
+
+**Goal:** real people using the core app on real jobs, without Describe the job.
+
+**Before it starts, you:**
+- [ ] Name the internal testers and 5 to 15 outside testers: people who bill customers for their own work, a spread of trades and other sole proprietors, two or more on older iPhones.
+- [ ] Choose the TestFlight feedback email.
+- [ ] Put the privacy policy and support page live, even in a first form.
+- [ ] A placeholder app icon is in place.
+
+**Claude Code does:** deploys the production iCloud schema (after this, the schema can only be added to), makes core test builds with Describe the job compiled out, writes the tester script from scenarios A to J and the "what to test" notes, fixes what testers report.
+
+**You:**
+- [ ] Upload the build and send it to internal testers, then to outside testers (the first outside build goes through Apple's beta review).
+- [ ] Tell testers real jobs are safe to enter: their documents carry into the released app.
+- [ ] Upload a new build at least every two months; TestFlight builds stop working after 90 days.
+
+**Done when:** testers complete scenarios A to D and F to J, and no open problem loses data.
+
+---
+
+## M7a · Describe the job, round V0 (collect)
+
+**Goal:** the voice pipeline working end to end, and real descriptions collected.
+
+**Before it starts, you:**
+- [ ] Recruit 10 to 20 working owners to record voice memos of real jobs, with the consent wording in `Design/Describe the job real test set plan.md`.
+- [ ] Name the mailbox for Send this description.
+
+**Claude Code builds:** the tidy step, number reader, line builder and checker; speech capture; the saved words file; the Describe the job sheet and Check the lines; the tester tools and the scoring target.
+
+**Golden screens:** 19 to 23, 19b to 19f, 20b to 20i, 21b, 21c, 22b.
+
+**You:**
+- [ ] Use it on your own jobs on the oldest and newest phones. Send descriptions from the test build.
+
+**Done when:** no path loses words, about 50 real descriptions are collected, and the real test set is started.
+
+---
+
+## M7b · Describe the job, round V1 (trained reader)
+
+**Goal:** the app's own reader meets the quality bars.
+
+**Claude Code builds:** the training data generator, training runs, the trained reader, the automated audio checks.
+
+**You:**
+- [ ] Keep the real test set growing toward 200 descriptions, each with the correct lines written by hand.
+- [ ] Look at the scores beside the simple reader's in the build notes.
+
+**Done when:** the trained reader meets the bars on the real descriptions (85% of lines exactly right, 97% of numbers right, no invented prices).
+
+---
+
+## M7c · Describe the job, rounds V2 and V3 (second opinion, outside testers)
+
+**Goal:** proven on real jobs by people other than you.
+
+**Claude Code builds:** Apple's on-device model as a checked second opinion on phones that have it, and full test builds for outside testers.
+
+**You:**
+- [ ] Send full builds to the outside testers. Ask for real jobs, not tests.
+- [ ] Decide, if asked, whether to launch without the second opinion (allowed if the trained reader alone meets the bars).
+
+**Done when:** scenario E passes on every kind of device, and the bars hold on real descriptions for two weeks. If they do not, the launch waits (VOICE-91).
+
+---
+
+## M13 · Release
+
+**Goal:** on the App Store in the United States.
+
+**Before submitting, you:**
+- [ ] Final app icon and App Store pictures from a designer.
+- [ ] Approve the listing: name, subtitle "Estimates & invoices by voice", description, keywords (drafts in the go live plan, section 6).
+- [ ] Answer App Privacy (no data collected), age rating and Accessibility Nutrition Labels in App Store Connect.
+- [ ] App Review notes and a review contact.
+- [ ] Support and privacy pages live; the website page corrected (full name everywhere) and ready.
+
+**Claude Code does:** the release-candidate build (the exact App Store build, tester tools compiled out), screenshots from the sample job, the review notes, the release checklist (Technical Design 15.5).
+
+**You:**
+- [ ] Send the release candidate to every tester for one week.
+- [ ] Submit that exact build with manual release chosen.
+- [ ] After approval: release with phased release on. Tell only testers for the first days and ask them for reviews.
+- [ ] After a quiet week: put the website page live, then the first videos and posts (go live plan, sections 8 and 9).
+
+**Done when:** the release checklist is complete and the app is live.
+
+---
+
+## After launch
+
+- [ ] Weeks 1 to 4: fix what users report in 2.0.1, through the same release-candidate path. Reply to reviews.
+- [ ] Each new iOS version: re-test iPhone Duo and Apple Intelligence devices (Technical Design 15.7).
+- [ ] Month 3: review the measures in the go live plan, section 10; decide on other English-speaking countries.
+- [ ] Month 6: look at pricing again, using the conditions in the monetization plan.
+
+## Where to look
+
+| Need | Document |
 | --- | --- |
-| Unpaid · Due Dec 18 | Ochre for Unpaid; the due date tells the contractor when to follow up |
-| Overdue · 17 days | Rust for Overdue, the days past due in secondary text |
-| Paid · Dec 1 | Muted green for Paid |
-| Draft · Today | Secondary ink for the whole line; Today, Yesterday, then the date of the last edit |
-| Open · Valid until Dec 31 | Secondary ink for an estimate awaiting an answer |
-| Expired · Dec 31 | Ochre for Expired |
-| Accepted · Dec 7 | Muted green, estimates |
-| Declined · Dec 7 | Secondary ink, estimates |
-| Void · Dec 7 | Secondary ink; on the detail screen the amount stays legible and is struck through |
-| Replaced · Dec 8 | Secondary ink, earlier versions under Previous versions |
-| Unpaid · Duplicate number | The status word keeps its color; Duplicate number in rust, a warning that needs a fix (NUM-05) |
-
-Example: the row for Rosa Kettering shows $820.00 at the upper right in headline weight, and Unpaid · Due Dec 18 in the middle column under the job line. Where collecting payment is the task (an overdue invoice's detail screen), Overdue may get an emphasis fill from section 5.
-
----
-
-## 8. Motion
-
-Standard iOS navigation, sheet and keyboard transitions. For custom behavior, move only what the user just acted on.
-
-- Adding a line reveals it in place. The total updates directly, never counting up.
-- Reordering follows the finger and settles once when released.
-- Changing the Documents filter swaps the rows; the header and filter stay still. The list never slides.
-- When a document moves to the top after an action or a synced change, the row moves with a short, plain animation, never while a finger is on the list, and the list never scrolls by itself.
-- A line from a description keeps a pale blue background until the user reviews it.
-- While listening, a small live waveform shows the microphone level. No pulsing orb.
-- A checkmark confirms that a PDF was saved. No confetti.
-- Quick, reversible actions (Mark paid, Mark unpaid, adding voice lines) confirm with a dark toast and Undo for about five seconds instead of a dialog.
-- With Reduce Motion on, custom state changes appear immediately.
-
----
-
-## 9. Empty states and sample data
-
-An empty state explains the current view in one line and offers the next action when there is one. It sits where the content would appear, without illustrations.
-
-| Situation | Title and text | Actions |
-| --- | --- | --- |
-| First launch | No documents yet · "Start with an estimate, or create an invoice for work you've already done." | New estimate, New invoice, View sample estimate |
-| No drafts | No drafts · "Estimates and invoices you start but don't finish appear here." | None |
-| Search finds nothing | No documents match "Parker deck" · "Try the customer's name or street address." | None |
-| New document, no lines | No line items yet | Add line item, Describe the job |
-
-### 9.1 The sample job
-
-Every screenshot, preview, demo and test fixture uses one coherent job, and the figures match in the editor, the list and the PDF:
-
-| Line | Category and unit | Qty × price | Amount |
-| --- | --- | --- | --- |
-| Remove and rebuild lower stair treads | Labor, hours | 6 × $85.00 | $510.00 |
-| Pressure-treated treads | Materials, each | 4 × $62.50 | $250.00 |
-| Exterior screws and hardware | Materials, flat | Flat rate | $60.00 |
-| Total |  |  | $820.00 |
-
-Business: Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734. Customer: Rosa Kettering. Job: Back stair repair. Sample documents open from View sample estimate and never appear in the user's own document list. All sample names, addresses, phone numbers and websites are invented: Brindle Falls, IA 51734 is not a real town or ZIP code, 555-01xx numbers are reserved for fiction, and .example domains are reserved for examples.
-
----
-
-## 10. PDF documents
-
-A finished document should look as considered on the customer's kitchen table as on the contractor's phone, and hold up on a black-and-white office printer.
-
-- Page: US Letter by default (A4 where customary), white, black ink, margins of about half an inch.
-- Look: plain business paperwork. Black text, solid black rules, no accent color, no tinted blocks other than the Stone total band, no spaced capital labels and no middle dots.
-- Header: company name and contact details on the left; Estimate or Invoice, the number and the dates on the right. The logo gets a small, fixed area; with no logo, the company name carries the header.
-- Customer and job: name, job name and address in their own compact block. If more than one address appears, each is labeled.
-- Work and prices: the description gets the widest column. Short scope text that wraps cleanly when longer.
-- Totals: Subtotal and tax appear only when tax applies, aligned with the price column; with no tax, the band holds the only total, so no figure repeats. A Stone (#ECEAE6) band with square corners holds Estimate total or Amount due and the figure; there is no rule above it. Everything reads clearly in grayscale.
-- After the totals: payment instructions (invoices) and notes, when present.
-- Status stamps: a void invoice shows a large rotated VOID in destructive red, and a paid invoice a large rotated PAID in paid green, both semi-transparent, on the page in the app and on every shared or exported copy. No date on either. Never on thumbnails.
-- Continuation: table headings repeat on later pages; individual line items stay together; the totals block stays intact if it moves to the next page.
-- Hard rule: branding never pushes the customer, the work or the amount off page one of a short document.
-
-### 10.1 Templates
-
-| Template | Line table | Character |
-| --- | --- | --- |
-| Classic | Description, Qty, Rate, Amount columns; units shown with quantities; a flat item shows Flat rate under Rate | Traditional invoice layout, familiar to customers and bookkeepers |
-| Compact | Description and Amount, with a detail line under each description (Materials, 4 ea × $62.50) | The same reading pattern as the editor page; fits more on one page |
-| Statement | Same columns as Classic | Built for getting paid: a Stone summary block under the header puts the customer on the left and Amount due (Estimate total on estimates) in large type on the right, with by (due date) or Valid until (date) under it. The totals band still closes the line table. |
-
-#### Type and spacing (all templates)
-
-| Element | Specification |
-| --- | --- |
-| Typeface | Arimo (Regular, Bold), an open-licensed face close to Helvetica, bundled with the app and embedded (Requirements PDF-01). Serif type is allowed in templates (section 11) but none ships in 2.0. |
-| Colors | Ink #111111; secondary #444444; row hairline #CFCFCF; total band and Statement block Stone #ECEAE6. No other color; the logo keeps its own. |
-| Margins | 44 pt sides, 40 pt top, 36 pt bottom (about half an inch), on US Letter and A4 |
-| Company name | 15 pt Bold, ink |
-| Document title | 22 pt Bold, ink, sentence case |
-| Header rule | 1 pt ink under the header, full width |
-| Contact lines, document number and dates | 9.5 pt Regular, ink, 1.4 line height; number and dates as label and value pairs (Invoice no., Date, Due) |
-| Labels (Billed to, Job, Description, Payment, Notes) | 9 pt Bold, ink, normal case, no tracking |
-| Line text | 10.5 pt Regular, ink; rows separated by a 0.5 pt hairline (#CFCFCF) |
-| Table heading rule | 1 pt ink |
-| Totals | Subtotal and tax 9.5 pt; the band is Stone, square corners, no rule above, with the label and the figure 12 pt Bold |
-| Statement total | 26 pt Bold |
-| Page number | 8 pt, secondary, bottom right |
-
-#### Header
-
-- Logo at the left (36 pt high, PROF-04), then the company name and up to three lines: address; phone | email | website; ID numbers. Items on a line are separated by a vertical bar. Empty items drop out.
-- Document block at the right: the title in sentence case (Invoice, Estimate, Quote), then number, date and the due or valid-until date. Due on receipt takes the due date's place.
-- Compact puts everything on one row: company name and one wrapped contact line at the left, the title with the number and dates at the right, the 1 pt rule under it.
-- Pages after the first: one thin 10 pt line, company name at the left and Invoice number | job | customer at the right, with a hairline. No logo.
-
-#### After the totals and footer
-
-- Payment, then Notes. The footer is Page X of Y only; no thank-you line or app branding.
-
-#### Template details
-
-- Statement's summary block: Stone fill (#ECEAE6), square corners, no rule; Bill to and Job at the left, Amount due label, 26 pt total and by (date) or Due on receipt at the right.
-- Compact's detail line: 8.5 pt secondary gray under the description, written with a comma (Materials, 4 ea × $62.50).
-- The editor page follows the same look: Arimo, black text and rules, bold normal-case Description and Amount headings, and the total in a Stone band. The app's own controls on the page (Job details, dates, Add line item) keep action blue.
-- Classic has no fills other than the total band.
-- PDFs are never marked Overdue. PAID and VOID are the only stamps (PDF-06, PDF-11).
-
----
-
-## 11. Never do
-
-These rules keep Out Loud Invoicing from looking machine-made and keep the work in front of the user. Hard means never broken. Default means it applies unless a person decides otherwise for a specific screen. Home, onboarding and App Store screenshots have more room for brand expression than the document list and editor.
-
-| Rule | Why it exists | Strictness |
-| --- | --- | --- |
-| No gradients, glowing borders, glass panels or layered shadows on custom controls | A solid blue primary button is easy to find on a calm screen. If every surface has its own effect, the screen loses its focal point. Gradients are the clearest sign of a generated app. | Default. Native iOS materials follow system conventions; designer-made identity work is exempt. |
-| No cream or beige backgrounds with serif headlines and clay accents | That combination is a recognizable AI default look and does not fit the palette. | Hard in the app. Serif type is allowed in PDF templates. |
-| Never hide the navigation bar or replace it with a custom header | Custom headers lose the back gesture, collapsing titles, accessibility and iPad behavior. | Hard |
-| No hero banners, slogans, stock photos, illustrations or motivational lines on working screens | On the document list and editor they push documents and prices down the screen. | Hard for the document list and editor. Onboarding and App Store screenshots may use photography. |
-| No eyebrow labels above screen titles | A label like YOUR WORKSPACE takes a line and tells the user nothing. | Default. Allowed when it adds real context, such as a document number above a name. |
-| No card inside a card; no stacks of cards as the default container | Nested cards add padding around every row, so less of the estimate fits on screen. | Default. Cards only for physical objects such as document thumbnails; the open line may get a tinted inset. |
-| Shadows only on things that represent paper | A shadow on a thumbnail says "this is a document". Shadows on rows and buttons are noise. | Default |
-| No decorative colored stripes or left-border accents | They decorate rather than inform, and are a common generated-UI tell. | Default. Allowed when the color encodes data. |
-| No pill for every status, and no accent color per document type | The eye should land on the customer and the amount first; colored capsules compete with them. | Default. Overdue may get an emphasis fill where collecting payment is the task. |
-| No sparkles, orbs or hype words for voice entry | "Describe the job" tells a contractor what to do; "let AI work its magic" leaves them guessing. | Hard. A mic icon and a small live waveform are useful feedback. |
-| No emoji as icons; no decorative icon beside every field; no unlabeled icons for unfamiliar actions | Emoji render inconsistently and are read aloud by VoiceOver. A symbol for Start invoice from estimate makes the user guess. | Default. Familiar symbols (share, search, plus, mic) are fine. |
-| No animated totals, bouncing buttons, confetti, idle pulsing or sliding lists | When someone changes 6 hours to 7, they want to check the new total immediately. | Default. Motion that explains a change is kept (section 8). |
-| No color literals in views | Dark mode, consistency and a future palette change all depend on one source of colors. | Hard. PDF template colors live in the template definitions. |
-| No marketing words or exclamation points in interface copy | Tradespeople distrust hype; plain words read as competent. | Hard in the app. App Store copy may be warmer. |
-| No placeholder names or prices in screenshots and demos | A coherent job with totals that add up shows how the app really works; John Doe and arbitrary amounts waste the example. | Hard for public screenshots and demos. Developers may use placeholders while testing. |
-| No settings switches that hide unfinished features | v1 hid voice behind a beta switch, so most users would never have found it. | Hard. Use build flags. Real preferences (tax, iCloud) are fine. |
-| Branding never pushes the job or amount off page one of a short PDF | The customer wants to see whose estimate it is, what they are paying for and how much. | Hard |
-
----
-
-## 12. Brand identity
-
-Inputs for the identity designer: the Coastal Deep palette, the plain document with its Stone total band as the recurring detail, and the principle that the document is the product.
-
-> **Note:** TO DO: Brief for a human designer: wordmark, logo mark and app icon (light, dark and tinted), onboarding and App Store imagery.
-
----
-
-## 13. Sources and decisions
-
-- Out Loud Invoicing Requirements v2 (Requirements/), especially PLAT-05, LIST-04, VOICE-01, PDF-09, PDF-10, SAMPLE-01 and VIS-01 to VIS-03.
-- Out Loud Invoicing Technical Design v2 (Design/), section 10 Design system implementation.
-- Apple Human Interface Guidelines for iOS and iPadOS.
-- External Chambray Coastal style guide, reviewed December 8, 2026. Adopted: the chambray rule, voice and tone table, "Describe the job", quiet status text, amount alignment, motion rules, empty states, the sample job, the PDF specification and the rule-by-rule rationale. Adjusted: fixed point sizes became text styles; Qty, Rate and Amount columns became the Classic template. Rejected: a photograph on Home, a missing-details warning at Preview, a Save draft button, a tab bar and E-1042 style numbers.
+| What the app must do | `Requirements/Out Loud Invoicing Requirements v2.md` |
+| How it is built; milestones | `Design/Out Loud Invoicing Technical Design v2.md`, sections 15 and 16 |
+| How it looks | `Design/Out Loud Invoicing Styling Guidelines.md` and `Golden Screens/` |
+| Your open tasks | `Claude outputs/Out Loud Invoicing items waiting for the owner.md` |
+| Launch and marketing | `Go Live Plan/Out Loud Invoicing Go Live and Go To Market Plan.md` |
+| Pricing | `Monetizations Plan/Out Loud Invoicing Monetization Plan.md` |
+| Voice test set | `Design/Describe the job real test set plan.md` |
