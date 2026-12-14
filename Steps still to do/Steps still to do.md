@@ -89,10 +89,10 @@ The store, its operations and the schema rules are built and tested on the Mac. 
 
 The list works with sample data. These parts were left as stand-ins, on purpose, because the screen each one needs is built in a later milestone. Each should be ticked when that milestone replaces it.
 
-- [ ] **Real thumbnails (M4).** Rows show a stand-in drawing of a page. Replace it with the miniature of the real first page, so a six-line job looks fuller than a two-line one (LIST-03).
-- [ ] **The sample estimate's page (M4).** It is a stand-in drawn in SwiftUI with the system font. Replace it with the real page in Arimo from the layout engine (SAMPLE-01, PDF-01).
-- [ ] **Row share button (M4 and M6).** It opens the document for now. It should share the stored PDF, or open Preview on a draft (LIST-10).
-- [ ] **Choosing a draft estimate in the picker (M4).** Tapping a draft does nothing yet; it needs the page drawn to finalize it on the way (screen 11c, NEW-04).
+- [x] **Real thumbnails (M4).** Done in M4. Rows show a stand-in drawing of a page. Replace it with the miniature of the real first page, so a six-line job looks fuller than a two-line one (LIST-03).
+- [x] **The sample estimate's page (M4).** Done in M4, except that the face is Arial until the Arimo files are added (round 4). It is a stand-in drawn in SwiftUI with the system font. Replace it with the real page in Arimo from the layout engine (SAMPLE-01, PDF-01).
+- [ ] **Row share button (M6).** It opens the document for now. It should share the stored PDF, or open Preview on a draft (LIST-10).
+- [ ] **Choosing a draft estimate in the picker (M6).** Moved from M4: the page can be drawn now, but the step also needs finalize. Tapping a draft does nothing yet; it needs the page drawn to finalize it on the way (screen 11c, NEW-04).
 - [ ] **Row menu: Share, Replace with new version, Delete, Void (M4 to M6).** The menu has Mark paid, Mark unpaid, Start invoice, Mark accepted, Mark declined, Mark Open again and Duplicate.
 - [ ] **The document screen (M5 and M6).** Opening a row, New estimate and New invoice lead to a stand-in screen.
 - [ ] **Settings button on the list (M8).** Not shown yet.
@@ -104,6 +104,25 @@ For the owner, on a real phone (from the plan's M3 checklist):
 
 - [ ] Hold the app beside the golden screens. Check five rows fit, amounts line up and status is quiet text.
 - [ ] Try it with large text.
+
+## Round 4 · Milestone M4 · the document page
+
+The layout engine, the three templates, the PDF, thumbnails and the PAID and VOID stamps are built and tested. These are still open.
+
+- [x] **Add the Arimo font files.** Done December 13: Arimo-Regular.ttf, Arimo-Bold.ttf (version 1.33) and Arimo-OFL.txt are in the Services package's Resources. The page pictures and sample PDFs were made again in Arimo, the embedded-face test runs, and lint fails if a file is missing.
+- [ ] **Show Arimo's licence in Settings › About › Acknowledgements (M8).** It is the SIL Open Font License 1.1, not Apache 2.0 as first written. The text to show is Arimo-OFL.txt (SET-04).
+- [ ] **Preview with Finalize (M6).** The stand-in document screen shows a draft's page with its provisional number. The Preview screen itself (Edit, the template and paper label, Pinch to zoom, Finalize; screens 24 and 24c) comes with finalize.
+- [ ] **The page under a header that scrolls with it (M6).** On the sample estimate and the stand-in document screen the page scrolls by itself under a fixed header. Screens 27 and 28 show the amount and buttons scrolling away with the page.
+- [ ] **A logo on the sample data (M8).** The fixtures have no logo, so no screen shows one yet. The layout with a square and a wide logo is covered by the page pictures.
+- [ ] **Template and Paper size screens (M8).** The templates exist; choosing one is in Settings (screens 35b, 35c, 35g).
+- [ ] **Draft thumbnails kept on disk (M11, only if needed).** They are drawn on demand and kept in memory (Technical Design 7.3).
+
+For the owner (from the plan's M4 checklist):
+
+- [ ] Open the sample PDFs in `Claude outputs/M4 sample PDFs/` on your Mac and print one. Check the total, the fonts and the page breaks.
+- [x] Confirmed December 13: the two-column customer and job block, and Draft in place of a missing number.
+- [x] Decided December 13: the tax row keeps "on $1,400.00" for partly taxed documents, and a document with tax on but nothing taxable still shows the $0.00 tax row.
+- [ ] **Redraw the golden screens that show the customer and job on one line** (24, 24c, 28 and the other finished-document screens) as the two columns on 35c. The owner chose on December 13 to leave the pictures as they are for now. Scope when it is done: the one-line block is in about 95 canvas boards (Preview and every finished-document screen, all five sample customers, with their dark, iPad and iPhone Duo copies), and Open · Until Dec 31 is in about 95 boards (every screen that shows the list). Rendering needs Playwright and Node (tools/canvas/README.md), which are not installed on the owner's Mac; installing them needs the owner's OK.
 
 ---
 

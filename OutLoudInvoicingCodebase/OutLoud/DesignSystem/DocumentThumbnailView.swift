@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The page in a list row (LIST-03): a small sheet of paper with the only shadow in the list.
-/// Until the layout engine draws real miniatures (M4, TD-09) the page shows a stand-in drawing.
+/// The image is the real first page in miniature (TD-09); until it has loaded, or when a
+/// document has none, the page shows a plain stand-in.
 struct DocumentThumbnailView: View {
     var image: Image?
     var isDraft: Bool
@@ -30,7 +31,9 @@ struct DocumentThumbnailView: View {
 
     @ViewBuilder private var page: some View {
         if let image {
+            // Top aligned, so a taller A4 page loses only the empty foot.
             image.resizable().scaledToFill()
+                .frame(width: Self.size.width, height: Self.size.height, alignment: .top)
         } else {
             Canvas { context, size in
                 func bar(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, _ color: Color) {

@@ -2,6 +2,7 @@
     import Foundation
     import OutLoudDomain
     import OutLoudPersistence
+    import OutLoudServices
     import SwiftData
 
     /// In-memory documents for UI tests, previews and screenshots, chosen with the launch
@@ -45,7 +46,10 @@
             profile.name = "Brindle Falls Woodworks"
             profile.address = "65 Millrace Ln, Brindle Falls, IA 51734"
             profile.phone = "(515) 555-0163"
+            profile.email = "hello@brindlefalls.example"
+            profile.website = "brindlefalls.example"
             profile.idNumber1 = "104-2231"
+            profile.paymentInstructions = "Zelle to (515) 555-0163, or checks payable to Brindle Falls Woodworks."
             if self == .quotes { profile.documentTerm = .quote }
             guard self != .empty else {
                 try? context.save()
@@ -81,6 +85,18 @@
                 document.totalAmount = amount
                 configure(document)
                 document.rebuildSearchText()
+                if number != nil {
+                    // A finished document carries what it was finalized with, page included (LIFE-01).
+                    document.companySnapshot = profile.snapshot
+                    document.templateID = profile.templateID
+                    document.paperSize = profile.paperSize
+                    let source = RenderSource(
+                        document: document, profile: profile, provisional: false, now: Fixture.today,
+                        calendar: .current, locale: .current)
+                    let rendered = DocumentRenderer().rendered(source)
+                    document.pdfData = rendered.pdf
+                    document.thumbnailData = rendered.thumbnail
+                }
                 return document
             }
 

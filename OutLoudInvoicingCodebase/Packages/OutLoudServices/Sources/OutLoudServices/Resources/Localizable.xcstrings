@@ -1,0 +1,79 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "%@ (%@)": {
+      "comment": "A tax line: the label, then the rate. Sales tax (6.625%)",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "%@ (%@) on %@": {
+      "comment": "A tax line when only part of the document is taxed: label, rate, taxed amount.",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) on %3$@"
+          }
+        }
+      }
+    },
+    "Amount": {},
+    "Amount due": {},
+    "Billed to": {},
+    "Date": {},
+    "Description": {},
+    "Draft": {},
+    "Due": {},
+    "Due %@": {},
+    "Due on receipt": {},
+    "Estimate": {},
+    "Estimate no.": {},
+    "Estimate total": {},
+    "Flat rate": {},
+    "Invoice": {},
+    "Invoice no.": {},
+    "Job": {},
+    "Labor": {},
+    "Materials": {},
+    "Notes": {},
+    "Other": {},
+    "PAID": {},
+    "Page %lld of %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Page %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Payment": {},
+    "Prepared for": {},
+    "Provisional number": {},
+    "Qty": {},
+    "Quote": {},
+    "Quote no.": {},
+    "Quote total": {},
+    "Rate": {},
+    "Re: %@": {},
+    "Subtotal": {},
+    "Time": {},
+    "VOID": {},
+    "Valid until": {},
+    "Valid until %@": {},
+    "by %@": {},
+    "days": {},
+    "ea": {},
+    "ft": {},
+    "hr": {},
+    "sq ft": {}
+  },
+  "version": "1.0"
+}

@@ -177,10 +177,21 @@ final class DocumentListTests: XCTestCase {
         app.buttons["View sample estimate"].tap()
         XCTAssertTrue(app.navigationBars["Sample estimate"].appears())
         XCTAssertTrue(app.staticTexts["sample-total"].hasLabel("$820.00"))
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "sample-page").firstMatch.exists)
         XCTAssertTrue(app.buttons["Start your first estimate"].exists)
         app.buttons["Done"].tap()
         // The sample never joins the list.
         XCTAssertTrue(shows(app, "No documents yet"))
+    }
+
+    // SEND-12, PDF-11: a finished document opens as its page.
+    func testOpeningADocumentShowsItsPage() {
+        let app = launchApp(fixture: "documents")
+        let invoice = row(app, "INV-0041")
+        XCTAssertTrue(invoice.appears())
+        invoice.tap()
+        XCTAssertTrue(app.navigationBars["INV-0041"].appears())
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "document-page").firstMatch.appears())
     }
 
     // NEW-01

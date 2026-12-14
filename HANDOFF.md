@@ -226,7 +226,7 @@ A review of every document and 76 iPhone light screens listed 87 gaps and incons
   - **SEND-12.** SEND-11 was used twice; The page on screen is now SEND-12.
 - **Owner's decisions (later on December 13; Requirements 1.28, Technical Design 1.28, Styling Guidelines 0.26).** The owner took the suggested answer on all ten open decisions:
   - With no iCloud account, setup has two steps and the iCloud question is asked once when an account first appears (SYNC-05).
-  - Documents use Arimo, bundled and embedded, in place of Helvetica Neue, because the licence to embed a system font could not be confirmed (PDF-01). Arimo was my pick of the two candidates; TeX Gyre Heros is the other. About gains Acknowledgements.
+  - Documents use Arimo, bundled and embedded, in place of Helvetica Neue, because the licence to embed a system font could not be confirmed (PDF-01). Arimo was my pick of the two candidates; TeX Gyre Heros is the other. About gains Acknowledgements. The bundled files (version 1.33, added in M4) are under the SIL Open Font License 1.1, not Apache 2.0 as first recorded; About must show that licence.
   - The real test set comes from 10 to 20 working owners recording voice memos outside the app, with consent (VOICE-83; `Design/Describe the job real test set plan.md`).
   - The full device matrix is kept: one device of each kind, one of each held on iOS 26 (VOICE-86).
   - About gains Help and support and Share diagnostics (SET-04), and there is a screen for documents that cannot be opened (ERR-06).
@@ -238,6 +238,20 @@ A review of every document and 76 iPhone light screens listed 87 gaps and incons
 - **Not applied:** anything that is a product choice, needs something from outside (accounts, people, devices, a designer, a licence check), waits on the M1 spike, or redraws a screen. All are in the owner's list.
 
 ---
+
+### Milestones M3 and M4 (December 13, Requirements 1.32 to 1.35, Technical Design 1.34 to 1.36, Styling Guidelines 0.28 and 0.29)
+
+Decisions the owner made while the list and the document page were being built:
+
+- An open estimate reads Open · Valid until (date), never Until. An invoice paid today reads Paid · Today; any other day shows the date.
+- The Estimates and Invoices filters show an empty list with no message when nothing matches.
+- Built differently from the design is fine as long as it is logged in the Technical Design (the as-built notes in sections 7 and 9).
+- On the page, the customer and job print as two labelled columns, as on screen 35c; the one-line arrangement on screens 24c and 28 is retired.
+- The tax row adds the taxed amount (on $1,400.00) when only part of the subtotal is taxed, and still prints with $0.00 when tax is on and nothing is taxable.
+- A draft that cannot be numbered yet reads Draft on its page.
+- Arimo stays as the document font; the owner asked whether an easier font would do and kept it once the reason (embedding licences of system fonts) was restated.
+
+Golden screens not yet redrawn for these are listed in Golden Screens/README.md and in Steps still to do.
 
 ## 4. How the owner likes to work
 
@@ -365,7 +379,7 @@ Check these before changing any shared part:
 - **Labor or Time screens (December 13):** every screen that names the first category now reads Labor (line sheets, editors, Check the lines, sales tax, Settings, the Compact template thumbnail, and their dark, iPad and iPhone Duo versions). New: 35j Labor or Time (board S26jLaborOrTime) and 14f Estimate editor with Time chosen (board Golden2eEditorTime). Screen 15 is renamed `15 New line item - labor`. Golden screens stay in Labor; draw Time only on a screen about the setting.
 - **Page on screen (December 13):** every screen that shows a PDF now draws a true page: paper proportions, scaled as one piece, fitted to the width up to actual size, centered (SEND-12; it was numbered SEND-11 until Requirements 1.27). Redrawn: 04, 24 to 34b and 45 on iPhone, light and dark, and all iPad and iPhone Duo screens. The editor page is capped at the page's width on wide screens (EDIT-01). In the boards, the page is a 350 by 453 card inside a `data-page-fit` wrapper with a CSS scale; the iPad and iPhone Duo generators rescale it for the pane.
 - **Document row cards (fixed December 13):** screens 05, 05c, 05d, 05e, 05f, 08b, 10, 10b and 39c still drew rows as a flat list with dividers; they now use separate white cards with a 6 pt gap, as LIST-02 and Styling Guidelines 4.1 already said. Every screen with document rows now matches.
-- **Document look (changed December 13):** PDFs, previews, thumbnails and the editor page are plain black on white in Helvetica Neue with a Stone (#ECEAE6) total band, bold normal-case labels and vertical bars. The blue chambray rule and pale blue band are retired, because the owner felt the old pages looked AI-generated. Open item: confirm Helvetica Neue may be embedded in shared PDFs, or bundle TeX Gyre Heros or Arimo. The three comparison pages (looks, Plain business with blue, colours) are separate artifacts.
+- **Document look (changed December 13):** PDFs, previews, thumbnails and the editor page are plain black on white in Arimo (first Helvetica Neue, replaced later the same day) with a Stone (#ECEAE6) total band, bold normal-case labels and vertical bars. The blue chambray rule and pale blue band are retired, because the owner felt the old pages looked AI-generated. That open item is closed: Arimo is bundled. The three comparison pages (looks, Plain business with blue, colours) are separate artifacts.
 - **PDF page header with the Brindle Falls logo:** 04, 24–33, 45; also the profile on 36 and the cropper on 37 and 37b.
 - **Dark mode keeps the document page white,** because it's what the customer receives.
 

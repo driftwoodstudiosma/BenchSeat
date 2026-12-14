@@ -2,7 +2,9 @@ import Foundation
 import OSLog
 import OutLoudDomain
 import OutLoudPersistence
+import OutLoudServices
 import SwiftData
+import UIKit
 
 /// A brief message with Undo, shown for about five seconds after a quick, reversible action.
 struct Toast: Identifiable {
@@ -31,6 +33,7 @@ final class AppModel {
     @ObservationIgnored private let store: DocumentStore?
     @ObservationIgnored private let profileDefaults: ProfileStore.Defaults
     @ObservationIgnored private let fixedNow: Date?
+    @ObservationIgnored private let thumbnails = NSCache<NSString, UIImage>()
     @ObservationIgnored private let log = Logger(subsystem: "OutLoudInvoicing", category: "store")
 
     /// Today for status lines. Fixed only when fixtures are loaded, so screenshots and UI tests do not drift.
@@ -98,6 +101,50 @@ final class AppModel {
                 estimateID: estimateID, now: now, calendar: calendar, profileDefaults: profileDefaults)
             router.open(result.invoiceID)
         }
+    }
+
+    // MARK: Pages (TD-08, TD-09)
+
+    /// The miniature for a list row, made off the main thread and kept in memory. A finished
+    /// document's is the one stored at finalize; a draft's is drawn from its current content.
+    func thumbnail(for id: UUID, key: String) async -> UIImage? {
+        if let cached = thumbnails.object(forKey: key as NSString) { return cached }
+        guard let store else { return nil }
+        let (now, calendar, locale) = (now, calendar, locale)
+        let image = try? await store.read(id, profileDefaults: profileDefaults) { document, profile -> UIImage? in
+            guard document.state == .draft else {
+                return document.thumbnailData.flatMap(UIImage.init(data:))?.preparingForDisplay()
+            }
+            let source = RenderSource(
+                document: document, profile: profile, provisional: false, now: now, calendar: calendar, locale: locale)
+            return ThumbnailService().image(for: DocumentRenderer().pages(source), isDraft: true)
+        }
+        if let image { thumbnails.setObject(image, forKey: key as NSString) }
+        return image ?? nil
+    }
+
+    /// The PDF to show for a document: the stored bytes of a finished one, with PAID or VOID
+    /// over them when that is its state now (PDF-06, PDF-11), or a draft as it would be finalized.
+    func pagePDF(for id: UUID) async -> Data? {
+        guard let store else { return nil }
+        let (now, calendar, locale, defaults) = (now, calendar, locale, profileDefaults)
+        // nil while the draft cannot be finalized yet; the page then reads Draft.
+        let plan = try? await store.finalizePlan(for: id, now: now, calendar: calendar, profileDefaults: defaults)
+        let data = try? await store.read(id, profileDefaults: defaults) { document, profile -> Data? in
+            if document.state == .draft {
+                let source = RenderSource(
+                    document: document, profile: profile, plan: plan, provisional: true, now: now,
+                    calendar: calendar, locale: locale)
+                return DocumentRenderer().pdf(source)
+            }
+            guard let stored = document.pdfData else { return nil }
+            switch document.state {
+            case .paid: return StatusStamper().stamped(stored, with: .paid)
+            case .void: return StatusStamper().stamped(stored, with: .void)
+            default: return stored
+            }
+        }
+        return data ?? nil
     }
 
     // MARK: Failure

@@ -19,3 +19,6 @@ build/
 # Word rebuild leftovers
 tools/docx/tmp.md
 tools/docx/tmp.docx
+
+# Page pictures that did not match, written by the snapshot tests
+*.failed.png

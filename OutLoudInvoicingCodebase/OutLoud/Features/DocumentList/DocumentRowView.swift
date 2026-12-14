@@ -2,13 +2,20 @@ import SwiftUI
 
 /// One document as its own card (LIST-02, Styling Guidelines 4.2). Draws from a snapshot only.
 struct DocumentRowView: View {
+    @Environment(AppModel.self) private var app
+    @State private var thumbnail: Image?
     let snapshot: RowSnapshot
     /// nil where sharing is not offered, as in Choose an estimate.
     var share: (() -> Void)?
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            DocumentThumbnailView(image: nil, isDraft: snapshot.isDraft)
+            DocumentThumbnailView(image: thumbnail, isDraft: snapshot.isDraft)
+                // Loaded after the row is drawn, never while drawing it (LIST-03, PERF-02).
+                .task(id: snapshot.thumbnailKey) {
+                    let image = await app.thumbnail(for: snapshot.id, key: snapshot.thumbnailKey)
+                    thumbnail = image.map(Image.init(uiImage:))
+                }
             text
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)

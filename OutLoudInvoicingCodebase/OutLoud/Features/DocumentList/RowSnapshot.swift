@@ -17,6 +17,8 @@ struct RowSnapshot: Identifiable, Equatable {
     var amount: String
     var status: StatusText
     var displayStatus: DisplayStatus
+    /// Changes whenever the page miniature would.
+    var thumbnailKey: String
 
     var isDraft: Bool { state == .draft }
     var accessibilityIdentifier: String { "row-\(number ?? "draft-\(title)")" }
@@ -29,6 +31,8 @@ struct RowSnapshot: Identifiable, Equatable {
         kind = document.kind
         state = document.state
         number = document.number?.display
+        thumbnailKey =
+            "\(document.id)|\(document.modifiedAt.timeIntervalSinceReferenceDate)|\(document.state == .draft)"
         // A finished estimate keeps the word it was issued with (TERM-05).
         let word = document.state == .draft ? term : document.issuedTerm ?? term
         let customer = document.customerName.trimmingCharacters(in: .whitespacesAndNewlines)

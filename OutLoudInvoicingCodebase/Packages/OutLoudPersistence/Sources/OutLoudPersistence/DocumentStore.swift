@@ -175,6 +175,29 @@ public actor DocumentStore {
         }
     }
 
+    // MARK: Reading
+
+    /// Reads one document and the profile on the store's own thread and hands back plain
+    /// values, so drawing a page or a thumbnail never loads lines on the main thread (PERF-02).
+    public func read<Value: Sendable>(
+        _ id: UUID, profileDefaults: ProfileStore.Defaults,
+        _ body: @Sendable (Document, CompanyProfile) throws -> Value
+    ) throws -> Value {
+        let document = try require(id)
+        let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
+        return try body(document, profile)
+    }
+
+    /// The stored page miniature of a finished document, read off the main thread (TD-09).
+    public func thumbnailData(for id: UUID) throws -> Data? {
+        try require(id).thumbnailData
+    }
+
+    /// The exact bytes finalized (LIFE-02).
+    public func pdfData(for id: UUID) throws -> Data? {
+        try require(id).pdfData
+    }
+
     // MARK: Status changes
 
     /// Mark accepted, declined, open again, paid, unpaid, and Void. Each bumps the row to the top

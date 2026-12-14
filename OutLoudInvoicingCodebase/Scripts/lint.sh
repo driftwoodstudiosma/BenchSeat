@@ -38,6 +38,11 @@ grep -nE '\.package\([[:space:]]*(url|id):' Packages/*/Package.swift \
 grep -nE 'XCRemoteSwiftPackageReference' OutLoud.xcodeproj/project.pbxproj \
     | report "Third-party dependency in the Xcode project (PLAT-03)."
 
+fonts=Packages/OutLoudServices/Sources/OutLoudServices/Resources
+for face in Arimo-Regular.ttf Arimo-Bold.ttf Arimo-OFL.txt; do
+    [ -f "$fonts/$face" ] || echo "$fonts/$face"
+done | report "The document font or its licence is missing; pages would be drawn in a stand-in face (PDF-01)."
+
 if ! xcrun swift-format lint --strict --recursive --configuration .swift-format \
         OutLoud OutLoudUITests Packages/*/Sources Packages/*/Tests Packages/*/Package.swift; then
     printf 'error: swift-format found style problems. Fix with: Scripts/format.sh\n\n'
