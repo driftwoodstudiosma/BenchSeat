@@ -94,7 +94,7 @@ The list works with sample data. These parts were left as stand-ins, on purpose,
 - [ ] **Row share button (M6).** It opens the document for now. It should share the stored PDF, or open Preview on a draft (LIST-10).
 - [ ] **Choosing a draft estimate in the picker (M6).** Moved from M4: the page can be drawn now, but the step also needs finalize. Tapping a draft does nothing yet; it needs the page drawn to finalize it on the way (screen 11c, NEW-04).
 - [ ] **Row menu: Share, Replace with new version, Delete, Void (M4 to M6).** The menu has Mark paid, Mark unpaid, Start invoice, Mark accepted, Mark declined, Mark Open again and Duplicate.
-- [ ] **The document screen (M5 and M6).** Opening a row, New estimate and New invoice lead to a stand-in screen.
+- [ ] **The document screen (M5 and M6).** Drafts and new documents open the editor (done in M5). Finished documents still open a stand-in screen (M6).
 - [ ] **Settings button on the list (M8).** Not shown yet.
 - [ ] **Statuses at midnight (M11).** A list left open overnight does not yet turn Unpaid into Overdue until it redraws.
 - [ ] **String Catalog pass (M11).** Only the plural phrases are in the catalog; the rest are picked up when the project is next opened in Xcode.
@@ -123,6 +123,30 @@ For the owner (from the plan's M4 checklist):
 - [x] Confirmed December 13: the two-column customer and job block, and Draft in place of a missing number.
 - [x] Decided December 13: the tax row keeps "on $1,400.00" for partly taxed documents, and a document with tax on but nothing taxable still shows the $0.00 tax row.
 - [ ] **Redraw the golden screens that show the customer and job on one line** (24, 24c, 28 and the other finished-document screens) as the two columns on 35c. The owner chose on December 13 to leave the pictures as they are for now. Scope when it is done: the one-line block is in about 95 canvas boards (Preview and every finished-document screen, all five sample customers, with their dark, iPad and iPhone Duo copies), and Open · Until Dec 31 is in about 95 boards (every screen that shows the list). Rendering needs Playwright and Node (tools/canvas/README.md), which are not installed on the owner's Mac; installing them needs the owner's OK.
+
+## Round 5 · Milestone M5 · the editor
+
+Writing an estimate by hand works from New to Preview (scenario A), with ten UI tests. These are still open.
+
+- [ ] **Preview with Finalize (M6).** Preview shows the draft's page and a back button only.
+- [ ] **Describe the job button (M7a).** Shown only in the full test build; it does nothing yet.
+- [ ] **Company header opens the profile (M8).** Tapping the header, and Add your business name, do nothing yet (EDIT-06).
+- [ ] **Phone shaping outside North America.** Numbers are shaped as (515) 555-0163 for US and Canadian regions; elsewhere they stay as typed (EDIT-04). Other countries' patterns need their own rules and tests.
+- [ ] **Full postal address from a suggestion.** Choosing one fills the street and town as shown in the list, without state and ZIP (EDIT-05). Resolving the full address costs one more request to Apple per choice.
+- [ ] **iPad (M10).** The line sheet is an inspector beside the page, untested on iPad beyond building. Return for Add + another is not wired.
+- [ ] **Reopening on the same line after the app is closed** (scene storage) is not built.
+- [ ] **Dark mode and large text passes** on the editor were not done in this round.
+
+For the owner to settle:
+
+- [x] **Job details when empty.** Decided December 13: the row shows the hint "Job name, address, phone, email", as on golden screens 12, 12b and 12c. Requirements EDIT-04 now says so.
+- [x] **Wording I had to write** (accepted December 13), not on a golden screen: "Delete this draft?" with "It moves to Recently Deleted, where it is kept for 30 days."; "Discard this line?" with Discard line and Keep editing; "No description" on a line without one.
+- [x] **The drag handle** (accepted December 13) is three lines, not the six dots drawn on the golden screens (no such system symbol).
+- [x] **Buttons under the keyboard.** (accepted December 13) In the line sheets, Add line and Done are covered while the keyboard is up, as drawn on 15b: Done on the keyboard, then Add line. Try it one-handed and say if it is one tap too many.
+
+For the owner, on a real phone (from the plan's M5 checklist):
+
+- [ ] Write a real estimate from one of your own jobs, standing up, one-handed. Note anything slow or awkward.
 
 ---
 

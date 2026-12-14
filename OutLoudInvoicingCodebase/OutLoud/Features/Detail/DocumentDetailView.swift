@@ -3,8 +3,8 @@ import OutLoudPersistence
 import SwiftData
 import SwiftUI
 
-/// Where a document opens. For now it shows what the list row shows and the document's page:
-/// the editor (M5) and the finished-document screen (M6) replace this view.
+/// Where a document opens: a draft in the editor, a finished document on its page. The
+/// finished-document screen (M6) replaces the plain page shown here.
 struct DocumentDetailView: View {
     @Environment(AppModel.self) private var app
     @Query private var profiles: [CompanyProfile]
@@ -14,16 +14,26 @@ struct DocumentDetailView: View {
 
     init(route: DetailRoute) {
         self.route = route
-        if case .document(let id) = route {
-            _found = Query(DocumentQueries.byID(id))
-        } else {
-            _found = Query(DocumentQueries.byID(UUID()))
-        }
+        _found = Query(DocumentQueries.byID(route.documentID))
     }
 
     private var term: DocumentTerm { profiles.first?.documentTerm ?? .estimate }
 
+    /// A new document is in the editor before it is in the store (NEW-03).
+    private var opensEditor: Bool {
+        if case .newDocument = route { return true }
+        return found.first?.state == .draft
+    }
+
     var body: some View {
+        if opensEditor {
+            EditorScreen(route: route, profile: profiles.first)
+        } else {
+            finished
+        }
+    }
+
+    private var finished: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let document = found.first {
                 let snapshot = RowSnapshot(
@@ -52,16 +62,31 @@ struct DocumentDetailView: View {
         // The page is drawn again when the document or its status changes: PAID and VOID
         // follow the state (PDF-11).
         .task(id: found.first.map { "\($0.modifiedAt)|\($0.stateRaw)" }) {
-            guard case .document(let id) = route else { return }
-            pdf = await app.pagePDF(for: id)
+            pdf = await app.pagePDF(for: route.documentID)
         }
         .background(Palette.background)
-        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
     }
+}
 
-    private var title: String {
-        if case .newDocument(let kind) = route { return kind.newTitle(term) }
-        return ""
+/// The draft as it would be finalized now. Finalize, the provisional-number note and the
+/// More menu join this screen with the lifecycle work (M6).
+struct DraftPreviewView: View {
+    @Environment(AppModel.self) private var app
+    let id: UUID
+    @State private var pdf: Data?
+
+    var body: some View {
+        Group {
+            if let pdf {
+                PDFPageView(data: pdf).accessibilityIdentifier("preview-page")
+            } else {
+                Palette.background
+            }
+        }
+        .background(Palette.background)
+        .navigationTitle("Preview")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { pdf = await app.pagePDF(for: id) }
     }
 }

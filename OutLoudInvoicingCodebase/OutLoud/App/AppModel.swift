@@ -103,6 +103,52 @@ final class AppModel {
         }
     }
 
+    // MARK: Editing a draft (EDIT-13, EDIT-14, NEW-03)
+
+    /// The draft a route opens, as plain values. nil when it cannot be read or is no longer a draft.
+    func draft(for route: DetailRoute) async -> DraftSnapshot? {
+        guard let store else { return nil }
+        switch route {
+        case .document(let id):
+            return try? await store.draftSnapshot(id, profileDefaults: profileDefaults)
+        case .newDocument(let kind, let id):
+            return try? await store.newDraftSnapshot(kind: kind, id: id, profileDefaults: profileDefaults)
+        }
+    }
+
+    /// Writes the editor's content. A failure keeps the text on screen and offers Try Again (ERR-01).
+    func saveDraft(id: UUID, kind: DocumentKind, content: DraftContent) async -> DraftSaveOutcome? {
+        var outcome: DraftSaveOutcome?
+        await attempt { [self] store in
+            outcome = try await store.saveDraft(
+                id: id, kind: kind, content: content, now: now, profileDefaults: profileDefaults)
+        }
+        return outcome
+    }
+
+    func finishEditing(_ id: UUID) async {
+        guard let store else { return }
+        try? await store.finishEditing(id, now: now)
+    }
+
+    /// Delete draft: to Recently Deleted, and back to the list (LIFE-07).
+    func deleteDraft(_ id: UUID) async {
+        await attempt { [self] store in
+            try await store.softDelete(id, now: now)
+            router.close()
+        }
+    }
+
+    func customerSuggestions(matching text: String, excluding id: UUID) async -> [CustomerSuggestion] {
+        guard let store else { return [] }
+        return (try? await store.customerSuggestions(matching: text, excluding: id)) ?? []
+    }
+
+    func addressSuggestions(matching text: String, excluding id: UUID) async -> [String] {
+        guard let store else { return [] }
+        return (try? await store.addressSuggestions(matching: text, excluding: id)) ?? []
+    }
+
     // MARK: Pages (TD-08, TD-09)
 
     /// The miniature for a list row, made off the main thread and kept in memory. A finished

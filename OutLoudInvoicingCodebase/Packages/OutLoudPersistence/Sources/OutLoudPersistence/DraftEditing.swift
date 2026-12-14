@@ -1,0 +1,297 @@
+import Foundation
+import OutLoudDomain
+import SwiftData
+
+/// One line as the editor holds it: its content and the identity that follows it through
+/// reordering, so a line keeps its place in the sheet and its tint (EDIT-10).
+public struct DraftLine: Hashable, Identifiable, Sendable {
+    public var id: UUID
+    public var values: LineValues
+
+    public init(id: UUID = UUID(), values: LineValues) {
+        self.id = id
+        self.values = values
+    }
+}
+
+/// The payment terms of an invoice or the validity period of an estimate.
+public enum DraftTerms: Hashable, Sendable {
+    case invoice(PaymentTerms)
+    case estimate(ValidityPeriod)
+
+    /// nil for Due on receipt and No end date.
+    public var days: Int? {
+        switch self {
+        case .invoice(.days(let days)), .estimate(.days(let days)): days
+        case .invoice(.dueOnReceipt), .estimate(.none): nil
+        }
+    }
+}
+
+/// The due or valid-until date of a draft (DATE-02, DATE-04).
+public enum EndDateChoice: Hashable, Sendable {
+    /// Worked out from today's date and the document's terms until finalize fixes it.
+    case followsTerms
+    /// A date the user picked. nil is Due on receipt or No end date.
+    case picked(Date?)
+}
+
+/// Everything the user can change on a draft, as plain values. The editor works on this and
+/// the store writes it, so typing never touches the store (EDIT-13, PERF-04).
+public struct DraftContent: Hashable, Sendable {
+    public var customerName = ""
+    public var jobName = ""
+    public var address = ""
+    public var customerPhone = ""
+    public var customerEmail = ""
+    public var notes = ""
+    public var terms: DraftTerms
+    public var endDate: EndDateChoice = .followsTerms
+    public var lines: [DraftLine] = []
+
+    public init(terms: DraftTerms) {
+        self.terms = terms
+    }
+
+    /// What NEW-03 calls something meaningful: a customer, a job detail, a note or a line with content.
+    public var hasMeaningfulContent: Bool {
+        let fields = [customerName, jobName, address, customerPhone, customerEmail, notes]
+        return fields.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+            || lines.contains { !$0.values.hasNoContent }
+    }
+}
+
+/// The rate and label a version draft keeps from its original (LIFE-04).
+public struct DraftTax: Hashable, Sendable {
+    public var rate: Decimal?
+    public var label: String?
+}
+
+/// A draft as the editor opens it.
+public struct DraftSnapshot: Equatable, Sendable {
+    public var id: UUID
+    public var kind: DocumentKind
+    public var state: DocumentState
+    /// Only a version draft has one before finalize.
+    public var number: DocumentNumber?
+    public var currency: CurrencyCode
+    /// nil when the draft follows the current tax setting, as every draft but a version draft does.
+    public var taxFromOriginal: DraftTax?
+    public var sourceEstimate: String?
+    /// What Reset goes back to: the terms in Settings now.
+    public var defaultTerms: DraftTerms
+    /// False for a new document that has not been written yet (NEW-03).
+    public var isStored: Bool
+    public var content: DraftContent
+}
+
+public enum DraftSaveOutcome: Equatable, Sendable {
+    /// A new document with nothing meaningful in it: no record is made (NEW-03).
+    case nothingToSave
+    /// The stored draft already holds this content, so its modified date is left alone (EDIT-14).
+    case unchanged
+    case created
+    case updated
+}
+
+/// A customer from an earlier document, offered while a name is typed (EDIT-03).
+public struct CustomerSuggestion: Hashable, Sendable {
+    public var name: String
+    /// The job and number of the most recent document for this customer.
+    public var jobName: String
+    public var number: String?
+    public var phone: String
+    public var email: String
+}
+
+extension Document {
+    var draftTerms: DraftTerms {
+        kind == .invoice ? .invoice(paymentTerms) : .estimate(validityPeriod)
+    }
+
+    var draftContent: DraftContent {
+        var content = DraftContent(terms: draftTerms)
+        content.customerName = customerName
+        content.jobName = jobName
+        content.address = address
+        content.customerPhone = customerPhone
+        content.customerEmail = customerEmail
+        content.notes = notes
+        content.endDate = endDatePickedByUser ? .picked(endDate) : .followsTerms
+        content.lines = orderedLines.map { DraftLine(id: $0.id, values: $0.values) }
+        return content
+    }
+}
+
+extension CompanyProfile {
+    func defaultTerms(for kind: DocumentKind) -> DraftTerms {
+        kind == .invoice ? .invoice(invoiceTerms) : .estimate(estimateValidity)
+    }
+}
+
+extension DocumentStore {
+    // MARK: Opening
+
+    public func draftSnapshot(_ id: UUID, profileDefaults: ProfileStore.Defaults) throws -> DraftSnapshot {
+        let document = try require(id)
+        let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
+        return DraftSnapshot(
+            id: document.id, kind: document.kind, state: document.state, number: document.number,
+            currency: document.currency,
+            taxFromOriginal: document.taxFromOriginal
+                ? DraftTax(rate: document.taxRate, label: document.taxLabel) : nil,
+            sourceEstimate: document.kind == .invoice ? document.sourceEstimateNumberDisplay : nil,
+            defaultTerms: profile.defaultTerms(for: document.kind), isStored: true, content: document.draftContent)
+    }
+
+    /// A new document that exists only in the editor until something meaningful is saved (NEW-03).
+    public func newDraftSnapshot(
+        kind: DocumentKind, id: UUID, profileDefaults: ProfileStore.Defaults
+    ) throws -> DraftSnapshot {
+        let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
+        let terms = profile.defaultTerms(for: kind)
+        return DraftSnapshot(
+            id: id, kind: kind, state: .draft, number: nil, currency: profile.currency, taxFromOriginal: nil,
+            sourceEstimate: nil, defaultTerms: terms, isStored: false, content: DraftContent(terms: terms))
+    }
+
+    // MARK: Saving
+
+    /// Writes the editor's content into the draft in one change. A new document is created the
+    /// first time it has something meaningful; a draft whose content has not changed is not touched.
+    @discardableResult
+    public func saveDraft(
+        id: UUID, kind: DocumentKind, content: DraftContent, now: Date, profileDefaults: ProfileStore.Defaults
+    ) throws -> DraftSaveOutcome {
+        try transaction {
+            let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
+            let existing = try modelContext.fetch(DocumentQueries.byID(id)).first
+            if let existing {
+                guard existing.state == .draft else { throw StoreError.notAllowed(.finalize, existing.state) }
+                guard existing.draftContent != content else { return .unchanged }
+            } else if !content.hasMeaningfulContent {
+                return .nothingToSave
+            }
+            let document: Document
+            if let existing {
+                document = existing
+            } else {
+                document = Document.draft(kind: kind, profile: profile, now: now)
+                document.id = id
+                modelContext.insert(document)
+            }
+            apply(content, to: document)
+            document.modifiedAt = now
+            document.refreshDerived(settings: profile.taxSettings)
+            return existing == nil ? .created : .updated
+        }
+    }
+
+    /// When the editor closes after a change: the draft moves to the top of the list once,
+    /// so saving while the user types never reorders it (LIST-09, EDIT-14).
+    public func finishEditing(_ id: UUID, now: Date) throws {
+        try transaction {
+            guard let document = try modelContext.fetch(DocumentQueries.byID(id)).first, document.state == .draft
+            else { return }
+            document.lastActivityAt = now
+        }
+    }
+
+    private func apply(_ content: DraftContent, to document: Document) {
+        document.customerName = content.customerName
+        document.jobName = content.jobName
+        document.address = content.address
+        document.customerPhone = content.customerPhone
+        document.customerEmail = content.customerEmail
+        document.notes = content.notes
+        switch content.terms {
+        case .invoice(let terms): document.paymentTerms = terms
+        case .estimate(let period): document.validityPeriod = period
+        }
+        switch content.endDate {
+        case .followsTerms:
+            document.endDatePickedByUser = false
+            document.dueDate = nil
+            document.validUntil = nil
+        case .picked(let date):
+            document.endDatePickedByUser = true
+            document.endDate = date
+        }
+
+        var stored: [UUID: LineItem] = [:]
+        for item in document.lines ?? [] { stored[item.id] = item }
+        var kept: [LineItem] = []
+        for (position, line) in content.lines.enumerated() {
+            let item: LineItem
+            if let found = stored.removeValue(forKey: line.id) {
+                item = found
+            } else {
+                item = LineItem()
+                item.id = line.id
+                modelContext.insert(item)
+            }
+            if item.values != line.values { item.values = line.values }
+            if item.position != position { item.position = position }
+            kept.append(item)
+        }
+        for removed in stored.values { modelContext.delete(removed) }
+        document.lines = kept
+    }
+
+    // MARK: Suggestions
+
+    /// Customers from the user's own documents whose name contains the typed text, most recently
+    /// used first, without duplicates, at most three (EDIT-03). The phone and email come from the
+    /// most recent document that has them.
+    public func customerSuggestions(matching text: String, excluding id: UUID) throws -> [CustomerSuggestion] {
+        let folded = Search.fold(text)
+        guard !folded.isEmpty else { return [] }
+        var order: [String] = []
+        var found: [String: CustomerSuggestion] = [:]
+        for document in try recentDocuments(containing: folded, excluding: id) {
+            let key = Search.fold(document.customerName)
+            guard key.contains(folded) else { continue }
+            if var known = found[key] {
+                if known.phone.isEmpty { known.phone = document.customerPhone }
+                if known.email.isEmpty { known.email = document.customerEmail }
+                found[key] = known
+            } else {
+                order.append(key)
+                found[key] = CustomerSuggestion(
+                    name: document.customerName.trimmingCharacters(in: .whitespacesAndNewlines),
+                    jobName: document.jobName, number: document.number?.display, phone: document.customerPhone,
+                    email: document.customerEmail)
+            }
+        }
+        return order.prefix(Self.suggestionLimit).compactMap { found[$0] }
+    }
+
+    /// Addresses from the user's own documents that contain the typed text, most recently used
+    /// first, without duplicates, at most three (EDIT-05).
+    public func addressSuggestions(matching text: String, excluding id: UUID) throws -> [String] {
+        let folded = Search.fold(text)
+        guard !folded.isEmpty else { return [] }
+        var seen: Set<String> = []
+        var addresses: [String] = []
+        for document in try recentDocuments(containing: folded, excluding: id) {
+            let key = Search.fold(document.address)
+            guard key.contains(folded), key != folded, seen.insert(key).inserted else { continue }
+            addresses.append(document.address.trimmingCharacters(in: .whitespacesAndNewlines))
+            if addresses.count == Self.suggestionLimit { break }
+        }
+        return addresses
+    }
+
+    private static let suggestionLimit = 3
+
+    private func recentDocuments(containing folded: String, excluding id: UUID) throws -> [Document] {
+        let deleted = DocumentState.deleted.rawValue
+        var descriptor = FetchDescriptor<Document>(
+            predicate: #Predicate {
+                $0.stateRaw != deleted && $0.id != id && $0.primarySearchText.contains(folded)
+            }, sortBy: [SortDescriptor(\.modifiedAt, order: .reverse)])
+        // Enough to find three distinct customers without reading the whole store on every keystroke.
+        descriptor.fetchLimit = 200
+        return try modelContext.fetch(descriptor)
+    }
+}

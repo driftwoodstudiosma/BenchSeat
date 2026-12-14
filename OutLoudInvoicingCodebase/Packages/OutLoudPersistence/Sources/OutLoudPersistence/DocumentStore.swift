@@ -477,7 +477,7 @@ public actor DocumentStore {
 
     // MARK: Helpers
 
-    private func transaction<T>(_ body: () throws -> T) throws -> T {
+    func transaction<T>(_ body: () throws -> T) throws -> T {
         do {
             let result = try body()
             try modelContext.save()
@@ -488,7 +488,7 @@ public actor DocumentStore {
         }
     }
 
-    private func require(_ id: UUID) throws -> Document {
+    func require(_ id: UUID) throws -> Document {
         guard let document = try modelContext.fetch(DocumentQueries.byID(id)).first else {
             throw StoreError.documentNotFound(id)
         }

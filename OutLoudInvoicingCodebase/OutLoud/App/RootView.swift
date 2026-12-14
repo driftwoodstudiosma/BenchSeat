@@ -20,10 +20,18 @@ struct RootView: View {
             DocumentListView()
         } detail: {
             NavigationStack {
-                if let route = router.selection {
-                    DocumentDetailView(route: route)
-                } else {
-                    Palette.background.ignoresSafeArea()
+                Group {
+                    if let route = router.selection {
+                        // A new route is a new screen: nothing of the last document's editor carries over.
+                        DocumentDetailView(route: route).id(route)
+                    } else {
+                        Palette.background.ignoresSafeArea()
+                    }
+                }
+                .navigationDestination(item: $router.pushed) { step in
+                    switch step {
+                    case .preview(let id): DraftPreviewView(id: id)
+                    }
                 }
             }
         }
