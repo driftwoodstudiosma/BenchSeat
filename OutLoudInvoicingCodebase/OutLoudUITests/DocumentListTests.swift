@@ -115,7 +115,7 @@ final class DocumentListTests: XCTestCase {
         app.buttons["Drafts"].tap()
         XCTAssertTrue(row(app, "draft-José Ortega").appears())
         XCTAssertTrue(row(app, "INV-0042").waitForNonExistence(timeout: 5))
-        XCTAssertTrue(shows(app, "Drafts get a number when you finalize them."))
+        XCTAssertFalse(app.staticTexts["Drafts get a number when you finalize them."].exists)
     }
 
     // LIST-06

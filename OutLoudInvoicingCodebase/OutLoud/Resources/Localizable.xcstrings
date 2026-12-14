@@ -223,9 +223,6 @@
     "210 × 297 mm" : {
 
     },
-    "A document leaves the app only when you share it." : {
-
-    },
     "A prefix can have up to %lld letters and numbers." : {
 
     },
@@ -1091,9 +1088,6 @@
     "Privacy" : {
 
     },
-    "Privacy policy" : {
-
-    },
     "Qty" : {
 
     },
@@ -1203,9 +1197,6 @@
 
     },
     "Share diagnostics" : {
-
-    },
-    "Share diagnostics makes a short text file with version numbers and counts. It has no names, amounts or line items, and it goes only where you send it." : {
 
     },
     "Share estimate" : {
@@ -1539,9 +1530,6 @@
           }
         }
       }
-    },
-    "Your documents stay on this %@. Out Loud Invoicing has no accounts, no advertising and no tracking, and it collects nothing about you or your customers." : {
-
     },
     "Your draft is safe and no number was used." : {
 

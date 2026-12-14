@@ -191,6 +191,7 @@ For the owner to settle:
 
 - [ ] **Where Help and support goes** (items waiting for the owner B1 and F12). The row opens a placeholder address at support.outloudinvoicing.example, which leads nowhere. The real address goes in `SupportPage` in SettingsWords.swift. Privacy is settled: one row, opening https://www.driftwood-studios.com/outloud-invoicing/privacy/ (the page is not live yet).
 - [ ] **Screen 35 still draws the old About group** (golden screens are left as is); SET-04 is the rule.
+- [ ] **Screen 07 still draws the line Drafts get a number when you finalize them.** It was removed from the app in testing remediation (LIST-07).
 - [ ] **The Require Face ID sentence now sits under About** because the summary screen that held it is gone (PRIV-05). Say if it should go elsewhere or only on the website.
 - [x] **Settings is pushed, not a sheet.** Decided December 14: pushed, as on screen 35 (Requirements SET-05). Other sheets may become pushes later; that is a separate look.
 - [x] **Wording I had to write** (accepted December 14): the term question with one draft or none; Custom days; the prefix problems; the logo messages and menu; the Payment instructions footer; the Acknowledgements line. (The Privacy summary was removed in testing remediation.)

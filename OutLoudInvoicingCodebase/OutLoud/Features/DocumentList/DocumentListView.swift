@@ -183,13 +183,6 @@ private struct DocumentRows: View {
 
         if visible.isEmpty {
             emptyState.plainListRow()
-        } else if filter == .drafts, !owedOnly {
-            Text("Drafts get a number when you finalize them.")
-                .font(.footnote)
-                .foregroundStyle(Palette.secondary)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
-                .plainListRow()
         }
     }
 
