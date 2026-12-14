@@ -21,6 +21,7 @@ The Markdown files are the source of truth. The `.docx` files next to them are r
 | Styling guidelines | `Design/Out Loud Invoicing Styling Guidelines.md` | How it looks, feels and reads. Section 11 (Never do) is mandatory; rules marked Hard are never broken. |
 | Handoff note | `HANDOFF.md` | Where everything lives, how the design canvas is organized, decisions and why, how the owner works, open items. Read it before design work. |
 | Requirements still undefined | `Requirements/Requirements still undefined.md` | Gaps waiting for the owner's answers. Do not build these behaviors until they are decided. |
+| Steps still to do | `Steps still to do/Steps still to do.md` | Work a milestone called for but could not finish, such as the M1 spikes that need iCloud. Add a section per round; tick steps as they are done. |
 | Items waiting for the owner | `Claude outputs/Out Loud Invoicing items waiting for the owner.md` | Decisions and outside tasks from the December 13 review. Do not build a behavior listed there until it is decided. |
 
 If these documents conflict, stop and ask. Do not resolve a conflict by guessing.
