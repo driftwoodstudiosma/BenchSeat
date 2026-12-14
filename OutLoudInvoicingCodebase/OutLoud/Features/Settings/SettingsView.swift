@@ -138,10 +138,11 @@ struct SettingsView: View {
             }
             Section {
                 Button {
-                    app.router.sheet = .sampleEstimate
+                    app.router.sheet = .sample(.invoice, canStart: false)
                 } label: {
-                    LabeledContent(term.viewSample) { chevron }.foregroundStyle(Palette.ink)
+                    LabeledContent("View sample document") { chevron }.foregroundStyle(Palette.ink)
                 }
+                .accessibilityIdentifier("settings-sample")
                 Button {
                     if let url = SupportPage.url { openURL(url) }
                 } label: {

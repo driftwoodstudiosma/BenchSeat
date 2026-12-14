@@ -33,7 +33,10 @@ enum SettingsRoute: Hashable {
 }
 
 enum SheetRoute: Hashable, Identifiable {
-    case newDocument, sampleEstimate
+    case newDocument
+    /// The sample job as an estimate or an invoice (SAMPLE-01). From Settings it is only
+    /// for looking at, so it offers no way to start a document.
+    case sample(DocumentKind, canStart: Bool = true)
     /// The company profile over a document (EDIT-06, SEND-10).
     case companyProfile
     /// New, already on Choose an estimate: where Undo returns after an invoice from a draft (NEW-04).

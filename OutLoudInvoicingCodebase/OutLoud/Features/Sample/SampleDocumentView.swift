@@ -4,12 +4,16 @@ import OutLoudServices
 import SwiftData
 import SwiftUI
 
-/// View sample estimate (SAMPLE-01, screen 04): the sample job, read-only, with one way forward.
-struct SampleEstimateView: View {
+/// View sample estimate or invoice (SAMPLE-01, screen 04): the sample job, read-only, with
+/// one way forward.
+struct SampleDocumentView: View {
+    let kind: DocumentKind
+    var canStart = true
+
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @Query private var profiles: [CompanyProfile]
-    @Query(SampleEstimateView.anyDocument) private var documents: [Document]
+    @Query(SampleDocumentView.anyDocument) private var documents: [Document]
 
     private static var anyDocument: FetchDescriptor<Document> {
         var descriptor = DocumentQueries.list(filter: .all)
@@ -27,8 +31,16 @@ struct SampleEstimateView: View {
                 calendar: app.calendar))
     }
 
+    private var startTitle: String {
+        if kind == .invoice {
+            return documents.isEmpty ? String(localized: "Start your first invoice") : String(localized: "New invoice")
+        }
+        return documents.isEmpty ? term.startFirst : term.newTitle
+    }
+
     var body: some View {
-        let sample = SampleJob(term: term, currency: profiles.first?.currency ?? .usd, calendar: app.calendar)
+        let sample = SampleJob(
+            kind: kind, term: term, currency: profiles.first?.currency ?? .usd, calendar: app.calendar)
         let total = sample.totals.total.amount.formatted(.currency(code: sample.currency.identifier).locale(app.locale))
         NavigationStack {
             VStack(alignment: .leading, spacing: 0) {
@@ -48,7 +60,8 @@ struct SampleEstimateView: View {
                         .font(.subheadline)
                         .foregroundStyle(Palette.secondary)
                         .padding(.top, 16)
-                    Text(term.totalLabel)
+                    // An unpaid invoice reads Amount due, as its page does.
+                    Text(kind == .invoice ? String(localized: "Amount due") : term.totalLabel)
                         .font(.subheadline)
                         .foregroundStyle(Palette.secondary)
                         .padding(.top, 10)
@@ -67,13 +80,15 @@ struct SampleEstimateView: View {
             }
             .background(Palette.background)
             .safeAreaInset(edge: .bottom) {
-                Button(documents.isEmpty ? term.startFirst : term.newTitle) { app.router.startNew(.estimate) }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 8)
-                    .background(Palette.background)
+                if canStart {
+                    Button(startTitle) { app.router.startNew(kind) }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 8)
+                        .background(Palette.background)
+                }
             }
-            .navigationTitle(term.sampleTitle)
+            .navigationTitle(kind == .invoice ? String(localized: "Sample invoice") : term.sampleTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

@@ -323,6 +323,11 @@ final class SettingsTests: XCTestCase {
         }
         XCTAssertFalse(showsText(app, containing: "Privacy policy"))
         XCTAssertTrue(showsText(app, containing: "choose Require Face ID."))
+        // SAMPLE-01: Settings opens the sample invoice.
+        open(app, "settings-sample")
+        XCTAssertTrue(app.navigationBars["Sample invoice"].appears())
+        XCTAssertFalse(app.buttons["New invoice"].exists || app.buttons["Start your first invoice"].exists)
+        app.buttons["Done"].tap()
         open(app, "settings-acknowledgements")
         XCTAssertTrue(showsText(app, containing: "SIL Open Font License"))
         back(app)

@@ -178,6 +178,12 @@ final class DocumentListTests: XCTestCase {
         app.buttons["Invoices"].tap()
         XCTAssertTrue(shows(app, "Invoices appear here once you finalize them."))
         XCTAssertTrue(app.buttons["empty-new-invoice"].hasLabel("New invoice"))
+        // SAMPLE-01: the same job as an invoice.
+        app.buttons["View sample invoice"].tap()
+        XCTAssertTrue(app.navigationBars["Sample invoice"].appears())
+        XCTAssertTrue(app.staticTexts["sample-total"].hasLabel("$820.00"))
+        XCTAssertTrue(app.buttons["Start your first invoice"].exists)
+        app.buttons["Done"].tap()
 
         app.buttons["Drafts"].tap()
         XCTAssertTrue(shows(app, "No drafts"))

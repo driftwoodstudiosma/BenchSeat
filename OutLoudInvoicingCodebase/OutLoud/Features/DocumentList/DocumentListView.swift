@@ -250,14 +250,13 @@ private struct StartCard: View {
                 VStack(spacing: 12) { startButtons }
             }
             .padding(.top, 8)
-            // The sample is an estimate, so the Invoices card leaves it out.
-            if scope != .invoices {
-                Button(term.viewSample) { app.router.sheet = .sampleEstimate }
-                    .fontWeight(.semibold)
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(Palette.accent)
-                    .frame(minHeight: 44)
+            Button(scope == .invoices ? String(localized: "View sample invoice") : term.viewSample) {
+                app.router.sheet = .sample(scope == .invoices ? .invoice : .estimate)
             }
+            .fontWeight(.semibold)
+            .buttonStyle(.borderless)
+            .foregroundStyle(Palette.accent)
+            .frame(minHeight: 44)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 32)
