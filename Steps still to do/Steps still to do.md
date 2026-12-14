@@ -85,6 +85,26 @@ The store, its operations and the schema rules are built and tested on the Mac. 
 - [ ] Run Round 1, spike 1 (Decimal through iCloud) against the real models.
 - [ ] Do not deploy the schema to production until these pass. After deployment only additive changes are allowed.
 
+## Round 3 · Milestone M3 · parts of the list that wait for later screens
+
+The list works with sample data. These parts were left as stand-ins, on purpose, because the screen each one needs is built in a later milestone. Each should be ticked when that milestone replaces it.
+
+- [ ] **Real thumbnails (M4).** Rows show a stand-in drawing of a page. Replace it with the miniature of the real first page, so a six-line job looks fuller than a two-line one (LIST-03).
+- [ ] **The sample estimate's page (M4).** It is a stand-in drawn in SwiftUI with the system font. Replace it with the real page in Arimo from the layout engine (SAMPLE-01, PDF-01).
+- [ ] **Row share button (M4 and M6).** It opens the document for now. It should share the stored PDF, or open Preview on a draft (LIST-10).
+- [ ] **Choosing a draft estimate in the picker (M4).** Tapping a draft does nothing yet; it needs the page drawn to finalize it on the way (screen 11c, NEW-04).
+- [ ] **Row menu: Share, Replace with new version, Delete, Void (M4 to M6).** The menu has Mark paid, Mark unpaid, Start invoice, Mark accepted, Mark declined, Mark Open again and Duplicate.
+- [ ] **The document screen (M5 and M6).** Opening a row, New estimate and New invoice lead to a stand-in screen.
+- [ ] **Settings button on the list (M8).** Not shown yet.
+- [ ] **Statuses at midnight (M11).** A list left open overnight does not yet turn Unpaid into Overdue until it redraws.
+- [ ] **String Catalog pass (M11).** Only the plural phrases are in the catalog; the rest are picked up when the project is next opened in Xcode.
+- [ ] **Redraw the golden screens that say Open · Until Dec 31** as Open · Valid until Dec 31 (05, 05c, 05d, 06, 09, 11 and their copies). Decided December 13; the app already says Valid until.
+
+For the owner, on a real phone (from the plan's M3 checklist):
+
+- [ ] Hold the app beside the golden screens. Check five rows fit, amounts line up and status is quiet text.
+- [ ] Try it with large text.
+
 ---
 
 ## Done

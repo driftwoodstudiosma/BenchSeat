@@ -304,12 +304,7 @@ public actor DocumentStore {
     /// The most recent invoice made from this estimate, in any of its versions, that is neither
     /// void nor deleted (NEW-04). Version drafts of an invoice are not separate invoices.
     public func existingInvoice(for estimateID: UUID) throws -> ExistingInvoice? {
-        let estimate = try require(estimateID)
-        let invoices = chain(of: estimate).flatMap { $0.invoicesFromThis ?? [] }
-        let live = invoices.filter {
-            $0.state != .void && $0.state != .deleted && $0.state != .replaced && !$0.isVersionDraft
-        }
-        return live.max { $0.createdAt < $1.createdAt }.map { ExistingInvoice(id: $0.id, number: $0.number) }
+        try require(estimateID).existingInvoice.map { ExistingInvoice(id: $0.id, number: $0.number) }
     }
 
     /// A fresh draft of the same type: today's date, the default end date, no number, no version,
@@ -484,19 +479,7 @@ public actor DocumentStore {
         return current
     }
 
-    /// Every version of a document, oldest first, with any version draft last.
-    private func chain(of document: Document) -> [Document] {
-        var first = document
-        while let earlier = first.previousVersion { first = earlier }
-        var members = [first]
-        var frontier = [first]
-        while let node = frontier.popLast() {
-            let later = (node.versions ?? []).sorted { $0.version < $1.version }
-            members.append(contentsOf: later)
-            frontier.append(contentsOf: later)
-        }
-        return members
-    }
+    private func chain(of document: Document) -> [Document] { document.versionChain }
 
     private func markDeleted(_ document: Document, now: Date) {
         guard document.state != .deleted else { return }

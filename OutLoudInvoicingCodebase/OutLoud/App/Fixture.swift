@@ -1,0 +1,156 @@
+#if DEBUG
+    import Foundation
+    import OutLoudDomain
+    import OutLoudPersistence
+    import SwiftData
+
+    /// In-memory documents for UI tests, previews and screenshots, chosen with the launch
+    /// argument `-fixture <name>`. The data is the golden screens' list (Styling Guidelines 9.1);
+    /// nothing here touches the user's store or iCloud.
+    enum Fixture: String {
+        /// No documents: the first-launch empty state.
+        case empty
+        /// The list on golden screen 05.
+        case documents
+        /// Screen 05c: one more invoice, owed in Mexican pesos.
+        case currencies
+        /// Screen 05f: the same list after the user switched to Quote.
+        case quotes
+
+        static var requested: Fixture? {
+            UserDefaults.standard.string(forKey: "fixture").flatMap(Fixture.init(rawValue:))
+        }
+
+        /// The day the golden screens were drawn for: Rosa Kettering's invoice is due in six days.
+        static let today = day(12, 12, hour: 12)
+
+        private static func day(_ month: Int, _ day: Int, hour: Int = 9) -> Date {
+            Calendar.current.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour))!
+        }
+
+        private static let stairLines = [
+            LineValues(
+                description: "Remove and rebuild lower stair treads", category: .labor, unit: .hours, quantity: 6,
+                price: 85, isTaxable: false),
+            LineValues(
+                description: "Pressure-treated treads", category: .materials, unit: .each, quantity: 4,
+                price: Decimal(string: "62.50"), isTaxable: true),
+            LineValues(
+                description: "Exterior screws and hardware", category: .materials, unit: .flat, quantity: nil,
+                price: 60, isTaxable: true),
+        ]
+
+        func seed(_ context: ModelContext, defaults: ProfileStore.Defaults) {
+            guard let profile = try? ProfileStore.current(in: context, defaults: defaults) else { return }
+            profile.name = "Brindle Falls Woodworks"
+            profile.address = "65 Millrace Ln, Brindle Falls, IA 51734"
+            profile.phone = "(515) 555-0163"
+            profile.idNumber1 = "104-2231"
+            if self == .quotes { profile.documentTerm = .quote }
+            guard self != .empty else {
+                try? context.save()
+                return
+            }
+            func day(_ month: Int, _ day: Int, hour: Int = 9) -> Date { Fixture.day(month, day, hour: hour) }
+
+            func add(
+                _ kind: DocumentKind, _ number: Int?, _ customer: String, _ job: String, _ total: String,
+                state: DocumentState, issued: Date?, end: Date?, activity: Date,
+                lines: [LineValues]? = nil, configure: (Document) -> Void = { _ in }
+            ) -> Document {
+                let document = Document.draft(kind: kind, profile: profile, now: activity)
+                document.customerName = customer
+                document.jobName = job
+                context.insert(document)
+                let amount = Decimal(string: total) ?? 0
+                document.setFixtureLines(
+                    lines ?? [
+                        LineValues(
+                            description: job, category: .other, unit: .flat, quantity: nil, price: amount,
+                            isTaxable: false)
+                    ], in: context)
+                document.state = state
+                if let number {
+                    document.number = DocumentNumber(prefix: kind == .estimate ? "EST" : "INV", value: number)
+                    document.issuedTerm = kind == .estimate ? .estimate : nil
+                    document.finalizedAt = issued
+                }
+                document.issueDate = issued
+                document.endDate = end
+                document.subtotalAmount = amount
+                document.totalAmount = amount
+                configure(document)
+                document.rebuildSearchText()
+                return document
+            }
+
+            _ = add(
+                .estimate, nil, "José Ortega", "Bathroom tile", "2950", state: .draft, issued: nil, end: nil,
+                activity: day(12, 12))
+            let rosaEstimate = add(
+                .estimate, 17, "Rosa Kettering", "Back stair repair", "820", state: .accepted,
+                issued: day(11, 8), end: day(12, 8), activity: day(11, 8), lines: Fixture.stairLines
+            ) {
+                $0.address = "803 Sorrel Ct, Brindle Falls"
+                $0.acceptedAt = day(12, 3)
+            }
+            _ = add(
+                .invoice, 42, "Rosa Kettering", "Back stair repair", "820", state: .unpaid, issued: day(12, 3),
+                end: day(12, 18), activity: day(12, 3), lines: Fixture.stairLines
+            ) {
+                $0.address = "803 Sorrel Ct, Brindle Falls"
+                $0.sourceEstimate = rosaEstimate
+                $0.sourceEstimateNumberDisplay = "EST-0017"
+            }
+            _ = add(
+                .estimate, 18, "Dana Whitfield", "Back deck rebuild", "4310", state: .open,
+                issued: day(12, 1, hour: 15), end: day(12, 31), activity: day(12, 1, hour: 15))
+            _ = add(
+                .invoice, 41, "Hollis Property", "Unit 3B drywall", "1265.50", state: .paid, issued: day(11, 20),
+                end: day(12, 5), activity: day(12, 1)
+            ) { $0.paidAt = day(12, 1) }
+            _ = add(
+                .invoice, 40, "Ray Okafor", "Water heater swap", "1480", state: .paid, issued: day(11, 12),
+                end: day(11, 27), activity: day(11, 24)
+            ) { $0.paidAt = day(11, 24) }
+            _ = add(
+                .invoice, 39, "Pat Lindqvist", "Fence repair, 88 Elder Row", "640", state: .unpaid,
+                issued: day(11, 10), end: day(11, 25), activity: day(11, 10)
+            ) { $0.notes = "50% deposit received Nov 10." }
+            _ = add(
+                .estimate, 16, "Lena Park", "Porch railing", "1120", state: .declined, issued: day(11, 6),
+                end: day(12, 6), activity: day(11, 9)
+            ) { $0.declinedAt = day(11, 30) }
+            _ = add(
+                .estimate, 15, "Hollis Property", "Unit 3B drywall", "1265.50", state: .accepted,
+                issued: day(11, 4), end: day(12, 4), activity: day(11, 5)
+            ) { $0.acceptedAt = day(11, 18) }
+
+            if self == .currencies {
+                _ = add(
+                    .invoice, 44, "Lucía Ramírez", "Kitchen cabinets, Monterrey", "12500", state: .unpaid,
+                    issued: day(12, 5), end: day(12, 20), activity: day(12, 5)
+                ) { $0.currencyCode = "MXN" }
+            }
+            profile.highestEstimateNumberUsed = 18
+            profile.nextEstimateNumber = 19
+            profile.highestInvoiceNumberUsed = self == .currencies ? 44 : 42
+            profile.nextInvoiceNumber = profile.highestInvoiceNumberUsed + 1
+            try? context.save()
+        }
+    }
+
+    extension Document {
+        fileprivate func setFixtureLines(_ values: [LineValues], in context: ModelContext) {
+            var items: [LineItem] = []
+            for (position, value) in values.enumerated() {
+                let item = LineItem()
+                item.position = position
+                item.values = value
+                context.insert(item)
+                items.append(item)
+            }
+            lines = items
+        }
+    }
+#endif

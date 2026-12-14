@@ -95,4 +95,5 @@ Run from `OutLoudInvoicingCodebase/`. `Scripts/ci.sh` does everything below in o
 - The app scheme runs only the UI tests. Package tests run through their own package, as above; a local package's test target cannot be added to the app scheme from the command line.
 - The bundle ID and team are set only in `Config/Identity.xcconfig`; the build variant (core test, full test, App Store) only in `Config/Variant.xcconfig`. Other project-wide build settings are in `Config/Shared.xcconfig`, not in the project file.
 - The app target and UI tests use folders Xcode keeps in step with the disk: a file added under `OutLoud/` or `OutLoudUITests/` is in the build with no project-file edit.
+- Debug builds take the launch argument `-fixture empty`, `documents`, `currencies` or `quotes` to run on an in-memory sample list dated December 12, 2026 (Technical Design 18.5). UI tests always use one.
 - Xcode Cloud is not set up yet (it needs the owner's developer account). Until it is, `Scripts/ci.sh` on a Mac is the check.

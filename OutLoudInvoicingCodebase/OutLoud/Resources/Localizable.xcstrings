@@ -1,9 +1,101 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "Documents" : {
-      "comment" : "Title of the first screen, the list of estimates and invoices."
+  "sourceLanguage": "en",
+  "strings": {
+    "%lld days": {
+      "comment": "Status detail after Overdue: how many days past the due date.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld unpaid invoices": {
+      "comment": "Owed to you count line: how many invoices are waiting to be paid.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld unpaid invoice"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld unpaid invoices"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "+%lld currencies": {
+      "comment": "Owed to you: a button that shows what is owed in other currencies.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "+%lld currency"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "+%lld currencies"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Documents": {
+      "comment": "Title of the first screen, the list of estimates and invoices."
+    },
+    "Overdue by %lld days": {
+      "comment": "VoiceOver reading of an overdue status.",
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Overdue by %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Overdue by %lld days"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
-  "version" : "1.0"
+  "version": "1.0"
 }

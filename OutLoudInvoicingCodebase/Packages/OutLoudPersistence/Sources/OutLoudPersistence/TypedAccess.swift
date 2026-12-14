@@ -145,6 +145,30 @@ extension Document {
         }
     }
 
+    /// Every version of this document, oldest first, with any version draft last.
+    public var versionChain: [Document] {
+        var first = self
+        while let earlier = first.previousVersion { first = earlier }
+        var members = [first]
+        var frontier = [first]
+        while let node = frontier.popLast() {
+            let later = (node.versions ?? []).sorted { $0.version < $1.version }
+            members.append(contentsOf: later)
+            frontier.append(contentsOf: later)
+        }
+        return members
+    }
+
+    /// The most recent invoice made from this estimate, in any of its versions, that is neither
+    /// void nor deleted (NEW-04). The picker reads this for a few rows; the list never does.
+    public var existingInvoice: Document? {
+        let invoices = versionChain.flatMap { $0.invoicesFromThis ?? [] }
+        let live = invoices.filter {
+            $0.state != .void && $0.state != .deleted && $0.state != .replaced && !$0.isVersionDraft
+        }
+        return live.max { $0.createdAt < $1.createdAt }
+    }
+
     /// Replaces the lines with copies of `values`, in order, with new identities.
     func setLines(_ values: [LineValues], in context: ModelContext) {
         for old in lines ?? [] { context.delete(old) }

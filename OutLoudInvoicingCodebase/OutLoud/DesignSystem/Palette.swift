@@ -18,4 +18,12 @@ enum Palette {
     static let overdueFill = Color(ColorResource.overdueFill)
     static let danger = Color(ColorResource.danger)
     static let segmentSelected = Color(ColorResource.segmentSelected)
+
+    // Paper is the same in light and dark mode: a document on screen looks like the page that
+    // prints (PLAT-05). The values match the templates' plain document look (Styling Guidelines 10).
+    static let paper = Color.white
+    static let paperInk = Color(red: 0.067, green: 0.067, blue: 0.067)
+    static let paperSecondary = Color(red: 0.29, green: 0.29, blue: 0.29)
+    static let paperRule = Color(red: 0.78, green: 0.78, blue: 0.78)
+    static let stone = Color(red: 0.925, green: 0.918, blue: 0.902)
 }
