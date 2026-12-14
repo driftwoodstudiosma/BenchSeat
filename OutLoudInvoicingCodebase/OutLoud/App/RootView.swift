@@ -17,7 +17,10 @@ struct RootView: View {
         @Bindable var app = app
         @Bindable var router = app.router
         return NavigationSplitView {
-            DocumentListView()
+            NavigationStack(path: $router.settingsPath) {
+                DocumentListView()
+                    .navigationDestination(for: SettingsRoute.self) { SettingsDestination(route: $0) }
+            }
         } detail: {
             NavigationStack {
                 Group {
@@ -41,7 +44,7 @@ struct RootView: View {
             case .newDocument: NewDocumentSheet()
             case .chooseEstimate: NewDocumentSheet(startsAtPicker: true)
             case .sampleEstimate: SampleEstimateView()
-            case .settings: SettingsView()
+            case .companyProfile: CompanyProfileSheet()
             case .finalized(let id): FinalizedSheet(id: id)
             }
         }

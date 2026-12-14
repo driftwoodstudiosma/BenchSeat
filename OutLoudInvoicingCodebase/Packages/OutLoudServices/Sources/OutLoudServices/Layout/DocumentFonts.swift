@@ -18,6 +18,12 @@ public enum DocumentFonts {
         registered && UIFont(name: DocumentStyle.standard.regularFont, size: 10) != nil
     }
 
+    /// The face's licence, shown under Acknowledgements (SET-04).
+    public static var licenceText: String {
+        Bundle.module.url(forResource: "Arimo-OFL", withExtension: "txt")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
+    }
+
     /// Arial has the same letter widths as Arimo, so wrapping and page breaks do not move
     /// when the bundled face is missing.
     static func font(bold: Bool, size: CGFloat, style: DocumentStyle) -> UIFont {

@@ -285,8 +285,9 @@ final class LifecycleTests: XCTestCase {
         row(app, "EST-0018").press(forDuration: 1.2)
         app.buttons["Restore"].tap()
         XCTAssertTrue(shows(app, "Nothing deleted"))
+        // Recently deleted, then Settings, are pushed from the list (SET-05).
         back(app)
-        app.buttons["Done"].tap()
+        back(app)
         XCTAssertTrue(row(app, "EST-0018").appears())
     }
 

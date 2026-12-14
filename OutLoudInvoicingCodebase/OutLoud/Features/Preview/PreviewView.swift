@@ -146,6 +146,11 @@ struct PreviewView: View {
     }
 
     private func run(_ action: FinalizePrompt.Action, for question: FinalizeQuestion) {
+        // Opens the company profile over the preview and finalizes nothing (SEND-10).
+        if action == .addBusinessName {
+            app.router.sheet = .companyProfile
+            return
+        }
         isFinalizing = true
         Task {
             if await !app.finalize(question, action) {

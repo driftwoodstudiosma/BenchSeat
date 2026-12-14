@@ -8,7 +8,7 @@ This is version 2.0, a ground-up rebuild of an unreleased v1 called Blue Collar 
 
 ## Where things live
 
-The repository is `OutLoudInvoicing`. All code (the Xcode project, the app target, the local packages and the UI tests) goes in `OutLoudInvoicingCodebase/` and nowhere else (technical design section 3.1). Start work at the repository root, not inside that folder, so this file and the documents below are in reach. `Images & logos/` holds the app icon (a placeholder until the designer's final icon; copy its `AppIcon.appiconset` into the asset catalog). `Go Live Plan/` and `Monetizations Plan/` hold the launch and pricing plans; they are background, not requirements.
+The repository is `OutLoudInvoicing`. All code (the Xcode project, the app target, the local packages and the UI tests) goes in `OutLoudInvoicingCodebase/` and nowhere else (technical design section 3.1). Start work at the repository root, not inside that folder, so this file and the documents below are in reach. `Images & logos/` holds the app icon options, one folder each. The one in use is `Option 10 - spoken on paper` (a placeholder until the designer's final icon); copy its `AppIcon.appiconset` into the asset catalog. `Go Live Plan/` and `Monetizations Plan/` hold the launch and pricing plans; they are background, not requirements.
 
 ## Documents to read first
 

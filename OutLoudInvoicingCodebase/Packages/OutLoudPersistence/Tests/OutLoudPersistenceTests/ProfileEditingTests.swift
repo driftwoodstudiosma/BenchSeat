@@ -1,0 +1,161 @@
+import Foundation
+import OutLoudDomain
+import Testing
+
+@testable import OutLoudPersistence
+
+@Suite("Settings and the company profile")
+struct ProfileEditingTests {
+    private let today = day(2026, 12, 12)
+
+    @Test("PROF-02: fields are trimmed, and an emptied ID label returns to its default")
+    func fields() async throws {
+        let h = try Harness()
+        var fields = ProfileFields(try h.profile())
+        fields.name = "  Brindle Falls Woodworks "
+        fields.idLabel1 = " "
+        fields.idNumber1 = "104-2231"
+        fields.idLabel2 = "RFC"
+        try await h.store.updateProfile(.fields(fields), now: today, profileDefaults: h.defaults)
+
+        let profile = try h.profile()
+        #expect(profile.name == "Brindle Falls Woodworks")
+        #expect(profile.idLabel1 == "Lic.")
+        #expect(profile.idLabel2 == "RFC")
+        #expect(profile.editedAt == today)
+    }
+
+    @Test("PROF-05: a logo is stored with its shape and removed with nil")
+    func logo() async throws {
+        let h = try Harness()
+        try await h.store.updateProfile(.logo(Data("png".utf8), isWide: true), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().logoData == Data("png".utf8))
+        #expect(try h.profile().logoShapeRaw == "wide")
+        try await h.store.updateProfile(.logo(nil, isWide: false), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().logoData == nil)
+    }
+
+    @Test("Scenario F, TAX-01, TAX-05: the rate reaches drafts' stored amounts and never a finished invoice")
+    func taxFollowsTheSetting() async throws {
+        let h = try Harness()
+        let lines = [
+            line("Labor", .labor, .hours, qty: "3.5", price: "80"),
+            line("Materials", .materials, .flat, qty: nil, price: "500", taxable: true),
+        ]
+        var tax = TaxSettings(isEnabled: true, rate: dec("6.625"), label: "Sales tax", taxableByDefault: [.materials])
+        try await h.store.updateProfile(.tax(tax), now: today, profileDefaults: h.defaults)
+        let finished = try await h.seedFinalized(.invoice, lines: lines)
+        let draft = try h.seedDraft(.invoice, lines: lines)
+        #expect(try h.document(draft).totalAmount == dec("813.13"))
+
+        tax.rate = 7
+        try await h.store.updateProfile(.tax(tax), now: today, profileDefaults: h.defaults)
+        #expect(try h.document(draft).totalAmount == dec("815.00"))
+        #expect(try h.document(finished).totalAmount == dec("813.13"))
+
+        tax.isEnabled = false
+        try await h.store.updateProfile(.tax(tax), now: today, profileDefaults: h.defaults)
+        #expect(try h.document(draft).totalAmount == dec("780.00"))
+        #expect(try h.document(finished).totalAmount == dec("813.13"))
+
+        tax.isEnabled = true
+        try await h.store.updateProfile(.tax(tax), now: today, profileDefaults: h.defaults)
+        #expect(try h.document(draft).totalAmount == dec("815.00"))
+    }
+
+    @Test("NUM-03: the next number can be raised, and a lower one returns to the lowest allowed")
+    func nextNumber() async throws {
+        let h = try Harness()
+        try h.editProfile {
+            $0.highestInvoiceNumberUsed = 42
+            $0.nextInvoiceNumber = 43
+        }
+        let low = try await h.store.setNextNumber(12, for: .invoice, now: today, profileDefaults: h.defaults)
+        #expect(low == .raisedToLowest(43, highestUsed: 42))
+        #expect(try h.profile().nextNumber(for: .invoice) == 43)
+
+        let raised = try await h.store.setNextNumber(215, for: .invoice, now: today, profileDefaults: h.defaults)
+        #expect(raised == .saved(215))
+        let id = try h.seedDraft(.invoice)
+        #expect(try await h.finalize(id).display == "INV-0215")
+    }
+
+    @Test("NUM-04: a prefix is saved in capitals, and a bad or shared one is refused")
+    func prefixes() async throws {
+        let h = try Harness()
+        #expect(try await h.store.setPrefix("fac", for: .invoice, now: today, profileDefaults: h.defaults) == nil)
+        #expect(try h.profile().invoicePrefix == "FAC")
+        #expect(try await h.store.setPrefix("", for: .invoice, now: today, profileDefaults: h.defaults) == .empty)
+        #expect(
+            try await h.store.setPrefix("ABCDEFG", for: .invoice, now: today, profileDefaults: h.defaults) == .tooLong)
+        #expect(
+            try await h.store.setPrefix("A-B", for: .invoice, now: today, profileDefaults: h.defaults)
+                == .invalidCharacters)
+        #expect(
+            try await h.store.setPrefix("est", for: .invoice, now: today, profileDefaults: h.defaults)
+                == .sameAsOtherKind)
+        #expect(try h.profile().invoicePrefix == "FAC")
+    }
+
+    @Test("TERM-04: the estimate prefix follows the word until the user sets their own")
+    func termAndPrefix() async throws {
+        let h = try Harness()
+        try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().estimatePrefix == "QUO")
+        // Saving the prefix it already has does not make it the user's own.
+        #expect(try await h.store.setPrefix("QUO", for: .estimate, now: today, profileDefaults: h.defaults) == nil)
+        try await h.store.updateProfile(.term(.estimate), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().estimatePrefix == "EST")
+
+        #expect(try await h.store.setPrefix("cot", for: .estimate, now: today, profileDefaults: h.defaults) == nil)
+        try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().estimatePrefix == "COT")
+    }
+
+    @Test("TERM-03: the switch counts estimate drafts and finished estimates, not invoices")
+    func estimateCounts() async throws {
+        let h = try Harness()
+        #expect(try await h.store.estimateCounts() == EstimateCounts(drafts: 0, finished: 0))
+        _ = try h.seedDraft(.estimate)
+        _ = try h.seedDraft(.invoice)
+        _ = try await h.seedFinalized(.estimate)
+        _ = try await h.seedFinalized(.invoice)
+        #expect(try await h.store.estimateCounts() == EstimateCounts(drafts: 1, finished: 1))
+    }
+
+    @Test("PDF-01: template previews use the latest finished invoice, then estimate, never a draft")
+    func templateSource() async throws {
+        let h = try Harness()
+        _ = try h.seedDraft(.invoice)
+        #expect(try await h.store.templatePreviewSource() == nil)
+        let estimate = try await h.seedFinalized(.estimate, on: day(2026, 12, 10))
+        #expect(try await h.store.templatePreviewSource() == estimate)
+        _ = try await h.seedFinalized(.invoice, on: day(2026, 12, 1))
+        let invoice = try await h.seedFinalized(.invoice, on: day(2026, 12, 5))
+        #expect(try await h.store.templatePreviewSource() == invoice)
+    }
+
+    @Test("SET-03: currency and terms apply to new documents and leave existing drafts alone")
+    func defaultsForNewDocuments() async throws {
+        let h = try Harness()
+        let before = try h.seedDraft(.invoice)
+        try await h.store.updateProfile(
+            .currency(CurrencyCode(identifier: "MXN")), now: today, profileDefaults: h.defaults)
+        try await h.store.updateProfile(.invoiceTerms(.days(30)), now: today, profileDefaults: h.defaults)
+        let after = try h.seedDraft(.invoice)
+        #expect(try h.document(before).currencyCode == "USD")
+        #expect(try h.document(before).paymentTerms == .days(15))
+        #expect(try h.document(after).currencyCode == "MXN")
+        #expect(try h.document(after).paymentTerms == .days(30))
+    }
+
+    @Test("SET-04: diagnostics counts documents by state")
+    func counts() async throws {
+        let h = try Harness()
+        _ = try h.seedDraft(.estimate)
+        _ = try await h.seedFinalized(.invoice)
+        let counts = try await h.store.countsByState()
+        #expect(counts[.draft] == 1)
+        #expect(counts[.unpaid] == 1)
+    }
+}

@@ -78,8 +78,7 @@ extension FinalizeQuestion {
     var number: String { plan.number.display }
     var title: String { String(localized: "Finalize \(number)?") }
 
-    /// Add business name waits for the company profile screen (M8); the note itself shows.
-    var actions: [FinalizePrompt.Action] { prompt.actions.filter { $0 != .addBusinessName } }
+    var actions: [FinalizePrompt.Action] { prompt.actions }
 
     private var pickedDate: Date? {
         for case .pastEndDate(let picked, _) in prompt.notes { return picked }

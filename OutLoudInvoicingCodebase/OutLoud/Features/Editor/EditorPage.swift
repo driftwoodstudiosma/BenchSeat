@@ -104,22 +104,7 @@ struct EditorPage: View {
 
     private var header: some View {
         HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                let name = profile?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if !name.isEmpty {
-                    Text(name).font(PaperFont.bold(15, relativeTo: .subheadline)).foregroundStyle(Palette.paperInk)
-                } else if profile?.logoData == nil {
-                    // The profile editor this leads to arrives with Settings (M8).
-                    Text("Add your business name")
-                        .font(PaperFont.bold(15, relativeTo: .subheadline))
-                        .foregroundStyle(Palette.accent)
-                }
-                if !companyLine.isEmpty {
-                    Text(companyLine)
-                        .font(PaperFont.regular(10.5, relativeTo: .caption))
-                        .foregroundStyle(Palette.paperSecondary)
-                }
-            }
+            companyBlock
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
                 Text(model.kind.title(term))
@@ -134,9 +119,46 @@ struct EditorPage: View {
                         .foregroundStyle(Palette.paperSecondary)
                 }
             }
+            .accessibilityElement(children: .combine)
         }
         .padding(.bottom, 14)
+    }
+
+    /// The company as the profile has it. It is not edited here: a tap opens the profile (EDIT-06).
+    private var companyBlock: some View {
+        Button {
+            app.router.sheet = .companyProfile
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                let name = profile?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+                if let logo = profile?.logoData.flatMap(UIImage.init(data:)) {
+                    Image(uiImage: logo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(height: 36)
+                        .padding(.bottom, 4)
+                        .accessibilityHidden(true)
+                }
+                if !name.isEmpty {
+                    Text(name).font(PaperFont.bold(15, relativeTo: .subheadline)).foregroundStyle(Palette.paperInk)
+                } else if profile?.logoData == nil {
+                    Text("Add your business name")
+                        .font(PaperFont.bold(15, relativeTo: .subheadline))
+                        .foregroundStyle(Palette.accent)
+                }
+                if !companyLine.isEmpty {
+                    Text(companyLine)
+                        .font(PaperFont.regular(10.5, relativeTo: .caption))
+                        .foregroundStyle(Palette.paperSecondary)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityHint("Opens your company profile")
+        .accessibilityIdentifier("company-header")
     }
 
     private var companyLine: String {

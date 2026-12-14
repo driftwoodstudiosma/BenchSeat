@@ -8,12 +8,17 @@ struct DocumentRowView: View {
     /// nil where sharing is not offered, as in Choose an estimate.
     var share: (() -> Void)?
 
+    /// A draft's page is drawn from the settings too, so it is drawn again when they change.
+    private var thumbnailKey: String {
+        snapshot.isDraft ? "\(snapshot.thumbnailKey)|\(app.settingsStamp)" : snapshot.thumbnailKey
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             DocumentThumbnailView(image: thumbnail, isDraft: snapshot.isDraft)
                 // Loaded after the row is drawn, never while drawing it (LIST-03, PERF-02).
-                .task(id: snapshot.thumbnailKey) {
-                    let image = await app.thumbnail(for: snapshot.id, key: snapshot.thumbnailKey)
+                .task(id: thumbnailKey) {
+                    let image = await app.thumbnail(for: snapshot.id, key: thumbnailKey)
                     thumbnail = image.map(Image.init(uiImage:))
                 }
             text

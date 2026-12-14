@@ -33,6 +33,9 @@ final class AppModel {
     var shareItem: ShareItem?
     /// The document whose PDF could not be prepared (ERR-05).
     var shareFailure: UUID?
+    /// Counts the changes to settings in this run. A draft's miniature is drawn from the
+    /// settings (template, paper, logo, tax), so it is part of what its row waits on.
+    private(set) var settingsStamp = 0
 
     @ObservationIgnored let calendar: Calendar
     @ObservationIgnored let locale: Locale
@@ -192,6 +195,10 @@ final class AppModel {
             return DocumentRenderer().pdf(source)
         }
         return data ?? nil
+    }
+
+    func settingsChanged() {
+        settingsStamp += 1
     }
 
     // MARK: Failure

@@ -4,6 +4,7 @@
     import OutLoudPersistence
     import OutLoudServices
     import SwiftData
+    import UIKit
 
     /// In-memory documents for UI tests, previews and screenshots, chosen with the launch
     /// argument `-fixture <name>`. The data is the golden screens' list (Styling Guidelines 9.1);
@@ -41,9 +42,34 @@
                 price: 60, isTaxable: true),
         ]
 
+        /// An invented mark for the sample business: a tree over a waterline.
+        static func sampleLogo() -> Data? {
+            let side: CGFloat = 300
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            format.opaque = false
+            return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).pngData { context in
+                let ink =
+                    UIColor(named: "Ink")?.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)) ?? .black
+                ink.setFill()
+                let tree = UIBezierPath()
+                for (top, width) in [(40.0, 90.0), (90.0, 130.0), (140.0, 170.0)] {
+                    tree.move(to: CGPoint(x: side / 2, y: top))
+                    tree.addLine(to: CGPoint(x: side / 2 + width / 2, y: top + 80))
+                    tree.addLine(to: CGPoint(x: side / 2 - width / 2, y: top + 80))
+                    tree.close()
+                }
+                tree.fill()
+                context.fill(CGRect(x: side / 2 - 9, y: 220, width: 18, height: 30))
+                context.fill(CGRect(x: 60, y: 258, width: 180, height: 7))
+            }
+        }
+
         func seed(_ context: ModelContext, defaults: ProfileStore.Defaults) {
             guard let profile = try? ProfileStore.current(in: context, defaults: defaults) else { return }
             profile.name = "Brindle Falls Woodworks"
+            profile.logoData = Self.sampleLogo()
+            profile.logoShapeRaw = "square"
             profile.address = "65 Millrace Ln, Brindle Falls, IA 51734"
             profile.phone = "(515) 555-0163"
             profile.email = "hello@brindlefalls.example"

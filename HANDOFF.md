@@ -24,7 +24,7 @@ The documents remain the source of truth for *what* the app does. If this note a
 | v1 review | A Claude Doc titled "BenchSeat v1 code review" (the old name), listed as a companion document in the Requirements | Flaws, optimizations and patterns from the unreleased v1 app. |
 | Code | `OutLoudInvoicingCodebase/` | Empty until milestone M0. The Xcode project, app target, packages and UI tests all go here (Technical Design 3.1). Start agents at the repository root, not inside this folder. |
 | Go live plan | `Go Live Plan/Out Loud Invoicing Go Live and Go To Market Plan.md` | Stages and gates to the App Store, the listing drafts, the message and channels, and the owner's decisions of December 13. |
-| App icon | `Images & logos/` | Option 10, "Spoken on paper", chosen December 13 from ten on the icon canvas (https://claude.ai/artifact/LTD1LCorsToTJBR3hoCpKk). Light, dark and tinted 1024 PNGs as an Xcode icon set, SVG masters and Icon Composer layers. A placeholder until the designer's final icon. |
+| App icon | `Images & logos/Option 10 - spoken on paper/` (in use); options 1, 6, 7 and 8 in their own folders beside it, with the same files | Option 10, "Spoken on paper", chosen December 13 from ten on the icon canvas (https://claude.ai/artifact/LTD1LCorsToTJBR3hoCpKk). Light, dark and tinted 1024 PNGs as an Xcode icon set, SVG masters and Icon Composer layers. A placeholder until the designer's final icon. |
 | Execution plan | `Milestones and Execution Plan/Out Loud Invoicing Milestones and Execution Plan.md` | The owner's step-by-step plan: a tracker, the loop for every milestone with the prompt to start one, and each milestone's builds, owner steps and done-when. Follows Technical Design section 16; if they disagree, the Technical Design wins. |
 | Monetization plan | `Monetizations Plan/Out Loud Invoicing Monetization Plan.md` | Free at launch, pricing possibly later; the owner's decisions of December 13. |
 | Repository | `github.com/driftwoodstudiosma/OutLoudInvoicing`; the folder is `OutLoudInvoicing` | Renamed on December 13 from the old folder and repository name. A root `.gitignore` covers Xcode and Swift package build output. |
@@ -207,7 +207,7 @@ The owner picked A for all 17. Notable points:
 - **Tax exempt (TAX-03), partial payments (27.1), app lock (PRIV-05, iOS Require Face ID), right-to-left (L10N-03):** not in 2.0, recorded as decisions.
 - **Website (PROF-02):** optional, after Email on 36, prints without https://.
 - **Describe the job (VOICE-02):** stops at 3:00 with a 30 seconds left line from 2:30 (19c); interruptions stop and open Check the lines with a note (20e). VoiceOver announces new lines only (A11Y-02).
-- **iPad (ADAPT-02):** Describe the job and New as centered form sheets (46b, which keeps the line panel dimmed behind), Preview replaces the document pane, Settings a form sheet.
+- **iPad (ADAPT-02):** Describe the job and New as centered form sheets (46b, which keeps the line panel dimmed behind), Preview replaces the document pane. Settings is pushed from the document list on every device, not a sheet (owner, December 14, SET-05); other sheets may become pushes later.
 - **Shortcuts (ADAPT-04):** ⌘P, ⇧⌘S, ⇧⌘D (Describe the job), ⌘D (Duplicate).
 - **Performance:** PERF-08 to PERF-10; no line limit.
 - **Share failure (ERR-05):** uses the same bottom action-sheet style as every other golden dialog (28b), not a centered alert.

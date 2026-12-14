@@ -71,7 +71,7 @@ struct DocumentListView: View {
         .searchable(text: $query, prompt: "Search")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Settings", systemImage: "gearshape") { app.router.sheet = .settings }
+                Button("Settings", systemImage: "gearshape") { app.router.openSettings() }
                     .accessibilityIdentifier("settings-button")
             }
             DefaultToolbarItem(kind: .search, placement: .bottomBar)

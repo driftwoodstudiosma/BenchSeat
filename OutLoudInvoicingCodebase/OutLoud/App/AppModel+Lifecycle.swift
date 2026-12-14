@@ -37,7 +37,8 @@ struct DocumentQuestion: Identifiable {
 /// A PDF written out for the share sheet.
 struct ShareItem: Identifiable {
     let id = UUID()
-    var documentID: UUID
+    /// nil for a file that is not a document, such as the diagnostics text.
+    var documentID: UUID?
     var url: URL
 }
 
@@ -167,7 +168,7 @@ extension AppModel {
     func shareEnded() {
         guard let item = shareItem else { return }
         shareItem = nil
-        if router.shareCard == item.documentID { router.shareCard = nil }
+        if let id = item.documentID, router.shareCard == id { router.shareCard = nil }
         SharePreparer.remove(item.url)
     }
 

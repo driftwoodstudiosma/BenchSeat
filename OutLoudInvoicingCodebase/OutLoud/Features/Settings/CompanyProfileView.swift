@@ -1,0 +1,208 @@
+import OutLoudDomain
+import OutLoudPersistence
+import OutLoudServices
+import PhotosUI
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The company profile (PROF-02 to PROF-05, screen 36). Typing changes a local copy; the
+/// store is written a moment after typing stops and when the screen is left (SET-01).
+struct CompanyProfileView: View {
+    @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
+    let profile: CompanyProfile
+    @State private var fields = ProfileFields()
+    @State private var loaded = false
+    @State private var scheduler = SaveScheduler {}
+    @State private var photo: PhotosPickerItem?
+    @State private var choosingPhoto = false
+    @State private var choosingFile = false
+    @State private var cropping: CropSource?
+    @State private var importFailed = false
+
+    struct CropSource: Identifiable {
+        let id = UUID()
+        var image: CGImage
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                logo
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+            }
+            Section {
+                field("Company name", \.name, id: "profile-name", content: .organizationName, capitalization: .words)
+                // Not LabeledContent: its value keeps to one line, and an address needs several.
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text("Address").foregroundStyle(Palette.ink)
+                    TextField("Address", text: $fields.address, prompt: Text("Optional"), axis: .vertical)
+                        .lineLimit(1...4)
+                        .multilineTextAlignment(.trailing)
+                        .textContentType(.fullStreetAddress)
+                        .textInputAutocapitalization(.words)
+                        .accessibilityIdentifier("profile-address")
+                }
+                field("Phone", \.phone, id: "profile-phone", content: .telephoneNumber, keyboard: .phonePad)
+                field("Email", \.email, id: "profile-email", content: .emailAddress, keyboard: .emailAddress)
+                field("Website", \.website, id: "profile-website", content: .URL, keyboard: .URL)
+            } footer: {
+                Text(
+                    "Shown at the top of every \(profile.documentTerm.title.lowercased(with: app.locale)) and invoice. Leave any line blank to hide it. Changes apply to drafts and new documents; finished documents keep their original look."
+                )
+            }
+            Section {
+                idRow($fields.idLabel1, $fields.idNumber1, placeholder: String(localized: "Lic."), id: "profile-id-1")
+                idRow($fields.idLabel2, $fields.idNumber2, placeholder: String(localized: "Tax ID"), id: "profile-id-2")
+            } header: {
+                Text("ID numbers")
+            } footer: {
+                Text("Printed under your contact details. Tap a label to change it.")
+            }
+            Section {
+                TextField(
+                    "Payment instructions", text: $fields.paymentInstructions,
+                    prompt: Text("For example, checks payable to your business"), axis: .vertical
+                )
+                .lineLimit(3...8)
+                .accessibilityIdentifier("profile-payment")
+            } header: {
+                Text("Payment instructions")
+            } footer: {
+                Text(
+                    "Printed on every invoice, not on \(profile.documentTerm.pluralTitle.lowercased(with: app.locale))."
+                )
+            }
+        }
+        .settingsScreen(String(localized: "Company"))
+        .scrollDismissesKeyboard(.interactively)
+        .onAppear {
+            guard !loaded else { return }
+            loaded = true
+            fields = ProfileFields(profile)
+            scheduler = SaveScheduler { await save() }
+        }
+        .onChange(of: fields) { _, _ in
+            if loaded { scheduler.schedule() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { Task { await scheduler.flush() } }
+        }
+        .onDisappear { Task { await scheduler.flush() } }
+        .photosPicker(isPresented: $choosingPhoto, selection: $photo, matching: .images)
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            photo = nil
+            Task { await open(try? await item.loadTransferable(type: Data.self)) }
+        }
+        .fileImporter(isPresented: $choosingFile, allowedContentTypes: [.image, .pdf]) { result in
+            guard case .success(let url) = result else { return }
+            Task { await open(Self.read(url)) }
+        }
+        .fullScreenCover(item: $cropping) { source in
+            LogoCropView(image: source.image, startsWide: source.image.width > source.image.height * 2)
+        }
+        .alert("That file can't be used as a logo", isPresented: $importFailed) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Save your logo as a PNG or JPEG and choose it again. Your current logo was kept.")
+        }
+    }
+
+    private func save() async {
+        guard fields != ProfileFields(profile) else { return }
+        await app.update(.fields(fields))
+    }
+
+    /// A file from Files is outside the app's container until access is asked for.
+    private nonisolated static func read(_ url: URL) -> Data? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        return try? Data(contentsOf: url)
+    }
+
+    private func open(_ data: Data?) async {
+        guard let data, let image = await app.loadLogo(data) else {
+            importFailed = true
+            return
+        }
+        cropping = CropSource(image: image)
+    }
+
+    // MARK: Logo (PROF-05)
+
+    @ViewBuilder private var logo: some View {
+        let image = profile.logoData.flatMap(UIImage.init(data:))
+        VStack(spacing: 10) {
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: profile.logoShapeRaw == "wide" ? 216 : 72, height: 72)
+                    .background(Palette.paper)
+                    .clipShape(.rect(cornerRadius: 10))
+                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.separator, lineWidth: 1))
+                    .accessibilityLabel("Your logo")
+                    .accessibilityIdentifier("profile-logo")
+            }
+            Menu {
+                Section(image == nil ? "" : String(localized: "Choose new logo")) {
+                    Button("Photos", systemImage: "photo.on.rectangle") { choosingPhoto = true }
+                    Button("Files", systemImage: "folder") { choosingFile = true }
+                }
+                if image != nil {
+                    Button("Remove logo", systemImage: "trash", role: .destructive) {
+                        Task { await app.update(.logo(nil, isWide: false)) }
+                    }
+                }
+            } label: {
+                Text(image == nil ? "Add logo" : "Change logo")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44)
+            }
+            .accessibilityIdentifier("profile-logo-menu")
+        }
+        .padding(.top, 4)
+    }
+
+    // MARK: Rows
+
+    private func field(
+        _ title: LocalizedStringKey, _ keyPath: WritableKeyPath<ProfileFields, String>, id: String,
+        content: UITextContentType, keyboard: UIKeyboardType = .default,
+        capitalization: TextInputAutocapitalization = .never
+    ) -> some View {
+        LabeledContent(title) {
+            TextField(title, text: $fields[dynamicMember: keyPath], prompt: Text("Optional"))
+                .multilineTextAlignment(.trailing)
+                .textContentType(content)
+                .keyboardType(keyboard)
+                .textInputAutocapitalization(capitalization)
+                .autocorrectionDisabled()
+                .accessibilityIdentifier(id)
+        }
+    }
+
+    /// A label the user can change (Lic., RFC, VAT) and its number.
+    private func idRow(_ label: Binding<String>, _ number: Binding<String>, placeholder: String, id: String)
+        -> some View
+    {
+        HStack {
+            TextField("Label", text: label, prompt: Text(placeholder))
+                .foregroundStyle(Palette.ink)
+                .autocorrectionDisabled()
+                .frame(maxWidth: 110, alignment: .leading)
+                .accessibilityIdentifier("\(id)-label")
+            TextField("Number", text: number, prompt: Text("Optional"))
+                .multilineTextAlignment(.trailing)
+                .monospacedDigit()
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.characters)
+                .accessibilityLabel(label.wrappedValue.isEmpty ? placeholder : label.wrappedValue)
+                .accessibilityIdentifier("\(id)-number")
+        }
+    }
+}

@@ -95,7 +95,7 @@ The list works with sample data. These parts were left as stand-ins, on purpose,
 - [ ] **Choosing a draft estimate in the picker (M6).** Moved from M4: the page can be drawn now, but the step also needs finalize. Tapping a draft does nothing yet; it needs the page drawn to finalize it on the way (screen 11c, NEW-04).
 - [ ] **Row menu: Share, Replace with new version, Delete, Void (M4 to M6).** The menu has Mark paid, Mark unpaid, Start invoice, Mark accepted, Mark declined, Mark Open again and Duplicate.
 - [ ] **The document screen (M5 and M6).** Drafts and new documents open the editor (done in M5). Finished documents still open a stand-in screen (M6).
-- [ ] **Settings button on the list (M8).** Not shown yet.
+- [x] **Settings button on the list (M8).** Not shown yet.
 - [ ] **Statuses at midnight (M11).** A list left open overnight does not yet turn Unpaid into Overdue until it redraws.
 - [ ] **String Catalog pass (M11).** Only the plural phrases are in the catalog; the rest are picked up when the project is next opened in Xcode.
 - [ ] **Redraw the golden screens that say Open · Until Dec 31** as Open · Valid until Dec 31 (05, 05c, 05d, 06, 09, 11 and their copies). Decided December 13; the app already says Valid until.
@@ -110,11 +110,11 @@ For the owner, on a real phone (from the plan's M3 checklist):
 The layout engine, the three templates, the PDF, thumbnails and the PAID and VOID stamps are built and tested. These are still open.
 
 - [x] **Add the Arimo font files.** Done December 13: Arimo-Regular.ttf, Arimo-Bold.ttf (version 1.33) and Arimo-OFL.txt are in the Services package's Resources. The page pictures and sample PDFs were made again in Arimo, the embedded-face test runs, and lint fails if a file is missing.
-- [ ] **Show Arimo's licence in Settings › About › Acknowledgements (M8).** It is the SIL Open Font License 1.1, not Apache 2.0 as first written. The text to show is Arimo-OFL.txt (SET-04).
+- [x] **Show Arimo's licence in Settings › About › Acknowledgements (M8).** It is the SIL Open Font License 1.1, not Apache 2.0 as first written. The text to show is Arimo-OFL.txt (SET-04).
 - [ ] **Preview with Finalize (M6).** The stand-in document screen shows a draft's page with its provisional number. The Preview screen itself (Edit, the template and paper label, Pinch to zoom, Finalize; screens 24 and 24c) comes with finalize.
 - [ ] **The page under a header that scrolls with it (M6).** On the sample estimate and the stand-in document screen the page scrolls by itself under a fixed header. Screens 27 and 28 show the amount and buttons scrolling away with the page.
-- [ ] **A logo on the sample data (M8).** The fixtures have no logo, so no screen shows one yet. The layout with a square and a wide logo is covered by the page pictures.
-- [ ] **Template and Paper size screens (M8).** The templates exist; choosing one is in Settings (screens 35b, 35c, 35g).
+- [x] **A logo on the sample data (M8).** The fixtures have no logo, so no screen shows one yet. The layout with a square and a wide logo is covered by the page pictures.
+- [x] **Template and Paper size screens (M8).** The templates exist; choosing one is in Settings (screens 35b, 35c, 35g).
 - [ ] **Draft thumbnails kept on disk (M11, only if needed).** They are drawn on demand and kept in memory (Technical Design 7.3).
 
 For the owner (from the plan's M4 checklist):
@@ -130,7 +130,7 @@ Writing an estimate by hand works from New to Preview (scenario A), with ten UI 
 
 - [x] **Preview with Finalize (M6).** Built in round 6.
 - [ ] **Describe the job button (M7a).** Shown only in the full test build; it does nothing yet.
-- [ ] **Company header opens the profile (M8).** Tapping the header, and Add your business name, do nothing yet (EDIT-06).
+- [x] **Company header opens the profile (M8).** Tapping the header, and Add your business name, do nothing yet (EDIT-06).
 - [ ] **Phone shaping outside North America.** Numbers are shaped as (515) 555-0163 for US and Canadian regions; elsewhere they stay as typed (EDIT-04). Other countries' patterns need their own rules and tests.
 - [ ] **Full postal address from a suggestion.** Choosing one fills the street and town as shown in the list, without state and ZIP (EDIT-05). Resolving the full address costs one more request to Apple per choice.
 - [ ] **iPad (M10).** The line sheet is an inspector beside the page, untested on iPad beyond building. Return for Add + another is not wired.
@@ -152,9 +152,9 @@ For the owner, on a real phone (from the plan's M5 checklist):
 
 Finalize, share, invoice from an estimate, mark paid, new version, void and Recently deleted work (scenarios A to D), with seven UI tests. These are still open.
 
-- [ ] **Scenario G, numbering (M8, M9).** The next number, the prefix and never reusing a number are built and tested in the store. Setting the next number by hand is in Settings (M8). Finding two documents with one number, and Reissue, need two devices (M9).
-- [ ] **Add business name at finalize (M8).** The note is shown; the button that opens the profile waits for the profile screen (SEND-10).
-- [ ] **Settings (M8).** The gear opens a sheet with Recently deleted only.
+- [ ] **Scenario G, numbering (M9).** The next number, the prefix and never reusing a number are built and tested in the store. Setting the next number and the prefixes by hand is in Settings › Numbering (done in M8, with a UI test). Finding two documents with one number, and Reissue, need two devices (M9).
+- [x] **Add business name at finalize (M8).** The note is shown; the button that opens the profile waits for the profile screen (SEND-10).
+- [x] **Settings (M8).** The gear opens a sheet with Recently deleted only.
 - [ ] **iPad and iPhone Duo (M10).** Where the share sheet and the question popovers point, the form-sized Finalized sheet, and keeping the page off the fold are untested beyond building.
 - [ ] **Dark mode and large text passes** on Preview, the finished-document screens, Previous versions and Recently deleted were not done in this round.
 - [ ] **Notes in the finalize question.** The system dialog shows the notes (no customer, past date, zero total) as plain text, not the tinted boxes drawn on 25c to 25g.
@@ -170,6 +170,36 @@ For the owner, on a real phone (from the plan's M6 checklist):
 
 - [ ] Run scenarios A to D yourself.
 - [ ] Share a PDF to yourself by Messages and by email, and open it on another device.
+
+---
+
+## Round 7 · Milestone M8 · Settings and profile
+
+Settings, the company profile and logo cropper, Template, the document defaults, Numbering, Sales tax and About work, and scenario F passes as a UI test. Done items from earlier rounds are ticked above. These are still open.
+
+- [ ] **iCloud and Export rows, and the Your copy section (M9).** Left out of the Data group until sync and export exist.
+- [ ] **The Describe the job group (M7).** Left out until voice exists.
+- [ ] **First-run setup (M9).** The term, profile and iCloud steps (screens 01b and on) are not built; a new install starts with an empty profile and the defaults.
+- [ ] **Diagnostics: iCloud status (M9).** The file says Only on this device for now.
+- [ ] **Duplicate number and Reissue (39c, M9).**
+- [ ] **iPad and iPhone Duo (M10).** Settings pushed in the list's column beside the document, the cropper's size and the popovers are untested beyond building.
+- [ ] **Dark mode, large text and VoiceOver passes** on the new screens. The cropper's adjustable action and Move actions are built but were not tried with VoiceOver on.
+- [ ] **A logo from Files, a HEIC and a PDF on a device.** The reader is tested with made-up files; choosing from Files and the photo library was tried in the simulator with a photo only.
+- [ ] **Tapping a template's page opens it; so does the rest of the row.** Pinch to zoom on the preview comes from the PDF view and was not tried by hand.
+
+For the owner to settle:
+
+- [ ] **Where Help and support and Privacy policy go** (items waiting for the owner B1 and F12). Both rows open placeholder addresses at support.outloudinvoicing.example, which lead nowhere. The real addresses go in `SupportPage` in SettingsWords.swift when the website exists.
+- [x] **Settings is pushed, not a sheet.** Decided December 14: pushed, as on screen 35 (Requirements SET-05). Other sheets may become pushes later; that is a separate look.
+- [x] **Wording I had to write** (accepted December 14): the term question with one draft or none; Custom days; the prefix problems; the logo messages and menu; the Payment instructions footer; the Privacy summary; the Acknowledgements line.
+- [x] **ID number labels.** Decided December 14: the footer adds "Tap a label to change it." (PROF-02).
+- [x] **Custom days are limited to 1 to 365.** Accepted December 14 (SET-03).
+- [x] **Currency lists the currencies in use today.** Kept, as is typical (MONEY-03).
+
+For the owner, on a real phone (from the plan's M8 checklist):
+
+- [ ] Turn tax on and run scenario F yourself.
+- [ ] Add your own logo from Photos and from Files, square and wide, and look at it on a PDF.
 
 ---
 

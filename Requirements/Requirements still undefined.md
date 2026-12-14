@@ -45,7 +45,7 @@ These five were settled first, because they affect data or what the customer rec
 | # | Area | What is undefined | Suggested default |
 | --- | --- | --- | --- |
 | 18 | Privacy (PRIV) | No app lock, though the app holds customer names, addresses and amounts. | **Decided:** no app lock in 2.0; the privacy summary points to iOS Require Face ID (PRIV-05). |
-| 19 | iPad (ADAPT-02) | How Describe the job, Preview and Settings sheets appear on iPad is not stated. | **Decided:** centered form sheets for Describe the job and the New sheet; Preview replaces the document pane; Settings is a form sheet (ADAPT-02, screen 46b). |
+| 19 | iPad (ADAPT-02) | How Describe the job, Preview and Settings sheets appear on iPad is not stated. | **Decided:** centered form sheets for Describe the job and the New sheet; Preview replaces the document pane; Settings was a form sheet; changed December 14 to pushed in the list's column (SET-05, ADAPT-02). |
 | 20 | Keyboard (ADAPT-04) | No shortcuts for Preview, Share or Describe the job. | **Decided:** ⌘P Preview, ⇧⌘S Share, ⇧⌘D Describe the job, ⌘D Duplicate (ADAPT-04). |
 | 21 | Performance (section 20) | No targets for large documents. | **Decided:** PERF-08 200-line editor at 60 fps, PERF-09 10-page preview under 2 s, PERF-10 10-page finalize under 3 s; no line limit. |
 | 22 | Accessibility (A11Y-02) | What VoiceOver says while listening is not defined; reading every word aloud would talk over the user. | **Decided:** each new line announced once at low priority, no live words, and a summary when listening stops (A11Y-02). |

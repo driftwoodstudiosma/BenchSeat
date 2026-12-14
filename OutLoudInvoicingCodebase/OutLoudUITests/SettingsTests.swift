@@ -1,0 +1,332 @@
+import XCTest
+
+/// Settings and the company profile (Requirements sections 7, 8, 13 and 14, scenario F) on
+/// the fixtures dated December 12, 2026.
+@MainActor
+final class SettingsTests: XCTestCase {
+    override func setUp() {
+        continueAfterFailure = false
+    }
+
+    private func element(_ app: XCUIApplication, _ identifier: String) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    private func shows(_ app: XCUIApplication, _ label: String) -> Bool {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch.appears()
+    }
+
+    private func showsText(_ app: XCUIApplication, containing text: String) -> Bool {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.appears()
+    }
+
+    /// Waits for an element to mention this, in its label or its value.
+    private func reads(_ app: XCUIApplication, _ identifier: String, _ text: String) -> Bool {
+        let predicate = NSPredicate(
+            format: "identifier == %@ AND (label CONTAINS %@ OR value CONTAINS %@)", identifier, text, text)
+        return app.descendants(matching: .any).matching(predicate).firstMatch.appears()
+    }
+
+    private func type(_ app: XCUIApplication, _ identifier: String, _ text: String, replacing: Bool = false) {
+        let field = element(app, identifier)
+        XCTAssertTrue(field.appears(), "\(identifier) is missing")
+        field.tap()
+        if (field.value(forKey: "hasKeyboardFocus") as? Bool) != true { field.tap() }
+        if replacing, let old = field.value as? String, !old.isEmpty, old != field.placeholderValue {
+            // These fields are right aligned: a tap at the right end puts the cursor after the text.
+            field.coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: -1, dy: 0)).tap()
+            field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
+        }
+        if !text.isEmpty { field.typeText(text) }
+    }
+
+    private func back(_ app: XCUIApplication) {
+        app.navigationBars.firstMatch.buttons.firstMatch.tap()
+    }
+
+    private func openSettings(_ app: XCUIApplication, _ row: String? = nil) {
+        element(app, "settings-button").tap()
+        XCTAssertTrue(app.navigationBars["Settings"].appears())
+        if let row { open(app, row) }
+    }
+
+    /// Scrolls to a Settings row. Rows below the screen do not exist until they are reached.
+    @discardableResult private func reveal(_ app: XCUIApplication, _ row: String) -> XCUIElement {
+        let target = element(app, row)
+        var swipes = 0
+        while !(target.exists && target.isHittable), swipes < 8 {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        XCTAssertTrue(target.exists, "\(row) is missing")
+        return target
+    }
+
+    private func open(_ app: XCUIApplication, _ row: String) {
+        reveal(app, row).tap()
+    }
+
+    /// Back to the document list from anywhere in Settings.
+    private func closeSettings(_ app: XCUIApplication) {
+        var steps = 0
+        while !app.navigationBars["Documents"].exists, steps < 5 {
+            back(app)
+            steps += 1
+        }
+        XCTAssertTrue(app.navigationBars["Documents"].appears())
+    }
+
+    /// The company profile over a document closes with Done.
+    private func closeProfile(_ app: XCUIApplication) {
+        app.navigationBars["Company"].buttons["Done"].tap()
+    }
+
+    private func startInvoice(_ app: XCUIApplication, for customer: String) {
+        app.buttons["New"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New invoice")).firstMatch.tap()
+        type(app, "customer-name", customer)
+        element(app, "keyboard-done").tap()
+    }
+
+    private func addMaterials(_ app: XCUIApplication) {
+        app.buttons["Materials"].tap()
+        app.buttons["Flat"].tap()
+        type(app, "line-description", "Lumber")
+        type(app, "line-price", "500")
+        element(app, "keyboard-done").tap()
+        app.buttons["Add line"].tap()
+    }
+
+    private func setRate(_ app: XCUIApplication, _ rate: String) {
+        type(app, "tax-rate", rate, replacing: true)
+        app.buttons["Done"].firstMatch.tap()
+    }
+
+    // Scenario F: TAX-01 to TAX-05, SET-01
+    func testSalesTaxScenario() {
+        let app = launchApp(fixture: "empty")
+        openSettings(app, "settings-tax")
+        XCTAssertFalse(element(app, "tax-rate").exists)
+        element(app, "tax-switch").switches.firstMatch.tap()
+        XCTAssertTrue(element(app, "tax-example").appears())
+        setRate(app, "6.625")
+        // TAX-03: Materials only, until the user says otherwise.
+        XCTAssertEqual(element(app, "tax-default-materials").switches.firstMatch.value as? String, "1")
+        XCTAssertEqual(element(app, "tax-default-labor").switches.firstMatch.value as? String, "0")
+        XCTAssertTrue(reads(app, "tax-example", "Sales tax (6.625%) on $500.00"))
+        XCTAssertTrue(reads(app, "tax-example", "$813.13"))
+        closeSettings(app)
+
+        startInvoice(app, for: "Rosa Kettering")
+        element(app, "add-line").tap()
+        type(app, "line-description", "Cabinet install")
+        type(app, "line-quantity", "3.5")
+        type(app, "line-price", "80")
+        element(app, "keyboard-done").tap()
+        app.buttons["Add + another"].tap()
+        addMaterials(app)
+        XCTAssertTrue(shows(app, "Subtotal, $780.00"))
+        XCTAssertTrue(shows(app, "Sales tax (6.625%) on $500.00, $33.13"))
+        XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $813.13"))
+
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(shows(app, "Finalize INV-0001?"))
+        app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Finalize", "finalize-button"))
+            .firstMatch.tap()
+        XCTAssertTrue(element(app, "finalized-heading").hasLabel("INV-0001 is finalized"))
+        element(app, "finalized-done").tap()
+        back(app)
+        XCTAssertTrue(reads(app, "row-INV-0001", "$813.13"))
+
+        startInvoice(app, for: "Dana Whitfield")
+        element(app, "add-line").tap()
+        addMaterials(app)
+        XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $533.13"))
+        back(app)
+        XCTAssertTrue(reads(app, "row-draft-Dana Whitfield", "$533.13"))
+
+        // TAX-05: the draft follows the new rate; the finalized invoice keeps its own.
+        openSettings(app, "settings-tax")
+        setRate(app, "7")
+        closeSettings(app)
+        XCTAssertTrue(reads(app, "row-draft-Dana Whitfield", "$535.00"))
+        XCTAssertTrue(reads(app, "row-INV-0001", "$813.13"))
+
+        // TAX-01: off removes tax from drafts at once, with nothing to confirm.
+        openSettings(app, "settings-tax")
+        element(app, "tax-switch").switches.firstMatch.tap()
+        closeSettings(app)
+        XCTAssertTrue(reads(app, "row-draft-Dana Whitfield", "$500.00"))
+        XCTAssertTrue(reads(app, "row-INV-0001", "$813.13"))
+        element(app, "row-draft-Dana Whitfield").tap()
+        XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $500.00"))
+        XCTAssertFalse(showsText(app, containing: "Sales tax"))
+    }
+
+    // NUM-03, NUM-04, NUM-06 (scenario G, the part in Settings)
+    func testNumbering() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app)
+        reveal(app, "settings-next-invoice")
+        XCTAssertTrue(reads(app, "settings-next-invoice", "INV-0043"))
+        open(app, "settings-next-invoice")
+        XCTAssertTrue(reads(app, "numbering-next-invoice", "Next invoice will be INV-0043."))
+
+        type(app, "next-invoice", "42", replacing: true)
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(
+            reads(
+                app, "numbering-problem-invoice",
+                "INV-0042 is already used. The next invoice can't be lower than INV-0043."))
+        XCTAssertEqual(element(app, "next-invoice").value as? String, "0043")
+
+        type(app, "next-invoice", "100", replacing: true)
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(reads(app, "numbering-next-invoice", "Next invoice will be INV-0100."))
+
+        type(app, "prefix-invoice", "est", replacing: true)
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(reads(app, "numbering-problem-invoice", "Invoices need a different prefix from estimates."))
+        XCTAssertEqual(element(app, "prefix-invoice").value as? String, "INV")
+
+        type(app, "prefix-invoice", "fac", replacing: true)
+        app.buttons["Done"].firstMatch.tap()
+        XCTAssertTrue(reads(app, "numbering-next-invoice", "Next invoice will be FAC-0100."))
+        back(app)
+        reveal(app, "settings-next-invoice")
+        XCTAssertTrue(reads(app, "settings-next-invoice", "FAC-0100"))
+    }
+
+    // TERM-02 to TERM-04, TERM-10, TERM-12
+    func testEstimateOrQuoteAndLaborOrTime() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-term")
+        XCTAssertTrue(reads(app, "choice-Quotes", "QUO-0019 · Quote total"))
+        element(app, "choice-Quotes").tap()
+        XCTAssertTrue(shows(app, "Call them quotes?"))
+        XCTAssertTrue(showsText(app, containing: "will say Quote, numbered from QUO-0019."))
+        // iOS shows the question without a Cancel button where a tap outside closes it.
+        if app.buttons["Cancel"].exists {
+            app.buttons["Cancel"].tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        }
+        XCTAssertFalse(app.buttons["Call them quotes"].waitForExistence(timeout: 2))
+        XCTAssertTrue(element(app, "choice-Estimates").isSelected)
+
+        element(app, "choice-Quotes").tap()
+        app.buttons["Call them quotes"].tap()
+        back(app)
+        XCTAssertTrue(reads(app, "settings-term", "Quotes"))
+        XCTAssertTrue(shows(app, "Quotes valid for"))
+
+        open(app, "settings-labor-word")
+        XCTAssertTrue(reads(app, "choice-Time", "Time · 6 hr × $85.00"))
+        element(app, "choice-Time").tap()
+        back(app)
+        XCTAssertTrue(reads(app, "settings-labor-word", "Time"))
+        reveal(app, "settings-next-estimate")
+        XCTAssertTrue(reads(app, "settings-next-estimate", "QUO-0019"))
+        closeSettings(app)
+        XCTAssertTrue(app.buttons["Quotes"].appears())
+    }
+
+    // SET-03, MONEY-03, PDF-01, PDF-02
+    func testDocumentDefaults() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-invoices-due")
+        element(app, "choice-30 days").tap()
+        XCTAssertTrue(element(app, "choice-30 days").isSelected)
+        element(app, "choice-Custom").tap()
+        type(app, "custom-days", "45", replacing: true)
+        app.buttons["Save"].tap()
+        XCTAssertTrue(reads(app, "choice-Custom", "45 days"))
+        back(app)
+        XCTAssertTrue(reads(app, "settings-invoices-due", "45 days"))
+
+        open(app, "settings-valid-for")
+        element(app, "choice-No end date").tap()
+        back(app)
+        XCTAssertTrue(reads(app, "settings-valid-for", "No end date"))
+
+        open(app, "settings-currency")
+        XCTAssertTrue(reads(app, "choice-US dollar", "USD · $"))
+        app.searchFields.firstMatch.tap()
+        app.searchFields.firstMatch.typeText("eur")
+        element(app, "choice-Euro").tap()
+        XCTAssertTrue(element(app, "choice-Euro").isSelected)
+        back(app)
+        XCTAssertTrue(reads(app, "settings-currency", "Euro"))
+
+        open(app, "settings-paper")
+        element(app, "choice-A4").tap()
+        back(app)
+        XCTAssertTrue(reads(app, "settings-paper", "A4"))
+
+        // PDF-01: nothing changes until Use is tapped.
+        open(app, "settings-template")
+        element(app, "template-statement").tap()
+        XCTAssertTrue(app.navigationBars["Statement"].appears())
+        XCTAssertTrue(element(app, "template-page").appears())
+        back(app)
+        XCTAssertTrue(element(app, "template-classic").isSelected)
+        element(app, "template-statement").tap()
+        app.buttons["Use Statement"].tap()
+        XCTAssertTrue(element(app, "template-statement").isSelected)
+        back(app)
+        XCTAssertTrue(reads(app, "settings-template", "Statement"))
+    }
+
+    // PROF-02, PROF-05, EDIT-06, SEND-10
+    func testCompanyProfileFromTheEditorAndAtFinalize() {
+        let app = launchApp(fixture: "documents")
+        element(app, "row-draft-José Ortega").tap()
+        XCTAssertTrue(reads(app, "company-header", "Brindle Falls Woodworks"))
+        element(app, "company-header").tap()
+        XCTAssertTrue(app.navigationBars["Company"].appears())
+
+        XCTAssertTrue(element(app, "profile-logo").exists)
+        element(app, "profile-logo-menu").tap()
+        app.buttons["Remove logo"].tap()
+        XCTAssertTrue(app.buttons["Add logo"].appears())
+        XCTAssertFalse(element(app, "profile-logo").exists)
+
+        type(app, "profile-name", "", replacing: true)
+        closeProfile(app)
+        XCTAssertTrue(reads(app, "company-header", "Add your business name"))
+
+        // SEND-10: the note offers the profile and finalizes nothing.
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(showsText(app, containing: "There's no business name on this estimate."))
+        app.buttons["Add business name"].tap()
+        XCTAssertTrue(app.navigationBars["Company"].appears())
+        type(app, "profile-name", "Brindle Falls Joinery")
+        closeProfile(app)
+        XCTAssertTrue(app.navigationBars["Preview"].appears())
+        XCTAssertTrue(element(app, "finalize-button").exists)
+        back(app)
+        XCTAssertTrue(reads(app, "company-header", "Brindle Falls Joinery"))
+    }
+
+    // SET-04, PRIV-05
+    func testAbout() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app)
+        reveal(app, "settings-version")
+        XCTAssertTrue(reads(app, "settings-version", "2.0 (1)"))
+        for (row, title) in [("settings-help", "Help and support"), ("settings-privacy-policy", "Privacy policy")] {
+            XCTAssertTrue(element(app, row).exists, "\(row) is missing")
+            XCTAssertTrue(showsText(app, containing: title), "\(title) is not shown")
+        }
+        open(app, "settings-privacy")
+        XCTAssertTrue(showsText(app, containing: "choose Require Face ID."))
+        back(app)
+        open(app, "settings-acknowledgements")
+        XCTAssertTrue(showsText(app, containing: "SIL Open Font License"))
+        back(app)
+        open(app, "settings-diagnostics")
+        XCTAssertTrue(showsText(app, containing: "Out Loud Invoicing diagnostics"))
+    }
+}

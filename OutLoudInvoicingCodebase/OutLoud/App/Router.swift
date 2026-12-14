@@ -21,8 +21,21 @@ enum DetailStep: Hashable {
     case previousVersions(UUID)
 }
 
+/// A screen inside Settings (Requirements section 14).
+enum SettingsRoute: Hashable {
+    /// Settings itself; the screens inside it follow on the same path.
+    case root
+    case profile, template
+    case templatePreview(String)
+    case estimateOrQuote, laborOrTime, invoicesDue, estimatesValidFor
+    case customDays(DocumentKind)
+    case currency, paperSize, recentlyDeleted, numbering, tax, privacy, acknowledgements
+}
+
 enum SheetRoute: Hashable, Identifiable {
-    case newDocument, sampleEstimate, settings
+    case newDocument, sampleEstimate
+    /// The company profile over a document (EDIT-06, SEND-10).
+    case companyProfile
     /// New, already on Choose an estimate: where Undo returns after an invoice from a draft (NEW-04).
     case chooseEstimate
     /// Right after finalizing, over the finished document (SEND-08).
@@ -53,6 +66,13 @@ final class Router {
     /// An earlier version opened from Previous versions (LIFE-09): the one screen two steps deep.
     var earlierVersion: UUID?
     var sheet: SheetRoute?
+    /// Settings and the screens inside it, pushed in the list's column (screen 35). Empty is
+    /// the document list.
+    var settingsPath: [SettingsRoute] = []
+
+    func openSettings() {
+        settingsPath = [.root]
+    }
 
     func open(_ id: UUID) {
         sheet = nil
