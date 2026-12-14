@@ -137,10 +137,9 @@ struct DraftEditingTests {
         let id = try await h.seedFinalized(.invoice)
         var content = try await h.store.draftSnapshot(id, profileDefaults: h.defaults).content
         content.notes = "Changed"
-        await #expect(throws: StoreError.self) {
-            try await h.store.saveDraft(
-                id: id, kind: .invoice, content: content, now: day(2026, 12, 9), profileDefaults: h.defaults)
-        }
+        let outcome = try await h.store.saveDraft(
+            id: id, kind: .invoice, content: content, now: day(2026, 12, 9), profileDefaults: h.defaults)
+        #expect(outcome == .noLongerDraft)
         #expect(try h.document(id).notes.isEmpty)
     }
 

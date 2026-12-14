@@ -18,7 +18,7 @@ final class EditorModel {
     let number: DocumentNumber?
     let currency: CurrencyCode
     let sourceEstimate: String?
-    private let taxFromOriginal: DraftTax?
+    private(set) var taxFromOriginal: DraftTax?
     private let defaultTerms: DraftTerms
 
     /// Everything committed to the page. A line in the sheet is in `lineDraft` until it is committed.
@@ -273,6 +273,39 @@ final class EditorModel {
         await scheduler.flush()
         guard isStored else { return }
         app.router.showPreview(of: id)
+    }
+
+    // MARK: A version draft's tax (LIFE-04, screen 14d)
+
+    /// Set while a version draft's tax differs from the setting: what the page says, and the
+    /// action that moves this draft to the current setting.
+    var currentTaxOffer: (note: String, action: String)? {
+        guard let original = taxFromOriginal else { return nil }
+        let current = taxSettings.rateForDrafts
+        guard original.rate != current else { return nil }
+        func percent(_ rate: Decimal) -> String {
+            (rate / 100).formatted(.percent.precision(.fractionLength(0...3)).locale(locale))
+        }
+        switch (original.rate, current) {
+        case (let was?, let now?):
+            return (
+                String(localized: "Tax rate from the original, \(percent(was))."),
+                String(localized: "Use \(percent(now))")
+            )
+        case (let was?, nil):
+            return (String(localized: "Tax rate from the original, \(percent(was))."), String(localized: "Remove tax"))
+        case (nil, let now?):
+            return (
+                String(localized: "No tax, as on the original."),
+                String(localized: "Add \(taxSettings.label) (\(percent(now)))")
+            )
+        case (nil, nil): return nil
+        }
+    }
+
+    func useCurrentTax() async {
+        await scheduler.flush()
+        if await app.useCurrentTax(for: id) { taxFromOriginal = nil }
     }
 
     // MARK: The end date (DATE-02, DATE-04)

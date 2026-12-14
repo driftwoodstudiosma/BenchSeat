@@ -48,6 +48,8 @@ private struct PickerRows: View {
         enum Reason {
             case hasInvoice(id: UUID, number: String?)
             case declined
+            /// A draft is finalized and accepted on the way (screen 11c).
+            case draft(customer: String)
         }
         let id = UUID()
         var estimateID: UUID
@@ -86,8 +88,14 @@ private struct PickerRows: View {
                     Button("Start another invoice") { start(question.estimateID) }
                 case .declined:
                     Button("Start invoice") { start(question.estimateID) }
+                case .draft:
+                    Button("Finalize, accept and start invoice") {
+                        Task { await app.startInvoice(finalizingDraft: question.estimateID) }
+                    }
                 }
                 Button("Cancel", role: .cancel) {}
+            } message: { question in
+                if let detail = detail(question) { Text(detail) }
             }
             .documentCardRow()
         }
@@ -98,8 +106,21 @@ private struct PickerRows: View {
     }
 
     private func choose(_ snapshot: RowSnapshot, invoice: Document?) {
-        // A draft estimate is finalized on the way (screen 11c), which needs its page drawn: M4.
-        guard snapshot.state != .draft, let number = snapshot.number else { return }
+        if snapshot.state == .draft {
+            let customer = snapshot.title
+            Task {
+                // A draft that cannot be finalized yet opens in the editor, which shows what to fix.
+                guard let number = await app.provisionalNumber(for: snapshot.id) else {
+                    app.router.open(snapshot.id)
+                    return
+                }
+                question = Question(
+                    estimateID: snapshot.id, estimateNumber: number,
+                    reason: .draft(customer: snapshot.hasCustomer ? customer : ""))
+            }
+            return
+        }
+        guard let number = snapshot.number else { return }
         if let invoice {
             // When the estimate is also declined, only this question shows.
             question = Question(
@@ -124,6 +145,37 @@ private struct PickerRows: View {
             String(localized: "\(question.estimateNumber) already has an invoice draft. Start another invoice from it?")
         case .declined:
             String(localized: "\(question.estimateNumber) was declined. Start an invoice anyway?")
+        case .draft:
+            term == .quote
+                ? String(localized: "Finalize and accept this quote?")
+                : String(localized: "Finalize and accept this estimate?")
+        }
+    }
+
+    private func detail(_ question: Question) -> String? {
+        guard case .draft(let customer) = question.reason else { return nil }
+        let number = question.estimateNumber
+        switch (term, customer.isEmpty) {
+        case (.estimate, false):
+            return String(
+                localized:
+                    "Starting an invoice from a draft finalizes \(customer)'s estimate as \(number) and marks it Accepted. You can still make a new version of it later."
+            )
+        case (.estimate, true):
+            return String(
+                localized:
+                    "Starting an invoice from a draft finalizes this estimate as \(number) and marks it Accepted. You can still make a new version of it later."
+            )
+        case (.quote, false):
+            return String(
+                localized:
+                    "Starting an invoice from a draft finalizes \(customer)'s quote as \(number) and marks it Accepted. You can still make a new version of it later."
+            )
+        case (.quote, true):
+            return String(
+                localized:
+                    "Starting an invoice from a draft finalizes this quote as \(number) and marks it Accepted. You can still make a new version of it later."
+            )
         }
     }
 }

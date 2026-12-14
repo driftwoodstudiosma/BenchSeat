@@ -51,6 +51,7 @@ struct EditorPage: View {
             }
             row { addLine }
             row { totalRows(totals) }
+            if let offer = model.currentTaxOffer { row { taxOffer(offer.note, offer.action) } }
             row(.bottom) { notes.padding(.bottom, Self.padding) }
         }
         .listRowSeparator(.hidden)
@@ -504,6 +505,23 @@ struct EditorPage: View {
                     .padding(.top, 4)
             }
         }
+    }
+
+    /// Never printed: it is about this draft, not part of the document.
+    private func taxOffer(_ note: String, _ action: String) -> some View {
+        HStack(spacing: 12) {
+            Text(note).font(.footnote).foregroundStyle(Palette.secondary)
+            Spacer(minLength: 8)
+            Button(action) { Task { await model.useCurrentTax() } }
+                .font(.subheadline.weight(.semibold))
+                .buttonStyle(.borderless)
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("use-current-tax")
+        }
+        .padding(.horizontal, 12)
+        .background(Palette.background, in: .rect(cornerRadius: 10))
+        .padding(.top, 8)
     }
 
     private func amountRow(_ label: String, _ amount: String) -> some View {

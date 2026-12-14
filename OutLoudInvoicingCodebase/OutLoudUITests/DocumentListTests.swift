@@ -190,7 +190,9 @@ final class DocumentListTests: XCTestCase {
         let invoice = row(app, "INV-0041")
         XCTAssertTrue(invoice.appears())
         invoice.tap()
-        XCTAssertTrue(app.navigationBars["INV-0041"].appears())
+        XCTAssertTrue(
+            app.descendants(matching: .any).matching(identifier: "issued-status").firstMatch.hasLabel(
+                "Paid · Dec 1, 2026 · Was due Dec 5"))
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "document-page").firstMatch.appears())
     }
 

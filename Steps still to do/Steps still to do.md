@@ -128,7 +128,7 @@ For the owner (from the plan's M4 checklist):
 
 Writing an estimate by hand works from New to Preview (scenario A), with ten UI tests. These are still open.
 
-- [ ] **Preview with Finalize (M6).** Preview shows the draft's page and a back button only.
+- [x] **Preview with Finalize (M6).** Built in round 6.
 - [ ] **Describe the job button (M7a).** Shown only in the full test build; it does nothing yet.
 - [ ] **Company header opens the profile (M8).** Tapping the header, and Add your business name, do nothing yet (EDIT-06).
 - [ ] **Phone shaping outside North America.** Numbers are shaped as (515) 555-0163 for US and Canadian regions; elsewhere they stay as typed (EDIT-04). Other countries' patterns need their own rules and tests.
@@ -147,6 +147,29 @@ For the owner to settle:
 For the owner, on a real phone (from the plan's M5 checklist):
 
 - [ ] Write a real estimate from one of your own jobs, standing up, one-handed. Note anything slow or awkward.
+
+## Round 6 · Milestone M6 · lifecycle
+
+Finalize, share, invoice from an estimate, mark paid, new version, void and Recently deleted work (scenarios A to D), with seven UI tests. These are still open.
+
+- [ ] **Scenario G, numbering (M8, M9).** The next number, the prefix and never reusing a number are built and tested in the store. Setting the next number by hand is in Settings (M8). Finding two documents with one number, and Reissue, need two devices (M9).
+- [ ] **Add business name at finalize (M8).** The note is shown; the button that opens the profile waits for the profile screen (SEND-10).
+- [ ] **Settings (M8).** The gear opens a sheet with Recently deleted only.
+- [ ] **iPad and iPhone Duo (M10).** Where the share sheet and the question popovers point, the form-sized Finalized sheet, and keeping the page off the fold are untested beyond building.
+- [ ] **Dark mode and large text passes** on Preview, the finished-document screens, Previous versions and Recently deleted were not done in this round.
+- [ ] **Notes in the finalize question.** The system dialog shows the notes (no customer, past date, zero total) as plain text, not the tinted boxes drawn on 25c to 25g.
+
+For the owner to settle:
+
+- [x] **Wording I had to write** (accepted December 14), not on a golden screen: "Delete EST-0018?"; "The draft INV-0042 v2 will be discarded."; "No tax, as on the original." with "Add Sales tax (7%)"; in Recently deleted, "Delete now?" with "It is removed from all your devices. This can't be undone.", "Nothing deleted" and "Deletes in 12 days".
+- [x] **The amount on a finished document** is Large Title bold, as drawn on 27 and 28. Decided December 14: the screens stand, and the Styling Guidelines type table now says so.
+- [x] **Couldn't prepare the PDF** names the device, your iPhone or your iPad. Decided December 14; ERR-05 now says so.
+- [x] **A draft that cannot be finalized yet opens in the editor.** Agreed December 14; it is Requirements SEND-13.
+
+For the owner, on a real phone (from the plan's M6 checklist):
+
+- [ ] Run scenarios A to D yourself.
+- [ ] Share a PDF to yourself by Messages and by email, and open it on another device.
 
 ---
 

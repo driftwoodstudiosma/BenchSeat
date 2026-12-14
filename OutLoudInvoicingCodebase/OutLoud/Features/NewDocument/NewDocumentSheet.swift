@@ -8,7 +8,11 @@ struct NewDocumentSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @Query private var profiles: [CompanyProfile]
-    @State private var showsPicker = false
+    @State private var showsPicker: Bool
+
+    init(startsAtPicker: Bool = false) {
+        _showsPicker = State(initialValue: startsAtPicker)
+    }
 
     private var term: DocumentTerm { profiles.first?.documentTerm ?? .estimate }
 

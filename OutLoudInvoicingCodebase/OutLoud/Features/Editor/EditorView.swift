@@ -102,6 +102,7 @@ struct EditorView: View {
         .sheet(isPresented: newLineSheet) {
             NewLineSheet(model: model, term: term, laborWord: laborWord)
         }
+        .background { BackButtonTitle(title: String(localized: "Edit")) }
         .background {
             ContactPicker(isPresented: $showsContacts) { name, phone, email in
                 model.fillCustomer(name: name, phone: phone, email: email)

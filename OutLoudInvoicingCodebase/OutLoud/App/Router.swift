@@ -18,22 +18,40 @@ enum DetailRoute: Hashable {
 /// A screen pushed over the selected document.
 enum DetailStep: Hashable {
     case preview(UUID)
+    case previousVersions(UUID)
 }
 
-enum SheetRoute: String, Identifiable {
-    case newDocument, sampleEstimate
-    var id: String { rawValue }
+enum SheetRoute: Hashable, Identifiable {
+    case newDocument, sampleEstimate, settings
+    /// New, already on Choose an estimate: where Undo returns after an invoice from a draft (NEW-04).
+    case chooseEstimate
+    /// Right after finalizing, over the finished document (SEND-08).
+    case finalized(UUID)
+
+    var id: Self { self }
 }
 
 /// TD-10: the one owner of navigation. Views change these values and never push or present on their own.
 @Observable
 final class Router {
     var selection: DetailRoute? {
-        didSet { if selection != oldValue { pushed = nil } }
+        didSet {
+            guard selection != oldValue else { return }
+            pushed = nil
+            earlierVersion = nil
+            shareCard = nil
+        }
     }
     /// One step at most. A bound path in the detail column crashes when the split view is
     /// collapsed to one column, so the step is a value the column presents.
-    var pushed: DetailStep?
+    var pushed: DetailStep? {
+        didSet { if pushed == nil { earlierVersion = nil } else { shareCard = nil } }
+    }
+    /// The finished document that shows the share card (SEND-09). Leaving its screen in any
+    /// direction ends the card for good, so it is cleared with the navigation that leaves.
+    var shareCard: UUID?
+    /// An earlier version opened from Previous versions (LIFE-09): the one screen two steps deep.
+    var earlierVersion: UUID?
     var sheet: SheetRoute?
 
     func open(_ id: UUID) {
@@ -51,6 +69,19 @@ final class Router {
     }
 
     func showPreview(of id: UUID) {
+        pushed = .preview(id)
+    }
+
+    func showPreviousVersions(of id: UUID) {
+        sheet = nil
+        if selection != .document(id) { selection = .document(id) }
+        pushed = .previousVersions(id)
+    }
+
+    /// Finalize in a draft's row menu, and the share button on a draft's row (SEND-01, LIST-10).
+    func openPreview(of id: UUID) {
+        sheet = nil
+        if selection?.documentID != id { selection = .document(id) }
         pushed = .preview(id)
     }
 }

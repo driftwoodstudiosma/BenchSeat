@@ -13,10 +13,16 @@ struct RowSnapshot: Identifiable, Equatable {
     /// The number for messages such as INV-0042 marked paid. nil on a draft without one.
     var number: String?
     var title: String
+    /// False when the title is a stand-in for a missing customer name.
+    var hasCustomer: Bool
     var jobLine: String
     var amount: String
     var status: StatusText
     var displayStatus: DisplayStatus
+    /// The word a finished estimate was issued with, or the user's word now on a draft.
+    var term: DocumentTerm
+    /// A finished document that replaced an earlier version (LIFE-09).
+    var hasEarlierVersions: Bool
     /// Changes whenever the page miniature would.
     var thumbnailKey: String
 
@@ -35,7 +41,10 @@ struct RowSnapshot: Identifiable, Equatable {
             "\(document.id)|\(document.modifiedAt.timeIntervalSinceReferenceDate)|\(document.state == .draft)"
         // A finished estimate keeps the word it was issued with (TERM-05).
         let word = document.state == .draft ? term : document.issuedTerm ?? term
+        self.term = word
+        hasEarlierVersions = document.version > 1 && document.state.isFinalized
         let customer = document.customerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        hasCustomer = !customer.isEmpty
         if document.state == .draft {
             typeLine = document.number?.display ?? document.kind.draftLabel(word)
             title = customer.isEmpty ? String(localized: "No customer yet") : customer

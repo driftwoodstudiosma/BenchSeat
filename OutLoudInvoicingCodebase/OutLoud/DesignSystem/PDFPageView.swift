@@ -6,9 +6,13 @@ import SwiftUI
 /// with a pinch. Its text is never laid out again to suit the screen.
 struct PDFPageView: UIViewRepresentable {
     let data: Data
+    /// The page is laid out at full height inside a scrolling screen: until the user zooms in,
+    /// a drag moves the screen, not the page.
+    var scrollsWithScreen = false
 
     func makeUIView(context: Context) -> FittingPDFView {
         let view = FittingPDFView()
+        view.scrollsWithScreen = scrollsWithScreen
         view.displayMode = .singlePageContinuous
         view.displayDirection = .vertical
         view.autoScales = false
@@ -29,6 +33,7 @@ struct PDFPageView: UIViewRepresentable {
 
 final class FittingPDFView: PDFView {
     var shownData: Data?
+    var scrollsWithScreen = false
     private var fittedScale: CGFloat = 0
     private var fittedWidth: CGFloat = 0
 
@@ -37,6 +42,19 @@ final class FittingPDFView: PDFView {
         // Rotation, the fold and Split View change the width; the page follows unless the
         // user has zoomed it themselves.
         if bounds.width != fittedWidth { fit(resetZoom: false) }
+        if scrollsWithScreen { letScreenScroll() }
+    }
+
+    /// With nothing of its own to scroll, the inner scroll view must not bounce, or it would
+    /// take the drag that belongs to the screen around it.
+    private func letScreenScroll() {
+        for case let scroll as UIScrollView in subviews {
+            scroll.alwaysBounceVertical = false
+            scroll.alwaysBounceHorizontal = false
+            scroll.bounces = false
+            scroll.showsVerticalScrollIndicator = false
+            scroll.contentInsetAdjustmentBehavior = .never
+        }
     }
 
     func fit(resetZoom: Bool) {

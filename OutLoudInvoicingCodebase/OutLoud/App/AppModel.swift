@@ -27,14 +27,20 @@ final class AppModel {
     let router = Router()
     var toast: Toast?
     var failedAction: FailedAction?
+    /// A question about one document, asked before the action it names (LIFE-05 to LIFE-07, NEW-04).
+    var question: DocumentQuestion?
+    /// The PDF file the share sheet is showing (SEND-04).
+    var shareItem: ShareItem?
+    /// The document whose PDF could not be prepared (ERR-05).
+    var shareFailure: UUID?
 
     @ObservationIgnored let calendar: Calendar
     @ObservationIgnored let locale: Locale
-    @ObservationIgnored private let store: DocumentStore?
-    @ObservationIgnored private let profileDefaults: ProfileStore.Defaults
+    @ObservationIgnored let store: DocumentStore?
+    @ObservationIgnored let profileDefaults: ProfileStore.Defaults
     @ObservationIgnored private let fixedNow: Date?
     @ObservationIgnored private let thumbnails = NSCache<NSString, UIImage>()
-    @ObservationIgnored private let log = Logger(subsystem: "OutLoudInvoicing", category: "store")
+    @ObservationIgnored let log = Logger(subsystem: "OutLoudInvoicing", category: "store")
 
     /// Today for status lines. Fixed only when fixtures are loaded, so screenshots and UI tests do not drift.
     var now: Date { fixedNow ?? Date() }
@@ -67,6 +73,7 @@ final class AppModel {
         self.container = container
         self.fixedNow = fixedNow
         self.store = container.map { DocumentStore(modelContainer: $0) }
+        Task { [self] in await purgeExpired() }
     }
 
     // MARK: Status changes (LIST-05, LIFE-03)
@@ -158,7 +165,8 @@ final class AppModel {
         guard let store else { return nil }
         let (now, calendar, locale) = (now, calendar, locale)
         let image = try? await store.read(id, profileDefaults: profileDefaults) { document, profile -> UIImage? in
-            guard document.state == .draft else {
+            // A deleted draft has no stored miniature, so it is drawn like any draft.
+            guard document.state == .draft || document.thumbnailData == nil else {
                 return document.thumbnailData.flatMap(UIImage.init(data:))?.preparingForDisplay()
             }
             let source = RenderSource(
@@ -177,25 +185,18 @@ final class AppModel {
         // nil while the draft cannot be finalized yet; the page then reads Draft.
         let plan = try? await store.finalizePlan(for: id, now: now, calendar: calendar, profileDefaults: defaults)
         let data = try? await store.read(id, profileDefaults: defaults) { document, profile -> Data? in
-            if document.state == .draft {
-                let source = RenderSource(
-                    document: document, profile: profile, plan: plan, provisional: true, now: now,
-                    calendar: calendar, locale: locale)
-                return DocumentRenderer().pdf(source)
-            }
-            guard let stored = document.pdfData else { return nil }
-            switch document.state {
-            case .paid: return StatusStamper().stamped(stored, with: .paid)
-            case .void: return StatusStamper().stamped(stored, with: .void)
-            default: return stored
-            }
+            guard document.state == .draft else { return SharePreparer.shownPDF(of: document) }
+            let source = RenderSource(
+                document: document, profile: profile, plan: plan, provisional: true, now: now,
+                calendar: calendar, locale: locale)
+            return DocumentRenderer().pdf(source)
         }
         return data ?? nil
     }
 
     // MARK: Failure
 
-    private func attempt(_ work: @escaping @MainActor (DocumentStore) async throws -> Void) async {
+    func attempt(_ work: @escaping @MainActor (DocumentStore) async throws -> Void) async {
         guard let store else { return }
         do {
             try await work(store)

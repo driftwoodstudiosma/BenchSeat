@@ -1,0 +1,79 @@
+import Foundation
+import OutLoudDomain
+import Testing
+
+@testable import OutLoudPersistence
+
+@Suite("Finalize choices and version tax")
+struct LifecycleTests {
+    @Test("SEND-10: Use 30 days and finalize issues the estimate with the default period")
+    func resetEndDate() async throws {
+        let harness = try Harness()
+        let id = try harness.seedDraft(.estimate) {
+            $0.endDatePickedByUser = true
+            $0.validUntil = day(2026, 12, 1)
+        }
+        try await harness.store.resetEndDateToDefault(id, now: day(2026, 12, 8), profileDefaults: harness.defaults)
+        try await harness.finalize(id, on: day(2026, 12, 8))
+
+        let estimate = try harness.document(id)
+        #expect(estimate.endDatePickedByUser == false)
+        #expect(estimate.validUntil == chicago.startOfDay(for: day(2027, 1, 7)))
+    }
+
+    @Test("SEND-10: keeping a passed date issues the estimate with it")
+    func keepPassedDate() async throws {
+        let harness = try Harness()
+        let id = try harness.seedDraft(.estimate) {
+            $0.endDatePickedByUser = true
+            $0.validUntil = day(2026, 12, 1)
+        }
+        try await harness.finalize(id, on: day(2026, 12, 8))
+        #expect(try harness.document(id).validUntil == day(2026, 12, 1))
+    }
+
+    @Test("SEND-10: don't mention it again turns the reminder off")
+    func stopReminding() async throws {
+        let harness = try Harness()
+        #expect(try harness.profile().remindMissingCustomer)
+        try await harness.store.setRemindMissingCustomer(
+            false, now: day(2026, 12, 8), profileDefaults: harness.defaults)
+        #expect(try harness.profile().remindMissingCustomer == false)
+    }
+
+    @Test("LIFE-04: Use the current rate changes only the version draft")
+    func useCurrentTax() async throws {
+        let harness = try Harness()
+        try harness.editProfile {
+            $0.taxSettings = TaxSettings(
+                isEnabled: true, rate: dec("6.625"), label: "Sales tax", taxableByDefault: [.materials])
+        }
+        let original = try await harness.seedFinalized(.invoice)
+        try harness.editProfile {
+            $0.taxSettings = TaxSettings(isEnabled: true, rate: 7, label: "Sales tax", taxableByDefault: [.materials])
+        }
+        let draft = try await harness.store.newVersion(of: original, now: day(2026, 12, 9))
+        #expect(try harness.document(draft).taxRate == dec("6.625"))
+
+        try await harness.store.useCurrentTax(for: draft, now: day(2026, 12, 9), profileDefaults: harness.defaults)
+
+        let version = try harness.document(draft)
+        #expect(version.taxFromOriginal == false)
+        #expect(version.taxAmount == dec("21.70"))
+        #expect(try harness.document(original).taxRate == dec("6.625"))
+    }
+
+    @Test("SYNC-06: a late save from an editor never changes a finished document")
+    func lateSave() async throws {
+        let harness = try Harness()
+        let id = try await harness.seedFinalized(.invoice)
+        var content = try harness.document(id).draftContent
+        content.customerName = "Dana Whitfield"
+
+        let outcome = try await harness.store.saveDraft(
+            id: id, kind: .invoice, content: content, now: day(2026, 12, 9), profileDefaults: harness.defaults)
+
+        #expect(outcome == .noLongerDraft)
+        #expect(try harness.document(id).customerName == "Rosa Kettering")
+    }
+}

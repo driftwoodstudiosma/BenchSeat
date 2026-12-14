@@ -70,6 +70,10 @@ struct DocumentListView: View {
         }
         .searchable(text: $query, prompt: "Search")
         .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Settings", systemImage: "gearshape") { app.router.sheet = .settings }
+                    .accessibilityIdentifier("settings-button")
+            }
             DefaultToolbarItem(kind: .search, placement: .bottomBar)
             ToolbarSpacer(.flexible, placement: .bottomBar)
             ToolbarItem(placement: .bottomBar) {
@@ -167,11 +171,14 @@ private struct DocumentRows: View {
         ForEach(visible) { document in
             let snapshot = RowSnapshot(
                 document, term: term, today: app.now, calendar: app.calendar, locale: app.locale, query: query)
-            DocumentRowView(snapshot: snapshot) { app.router.open(snapshot.id) }
-                .tag(DetailRoute.document(snapshot.id))
-                .contentShape(.contextMenuPreview, .rect(cornerRadius: 12))
-                .contextMenu { RowMenu(snapshot: snapshot) }
-                .documentCardRow()
+            DocumentRowView(snapshot: snapshot) {
+                // The finished PDF goes straight to the share sheet; a draft has none yet (LIST-10).
+                Task { await snapshot.isDraft ? app.previewOrEdit(snapshot.id) : app.share(snapshot.id) }
+            }
+            .tag(DetailRoute.document(snapshot.id))
+            .contentShape(.contextMenuPreview, .rect(cornerRadius: 12))
+            .contextMenu { DocumentMenu(snapshot: snapshot, place: .row) }
+            .documentCardRow()
         }
 
         if visible.isEmpty {
@@ -199,63 +206,6 @@ private struct DocumentRows: View {
                     : String(localized: "Quotes and invoices you start but don't finish appear here."))
         } else if filter == .all {
             FirstLaunchState(term: term)
-        }
-    }
-}
-
-/// The long-press menu (LIST-10). Each action is offered only when the state allows it.
-/// Share, Replace with new version, Delete and Void arrive with the screens they need (M4 to M6).
-private struct RowMenu: View {
-    @Environment(AppModel.self) private var app
-    let snapshot: RowSnapshot
-
-    private func can(_ transition: Transition) -> Bool {
-        StateMachine.canApply(transition, kind: snapshot.kind, state: snapshot.state)
-    }
-
-    private func act(_ transition: Transition, _ message: String?) {
-        Task { await app.apply(transition, to: snapshot.id, message: message) }
-    }
-
-    var body: some View {
-        let number = snapshot.number ?? ""
-        if can(.markPaid) {
-            Button("Mark paid", systemImage: "checkmark") {
-                act(.markPaid, String(localized: "\(number) marked paid"))
-            }
-        }
-        if can(.markUnpaid) {
-            Button("Mark unpaid", systemImage: "arrow.uturn.backward") {
-                act(.markUnpaid, String(localized: "\(number) marked unpaid"))
-            }
-        }
-        if snapshot.kind == .estimate, snapshot.state.isFinalized, snapshot.state != .replaced {
-            Button("Start invoice", systemImage: "doc.text") {
-                Task { await app.startInvoice(from: snapshot.id) }
-            }
-        }
-        Section {
-            if can(.markAccepted) {
-                Button("Mark accepted", systemImage: "checkmark") {
-                    act(.markAccepted, String(localized: "\(number) marked accepted"))
-                }
-            }
-            if can(.markDeclined) {
-                Button("Mark declined", systemImage: "xmark") {
-                    act(.markDeclined, String(localized: "\(number) marked declined"))
-                }
-            }
-            if can(.reopen) {
-                Button("Mark Open again", systemImage: "arrow.uturn.backward") { act(.reopen, nil) }
-            }
-        }
-        Section {
-            Button("Duplicate", systemImage: "square.on.square") {
-                let message =
-                    snapshot.number.map { String(localized: "Copied from \($0)") }
-                    ?? String(localized: "Copied from draft")
-                Task { await app.duplicate(snapshot.id, message: message) }
-            }
         }
     }
 }

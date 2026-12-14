@@ -30,7 +30,8 @@ struct RootView: View {
                 }
                 .navigationDestination(item: $router.pushed) { step in
                     switch step {
-                    case .preview(let id): DraftPreviewView(id: id)
+                    case .preview(let id): PreviewView(id: id)
+                    case .previousVersions(let id): PreviousVersionsView(id: id)
                     }
                 }
             }
@@ -38,9 +39,14 @@ struct RootView: View {
         .sheet(item: $router.sheet) { sheet in
             switch sheet {
             case .newDocument: NewDocumentSheet()
+            case .chooseEstimate: NewDocumentSheet(startsAtPicker: true)
             case .sampleEstimate: SampleEstimateView()
+            case .settings: SettingsView()
+            case .finalized(let id): FinalizedSheet(id: id)
             }
         }
+        .background { SharePresenter(app: app, item: app.shareItem) }
+        .modifier(DocumentQuestions())
         .overlay(alignment: .bottom) { ToastHost() }
         .alert("Couldn't save that change", isPresented: failedBinding, presenting: app.failedAction) { failed in
             Button("Try Again") { Task { await failed.retry() } }

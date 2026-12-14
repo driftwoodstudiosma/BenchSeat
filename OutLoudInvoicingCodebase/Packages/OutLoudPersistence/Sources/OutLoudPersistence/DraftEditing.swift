@@ -92,6 +92,9 @@ public enum DraftSaveOutcome: Equatable, Sendable {
     case unchanged
     case created
     case updated
+    /// The document was finalized or deleted while the editor still held it, here or on another
+    /// device. Nothing is written: a finished document never takes a draft's edits (SYNC-06).
+    case noLongerDraft
 }
 
 /// A customer from an earlier document, offered while a name is typed (EDIT-03).
@@ -124,7 +127,7 @@ extension Document {
 }
 
 extension CompanyProfile {
-    func defaultTerms(for kind: DocumentKind) -> DraftTerms {
+    public func defaultTerms(for kind: DocumentKind) -> DraftTerms {
         kind == .invoice ? .invoice(invoiceTerms) : .estimate(estimateValidity)
     }
 }
@@ -167,7 +170,7 @@ extension DocumentStore {
             let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
             let existing = try modelContext.fetch(DocumentQueries.byID(id)).first
             if let existing {
-                guard existing.state == .draft else { throw StoreError.notAllowed(.finalize, existing.state) }
+                guard existing.state == .draft else { return .noLongerDraft }
                 guard existing.draftContent != content else { return .unchanged }
             } else if !content.hasMeaningfulContent {
                 return .nothingToSave
