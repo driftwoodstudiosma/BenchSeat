@@ -1,22 +1,157 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "%lld days": {
-      "comment": "Status detail after Overdue: how many days past the due date.",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld day"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ · by %@ on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · by %2$@ on %3$@"
+          }
+        }
+      }
+    },
+    "%@ (%@) on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ (%2$@) on %3$@"
+          }
+        }
+      }
+    },
+    "%@ (your default)" : {
+
+    },
+    "%@ already has %@. Start another invoice from it?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ already has %2$@. Start another invoice from it?"
+          }
+        }
+      }
+    },
+    "%@ already has an invoice draft. Start another invoice from it?" : {
+
+    },
+    "%@ finalized and accepted" : {
+
+    },
+    "%@ for %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ for %2$@ · %3$@"
+          }
+        }
+      }
+    },
+    "%@ is already used. The next %@ can't be lower than %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is already used. The next %2$@ can't be lower than %3$@."
+          }
+        }
+      }
+    },
+    "%@ is finalized" : {
+
+    },
+    "%@ is the number this estimate will get when you finalize it." : {
+
+    },
+    "%@ is the number this invoice will get when you finalize it." : {
+
+    },
+    "%@ is the number this quote will get when you finalize it." : {
+
+    },
+    "%@ marked accepted" : {
+
+    },
+    "%@ marked declined" : {
+
+    },
+    "%@ marked paid" : {
+
+    },
+    "%@ marked unpaid" : {
+
+    },
+    "%@ need a different prefix from invoices." : {
+
+    },
+    "%@ was declined. Start an invoice anyway?" : {
+
+    },
+    "%@ was marked paid on %@. Void it anyway?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was marked paid on %2$@. Void it anyway?"
+          }
+        }
+      }
+    },
+    "%@. Undo available" : {
+
+    },
+    "%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@"
+          }
+        }
+      }
+    },
+    "%@%@%@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@%2$@%3$@"
+          }
+        }
+      }
+    },
+    "%lld days" : {
+      "comment" : "Status detail after Overdue: how many days past the due date.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld days"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
                 }
               }
             }
@@ -24,22 +159,28 @@
         }
       }
     },
-    "%lld unpaid invoices": {
-      "comment": "Owed to you count line: how many invoices are waiting to be paid.",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld unpaid invoice"
+    "%lld lines" : {
+
+    },
+    "%lld overdue" : {
+
+    },
+    "%lld unpaid invoices" : {
+      "comment" : "Owed to you count line: how many invoices are waiting to be paid.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unpaid invoice"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld unpaid invoices"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld unpaid invoices"
                 }
               }
             }
@@ -47,22 +188,22 @@
         }
       }
     },
-    "+%lld currencies": {
-      "comment": "Owed to you: a button that shows what is owed in other currencies.",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "+%lld currency"
+    "+%lld currencies" : {
+      "comment" : "Owed to you: a button that shows what is owed in other currencies.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld currency"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "+%lld currencies"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld currencies"
                 }
               }
             }
@@ -70,32 +211,1356 @@
         }
       }
     },
-    "Documents": {
-      "comment": "Title of the first screen, the list of estimates and invoices."
+    "1 day" : {
+
     },
-    "Overdue by %lld days": {
-      "comment": "VoiceOver reading of an overdue status.",
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Overdue by %lld day"
+    "1 line" : {
+
+    },
+    "8.5 × 11 in" : {
+
+    },
+    "210 × 297 mm" : {
+
+    },
+    "A document leaves the app only when you share it." : {
+
+    },
+    "A prefix can have up to %lld letters and numbers." : {
+
+    },
+    "A prefix can use letters and numbers only." : {
+
+    },
+    "A prefix needs at least one letter or number." : {
+
+    },
+    "a quote" : {
+
+    },
+    "A4" : {
+
+    },
+    "About" : {
+
+    },
+    "Accepted" : {
+
+    },
+    "Accepted on %@" : {
+
+    },
+    "Acknowledgements" : {
+
+    },
+    "Add %@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Add %1$@ (%2$@)"
+          }
+        }
+      }
+    },
+    "Add + another" : {
+
+    },
+    "Add a half" : {
+
+    },
+    "Add a quarter" : {
+
+    },
+    "Add business name" : {
+
+    },
+    "Add line" : {
+
+    },
+    "Add line item" : {
+
+    },
+    "Add logo" : {
+
+    },
+    "Add one" : {
+
+    },
+    "Add them one at a time." : {
+
+    },
+    "Add your business name" : {
+
+    },
+    "Address" : {
+
+    },
+    "All" : {
+
+    },
+    "All currencies" : {
+
+    },
+    "All invoices paid" : {
+
+    },
+    "Amount" : {
+
+    },
+    "Amount due" : {
+
+    },
+    "Amount due and the due date at the top, next to the customer." : {
+
+    },
+    "an estimate" : {
+
+    },
+    "Billed to" : {
+
+    },
+    "Call them estimates" : {
+
+    },
+    "Call them estimates?" : {
+
+    },
+    "Call them quotes" : {
+
+    },
+    "Call them quotes?" : {
+
+    },
+    "Cancel" : {
+
+    },
+    "Category" : {
+
+    },
+    "Change logo" : {
+
+    },
+    "Changes apply to new documents. Existing documents keep their currency." : {
+
+    },
+    "Charge by" : {
+
+    },
+    "Charge sales tax" : {
+
+    },
+    "Check this email" : {
+
+    },
+    "Choose a quote" : {
+
+    },
+    "Choose an estimate" : {
+
+    },
+    "Choose from Contacts" : {
+
+    },
+    "Choose new logo" : {
+
+    },
+    "Classic" : {
+
+    },
+    "Collapsed" : {
+
+    },
+    "Compact" : {
+
+    },
+    "Company" : {
+
+    },
+    "Company name" : {
+
+    },
+    "Company profile" : {
+
+    },
+    "Copied from %@" : {
+
+    },
+    "Copied from draft" : {
+
+    },
+    "Copy a quote's lines into a new invoice." : {
+
+    },
+    "Copy an estimate's lines into a new invoice." : {
+
+    },
+    "Couldn't finalize" : {
+
+    },
+    "Couldn't open your documents" : {
+
+    },
+    "Couldn't prepare the PDF" : {
+
+    },
+    "Couldn't save that change" : {
+
+    },
+    "Crop logo" : {
+
+    },
+    "Currency" : {
+
+    },
+    "Current version" : {
+
+    },
+    "Custom" : {
+
+    },
+    "Customer name" : {
+
+    },
+    "Customer phone" : {
+
+    },
+    "Data" : {
+
+    },
+    "Day rate" : {
+
+    },
+    "days" : {
+
+    },
+    "Days" : {
+
+    },
+    "Declined" : {
+
+    },
+    "Declined on %@" : {
+
+    },
+    "Delete" : {
+
+    },
+    "Delete %@?" : {
+
+    },
+    "Delete draft" : {
+
+    },
+    "Delete estimate" : {
+
+    },
+    "Delete line item" : {
+
+    },
+    "Delete now" : {
+
+    },
+    "Delete now?" : {
+
+    },
+    "Delete quote" : {
+
+    },
+    "Delete this draft?" : {
+
+    },
+    "Deleted" : {
+
+    },
+    "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided." : {
+
+    },
+    "Deletes in %lld days" : {
+
+    },
+    "Deletes in 1 day" : {
+
+    },
+    "Deletes today" : {
+
+    },
+    "Description" : {
+
+    },
+    "Discard line" : {
+
+    },
+    "Discard this line?" : {
+
+    },
+    "Documents" : {
+      "comment" : "Title of the first screen, the list of estimates and invoices."
+    },
+    "Documents are set in Arimo, used under the SIL Open Font License." : {
+
+    },
+    "Done" : {
+
+    },
+    "Draft" : {
+
+    },
+    "Draft, edited %@" : {
+
+    },
+    "Drafts" : {
+
+    },
+    "Drafts get a number when you finalize them." : {
+
+    },
+    "Drag and pinch to fit your logo in the frame." : {
+
+    },
+    "Drawn to scale. A4 is slightly narrower and taller." : {
+
+    },
+    "Due" : {
+
+    },
+    "Due %@" : {
+
+    },
+    "Due %@ has already passed." : {
+
+    },
+    "Due on receipt" : {
+
+    },
+    "Duplicate" : {
+
+    },
+    "Duplicate as new invoice" : {
+
+    },
+    "Duplicate number" : {
+
+    },
+    "ea" : {
+
+    },
+    "Each" : {
+
+    },
+    "Each line with its detail underneath. Fits more on a page." : {
+
+    },
+    "Each version keeps the exact PDF that was finalized. Only the current version counts toward what you're owed." : {
+
+    },
+    "Edit" : {
+
+    },
+    "Email" : {
+
+    },
+    "Enter a description" : {
+
+    },
+    "Enter a price. Use 0 if free." : {
+
+    },
+    "Enter a quantity greater than 0" : {
+
+    },
+    "Enter days greater than 0" : {
+
+    },
+    "Enter feet greater than 0" : {
+
+    },
+    "Enter hours greater than 0" : {
+
+    },
+    "Enter square feet greater than 0" : {
+
+    },
+    "Estimate" : {
+
+    },
+    "Estimate draft" : {
+
+    },
+    "Estimate or Quote" : {
+
+    },
+    "Estimate total" : {
+
+    },
+    "Estimates" : {
+
+    },
+    "Estimates and invoices you start but don't finish appear here." : {
+
+    },
+    "Estimates are valid for this many days after their date, from 1 to 365." : {
+
+    },
+    "Estimates valid for" : {
+
+    },
+    "Example" : {
+
+    },
+    "Expanded" : {
+
+    },
+    "Expired" : {
+
+    },
+    "Expired on %@" : {
+
+    },
+    "Feet" : {
+
+    },
+    "Files" : {
+
+    },
+    "Finalize" : {
+
+    },
+    "Finalize %@?" : {
+
+    },
+    "Finalize and accept this estimate?" : {
+
+    },
+    "Finalize and accept this quote?" : {
+
+    },
+    "Finalize and don't mention it again" : {
+
+    },
+    "Finalize, accept and start invoice" : {
+
+    },
+    "Finalized as %@" : {
+
+    },
+    "Finished documents keep their size." : {
+
+    },
+    "Fit" : {
+
+    },
+    "Flat" : {
+
+    },
+    "Flat rate" : {
+
+    },
+    "For example, checks payable to your business" : {
+
+    },
+    "ft" : {
+
+    },
+    "Ft" : {
+
+    },
+    "Help and support" : {
+
+    },
+    "Hours" : {
+
+    },
+    "hr" : {
+
+    },
+    "ID numbers" : {
+
+    },
+    "invoice" : {
+
+    },
+    "Invoice" : {
+
+    },
+    "Invoice draft" : {
+
+    },
+    "Invoice from a quote" : {
+
+    },
+    "Invoice from an estimate" : {
+
+    },
+    "Invoice total" : {
+
+    },
+    "Invoices" : {
+
+    },
+    "Invoices are due this many days after their date, from 1 to 365." : {
+
+    },
+    "Invoices due" : {
+
+    },
+    "Invoices need a different prefix from %@." : {
+
+    },
+    "It is removed from all your devices. This can't be undone." : {
+
+    },
+    "It moves to Recently Deleted, where it is kept for 30 days." : {
+
+    },
+    "It stays in your records with its number, marked Void, and no longer counts as owed. This can't be undone." : {
+
+    },
+    "It stays in your records with its number, marked Void. This can't be undone." : {
+
+    },
+    "It's locked with its number. Send it now, or any time from the estimate." : {
+
+    },
+    "It's locked with its number. Send it now, or any time from the invoice." : {
+
+    },
+    "It's locked with its number. Send it now, or any time from the quote." : {
+
+    },
+    "It's locked with its number. Send it to %@ now, or any time from the estimate." : {
+
+    },
+    "It's locked with its number. Send it to %@ now, or any time from the invoice." : {
+
+    },
+    "It's locked with its number. Send it to %@ now, or any time from the quote." : {
+
+    },
+    "Job details" : {
+
+    },
+    "Job name, address, phone, email" : {
+
+    },
+    "Keep %@ and finalize" : {
+
+    },
+    "Keep editing" : {
+
+    },
+    "Label" : {
+
+    },
+    "Label on documents" : {
+
+    },
+    "Labor" : {
+
+    },
+    "Labor or Time" : {
+
+    },
+    "Letter" : {
+
+    },
+    "Lic." : {
+
+    },
+    "Line %lld" : {
+
+    },
+    "Line deleted" : {
+
+    },
+    "Line:" : {
+
+    },
+    "Lines" : {
+
+    },
+    "Logo, address, ID numbers, payment" : {
+
+    },
+    "Mark accepted" : {
+
+    },
+    "Mark declined" : {
+
+    },
+    "Mark Open again" : {
+
+    },
+    "Mark paid" : {
+
+    },
+    "Mark unpaid" : {
+
+    },
+    "Materials" : {
+
+    },
+    "Mentions it when you finalize a document without a customer." : {
+
+    },
+    "More" : {
+
+    },
+    "Move down" : {
+
+    },
+    "Move left" : {
+
+    },
+    "Move right" : {
+
+    },
+    "Move up" : {
+
+    },
+    "Names new documents and drafts. Finished documents keep the word and number they were finalized with." : {
+
+    },
+    "New" : {
+
+    },
+    "New estimate" : {
+
+    },
+    "New estimate total" : {
+
+    },
+    "New estimates and your %lld drafts will say Estimate, numbered from %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "New estimates and your %1$lld drafts will say Estimate, numbered from %2$@."
+          }
+        }
+      }
+    },
+    "New estimates and your draft will say Estimate, numbered from %@." : {
+
+    },
+    "New estimates will say Estimate, numbered from %@." : {
+
+    },
+    "New invoice" : {
+
+    },
+    "New invoice total" : {
+
+    },
+    "New line item" : {
+
+    },
+    "New lines start taxable or not based on their category. You can change it on any line. You decide the rate and which lines are taxable. Tax rules vary by place and by kind of job." : {
+
+    },
+    "New quote" : {
+
+    },
+    "New quote total" : {
+
+    },
+    "New quotes and your %lld drafts will say Quote, numbered from %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "New quotes and your %1$lld drafts will say Quote, numbered from %2$@."
+          }
+        }
+      }
+    },
+    "New quotes and your draft will say Quote, numbered from %@." : {
+
+    },
+    "New quotes will say Quote, numbered from %@." : {
+
+    },
+    "Next %@ will be %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next %1$@ will be %2$@."
+          }
+        }
+      }
+    },
+    "Next estimate" : {
+
+    },
+    "Next invoice" : {
+
+    },
+    "Next number" : {
+
+    },
+    "Next quote" : {
+
+    },
+    "No customer yet" : {
+
+    },
+    "No description" : {
+
+    },
+    "No documents match \"%@\"" : {
+
+    },
+    "No documents yet" : {
+
+    },
+    "No drafts" : {
+
+    },
+    "No end date" : {
+
+    },
+    "No invoices yet" : {
+
+    },
+    "No line items yet" : {
+
+    },
+    "No tax, as on the original." : {
+
+    },
+    "Not counted as owed" : {
+
+    },
+    "Notes" : {
+
+    },
+    "Notes:" : {
+
+    },
+    "Nothing deleted" : {
+
+    },
+    "Nothing was changed. Check that your %@ has free space, then try again." : {
+
+    },
+    "Number" : {
+
+    },
+    "Numbering" : {
+
+    },
+    "Numbers are given when you finalize, never to drafts. You can start higher, for example to continue from your old system, but not lower than a number you've already used." : {
+
+    },
+    "Off" : {
+
+    },
+    "Off by default. Turning it off removes tax from drafts. Finished documents keep theirs." : {
+
+    },
+    "OK" : {
+
+    },
+    "Open" : {
+
+    },
+    "Open %@" : {
+
+    },
+    "Open draft" : {
+
+    },
+    "Open, valid until %@" : {
+
+    },
+    "Opens a calendar" : {
+
+    },
+    "Opens the current version" : {
+
+    },
+    "Opens the line to change it" : {
+
+    },
+    "Opens your company profile" : {
+
+    },
+    "Optional" : {
+
+    },
+    "Original" : {
+
+    },
+    "Other" : {
+
+    },
+    "Overdue" : {
+
+    },
+    "Overdue by %lld days" : {
+      "comment" : "VoiceOver reading of an overdue status.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Overdue by %lld day"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Overdue by %lld days"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Overdue by %lld days"
                 }
               }
             }
           }
         }
       }
+    },
+    "Owed to you" : {
+
+    },
+    "Owed to you %@" : {
+
+    },
+    "Owed to you %@ · %lld overdue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Owed to you %1$@ · %2$lld overdue"
+          }
+        }
+      }
+    },
+    "Paid" : {
+
+    },
+    "Paid on %@" : {
+
+    },
+    "Paid today" : {
+
+    },
+    "Paper size" : {
+
+    },
+    "Payment instructions" : {
+
+    },
+    "Phone" : {
+
+    },
+    "Photos" : {
+
+    },
+    "Pinch to zoom" : {
+
+    },
+    "Prefix" : {
+
+    },
+    "Prepared for" : {
+
+    },
+    "Preview" : {
+
+    },
+    "Previous versions" : {
+
+    },
+    "Price each" : {
+
+    },
+    "Price per ft" : {
+
+    },
+    "Price per sq ft" : {
+
+    },
+    "Printed on every invoice, not on %@." : {
+
+    },
+    "Printed under your contact details. Tap a label to change it." : {
+
+    },
+    "Privacy" : {
+
+    },
+    "Privacy policy" : {
+
+    },
+    "Qty" : {
+
+    },
+    "Qty, Rate and Amount columns. The familiar layout." : {
+
+    },
+    "Quote" : {
+
+    },
+    "Quote draft" : {
+
+    },
+    "Quote total" : {
+
+    },
+    "Quotes" : {
+
+    },
+    "Quotes and invoices you start but don't finish appear here." : {
+
+    },
+    "Quotes are valid for this many days after their date, from 1 to 365." : {
+
+    },
+    "Quotes valid for" : {
+
+    },
+    "Rate" : {
+
+    },
+    "Rate per hour" : {
+
+    },
+    "Re: %@" : {
+
+    },
+    "Ready to send to %@." : {
+
+    },
+    "Ready to send." : {
+
+    },
+    "Recently deleted" : {
+
+    },
+    "Remind if no customer" : {
+
+    },
+    "Remove logo" : {
+
+    },
+    "Remove tax" : {
+
+    },
+    "Replace %@ with a new version?" : {
+
+    },
+    "Replace with new version" : {
+
+    },
+    "Replaced" : {
+
+    },
+    "Reset to %@" : {
+
+    },
+    "Restore" : {
+
+    },
+    "Sales tax" : {
+
+    },
+    "Sample estimate" : {
+
+    },
+    "Sample quote" : {
+
+    },
+    "Save" : {
+
+    },
+    "Save your logo as a PNG or JPEG and choose it again. Your current logo was kept." : {
+
+    },
+    "Search" : {
+
+    },
+    "Search currencies" : {
+
+    },
+    "Search estimates" : {
+
+    },
+    "Search quotes" : {
+
+    },
+    "Selected" : {
+
+    },
+    "Settings" : {
+
+    },
+    "Shape" : {
+
+    },
+    "Share" : {
+
+    },
+    "Share diagnostics" : {
+
+    },
+    "Share diagnostics makes a short text file with version numbers and counts. It has no names, amounts or line items, and it goes only where you send it." : {
+
+    },
+    "Share estimate" : {
+
+    },
+    "Share invoice" : {
+
+    },
+    "Share quote" : {
+
+    },
+    "Show" : {
+
+    },
+    "Show all" : {
+
+    },
+    "Show less" : {
+
+    },
+    "Showing %lld unpaid" : {
+
+    },
+    "Shown at the top of every %@ and invoice. Leave any line blank to hide it. Changes apply to drafts and new documents; finished documents keep their original look." : {
+
+    },
+    "Shows unpaid invoices" : {
+
+    },
+    "sq ft" : {
+
+    },
+    "Sq ft" : {
+
+    },
+    "Square" : {
+
+    },
+    "Start another invoice" : {
+
+    },
+    "Start invoice" : {
+
+    },
+    "Start with a quote, or create an invoice for work you've already done." : {
+
+    },
+    "Start with an estimate, or create an invoice for work you've already done." : {
+
+    },
+    "Start your first estimate" : {
+
+    },
+    "Start your first quote" : {
+
+    },
+    "Starting an invoice from a draft finalizes %@'s estimate as %@ and marks it Accepted. You can still make a new version of it later." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Starting an invoice from a draft finalizes %1$@'s estimate as %2$@ and marks it Accepted. You can still make a new version of it later."
+          }
+        }
+      }
+    },
+    "Starting an invoice from a draft finalizes %@'s quote as %@ and marks it Accepted. You can still make a new version of it later." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Starting an invoice from a draft finalizes %1$@'s quote as %2$@ and marks it Accepted. You can still make a new version of it later."
+          }
+        }
+      }
+    },
+    "Starting an invoice from a draft finalizes this estimate as %@ and marks it Accepted. You can still make a new version of it later." : {
+
+    },
+    "Starting an invoice from a draft finalizes this quote as %@ and marks it Accepted. You can still make a new version of it later." : {
+
+    },
+    "Statement" : {
+
+    },
+    "Subtotal" : {
+
+    },
+    "Tap a page to see it full size." : {
+
+    },
+    "Tax" : {
+
+    },
+    "Tax ID" : {
+
+    },
+    "Tax rate from the original, %@." : {
+
+    },
+    "Taxable" : {
+
+    },
+    "Taxable by default" : {
+
+    },
+    "Template" : {
+
+    },
+    "Terms, deposits, instructions" : {
+
+    },
+    "That file can't be used as a logo" : {
+
+    },
+    "The draft %@ will be discarded." : {
+
+    },
+    "The logo couldn't be saved" : {
+
+    },
+    "The name for hours and days of work on your lines. Changes drafts and new documents. Finished documents keep the word they were finalized with." : {
+
+    },
+    "The new invoice copies the customer, job details, lines and notes. The estimate stays as it is." : {
+
+    },
+    "The new invoice copies the customer, job details, lines and notes. The quote stays as it is." : {
+
+    },
+    "There's no business name on this estimate. Your customer won't see who it's from." : {
+
+    },
+    "There's no business name on this invoice. Your customer won't see who it's from." : {
+
+    },
+    "There's no business name on this quote. Your customer won't see who it's from." : {
+
+    },
+    "There's no customer on this estimate. It will be finalized without a name." : {
+
+    },
+    "There's no customer on this invoice. It will be finalized without a name." : {
+
+    },
+    "There's no customer on this quote. It will be finalized without a name." : {
+
+    },
+    "This amount is too large" : {
+
+    },
+    "This estimate totals %@." : {
+
+    },
+    "This invoice totals %@." : {
+
+    },
+    "This is an earlier version. It can be shared or duplicated but not changed." : {
+
+    },
+    "This is an example. It isn't saved to your documents and never gets a number." : {
+
+    },
+    "This line" : {
+
+    },
+    "This locks this version and gives it its number. You can make a new version of it later." : {
+
+    },
+    "This quote totals %@." : {
+
+    },
+    "This replaces the current version of %@, which was marked %@. %@ will be Open. The earlier version stays under Previous versions." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This replaces the current version of %1$@, which was marked %2$@. %3$@ will be Open. The earlier version stays under Previous versions."
+          }
+        }
+      }
+    },
+    "This replaces the current version of %@, which was marked %@. %@ will be Unpaid. The earlier version stays under Previous versions." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This replaces the current version of %1$@, which was marked %2$@. %3$@ will be Unpaid. The earlier version stays under Previous versions."
+          }
+        }
+      }
+    },
+    "This replaces the current version of %@. The earlier version stays under Previous versions." : {
+
+    },
+    "Time" : {
+
+    },
+    "To keep others out of Out Loud Invoicing, touch and hold its icon on the Home Screen and choose Require Face ID." : {
+
+    },
+    "Today" : {
+
+    },
+    "Total" : {
+
+    },
+    "Try again" : {
+
+    },
+    "Try Again" : {
+
+    },
+    "Try the customer's name or street address." : {
+
+    },
+    "Undo" : {
+
+    },
+    "Unpaid" : {
+
+    },
+    "Unpaid, due %@" : {
+
+    },
+    "Unpaid, due on receipt" : {
+
+    },
+    "US Letter" : {
+
+    },
+    "Use" : {
+
+    },
+    "Use %@" : {
+
+    },
+    "Use %@ and finalize" : {
+
+    },
+    "Use your default of %@ (%@) instead?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use your default of %1$@ (%2$@) instead?"
+          }
+        }
+      }
+    },
+    "Use your default of %@ instead?" : {
+
+    },
+    "Used for every new %@ and invoice. Finished documents keep the template they were made with." : {
+
+    },
+    "Valid until" : {
+
+    },
+    "Valid until %@" : {
+
+    },
+    "Valid until %@ has already passed." : {
+
+    },
+    "Version" : {
+
+    },
+    "View sample estimate" : {
+
+    },
+    "View sample quote" : {
+
+    },
+    "Void" : {
+
+    },
+    "Void %@?" : {
+
+    },
+    "Void invoice" : {
+
+    },
+    "Void since %@" : {
+
+    },
+    "Was due %@" : {
+
+    },
+    "Website" : {
+
+    },
+    "Wide" : {
+
+    },
+    "Yesterday" : {
+
+    },
+    "You can change the date while editing %@." : {
+
+    },
+    "You can change the due date while editing an invoice." : {
+
+    },
+    "You'll get an editable copy, %@. %@ stays %@ until %@ is finalized; then %@ replaces it and starts %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You'll get an editable copy, %1$@. %2$@ stays %3$@ until %4$@ is finalized; then %5$@ replaces it and starts %6$@."
+          }
+        }
+      }
+    },
+    "Your %lld finished estimates keep %@ numbers and their PDFs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your %1$lld finished estimates keep %2$@ numbers and their PDFs."
+          }
+        }
+      }
+    },
+    "Your %lld finished quotes keep %@ numbers and their PDFs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Your %1$lld finished quotes keep %2$@ numbers and their PDFs."
+          }
+        }
+      }
+    },
+    "Your documents stay on this %@. Out Loud Invoicing has no accounts, no advertising and no tracking, and it collects nothing about you or your customers." : {
+
+    },
+    "Your draft is safe and no number was used." : {
+
+    },
+    "Your finished estimate keeps its %@ number and its PDF." : {
+
+    },
+    "Your finished quote keeps its %@ number and its PDF." : {
+
+    },
+    "Your logo" : {
+
+    },
+    "Your logo in the frame" : {
+
+    },
+    "Zoom %lld percent" : {
+
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }

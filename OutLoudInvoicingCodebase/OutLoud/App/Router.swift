@@ -29,7 +29,7 @@ enum SettingsRoute: Hashable {
     case templatePreview(String)
     case estimateOrQuote, laborOrTime, invoicesDue, estimatesValidFor
     case customDays(DocumentKind)
-    case currency, paperSize, recentlyDeleted, numbering, tax, privacy, acknowledgements
+    case currency, paperSize, recentlyDeleted, numbering, tax, acknowledgements
 }
 
 enum SheetRoute: Hashable, Identifiable {

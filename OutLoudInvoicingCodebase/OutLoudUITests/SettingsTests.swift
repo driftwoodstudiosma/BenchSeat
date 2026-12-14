@@ -316,13 +316,13 @@ final class SettingsTests: XCTestCase {
         openSettings(app)
         reveal(app, "settings-version")
         XCTAssertTrue(reads(app, "settings-version", "2.0 (1)"))
-        for (row, title) in [("settings-help", "Help and support"), ("settings-privacy-policy", "Privacy policy")] {
+        // Privacy is one row, and it leaves for the website, so it is not tapped here.
+        for (row, title) in [("settings-help", "Help and support"), ("settings-privacy", "Privacy")] {
             XCTAssertTrue(element(app, row).exists, "\(row) is missing")
             XCTAssertTrue(showsText(app, containing: title), "\(title) is not shown")
         }
-        open(app, "settings-privacy")
+        XCTAssertFalse(showsText(app, containing: "Privacy policy"))
         XCTAssertTrue(showsText(app, containing: "choose Require Face ID."))
-        back(app)
         open(app, "settings-acknowledgements")
         XCTAssertTrue(showsText(app, containing: "SIL Open Font License"))
         back(app)

@@ -29,7 +29,6 @@ struct SettingsDestination: View {
         case .recentlyDeleted: RecentlyDeletedView()
         case .numbering: NumberingView(profile: profile)
         case .tax: SalesTaxView(profile: profile)
-        case .privacy: PrivacyView()
         case .acknowledgements: AcknowledgementsView()
         }
     }
@@ -137,7 +136,7 @@ struct SettingsView: View {
                     tax.isEnabled ? SettingsWords.percent(tax.rate, locale: app.locale) : String(localized: "Off"),
                     .tax, id: "settings-tax")
             }
-            Section("About") {
+            Section {
                 Button {
                     app.router.sheet = .sampleEstimate
                 } label: {
@@ -155,16 +154,23 @@ struct SettingsView: View {
                     LabeledContent("Share diagnostics") { chevron }.foregroundStyle(Palette.ink)
                 }
                 .accessibilityIdentifier("settings-diagnostics")
-                row("Privacy", "", .privacy, id: "settings-privacy")
                 Button {
                     if let url = SupportPage.privacyPolicy { openURL(url) }
                 } label: {
-                    LabeledContent("Privacy policy") { chevron }.foregroundStyle(Palette.ink)
+                    LabeledContent("Privacy") { chevron }.foregroundStyle(Palette.ink)
                 }
-                .accessibilityIdentifier("settings-privacy-policy")
+                .accessibilityIdentifier("settings-privacy")
                 row("Acknowledgements", "", .acknowledgements, id: "settings-acknowledgements")
                 LabeledContent("Version", value: app.versionLabel)
                     .accessibilityIdentifier("settings-version")
+            } header: {
+                Text("About")
+            } footer: {
+                // The app has no lock of its own (PRIV-05).
+                Text(
+                    "To keep others out of Out Loud Invoicing, touch and hold its icon on the Home Screen and choose Require Face ID."
+                )
+                .accessibilityIdentifier("settings-lock-note")
             }
         }
         .settingsForm()

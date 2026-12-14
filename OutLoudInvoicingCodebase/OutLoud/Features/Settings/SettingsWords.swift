@@ -123,9 +123,10 @@ enum SettingsWords {
     }
 }
 
-/// Where Help and support and Privacy policy open (SET-04). The addresses are set before
-/// release; these are placeholders that go nowhere (Steps still to do, round 7).
+/// Where Help and support and Privacy open (SET-04). The support address is a placeholder
+/// that goes nowhere until the owner sets it (Steps still to do, round 7); the privacy
+/// policy's is the owner's, and the same one goes in App Store Connect.
 enum SupportPage {
     static let url = URL(string: "https://support.outloudinvoicing.example")
-    static let privacyPolicy = URL(string: "https://support.outloudinvoicing.example/privacy")
+    static let privacyPolicy = URL(string: "https://www.driftwood-studios.com/outloud-invoicing/privacy/")
 }
