@@ -75,6 +75,16 @@ These are not blocking. The design matches the SDK; what is missing is behavior 
 - [ ] **Speech recognition while talking.** Run both speech engines on an iPhone 11 or SE 2nd generation, an iPhone 13 or 14, and an iPhone 15 Pro or later. Note the delay before words appear and whether words arrive while the user is still talking. Planned for round V0 (M7a).
 - [ ] **Apple's on-device model returning typed lines.** On a device with Apple Intelligence, ask for lines in the schema from Technical Design 7.5, with `Decimal` amounts, and note whether the output always fits the schema. Planned for round V2 (M7c).
 
+## Round 2 · Milestone M2 · what the store could not check without iCloud
+
+The store, its operations and the schema rules are built and tested on the Mac. These steps finish the schema review gate (Technical Design 15.4 and 18.4). They need the same prerequisites as Round 1.
+
+- [ ] Open the store in Use iCloud mode with the real container name. This path of `StoreFactory.make` has never run.
+- [ ] Generate the development iCloud schema by running the app with every model and every property filled in at least once.
+- [ ] In the CloudKit Console, check that the three record types and all their fields are there, and that pdfData, thumbnailData and logoData are assets.
+- [ ] Run Round 1, spike 1 (Decimal through iCloud) against the real models.
+- [ ] Do not deploy the schema to production until these pass. After deployment only additive changes are allowed.
+
 ---
 
 ## Done

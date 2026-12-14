@@ -96,3 +96,15 @@ struct LineTests {
         #expect(Totals.compute(sampleJob, currency: usd, taxRate: nil).total.amount == 820)
     }
 }
+
+@Suite("Paper size (PDF-02)")
+struct PaperSizeTests {
+    @Test("Letter for the listed regions, A4 everywhere else")
+    func region() {
+        #expect(PaperSize.forRegion(of: Locale(identifier: "en_US")) == .letter)
+        #expect(PaperSize.forRegion(of: Locale(identifier: "es_MX")) == .letter)
+        #expect(PaperSize.forRegion(of: Locale(identifier: "en_GB")) == .a4)
+        #expect(PaperSize.forRegion(of: Locale(identifier: "de_DE")) == .a4)
+        #expect(PaperSize.allCases.map(\.rawValue) == ["letter", "a4"])
+    }
+}

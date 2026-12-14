@@ -1,0 +1,129 @@
+import Foundation
+import OutLoudDomain
+import SwiftData
+
+public enum ListFilter: String, CaseIterable, Sendable {
+    case all, estimates, invoices, drafts
+}
+
+public enum DocumentQueries {
+    /// LIST-09 order: recent activity, then the newer number, so every device shows the same list.
+    public static let listSort: [SortDescriptor<Document>] = [
+        SortDescriptor(\.lastActivityAt, order: .reverse),
+        SortDescriptor(\.numberValue, order: .reverse),
+        SortDescriptor(\.version, order: .reverse),
+    ]
+
+    /// The Documents list (LIST-07, LIST-08). Replaced versions and deleted documents never appear.
+    /// Estimates and Invoices show finished documents of that type; drafts of both are under Drafts.
+    public static func list(filter: ListFilter, query: String = "") -> FetchDescriptor<Document> {
+        let folded = Search.fold(query)
+        let deleted = DocumentState.deleted.rawValue
+        let replaced = DocumentState.replaced.rawValue
+        let draft = DocumentState.draft.rawValue
+        let predicate: Predicate<Document>
+        switch filter {
+        case .all:
+            predicate = #Predicate {
+                $0.stateRaw != deleted && $0.stateRaw != replaced
+                    && (folded.isEmpty || $0.searchText.contains(folded))
+            }
+        case .estimates, .invoices:
+            let kind = (filter == .estimates ? DocumentKind.estimate : .invoice).rawValue
+            predicate = #Predicate {
+                $0.kindRaw == kind && $0.stateRaw != deleted && $0.stateRaw != replaced && $0.stateRaw != draft
+                    && (folded.isEmpty || $0.searchText.contains(folded))
+            }
+        case .drafts:
+            predicate = #Predicate {
+                $0.stateRaw == draft && (folded.isEmpty || $0.searchText.contains(folded))
+            }
+        }
+        return FetchDescriptor(predicate: predicate, sortBy: listSort)
+    }
+
+    /// Unpaid invoices, oldest due first: the Owed to you view and the header's sums (LIST-06).
+    /// Overdue is worked out by the caller from each due date; it is never stored.
+    public static func owed() -> FetchDescriptor<Document> {
+        let invoice = DocumentKind.invoice.rawValue
+        let unpaid = DocumentState.unpaid.rawValue
+        return FetchDescriptor(
+            predicate: #Predicate { $0.kindRaw == invoice && $0.stateRaw == unpaid },
+            sortBy: [SortDescriptor(\.dueDate), SortDescriptor(\.issueDate), SortDescriptor(\.numberValue)])
+    }
+
+    /// Choose an estimate (NEW-04): every estimate that is not deleted or replaced, drafts included.
+    public static func estimatePicker(query: String = "") -> FetchDescriptor<Document> {
+        let folded = Search.fold(query)
+        let estimate = DocumentKind.estimate.rawValue
+        let deleted = DocumentState.deleted.rawValue
+        let replaced = DocumentState.replaced.rawValue
+        return FetchDescriptor(
+            predicate: #Predicate {
+                $0.kindRaw == estimate && $0.stateRaw != deleted && $0.stateRaw != replaced
+                    && (folded.isEmpty || $0.searchText.contains(folded))
+            }, sortBy: listSort)
+    }
+
+    public static func deleted() -> FetchDescriptor<Document> {
+        let deleted = DocumentState.deleted.rawValue
+        return FetchDescriptor(
+            predicate: #Predicate { $0.stateRaw == deleted }, sortBy: [SortDescriptor(\.deletedAt, order: .reverse)])
+    }
+
+    public static func byID(_ id: UUID) -> FetchDescriptor<Document> {
+        var descriptor = FetchDescriptor<Document>(predicate: #Predicate { $0.id == id })
+        descriptor.fetchLimit = 1
+        return descriptor
+    }
+
+    /// Puts primary matches first and keeps the list order within each group (LIST-08).
+    public static func primaryMatchesFirst(_ documents: [Document], query: String) -> [Document] {
+        guard !Search.fold(query).isEmpty else { return documents }
+        return documents.filter { $0.isPrimaryMatch(for: query) } + documents.filter { !$0.isPrimaryMatch(for: query) }
+    }
+
+    /// Recently Deleted shows a version chain as one item: its newest member (LIFE-07).
+    public static func recentlyDeletedHeads(_ deleted: [Document]) -> [Document] {
+        deleted.filter { document in
+            !(document.versions ?? []).contains { $0.state == .deleted }
+        }
+    }
+}
+
+/// Owed to you, grouped by currency and never converted (LIST-06).
+public struct OwedSummary: Equatable, Sendable {
+    public struct Group: Equatable, Sendable {
+        public var currency: CurrencyCode
+        public var total: Decimal
+        public var count: Int
+        public var overdueCount: Int
+    }
+
+    /// The main group first, then the others with the most invoices first.
+    public var groups: [Group]
+
+    public var main: Group? { groups.first }
+    public var others: [Group] { Array(groups.dropFirst()) }
+
+    /// `rows` are unpaid invoices as (currency, stored total, overdue). The main currency is the
+    /// profile's when anything is owed in it, otherwise the one with the most invoices, ties to the larger total.
+    public init(rows: [(currency: CurrencyCode, total: Decimal, isOverdue: Bool)], profileCurrency: CurrencyCode) {
+        var byCurrency: [CurrencyCode: Group] = [:]
+        for row in rows {
+            var group = byCurrency[row.currency] ?? Group(currency: row.currency, total: 0, count: 0, overdueCount: 0)
+            group.total += row.total
+            group.count += 1
+            group.overdueCount += row.isOverdue ? 1 : 0
+            byCurrency[row.currency] = group
+        }
+        let ranked = byCurrency.values.sorted {
+            ($0.count, $0.total, $1.currency.identifier) > ($1.count, $1.total, $0.currency.identifier)
+        }
+        if let preferred = ranked.firstIndex(where: { $0.currency == profileCurrency }) {
+            groups = [ranked[preferred]] + ranked.enumerated().filter { $0.offset != preferred }.map(\.element)
+        } else {
+            groups = ranked
+        }
+    }
+}
