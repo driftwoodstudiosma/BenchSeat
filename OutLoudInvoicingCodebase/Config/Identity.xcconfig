@@ -1,0 +1,13 @@
+// The three values only the owner can choose (execution plan, section 0). Everything that needs
+// them reads them from here, so they are set in exactly one place.
+//
+// PLACEHOLDERS until the owner decides. The iCloud container is not declared anywhere yet on
+// purpose: a container can never be renamed or deleted once it is registered, and running a signed
+// build with a placeholder name would register it. It is added with the real name (milestone M9).
+
+// Likely final values (owner, December 13, 2026; not yet confirmed, so not yet used):
+//   Bundle ID         com.driftwoodstudios.outloudinvoicing
+//   iCloud container  iCloud.com.driftwoodstudios.outloudinvoicing
+
+APP_BUNDLE_ID = com.example.outloud
+DEVELOPMENT_TEAM =

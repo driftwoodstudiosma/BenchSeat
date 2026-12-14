@@ -78,4 +78,20 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 
 ## Build and test
 
-The Xcode project has not been created yet. It goes in `OutLoudInvoicingCodebase/`. When it exists, record the build, test and lint commands here (milestone M0 in the technical design).
+Run from `OutLoudInvoicingCodebase/`. `Scripts/ci.sh` does everything below in order and is what to run before calling a change done.
+
+| What | Command |
+| --- | --- |
+| Everything (lint, Release build, all tests) | `Scripts/ci.sh` |
+| Lint (retired names, the short name, color literals in views, third-party dependencies, style) | `Scripts/lint.sh` |
+| Fix style | `Scripts/format.sh` |
+| Domain tests, on the Mac | `swift test --package-path Packages/OutLoudDomain` |
+| Persistence tests, on the Mac | `swift test --package-path Packages/OutLoudPersistence` |
+| Services tests, in the simulator | `(cd Packages/OutLoudServices && xcodebuild -scheme OutLoudServices -destination 'platform=iOS Simulator,name=iPhone 17' test)` |
+| Build with warnings as errors | `xcodebuild -project OutLoud.xcodeproj -scheme OutLoud -configuration Release -destination 'generic/platform=iOS Simulator' build` |
+| UI tests | `xcodebuild -project OutLoud.xcodeproj -scheme OutLoud -destination 'platform=iOS Simulator,name=iPhone 17' test` |
+
+- The app scheme runs only the UI tests. Package tests run through their own package, as above; a local package's test target cannot be added to the app scheme from the command line.
+- The bundle ID and team are set only in `Config/Identity.xcconfig`; the build variant (core test, full test, App Store) only in `Config/Variant.xcconfig`. Other project-wide build settings are in `Config/Shared.xcconfig`, not in the project file.
+- The app target and UI tests use folders Xcode keeps in step with the disk: a file added under `OutLoud/` or `OutLoudUITests/` is in the build with no project-file edit.
+- Xcode Cloud is not set up yet (it needs the owner's developer account). Until it is, `Scripts/ci.sh` on a Mac is the check.

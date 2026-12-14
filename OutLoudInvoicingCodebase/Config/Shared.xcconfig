@@ -1,0 +1,45 @@
+// Project-wide build settings (Technical Design 3.2). Target-specific settings stay in the project.
+
+#include "Identity.xcconfig"
+#include "Variant.xcconfig"
+
+SDKROOT = iphoneos
+IPHONEOS_DEPLOYMENT_TARGET = 26.0
+TARGETED_DEVICE_FAMILY = 1,2
+SUPPORTED_PLATFORMS = iphoneos iphonesimulator
+SUPPORTS_MACCATALYST = NO
+SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO
+SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO
+
+MARKETING_VERSION = 2.0.0
+CURRENT_PROJECT_VERSION = 1
+
+SWIFT_VERSION = 6.0
+SWIFT_STRICT_CONCURRENCY = complete
+SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Debug] = DEBUG $(VARIANT_CONDITIONS)
+SWIFT_ACTIVE_COMPILATION_CONDITIONS[config=Release] = $(VARIANT_CONDITIONS)
+
+// Zero warnings (ENG-01). Release fails on any warning; Scripts/ci.sh builds Release.
+SWIFT_TREAT_WARNINGS_AS_ERRORS[config=Release] = YES
+GCC_TREAT_WARNINGS_AS_ERRORS[config=Release] = YES
+
+SWIFT_OPTIMIZATION_LEVEL[config=Debug] = -Onone
+SWIFT_OPTIMIZATION_LEVEL[config=Release] = -O
+SWIFT_COMPILATION_MODE[config=Release] = wholemodule
+ONLY_ACTIVE_ARCH[config=Debug] = YES
+ENABLE_TESTABILITY[config=Debug] = YES
+DEBUG_INFORMATION_FORMAT[config=Debug] = dwarf
+DEBUG_INFORMATION_FORMAT[config=Release] = dwarf-with-dsym
+VALIDATE_PRODUCT[config=Release] = YES
+ENABLE_NS_ASSERTIONS[config=Release] = NO
+
+ENABLE_USER_SCRIPT_SANDBOXING = YES
+ALWAYS_SEARCH_USER_PATHS = NO
+DEAD_CODE_STRIPPING = YES
+LOCALIZATION_PREFERS_STRING_CATALOGS = YES
+SWIFT_EMIT_LOC_STRINGS = YES
+STRING_CATALOG_GENERATE_SYMBOLS = NO
+
+// Colors are reached through Palette only. The generated Color and ShapeStyle shortcuts would
+// collide with the system's .background, .secondary, .tint and .separator.
+ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = NO

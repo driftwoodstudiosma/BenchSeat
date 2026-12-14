@@ -1,0 +1,9 @@
+// Build variants (Technical Design 15.6). Features are compiled in or out, never hidden at run time.
+//
+//   Core test   VARIANT_CONDITIONS =
+//   Full test   VARIANT_CONDITIONS = VOICE TESTER_TOOLS
+//   App Store   VARIANT_CONDITIONS = VOICE
+//
+// Core test is the default because it is the first build that reaches testers (M12).
+
+VARIANT_CONDITIONS =

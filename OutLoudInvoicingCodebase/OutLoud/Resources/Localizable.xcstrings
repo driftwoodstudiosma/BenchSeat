@@ -1,0 +1,9 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Documents" : {
+      "comment" : "Title of the first screen, the list of estimates and invoices."
+    }
+  },
+  "version" : "1.0"
+}

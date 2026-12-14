@@ -1,0 +1,371 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0A0000000000000000000101 /* OutLoudDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000111 /* OutLoudDomain */; };
+		0A0000000000000000000102 /* OutLoudPersistence in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000112 /* OutLoudPersistence */; };
+		0A0000000000000000000103 /* OutLoudServices in Frameworks */ = {isa = PBXBuildFile; productRef = 0A0000000000000000000113 /* OutLoudServices */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0A0000000000000000000201 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0A0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0A0000000000000000000301;
+			remoteInfo = OutLoud;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0A0000000000000000000401 /* OutLoud.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = OutLoud.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A0000000000000000000402 /* OutLoudUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = OutLoudUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		0A0000000000000000000411 /* Shared.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Shared.xcconfig; sourceTree = "<group>"; };
+		0A0000000000000000000412 /* Identity.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Identity.xcconfig; sourceTree = "<group>"; };
+		0A0000000000000000000413 /* Variant.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Variant.xcconfig; sourceTree = "<group>"; };
+		0A0000000000000000000414 /* OutLoud-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "OutLoud-Info.plist"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		0A0000000000000000000501 /* OutLoud */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OutLoud;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000502 /* OutLoudUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = OutLoudUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		0A0000000000000000000601 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0A0000000000000000000101 /* OutLoudDomain in Frameworks */,
+				0A0000000000000000000102 /* OutLoudPersistence in Frameworks */,
+				0A0000000000000000000103 /* OutLoudServices in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A0000000000000000000602 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A0000000000000000000701 = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000501 /* OutLoud */,
+				0A0000000000000000000502 /* OutLoudUITests */,
+				0A0000000000000000000703 /* Config */,
+				0A0000000000000000000702 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000702 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000401 /* OutLoud.app */,
+				0A0000000000000000000402 /* OutLoudUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		0A0000000000000000000703 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				0A0000000000000000000412 /* Identity.xcconfig */,
+				0A0000000000000000000413 /* Variant.xcconfig */,
+				0A0000000000000000000411 /* Shared.xcconfig */,
+				0A0000000000000000000414 /* OutLoud-Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0A0000000000000000000301 /* OutLoud */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A0000000000000000000902 /* Build configuration list for PBXNativeTarget "OutLoud" */;
+			buildPhases = (
+				0A0000000000000000000801 /* Sources */,
+				0A0000000000000000000601 /* Frameworks */,
+				0A0000000000000000000811 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				0A0000000000000000000501 /* OutLoud */,
+			);
+			name = OutLoud;
+			packageProductDependencies = (
+				0A0000000000000000000111 /* OutLoudDomain */,
+				0A0000000000000000000112 /* OutLoudPersistence */,
+				0A0000000000000000000113 /* OutLoudServices */,
+			);
+			productName = OutLoud;
+			productReference = 0A0000000000000000000401 /* OutLoud.app */;
+			productType = "com.apple.product-type.application";
+		};
+		0A0000000000000000000302 /* OutLoudUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0A0000000000000000000903 /* Build configuration list for PBXNativeTarget "OutLoudUITests" */;
+			buildPhases = (
+				0A0000000000000000000802 /* Sources */,
+				0A0000000000000000000602 /* Frameworks */,
+				0A0000000000000000000812 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				0A0000000000000000000A01 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				0A0000000000000000000502 /* OutLoudUITests */,
+			);
+			name = OutLoudUITests;
+			productName = OutLoudUITests;
+			productReference = 0A0000000000000000000402 /* OutLoudUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		0A0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+				TargetAttributes = {
+					0A0000000000000000000301 = {
+						CreatedOnToolsVersion = 27.2;
+					};
+					0A0000000000000000000302 = {
+						CreatedOnToolsVersion = 27.2;
+						TestTargetID = 0A0000000000000000000301;
+					};
+				};
+			};
+			buildConfigurationList = 0A0000000000000000000901 /* Build configuration list for PBXProject "OutLoud" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 0A0000000000000000000701;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0A0000000000000000000121 /* XCLocalSwiftPackageReference "Packages/OutLoudDomain" */,
+				0A0000000000000000000122 /* XCLocalSwiftPackageReference "Packages/OutLoudPersistence" */,
+				0A0000000000000000000123 /* XCLocalSwiftPackageReference "Packages/OutLoudServices" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 0A0000000000000000000702 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0A0000000000000000000301 /* OutLoud */,
+				0A0000000000000000000302 /* OutLoudUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0A0000000000000000000811 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A0000000000000000000812 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0A0000000000000000000801 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0A0000000000000000000802 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		0A0000000000000000000A01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 0A0000000000000000000301 /* OutLoud */;
+			targetProxy = 0A0000000000000000000201 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0A0000000000000000000B01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0A0000000000000000000411 /* Shared.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		0A0000000000000000000B02 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0A0000000000000000000411 /* Shared.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		0A0000000000000000000B11 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/OutLoud-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+			};
+			name = Debug;
+		};
+		0A0000000000000000000B12 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/OutLoud-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+			};
+			name = Release;
+		};
+		0A0000000000000000000B21 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = OutLoud;
+			};
+			name = Debug;
+		};
+		0A0000000000000000000B22 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID).uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = OutLoud;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0A0000000000000000000901 /* Build configuration list for PBXProject "OutLoud" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A0000000000000000000B01 /* Debug */,
+				0A0000000000000000000B02 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0A0000000000000000000902 /* Build configuration list for PBXNativeTarget "OutLoud" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A0000000000000000000B11 /* Debug */,
+				0A0000000000000000000B12 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0A0000000000000000000903 /* Build configuration list for PBXNativeTarget "OutLoudUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0A0000000000000000000B21 /* Debug */,
+				0A0000000000000000000B22 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		0A0000000000000000000121 /* XCLocalSwiftPackageReference "Packages/OutLoudDomain" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/OutLoudDomain;
+		};
+		0A0000000000000000000122 /* XCLocalSwiftPackageReference "Packages/OutLoudPersistence" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/OutLoudPersistence;
+		};
+		0A0000000000000000000123 /* XCLocalSwiftPackageReference "Packages/OutLoudServices" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/OutLoudServices;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0A0000000000000000000111 /* OutLoudDomain */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OutLoudDomain;
+		};
+		0A0000000000000000000112 /* OutLoudPersistence */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OutLoudPersistence;
+		};
+		0A0000000000000000000113 /* OutLoudServices */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = OutLoudServices;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 0A0000000000000000000001 /* Project object */;
+}
