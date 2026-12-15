@@ -297,15 +297,21 @@ final class LifecycleTests: XCTestCase {
         XCTAssertFalse(row(app, "EST-0018").waitForExistence(timeout: 2))
 
         element(app, "settings-button").tap()
-        element(app, "recently-deleted").tap()
+        // The row is last in Settings and can sit under the home indicator; scroll it clear first.
+        let recentlyDeleted = element(app, "recently-deleted")
+        XCTAssertTrue(recentlyDeleted.appears())
+        app.swipeUp()
+        recentlyDeleted.tap()
         XCTAssertTrue(
             row(app, "EST-0018").hasLabel(
                 "EST-0018, Dana Whitfield, Back deck rebuild, $4,310.00, Open, Deletes in 30 days"))
         row(app, "EST-0018").press(forDuration: 1.2)
         app.buttons["Restore"].tap()
         XCTAssertTrue(shows(app, "Nothing deleted"))
-        // Recently deleted, then Settings, are pushed from the list (SET-05).
+        // Recently deleted, then Settings, are pushed from the list (SET-05). Each Back waits for
+        // the screen under it, so a tap is not lost while the menu is still closing.
         back(app)
+        XCTAssertTrue(app.navigationBars["Settings"].appears())
         back(app)
         XCTAssertTrue(row(app, "EST-0018").appears())
     }
