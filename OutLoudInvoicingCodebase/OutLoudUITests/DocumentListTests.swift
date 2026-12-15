@@ -166,6 +166,30 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(shows(app, "No documents match \"zzz\""))
     }
 
+    // LIST-13
+    func testTopButtonReturnsToTheTopOfTheList() {
+        let app = launchApp(fixture: "documents")
+        let top = app.buttons["list-top-button"]
+        let gear = app.buttons["settings-button"]
+        XCTAssertTrue(gear.appears())
+        XCTAssertFalse(top.exists)
+
+        app.buttons["Invoices"].tap()
+        XCTAssertTrue(row(app, "INV-0042").appears())
+        app.buttons["All"].tap()
+        app.swipeUp()
+        XCTAssertTrue(top.appears())
+        XCTAssertEqual(top.label, "Scroll to top")
+        XCTAssertFalse(gear.isHittable)
+
+        top.tap()
+        XCTAssertTrue(top.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(gear.isHittable)
+        XCTAssertTrue(app.staticTexts["owed-total"].isHittable)
+        // Only the scroll changed.
+        XCTAssertTrue(app.buttons["All"].isSelected)
+    }
+
     // LIST-11
     func testEmptyStatesOnEachFilter() {
         let app = launchApp(fixture: "empty")

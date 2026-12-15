@@ -193,6 +193,9 @@ For the owner to settle:
 - [ ] **Screen 35 still draws the old About group** (golden screens are left as is); SET-04 is the rule.
 - [ ] **No golden screen shows the Estimates and Invoices empty states** added in testing remediation (LIST-11). Their wording is mine: "No estimates yet", "Estimates appear here once you finalize them.", "No invoices yet", "Invoices appear here once you finalize them."
 - [ ] **No golden screen shows the sample invoice**, and screen 35 still reads View sample estimate where the app now reads View sample document (SAMPLE-01). My wording: "Sample invoice", "View sample invoice", "Start your first invoice", "View sample document".
+- [ ] **Redraw screen 05b with the Top button** (LIST-13), iPhone light and dark, and the iPad and iPhone Duo scrolled lists. Boards `S05bListScrolled` and `DarkS05bListScrolled`. For the owner, on the design canvas.
+- [ ] **Top button: check by hand** that a status bar tap still scrolls the list to the top on a phone (the simulator and UI tests cannot tap the status bar), and try it with VoiceOver, Voice Control ("Top") and Reduce Motion. After Top, the large Documents title stays small until the list is pulled down; say if that should be fixed.
+- [ ] **The Word copies were not rebuilt** after the December 14 changes: `tools/docx/` needs pandoc and python-docx, which are not installed on this Mac.
 - [ ] **The golden list screens still draw the gear in the navigation bar.** It now sits beside Owed to you and scrolls away (SET-05). Not yet looked at on iPad and iPhone Duo (M10).
 - [ ] **Screen 07 still draws the line Drafts get a number when you finalize them.** It was removed from the app in testing remediation (LIST-07).
 - [ ] **The Require Face ID sentence now sits under About** because the summary screen that held it is gone (PRIV-05). Say if it should go elsewhere or only on the website.

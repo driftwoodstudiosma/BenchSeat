@@ -43,6 +43,8 @@ Confirmations are drawn here as bottom action sheets. Build them with the standa
 
 ## Known rough spots in the first pass
 
+- Decided December 14 in testing, pictures not yet redrawn: **05b** (Documents, scrolled, total in the bar) is waiting to be redrawn with the **Top** button at the left of the bar, in iPhone light and dark and wherever a scrolled list appears in the iPad and iPhone Duo folders (canvas boards `S05bListScrolled` and `DarkS05bListScrolled`). Until then the requirement (LIST-13) wins over the picture. The same day the Settings gear moved out of the bar to sit beside Owed to you (SET-05), which the list screens also do not show yet.
+
 - Decided December 13 after milestone M4, pictures not yet redrawn: on the page, the customer and job print as two labelled columns, Billed to (or Prepared for) and Job, as on **35c**. Screens that show the older single line under the name (24, 24c, 28 and the other finished-document screens, with their copies) are out of date in that block; build 35c's.
 - Decided December 13 after milestone M3, pictures not yet redrawn: an open estimate's status reads **Open · Valid until Dec 31**. Screens that still show Open · Until Dec 31 (05, 05c, 05d, 06, 09, 11 and their dark, iPad and iPhone Duo copies) are out of date on that one line; build Valid until. Screen 09's Paid · Today is right.
 - The iPhone Duo pictures were drawn from Apple's written guidance (Designing for iPhone Duo; Preparing your app for iPhone Duo), without Apple's diagrams or a device. The width of the side bar, the order of its buttons, where the screen title goes and the exact pane widths are a best reading. Redraw them from a real build.

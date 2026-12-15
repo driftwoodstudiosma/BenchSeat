@@ -16,6 +16,8 @@ struct DocumentListView: View {
     @State private var showsOwedOnly = false
     @State private var showsOtherCurrencies = false
     @State private var headerIsOffScreen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private static let topRow = "list-top"
 
     private static var anyInvoice: FetchDescriptor<Document> {
         var descriptor = DocumentQueries.list(filter: .invoices)
@@ -39,8 +41,44 @@ struct DocumentListView: View {
     var body: some View {
         @Bindable var router = app.router
         let summary = summary
-        List(selection: $router.selection) {
-            // Settings sits in the page, not the bar, so it scrolls away with the header (LIST-13).
+        ScrollViewReader { proxy in
+            list(summary, selection: $router.selection)
+                .toolbar {
+                    // Only while the header is folded into the bar, from the same signal (LIST-13).
+                    if headerIsOffScreen {
+                        ToolbarItem(placement: .topBarLeading) {
+                            Button {
+                                scrollToTop(proxy)
+                            } label: {
+                                // A bar button shows a Label as its symbol alone; this keeps the word.
+                                HStack(spacing: 4) {
+                                    Image(systemName: "arrow.up")
+                                    Text("Top")
+                                }
+                                .fontWeight(.semibold)
+                            }
+                            .tint(Palette.accent)
+                            .accessibilityLabel("Scroll to top")
+                            .accessibilityInputLabels(["Top", "Scroll to top"])
+                            .accessibilityIdentifier("list-top-button")
+                        }
+                    }
+                }
+        }
+    }
+
+    /// Only scrolls: the filter, the search text and the owed view stay as they are (LIST-13).
+    private func scrollToTop(_ proxy: ScrollViewProxy) {
+        if reduceMotion {
+            proxy.scrollTo(Self.topRow, anchor: .top)
+        } else {
+            withAnimation { proxy.scrollTo(Self.topRow, anchor: .top) }
+        }
+    }
+
+    private func list(_ summary: OwedSummary, selection: Binding<DetailRoute?>) -> some View {
+        List(selection: selection) {
+            // Settings sits in the page, not the bar, so it scrolls away with the header (SET-05).
             HStack(alignment: .top, spacing: 8) {
                 OwedHeader(
                     summary: summary, hasFinishedInvoices: !finishedInvoices.isEmpty, locale: app.locale,
@@ -59,6 +97,7 @@ struct DocumentListView: View {
                     .accessibilityIdentifier("settings-button")
             }
             .plainListRow()
+            .id(Self.topRow)
 
             filterPicker
                 .padding(.top, 16)

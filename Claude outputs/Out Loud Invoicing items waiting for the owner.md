@@ -67,6 +67,8 @@ Decision B13 means screens 20, 20b, 20d and 21 are right as drawn, so that row i
 
 Each light iPhone change also means regenerating its dark, iPad and iPhone Duo versions.
 
+**Added December 14 (testing):** redraw screen **05b** with the **Top** button at the left of the bar (LIST-13), iPhone light and dark, and the scrolled lists in the iPad and iPhone Duo folders; boards `S05bListScrolled` and `DarkS05bListScrolled`. The list screens also still draw the Settings gear in the bar; it now sits beside Owed to you (SET-05).
+
 ---
 
 ## 4. Applied, and worth a look before you commit

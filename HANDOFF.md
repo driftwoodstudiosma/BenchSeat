@@ -253,6 +253,15 @@ Decisions the owner made while the list and the document page were being built:
 
 Golden screens not yet redrawn for these are listed in Golden Screens/README.md and in Steps still to do.
 
+### Testing changes (December 14, Requirements 1.40 to 1.46, Technical Design 1.40 to 1.46, Styling Guidelines 0.32 to 0.34)
+
+- Settings › About has one Privacy row, which opens the policy on the Driftwood Studios site; the in-app summary is gone.
+- The Drafts list no longer says drafts get a number when finalized.
+- A sample invoice of the same sample job; Settings reads View sample document and opens it without a start button.
+- The Letter and A4 pictures on Paper size choose the size.
+- The Settings gear sits beside Owed to you and scrolls away with it (SET-05).
+- **Top button (LIST-13):** while the Documents list is scrolled, a Top button at the left of the navigation bar scrolls back to the top. Chosen by the owner over a button beside Search, a floating button, an arrow beside the title, a one-time tip, and the status bar tap alone. Screen 05b is waiting to be redrawn with it (boards `S05bListScrolled`, `DarkS05bListScrolled`); until then the requirement wins over the picture.
+
 ## 4. How the owner likes to work
 
 - **Show options before applying anything.** Mock options on a separate page (not the canvas), let the owner pick, then apply. Don't change documents or screens first.
