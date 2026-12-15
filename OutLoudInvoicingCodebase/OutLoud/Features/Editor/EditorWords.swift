@@ -81,6 +81,35 @@ extension LineUnit {
     }
 }
 
+extension LineUnit {
+    /// What an unfinished line still needs, said on the page before Preview (VAL-04).
+    var quantityNeeded: String {
+        switch self {
+        case .hours: String(localized: "hours")
+        case .days: String(localized: "days")
+        case .each, .flat: String(localized: "a quantity")
+        case .feet: String(localized: "feet")
+        case .squareFeet: String(localized: "square feet")
+        }
+    }
+}
+
+extension EditorModel {
+    /// Needs hours, Needs a price, or Needs hours and a price: the quiet ochre note on a line
+    /// that cannot be previewed yet (VAL-04). nil when the line has neither gap.
+    func unfinishedNote(_ values: LineValues) -> String? {
+        let issues = LineValidator.issues(for: values, currency: currency)
+        let quantity = issues.contains(.quantityNotPositive)
+        let price = issues.contains(.missingPrice)
+        switch (quantity, price) {
+        case (true, true): return String(localized: "Needs \(values.unit.quantityNeeded) and a price")
+        case (true, false): return String(localized: "Needs \(values.unit.quantityNeeded)")
+        case (false, true): return String(localized: "Needs a price")
+        case (false, false): return nil
+        }
+    }
+}
+
 extension ValidationIssue {
     /// The short reason shown on the line and under its field (VAL-02).
     func message(for unit: LineUnit) -> String {

@@ -145,6 +145,18 @@ final class EditorTests: XCTestCase {
     }
 
     // EDIT-15, LINE-08
+    // VAL-04: a line with neither hours nor price says both.
+    func testUnfinishedLineIsNoted() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New estimate")
+        element(app, "add-line").tap()
+        type(app, "line-description", "Grout sealing")
+        element(app, "keyboard-done").tap()
+        app.buttons["Add line"].tap()
+        XCTAssertTrue(
+            element(app, "line-1").hasLabel("Grout sealing, Labor · 0 hr × $0.00, $0.00, Needs hours and a price"))
+    }
+
     func testEmptyNewLineIsNotAdded() {
         let app = launchApp(fixture: "empty")
         startNew(app, "New estimate")
@@ -168,7 +180,7 @@ final class EditorTests: XCTestCase {
         XCTAssertFalse(element(app, "line-quantity").exists)
     }
 
-    // VAL-01, VAL-02
+    // VAL-01, VAL-02, VAL-04
     func testPreviewMarksProblemLines() {
         let app = launchApp(fixture: "empty")
         startNew(app, "New estimate")
@@ -177,6 +189,9 @@ final class EditorTests: XCTestCase {
         type(app, "line-price", "80")
         element(app, "keyboard-done").tap()
         app.buttons["Add line"].tap()
+        // VAL-04: noted at once in ochre, before Preview is tried.
+        XCTAssertTrue(
+            element(app, "line-1").hasLabel("Cabinet install, Labor · 0 hr × $80.00, $0.00, Needs hours"))
 
         element(app, "preview-button").tap()
         XCTAssertTrue(shows(app, "Line 1"))

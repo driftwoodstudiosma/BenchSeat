@@ -418,6 +418,8 @@ struct EditorPage: View {
         let amount = model.money(values.amount(in: model.currency).amount)
         let detail = model.detailLine(values, laborWord: laborWord)
         let reason = issues?.first?.message(for: values.unit)
+        // Before Preview an unfinished line is only noted; once Preview has been tried, red wins.
+        let unfinished = reason == nil ? model.unfinishedNote(values) : nil
         let isOpen = model.openLineID == line.id
         return Button {
             focus.wrappedValue = nil
@@ -442,6 +444,10 @@ struct EditorPage: View {
                             Text(reason)
                                 .font(PaperFont.bold(12.5, relativeTo: .footnote))
                                 .foregroundStyle(Palette.danger)
+                        } else if let unfinished {
+                            Text(unfinished)
+                                .font(PaperFont.bold(12.5, relativeTo: .footnote))
+                                .foregroundStyle(Palette.due)
                         }
                     }
                     Spacer(minLength: 8)
@@ -470,7 +476,7 @@ struct EditorPage: View {
         .id(line.id)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            [values.description, detail, amount, reason ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+            [values.description, detail, amount, reason ?? unfinished ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
         )
         .accessibilityHint("Opens the line to change it")
         .accessibilityAddTraits(.isButton)
