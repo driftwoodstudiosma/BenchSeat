@@ -13,6 +13,14 @@ extension XCUIElement {
     @MainActor
     func appears(_ timeout: TimeInterval = 10) -> Bool { waitForExistence(timeout: timeout) }
 
+    /// Waits for the cursor to be in this field.
+    @MainActor
+    func hasFocus(timeout: TimeInterval = 5) -> Bool {
+        let focused = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: self)
+        return XCTWaiter().wait(for: [focused], timeout: timeout) == .completed
+    }
+
     /// Waits for the element to read exactly this to VoiceOver.
     @MainActor
     func hasLabel(_ text: String, timeout: TimeInterval = 10) -> Bool {

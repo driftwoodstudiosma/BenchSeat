@@ -114,6 +114,17 @@ struct EditorView: View {
             if field != .address { model.clearAddressSuggestions() }
             if field == .customer || field == .address { model.scrollTarget = field.map(ScrollTarget.field) }
         }
+        // Add Customer and Add Them First at finalize (SEND-10).
+        .onChange(of: app.router.customerNameFocus, initial: true) { _, id in
+            guard id == model.id else { return }
+            app.router.customerNameFocus = nil
+            model.scrollTarget = .field(.customer)
+            Task {
+                // The preview has to finish sliding away before the field can take the cursor.
+                try? await Task.sleep(for: .milliseconds(500))
+                focus = .customer
+            }
+        }
         .onChange(of: profile?.taxSettingsData) {
             if let profile { model.taxSettings = profile.taxSettings }
         }

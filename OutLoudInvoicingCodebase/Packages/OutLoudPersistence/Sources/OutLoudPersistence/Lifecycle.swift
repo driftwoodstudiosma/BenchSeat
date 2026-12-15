@@ -17,16 +17,6 @@ extension DocumentStore {
         }
     }
 
-    /// Finalize and don't mention it again (SEND-10, SET-03).
-    public func setRemindMissingCustomer(_ remind: Bool, now: Date, profileDefaults: ProfileStore.Defaults) throws {
-        try transaction {
-            let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
-            guard profile.remindMissingCustomer != remind else { return }
-            profile.remindMissingCustomer = remind
-            profile.editedAt = now
-        }
-    }
-
     /// Use 7%, Remove tax or Add sales tax on a version draft (LIFE-04): from now on this draft
     /// follows the tax setting like any other draft. Only this draft changes.
     public func useCurrentTax(for id: UUID, now: Date, profileDefaults: ProfileStore.Defaults) throws {

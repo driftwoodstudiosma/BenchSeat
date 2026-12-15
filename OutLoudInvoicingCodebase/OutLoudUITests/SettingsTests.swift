@@ -302,11 +302,12 @@ final class SettingsTests: XCTestCase {
         closeProfile(app)
         XCTAssertTrue(reads(app, "company-header", "Add Your Business Name"))
 
-        // SEND-10: the note offers the profile and finalizes nothing.
+        // SEND-10: the question offers the profile and finalizes nothing.
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
-        XCTAssertTrue(showsText(app, containing: "There's no business name on this estimate."))
-        app.buttons["Add Business Name"].tap()
+        XCTAssertTrue(element(app, "name-question").hasLabel("Finalize EST-0019 without a business name?"))
+        XCTAssertTrue(element(app, "name-add").hasLabel("Add Business Name"))
+        element(app, "name-add").tap()
         XCTAssertTrue(app.navigationBars["Company"].appears())
         type(app, "profile-name", "Brindle Falls Joinery")
         closeProfile(app)
@@ -314,6 +315,39 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(element(app, "finalize-button").exists)
         back(app)
         XCTAssertTrue(reads(app, "company-header", "Brindle Falls Joinery"))
+    }
+
+    // SEND-10, EDIT-06: no business name and no customer; Add Them First goes to the profile,
+    // then to the customer name, and finalizes nothing.
+    func testAddThemFirst() {
+        let app = launchApp(fixture: "empty")
+        app.buttons["New"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Estimate")).firstMatch.tap()
+        element(app, "company-header").tap()
+        XCTAssertTrue(app.navigationBars["Company"].appears())
+        element(app, "profile-logo-menu").tap()
+        app.buttons["Remove Logo"].tap()
+        type(app, "profile-name", "", replacing: true)
+        closeProfile(app)
+        element(app, "add-line").tap()
+        app.buttons["Flat"].tap()
+        type(app, "line-description", "Call-out")
+        type(app, "line-price", "90")
+        element(app, "keyboard-done").tap()
+        app.buttons["Add Line"].tap()
+
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(element(app, "name-question").hasLabel("Finalize EST-0001 without a business name or customer?"))
+        XCTAssertTrue(element(app, "name-add").hasLabel("Add Them First"))
+        element(app, "name-add").tap()
+        XCTAssertTrue(app.navigationBars["Company"].appears())
+        type(app, "profile-name", "Brindle Falls Woodworks")
+        closeProfile(app)
+        XCTAssertTrue(app.navigationBars["Estimate"].appears())
+        XCTAssertTrue(element(app, "customer-name").hasFocus())
+        app.typeText("Rosa Kettering")
+        XCTAssertTrue(reads(app, "customer-name", "Rosa Kettering"))
     }
 
     // SET-04, PRIV-05

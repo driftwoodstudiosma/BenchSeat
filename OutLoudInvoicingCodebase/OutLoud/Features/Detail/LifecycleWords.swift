@@ -87,6 +87,25 @@ extension FinalizeQuestion {
     var number: String { plan.number.display }
     var title: String { String(localized: "Finalize \(number)?") }
 
+    /// The missing-name question (SEND-10): it names only what is missing.
+    var nameTitle: String {
+        switch prompt.missing {
+        case .both: String(localized: "Finalize \(number) without a business name or customer?")
+        case .business: String(localized: "Finalize \(number) without a business name?")
+        case .customer: String(localized: "Finalize \(number) without a customer?")
+        case .none: title
+        }
+    }
+
+    /// Under the missing-name question only a new version's or a zero total's text shows; the
+    /// standard message and the passed date are left out (the date is asked after Finalize).
+    func nameMessage(locale: Locale) -> String? {
+        var parts: [String] = []
+        if prompt.replacing != nil, replacedNumber != nil { parts.append(opening) }
+        if prompt.notes.contains(.zeroTotal) { parts.append(zeroNote(locale: locale)) }
+        return parts.isEmpty ? nil : parts.joined(separator: "\n\n")
+    }
+
     var actions: [FinalizePrompt.Action] { prompt.actions }
 
     private var pickedDate: Date? {
@@ -97,7 +116,6 @@ extension FinalizeQuestion {
     func label(for action: FinalizePrompt.Action, today: Date, calendar: Calendar, locale: Locale) -> String {
         switch action {
         case .finalize: String(localized: "Finalize")
-        case .finalizeAndStopReminding: String(localized: "Finalize and Don't Mention It Again")
         case .useDefaultDateAndFinalize:
             String(localized: "Use \(LifecycleWords.termsTitle(defaultTerms)) and Finalize")
         case .keepDateAndFinalize:
@@ -106,6 +124,8 @@ extension FinalizeQuestion {
                     "Keep \(pickedDate.map { DateWords.short($0, today: today, calendar: calendar, locale: locale) } ?? "") and Finalize"
             )
         case .addBusinessName: String(localized: "Add Business Name")
+        case .addCustomer: String(localized: "Add Customer")
+        case .addBusinessAndCustomer: String(localized: "Add Them First")
         }
     }
 
@@ -114,26 +134,6 @@ extension FinalizeQuestion {
         var parts = [opening]
         for note in prompt.notes {
             switch note {
-            case .missingCustomer:
-                parts.append(
-                    word(
-                        estimate: String(
-                            localized: "There's no customer on this estimate. It will be finalized without a name."),
-                        quote: String(
-                            localized: "There's no customer on this quote. It will be finalized without a name."),
-                        invoice: String(
-                            localized: "There's no customer on this invoice. It will be finalized without a name.")))
-            case .missingBusiness:
-                parts.append(
-                    word(
-                        estimate: String(
-                            localized:
-                                "There's no business name on this estimate. Your customer won't see who it's from."),
-                        quote: String(
-                            localized: "There's no business name on this quote. Your customer won't see who it's from."),
-                        invoice: String(
-                            localized:
-                                "There's no business name on this invoice. Your customer won't see who it's from.")))
             case .pastEndDate(let picked, let fallback):
                 let date = DateWords.short(picked, today: today, calendar: calendar, locale: locale)
                 let passed =
@@ -148,16 +148,19 @@ extension FinalizeQuestion {
                     } ?? String(localized: "Use your default of \(terms) instead?")
                 parts.append("\(passed) \(offer)")
             case .zeroTotal:
-                let zero = plan.totals.total.amount.formatted(
-                    .currency(code: plan.totals.total.currency.identifier).locale(locale))
-                parts.append(
-                    word(
-                        estimate: String(localized: "This estimate totals \(zero)."),
-                        quote: String(localized: "This quote totals \(zero)."),
-                        invoice: String(localized: "This invoice totals \(zero).")))
+                parts.append(zeroNote(locale: locale))
             }
         }
         return parts.joined(separator: "\n\n")
+    }
+
+    private func zeroNote(locale: Locale) -> String {
+        let zero = plan.totals.total.amount.formatted(
+            .currency(code: plan.totals.total.currency.identifier).locale(locale))
+        return word(
+            estimate: String(localized: "This estimate totals \(zero)."),
+            quote: String(localized: "This quote totals \(zero)."),
+            invoice: String(localized: "This invoice totals \(zero)."))
     }
 
     private func word(estimate: String, quote: String, invoice: String) -> String {

@@ -14,6 +14,10 @@ struct PreviewView: View {
     @State private var pdf: Data?
     @State private var provisional: String?
     @State private var question: FinalizeQuestion?
+    /// Asked before `question` when a business name or customer is missing (SEND-10).
+    @State private var nameQuestion: FinalizeQuestion?
+    /// Its answer, acted on once the sheet has closed; a swipe down leaves it nil.
+    @State private var nameAnswer: NameAnswer?
     @State private var failed: FinalizePrompt.Action?
     @State private var isFinalizing = false
     @State private var confirmsDelete = false
@@ -75,6 +79,8 @@ struct PreviewView: View {
             // What is on screen is what gets finalized: a draft that changed under an open
             // confirmation closes it, and nothing is finalized (SEND-01).
             question = nil
+            nameQuestion = nil
+            nameAnswer = nil
             pdf = await app.pagePDF(for: id)
             provisional = await app.provisionalNumber(for: id)
         }
@@ -110,7 +116,10 @@ struct PreviewView: View {
 
     private var finalizeBar: some View {
         Button {
-            Task { question = await app.finalizeQuestion(for: id) }
+            Task {
+                guard let asked = await app.finalizeQuestion(for: id) else { return }
+                if asked.prompt.missing == .none { question = asked } else { nameQuestion = asked }
+            }
         } label: {
             Label("Finalize", systemImage: "lock")
         }
@@ -131,10 +140,34 @@ struct PreviewView: View {
         } message: { question in
             Text(question.message(today: app.now, calendar: app.calendar, locale: app.locale))
         }
+        .sheet(item: $nameQuestion, onDismiss: nameQuestionClosed) { asked in
+            MissingNameSheet(question: asked) { action in
+                nameAnswer = NameAnswer(question: asked, action: action)
+                nameQuestion = nil
+            }
+        }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(Palette.background)
         .overlay(alignment: .top) { Divider() }
+    }
+
+    /// After the sheet is gone, so the date question or the company profile can follow it.
+    private func nameQuestionClosed() {
+        guard let answer = nameAnswer else { return }
+        nameAnswer = nil
+        switch answer.action {
+        case .addBusinessName: app.router.askForBusinessName()
+        case .addCustomer: app.router.askForCustomerName(of: id)
+        case .addBusinessAndCustomer: app.router.askForBusinessName(thenCustomerOf: id)
+        default:
+            // The passed date is asked next; the document is finalized only after that answer.
+            if answer.question.prompt.asksAboutDate {
+                question = answer.question
+            } else {
+                run(.finalize, for: answer.question)
+            }
+        }
     }
 
     private var questionBinding: Binding<Bool> {
@@ -146,11 +179,6 @@ struct PreviewView: View {
     }
 
     private func run(_ action: FinalizePrompt.Action, for question: FinalizeQuestion) {
-        // Opens the company profile over the preview and finalizes nothing (SEND-10).
-        if action == .addBusinessName {
-            app.router.sheet = .companyProfile
-            return
-        }
         isFinalizing = true
         Task {
             if await !app.finalize(question, action) {
@@ -167,6 +195,11 @@ struct PreviewView: View {
             run(action, for: question)
         }
     }
+}
+
+private struct NameAnswer {
+    var question: FinalizeQuestion
+    var action: FinalizePrompt.Action
 }
 
 /// Right after finalizing (SEND-08, screen 25b). Finalizing and sharing are separate steps:

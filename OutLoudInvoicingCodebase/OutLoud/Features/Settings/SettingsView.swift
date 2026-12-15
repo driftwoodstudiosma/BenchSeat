@@ -117,7 +117,7 @@ struct SettingsView: View {
             } header: {
                 Text("Documents")
             } footer: {
-                Text("Mentions it when you finalize a document without a customer name.")
+                Text("Asks when you finalize a document without a customer.")
             }
             Section("Data") {
                 row(

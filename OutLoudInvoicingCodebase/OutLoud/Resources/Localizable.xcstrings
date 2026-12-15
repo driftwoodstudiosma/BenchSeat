@@ -282,6 +282,9 @@
     "Add Business Name" : {
       "comment" : "Title-style alert button."
     },
+    "Add Customer" : {
+      "comment" : "Title-style button."
+    },
     "Add Line" : {
       "comment" : "Title-style button."
     },
@@ -293,6 +296,9 @@
     },
     "Add one" : {
 
+    },
+    "Add Them First" : {
+      "comment" : "Title-style button."
     },
     "Add them one at a time." : {
 
@@ -322,6 +328,9 @@
 
     },
     "an estimate" : {
+
+    },
+    "Asks when you finalize a document without a customer." : {
 
     },
     "Billed to" : {
@@ -633,6 +642,15 @@
     "Finalize" : {
       "comment" : "Title-style button."
     },
+    "Finalize %@ without a business name or customer?" : {
+
+    },
+    "Finalize %@ without a business name?" : {
+
+    },
+    "Finalize %@ without a customer?" : {
+
+    },
     "Finalize %@?" : {
 
     },
@@ -641,9 +659,6 @@
     },
     "Finalize and accept this quote?" : {
 
-    },
-    "Finalize and Don't Mention It Again" : {
-      "comment" : "Title-style alert button."
     },
     "Finalize, Accept and Start Invoice" : {
       "comment" : "Title-style alert button."
@@ -808,9 +823,6 @@
       "comment" : "Title-style menu item."
     },
     "Materials" : {
-
-    },
-    "Mentions it when you finalize a document without a customer name." : {
 
     },
     "More" : {
@@ -1353,24 +1365,6 @@
 
     },
     "The new invoice copies the customer, job details, lines and notes. The quote stays as it is." : {
-
-    },
-    "There's no business name on this estimate. Your customer won't see who it's from." : {
-
-    },
-    "There's no business name on this invoice. Your customer won't see who it's from." : {
-
-    },
-    "There's no business name on this quote. Your customer won't see who it's from." : {
-
-    },
-    "There's no customer on this estimate. It will be finalized without a name." : {
-
-    },
-    "There's no customer on this invoice. It will be finalized without a name." : {
-
-    },
-    "There's no customer on this quote. It will be finalized without a name." : {
 
     },
     "This amount is too large" : {

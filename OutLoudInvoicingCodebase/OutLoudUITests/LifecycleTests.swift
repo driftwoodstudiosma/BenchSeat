@@ -205,35 +205,39 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(element(app, "issued-status").hasLabel("Void · Dec 12, 2026 · Not counted as owed"))
     }
 
-    // SEND-10: no customer, then never again.
-    func testNoCustomerNoteAndDontMentionAgain() {
+    // SEND-10: no customer asks one question; a swipe down and Add Customer finalize nothing.
+    func testFinalizeWithoutACustomer() {
         let app = launchApp(fixture: "empty")
-        for number in ["EST-0001", "EST-0002"] {
-            app.buttons["New"].firstMatch.tap()
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Estimate")).firstMatch.tap()
-            element(app, "add-line").tap()
-            app.buttons["Flat"].tap()
-            type(app, "line-description", "Call-out")
-            type(app, "line-price", "90")
-            element(app, "keyboard-done").tap()
-            app.buttons["Add Line"].tap()
-            element(app, "preview-button").tap()
-            element(app, "finalize-button").tap()
-            XCTAssertTrue(shows(app, "Finalize \(number)?"))
-            let note = "There's no customer on this estimate. It will be finalized without a name."
-            if number == "EST-0001" {
-                XCTAssertTrue(showsText(app, containing: note))
-                confirm(app, "Finalize and Don't Mention It Again")
-            } else {
-                XCTAssertFalse(showsText(app, containing: note))
-                XCTAssertFalse(app.buttons["Finalize and Don't Mention It Again"].exists)
-                confirm(app, "Finalize", not: "finalize-button")
-            }
-            XCTAssertTrue(element(app, "finalized-heading").hasLabel("\(number) is finalized"))
-            XCTAssertTrue(shows(app, "It's locked with its number. Send it now, or any time from the estimate."))
-            element(app, "finalized-done").tap()
-            back(app)
-        }
+        app.buttons["New"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Estimate")).firstMatch.tap()
+        element(app, "add-line").tap()
+        app.buttons["Flat"].tap()
+        type(app, "line-description", "Call-out")
+        type(app, "line-price", "90")
+        element(app, "keyboard-done").tap()
+        app.buttons["Add Line"].tap()
+        element(app, "preview-button").tap()
+
+        let question = element(app, "name-question")
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(question.hasLabel("Finalize EST-0001 without a customer?"))
+        XCTAssertTrue(element(app, "name-finalize").hasLabel("Finalize"))
+        XCTAssertTrue(element(app, "name-add").hasLabel("Add Customer"))
+        XCTAssertFalse(app.buttons["Cancel"].exists)
+        // Down from the sheet's top edge, where a person takes hold of it.
+        let top = question.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -1.5))
+        top.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1.0)))
+        XCTAssertTrue(question.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(element(app, "provisional-note").exists)
+
+        element(app, "finalize-button").tap()
+        element(app, "name-add").tap()
+        XCTAssertTrue(app.navigationBars["Estimate"].appears())
+        XCTAssertTrue(element(app, "customer-name").hasFocus())
+        app.typeText("Rosa Kettering")
+        element(app, "keyboard-done").tap()
+
+        finalize(app, expecting: "EST-0001")
     }
 
     // SEND-01, LIST-10: Finalize in the row menu opens Preview and assigns nothing.

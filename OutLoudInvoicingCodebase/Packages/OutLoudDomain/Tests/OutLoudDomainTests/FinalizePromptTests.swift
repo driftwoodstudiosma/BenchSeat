@@ -26,16 +26,51 @@ struct FinalizePromptTests {
         #expect(prompt.replacing == nil)
     }
 
-    @Test("SEND-10: no customer adds the note and the don't-mention choice")
-    func missingCustomer() {
-        let prompt = FinalizePrompt(input(customer: "  "), calendar: calendar)
-        #expect(prompt.notes == [.missingCustomer])
-        #expect(prompt.actions == [.finalize, .finalizeAndStopReminding])
+    @Test(
+        "SEND-10: which names are missing",
+        arguments: [
+            ("Rosa Kettering", false, true, MissingNames.none),
+            ("", false, true, .customer),
+            ("  ", false, true, .customer),
+            ("Rosa Kettering", true, true, .business),
+            ("", true, true, .both),
+            // Remind If No Customer off: the customer is never asked about (SET-03).
+            ("", false, false, .none),
+            ("", true, false, .business),
+        ])
+    func missingNames(customer: String, businessMissing: Bool, remind: Bool, expected: MissingNames) {
+        #expect(
+            MissingNames(customerName: customer, businessIsMissing: businessMissing, remindMissingCustomer: remind)
+                == expected)
+    }
+
+    @Test("SEND-10: a missing name asks one question with two buttons and adds no note")
+    func missingNameButtons() {
+        let customer = FinalizePrompt(input(customer: ""), calendar: calendar)
+        #expect(customer.missing == .customer)
+        #expect(customer.nameActions == [.finalize, .addCustomer])
+        #expect(customer.notes.isEmpty)
+        #expect(customer.actions == [.finalize])
+
+        let business = FinalizePrompt(input(businessMissing: true), calendar: calendar)
+        #expect(business.nameActions == [.finalize, .addBusinessName])
+
+        let both = FinalizePrompt(input(customer: "", businessMissing: true), calendar: calendar)
+        #expect(both.missing == .both)
+        #expect(both.nameActions == [.finalize, .addBusinessAndCustomer])
+    }
+
+    @Test("SEND-10: with nothing missing there is no missing-name question")
+    func nothingMissing() {
+        let prompt = FinalizePrompt(input(), calendar: calendar)
+        #expect(prompt.missing == .none)
+        #expect(prompt.nameActions.isEmpty)
     }
 
     @Test("SEND-10: with the reminder off, no customer says nothing")
     func reminderOff() {
         let prompt = FinalizePrompt(input(customer: "", remind: false), calendar: calendar)
+        #expect(prompt.missing == .none)
         #expect(prompt.notes.isEmpty)
         #expect(prompt.actions == [.finalize])
     }
@@ -54,23 +89,14 @@ struct FinalizePromptTests {
         #expect(prompt.notes.isEmpty)
     }
 
-    @Test("SEND-10: customer and date notes together leave only the date buttons")
-    func customerAndDate() {
+    @Test("SEND-10: a missing name and a passed date ask the name first, then the date")
+    func nameThenDate() {
         let picked = day(2026, 12, 1)
         let prompt = FinalizePrompt(input(customer: "", picked: picked), calendar: calendar)
-        #expect(prompt.notes.count == 2)
+        #expect(prompt.nameActions == [.finalize, .addCustomer])
+        #expect(prompt.asksAboutDate)
         #expect(prompt.actions == [.useDefaultDateAndFinalize, .keepDateAndFinalize])
-    }
-
-    @Test("SEND-10: no business name offers Add business name and no don't-mention choice")
-    func missingBusiness() {
-        let alone = FinalizePrompt(input(businessMissing: true), calendar: calendar)
-        #expect(alone.notes == [.missingBusiness])
-        #expect(alone.actions == [.finalize, .addBusinessName])
-
-        let withCustomer = FinalizePrompt(input(customer: "", businessMissing: true), calendar: calendar)
-        #expect(withCustomer.notes == [.missingCustomer, .missingBusiness])
-        #expect(withCustomer.actions == [.finalize, .addBusinessName])
+        #expect(!FinalizePrompt(input(customer: ""), calendar: calendar).asksAboutDate)
     }
 
     @Test("SEND-10: a zero total is noted and still finalizes")

@@ -39,7 +39,7 @@ struct RootView: View {
                 }
             }
         }
-        .sheet(item: $router.sheet) { sheet in
+        .sheet(item: $router.sheet, onDismiss: { router.sheetClosed() }) { sheet in
             switch sheet {
             case .newDocument: NewDocumentSheet()
             case .chooseEstimate: NewDocumentSheet(startsAtPicker: true)

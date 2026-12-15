@@ -32,15 +32,6 @@ struct LifecycleTests {
         #expect(try harness.document(id).validUntil == day(2026, 12, 1))
     }
 
-    @Test("SEND-10: don't mention it again turns the reminder off")
-    func stopReminding() async throws {
-        let harness = try Harness()
-        #expect(try harness.profile().remindMissingCustomer)
-        try await harness.store.setRemindMissingCustomer(
-            false, now: day(2026, 12, 8), profileDefaults: harness.defaults)
-        #expect(try harness.profile().remindMissingCustomer == false)
-    }
-
     @Test("LIFE-04: Use the current rate changes only the version draft")
     func useCurrentTax() async throws {
         let harness = try Harness()

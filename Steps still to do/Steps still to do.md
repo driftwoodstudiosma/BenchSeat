@@ -225,6 +225,14 @@ The app's labels follow Apple's convention (Styling Guidelines 3.3). Code, tests
 - [ ] **Build the recovery screen that way in M9.** Today `RootView` shows a placeholder with no buttons; the full screen comes with sync.
 - [ ] **Owner to confirm the strings Claude was unsure about** (listed in the December 14 report): the choice lists on Invoices Due and Estimates Valid For stay sentence case like the values; Only on this device and Use iCloud (M9, not built) are left as written; Estimates Valid For capitalizes its last word; Price per Ft and Sq Ft capitalize the unit; This Line in the new line sheet; the full-sentence alert titles The logo couldn't be saved and That file can't be used as a logo stay sentence case.
 
+## Round 9 · Finalizing with a missing name (December 15)
+
+SEND-10 now asks one question when a business name or customer is missing (Option B). Code, tests and documents are done. Still open:
+
+- [ ] **Redraw 25d and 25g, and draw 25h**, on iPhone, iPad and iPhone Duo, Light and Dark: 25d Finalize EST-0019 without a customer? with Finalize and Add Customer; 25g Finalize EST-0019 without a business name? with Finalize and Add Business Name; 25h Finalize EST-0019 without a business name or customer? with Finalize and Add Them First. A sheet, Finalize filled, no Cancel, no message.
+- [ ] **Rebuild the Requirements Word copy** with tools/docx/build.py and fix.py once pandoc and python-docx are on the Mac (not installed; see the December 14 note).
+- [ ] **Run the Styling Guidelines 2.8 review on the three screens** once they are drawn; the app's sheet was checked in the simulator on December 15.
+
 ---
 
 ## Done

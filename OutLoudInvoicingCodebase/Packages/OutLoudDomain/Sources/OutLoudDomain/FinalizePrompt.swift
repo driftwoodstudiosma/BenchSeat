@@ -1,11 +1,30 @@
 import Foundation
 
+/// The names a draft is finalized without (SEND-10). A logo alone counts as a business name
+/// (EDIT-06); a customer address with no customer name does not count as a customer.
+public enum MissingNames: Equatable, Sendable {
+    case none
+    case business
+    case customer
+    case both
+
+    /// With Remind If No Customer off (SET-03) the customer is never reported missing.
+    public init(customerName: String, businessIsMissing: Bool, remindMissingCustomer: Bool) {
+        let customer = remindMissingCustomer && customerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        self =
+            switch (businessIsMissing, customer) {
+            case (true, true): .both
+            case (true, false): .business
+            case (false, true): .customer
+            case (false, false): .none
+            }
+    }
+}
+
 /// What the finalize confirmation says and offers (SEND-02, SEND-10). A pure function of the
 /// draft and the settings, so every combination can be tested; the wording lives with the screen.
 public struct FinalizePrompt: Equatable, Sendable {
     public enum Note: Equatable, Sendable {
-        case missingCustomer
-        case missingBusiness
         /// The date the user picked is before the issue date. `fallback` is the default worked
         /// out from the issue date; nil is No end date or Due on receipt.
         case pastEndDate(picked: Date, fallback: Date?)
@@ -14,12 +33,14 @@ public struct FinalizePrompt: Equatable, Sendable {
 
     public enum Action: Equatable, Sendable {
         case finalize
-        /// Finalizes and turns off Remind if no customer (SET-03).
-        case finalizeAndStopReminding
         case useDefaultDateAndFinalize
         case keepDateAndFinalize
         /// Opens the company profile; nothing is finalized.
         case addBusinessName
+        /// Back to the editor at the customer name; nothing is finalized.
+        case addCustomer
+        /// The company profile, then the editor at the customer name; nothing is finalized.
+        case addBusinessAndCustomer
     }
 
     public struct Input: Equatable, Sendable {
@@ -54,17 +75,27 @@ public struct FinalizePrompt: Equatable, Sendable {
 
     /// Set on a new version: the message then says what it replaces (LIFE-05).
     public var replacing: DocumentState?
+    /// Asked first, on its own, with `nameActions`; the rest waits for its Finalize.
+    public var missing: MissingNames
     public var notes: [Note]
-    /// In the order shown. Cancel always follows and is not listed.
+    /// The missing-name question's two buttons, Finalize first; empty when nothing is missing.
+    public var nameActions: [Action]
+    /// The confirmation's buttons, in the order shown. Cancel always follows and is not listed.
     public var actions: [Action]
 
     public init(_ input: Input, calendar: Calendar) {
         replacing = input.replacing
+        missing = MissingNames(
+            customerName: input.customerName, businessIsMissing: input.businessIsMissing,
+            remindMissingCustomer: input.remindMissingCustomer)
+        nameActions =
+            switch missing {
+            case .none: []
+            case .business: [.finalize, .addBusinessName]
+            case .customer: [.finalize, .addCustomer]
+            case .both: [.finalize, .addBusinessAndCustomer]
+            }
         var notes: [Note] = []
-        let noCustomer = input.customerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        let remindsCustomer = noCustomer && input.remindMissingCustomer
-        if remindsCustomer { notes.append(.missingCustomer) }
-        if input.businessIsMissing { notes.append(.missingBusiness) }
         // A date on the issue date itself is not past. A date that follows the default is
         // worked out again at finalize, so it can never be past.
         var datePassed = false
@@ -76,16 +107,9 @@ public struct FinalizePrompt: Equatable, Sendable {
         }
         if input.total == 0 { notes.append(.zeroTotal) }
         self.notes = notes
-
-        var actions: [Action]
-        if datePassed {
-            actions = [.useDefaultDateAndFinalize, .keepDateAndFinalize]
-        } else if remindsCustomer, !input.businessIsMissing {
-            actions = [.finalize, .finalizeAndStopReminding]
-        } else {
-            actions = [.finalize]
-        }
-        if input.businessIsMissing { actions.append(.addBusinessName) }
-        self.actions = actions
+        actions = datePassed ? [.useDefaultDateAndFinalize, .keepDateAndFinalize] : [.finalize]
     }
+
+    /// The passed-date question still has to be answered after the missing-name question's Finalize.
+    public var asksAboutDate: Bool { actions.contains(.keepDateAndFinalize) }
 }

@@ -106,9 +106,6 @@ extension AppModel {
             let rendered = try await render(id, plan: plan, with: store)
             try await store.finalize(
                 plan: plan, rendered: rendered, calendar: calendar, profileDefaults: profileDefaults)
-            if action == .finalizeAndStopReminding {
-                try? await store.setRemindMissingCustomer(false, now: now, profileDefaults: profileDefaults)
-            }
             // The editor and the preview close for good (SEND-11); the sheet rises over the finished document.
             router.pushed = nil
             router.shareCard = nil

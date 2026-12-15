@@ -11,7 +11,9 @@ Reference pictures of every screen in Out Loud Invoicing. Match these when build
 
 **Capitalization.** Labels on the pictures still use the old sentence case (Mark paid, New estimate, Add line item) until they are redrawn. Capitalization moved to Apple's convention on December 14: title-style for what you tap or what names a screen, sentence-style for what you read. Until the redraw, Styling Guidelines section 3.3 wins over the picture for capitalization only.
 
-**Screens 25c to 25g.** The tinted note boxes in the finalize question are for context only. The app uses the standard iOS confirmation dialog, which shows the notes as plain text; the wording and buttons on the pictures are what count (ADAPT-05, closed December 14).
+**Screens 25c, 25e and 25f.** The tinted note boxes in the finalize question are for context only. The app uses the standard iOS confirmation dialog, which shows the notes as plain text; the wording and buttons on the pictures are what count (ADAPT-05, closed December 14).
+
+**Screens 25d, 25g and 25h (to be redrawn, December 15).** A missing business name or customer is now one question in a sheet, with no message: 25d Finalize EST-0019 without a customer? with Finalize and Add Customer; 25g Finalize EST-0019 without a business name? with Finalize and Add Business Name; new 25h Finalize EST-0019 without a business name or customer? with Finalize and Add Them First. No Cancel button; Finalize is filled. Until they are redrawn, the pictures of 25d and 25g show the old notes and Finalize and Don't Mention It Again, which is gone (SEND-10).
 
 **Screen 03b.** Since December 14 the recovery screen shows Try Again only; Share Diagnostics is in a ••• menu in the navigation bar (ERR-06). The picture still shows it as a second button until it is redrawn.
 

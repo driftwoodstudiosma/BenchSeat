@@ -69,6 +69,11 @@ final class Router {
     /// An earlier version opened from Previous versions (LIFE-09): the one screen two steps deep.
     var earlierVersion: UUID?
     var sheet: SheetRoute?
+    /// The draft whose editor should put the cursor in the customer name (SEND-10). The editor
+    /// takes it, and clears it, once it is on screen.
+    var customerNameFocus: UUID?
+    /// Add Them First (SEND-10): the customer name waits until the company profile closes.
+    private var customerNameAfterSheet: UUID?
     /// Settings and the screens inside it, pushed in the list's column (screen 35). Empty is
     /// the document list.
     var settingsPath: [SettingsRoute] = []
@@ -99,6 +104,26 @@ final class Router {
         sheet = nil
         if selection != .document(id) { selection = .document(id) }
         pushed = .previousVersions(id)
+    }
+
+    /// Add Customer (SEND-10): back from the preview to the editor, at the customer name.
+    func askForCustomerName(of id: UUID) {
+        pushed = nil
+        customerNameFocus = id
+    }
+
+    /// Add Business Name and Add Them First (SEND-10): the company profile over the preview.
+    /// Add Them First then goes on to the customer name once the profile closes.
+    func askForBusinessName(thenCustomerOf id: UUID? = nil) {
+        customerNameAfterSheet = id
+        sheet = .companyProfile
+    }
+
+    /// Called when any sheet closes, by Done or a swipe down.
+    func sheetClosed() {
+        guard let id = customerNameAfterSheet else { return }
+        customerNameAfterSheet = nil
+        askForCustomerName(of: id)
     }
 
     /// Finalize in a draft's row menu, and the share button on a draft's row (SEND-01, LIST-10).
