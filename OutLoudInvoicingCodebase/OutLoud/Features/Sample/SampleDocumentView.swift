@@ -8,7 +8,6 @@ import SwiftUI
 /// one way forward.
 struct SampleDocumentView: View {
     let kind: DocumentKind
-    var canStart = true
 
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
@@ -84,13 +83,11 @@ struct SampleDocumentView: View {
             }
             .background(Palette.background)
             .safeAreaInset(edge: .bottom) {
-                if canStart {
-                    Button(startTitle) { app.router.startNew(kind) }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 8)
-                        .background(Palette.background)
-                }
+                Button(startTitle) { app.router.startNew(kind) }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .background(Palette.background)
             }
             .navigationTitle(kind == .invoice ? String(localized: "Sample Invoice") : term.sampleTitle)
             .navigationBarTitleDisplayMode(.inline)

@@ -271,6 +271,19 @@ Golden screens not yet redrawn for these are listed in Golden Screens/README.md 
 - String Catalog entries for labels carry a "Title-style" comment, and `TitleStyleTests` (OutLoudDomain tests) checks them and every label written in a view (Technical Design 18.7).
 - Labels on the pictures still use the old sentence case (Mark paid, New estimate, Add line item) until they are redrawn. Capitalization moved to Apple's convention on December 14: title-style for what you tap or what names a screen, sentence-style for what you read. Until the redraw, Styling Guidelines section 3.3 wins over the picture for capitalization only.
 
+### Eight open questions (December 15, Requirements 1.51 and 1.52, Technical Design 1.49 and 1.50, Styling Guidelines 0.38 and 0.39)
+
+Decided on the canvas "Out Loud Invoicing: eight open questions". Do not reopen 1 and 2.
+
+- **Taxed lines (1): no change.** The tax row reads Sales tax (6.625%) on $1,400.00 and no line is marked: no T, asterisk or tax column on the document.
+- **Duplicate and Replace with New Version (2): no change.** Menus, labels and order stay as they are (NEW-07, LIFE-04).
+- **View Sample Document (3): removed from Settings › About.** The sample is reached only from the empty states (SAMPLE-01, SET-04).
+- **Acknowledgements (4): kept.** Five checks before submission are in the go live plan, section 4, and in M13.
+- **Replace with New Version (5): no question.** The version draft opens with a tint banner above the page (New version of INV-0041. INV-0041 stays Paid until you finalize this one.) ending with Discard, which deletes the draft with New version discarded and Undo (LIFE-05, screen 31d).
+- **Delete Draft (6): at once, with Undo.** Draft deleted with Undo; Undo puts the draft back in the list without reopening it. Questions stay for Delete Now and Void. Deleting a finalized estimate keeps its question until the owner decides (Requirements still undefined, 25).
+- **Empty cards (7): one miniature page on every card** (LIST-11).
+- **Finalize with a missing name (8):** one question with two buttons, in a sheet (SEND-10, separate handoff). Asked on December 15 why a sheet and not the standard dialog, the owner chose to keep the sheet for now.
+
 ## 4. How the owner likes to work
 
 - **Show options before applying anything.** Mock options on a separate page (not the canvas), let the owner pick, then apply. Don't change documents or screens first.

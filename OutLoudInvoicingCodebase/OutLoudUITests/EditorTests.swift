@@ -242,15 +242,17 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(date.hasLabel("Jan 11, 2027"))
     }
 
-    // EDIT-02, LIFE-07
+    // EDIT-02, LIFE-07: no question; the draft goes at once and Undo puts it back in the list.
     func testDeleteDraftFromTheMoreMenu() {
         let app = launchApp(fixture: "documents")
         openDraft(app, "José Ortega")
         app.buttons["More"].tap()
         app.buttons["Delete Draft"].tap()
-        XCTAssertTrue(shows(app, "Delete this draft?"))
-        app.buttons["Delete Draft"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(shows(app, "Draft deleted"))
         XCTAssertFalse(element(app, "row-draft-José Ortega").exists)
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(element(app, "row-draft-José Ortega").appears())
+        XCTAssertTrue(app.navigationBars["Documents"].exists)
     }
 }

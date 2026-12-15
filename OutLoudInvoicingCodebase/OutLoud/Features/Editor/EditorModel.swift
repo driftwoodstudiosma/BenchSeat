@@ -18,6 +18,8 @@ final class EditorModel {
     let number: DocumentNumber?
     let currency: CurrencyCode
     let sourceEstimate: String?
+    /// Set on a version draft: the finished version it replaces (LIFE-05).
+    let original: VersionOriginal?
     private(set) var taxFromOriginal: DraftTax?
     private let defaultTerms: DraftTerms
 
@@ -62,6 +64,7 @@ final class EditorModel {
         number = draft.number
         currency = draft.currency
         sourceEstimate = draft.sourceEstimate
+        original = draft.original
         taxFromOriginal = draft.taxFromOriginal
         defaultTerms = draft.defaultTerms
         content = draft.content

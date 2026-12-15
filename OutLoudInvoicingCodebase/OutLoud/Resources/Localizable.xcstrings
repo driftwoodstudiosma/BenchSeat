@@ -483,9 +483,6 @@
     "Delete Quote" : {
       "comment" : "Title-style menu item."
     },
-    "Delete this draft?" : {
-
-    },
     "Deleted" : {
 
     },
@@ -504,6 +501,9 @@
     "Description" : {
 
     },
+    "Discard" : {
+      "comment" : "Title-style button."
+    },
     "Discard Line" : {
       "comment" : "Title-style alert button."
     },
@@ -520,6 +520,9 @@
 
     },
     "Draft" : {
+
+    },
+    "Draft deleted" : {
 
     },
     "Draft, edited %@" : {
@@ -902,6 +905,21 @@
     "New quotes will say Quote, numbered from %@." : {
 
     },
+    "New version discarded" : {
+
+    },
+    "New version of %@. %@ stays Accepted until you finalize this one." : {
+
+    },
+    "New version of %@. %@ stays as it is until you finalize this one." : {
+
+    },
+    "New version of %@. %@ stays Declined until you finalize this one." : {
+
+    },
+    "New version of %@. %@ stays Paid until you finalize this one." : {
+
+    },
     "Next %@ will be %@." : {
       "localizations" : {
         "en" : {
@@ -1169,9 +1187,6 @@
     },
     "Remove Tax" : {
       "comment" : "Title-style button."
-    },
-    "Replace %@ with a new version?" : {
-
     },
     "Replace with New Version" : {
       "comment" : "Title-style menu item."
@@ -1487,9 +1502,6 @@
     "Version" : {
 
     },
-    "View Sample Document" : {
-      "comment" : "Title-style settings row."
-    },
     "View Sample Estimate" : {
       "comment" : "Title-style button."
     },
@@ -1528,16 +1540,6 @@
     },
     "You can change the due date while editing an invoice." : {
 
-    },
-    "You'll get an editable copy, %@. %@ stays %@ until %@ is finalized; then %@ replaces it and starts %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "You'll get an editable copy, %1$@. %2$@ stays %3$@ until %4$@ is finalized; then %5$@ replaces it and starts %6$@."
-          }
-        }
-      }
     },
     "Your %lld finished estimates keep %@ numbers and their PDFs." : {
       "localizations" : {

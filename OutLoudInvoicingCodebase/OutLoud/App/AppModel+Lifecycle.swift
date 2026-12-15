@@ -20,10 +20,7 @@ struct FinalizeQuestion: Identifiable, Equatable {
 struct DocumentQuestion: Identifiable {
     enum Kind {
         case void(paidOn: Date?, versionDraft: String?)
-        /// Replacing a paid invoice or an answered estimate (LIFE-05). `next` is INV-0041 v2.
-        case replace(state: DocumentState, next: String)
         case deleteEstimate
-        case deleteDraft
         case startFromDeclined
         case startWithInvoice(invoiceID: UUID, invoiceNumber: String?)
     }
@@ -207,25 +204,33 @@ extension AppModel {
         )
     }
 
-    /// Replace with new version (LIFE-04, LIFE-05). An open version draft is opened with no question.
+    /// Replace with new version (LIFE-04, LIFE-05): no question; the draft's banner explains it.
     func requestNewVersion(of id: UUID) async {
-        guard let facts = await facts(id), let number = facts.number else { return }
-        let answered = [.paid, .accepted, .declined].contains(facts.state)
-        if answered, facts.versionDraft == nil {
-            var next = number
-            next.version += 1
-            ask(.replace(state: facts.state, next: next.display), about: id, facts)
+        await startNewVersion(of: id)
+    }
+
+    /// A draft goes at once, with Undo (LIFE-07); a finished estimate is still asked about.
+    func requestDelete(_ id: UUID) async {
+        guard let facts = await facts(id) else { return }
+        if facts.state == .draft {
+            await deleteDraft(id)
         } else {
-            await startNewVersion(of: id)
+            ask(.deleteEstimate, about: id, facts)
         }
     }
 
-    func requestDelete(_ id: UUID) async {
-        guard let facts = await facts(id) else { return }
-        ask(facts.state == .draft ? .deleteDraft : .deleteEstimate, about: id, facts)
-    }
-
     // MARK: Lifecycle actions
+
+    /// Discard on a version draft's banner (LIFE-05): deleted as Delete Draft does, then the original.
+    func discardVersion(_ id: UUID, returningTo original: UUID) async {
+        await attempt { [self] store in
+            try await store.softDelete(id, now: now)
+            router.open(original)
+            toast = Toast(message: String(localized: "New version discarded")) { [self] in
+                await restore(id)
+            }
+        }
+    }
 
     func startNewVersion(of id: UUID) async {
         await attempt { [self] store in

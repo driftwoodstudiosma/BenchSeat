@@ -20,7 +20,6 @@ struct PreviewView: View {
     @State private var nameAnswer: NameAnswer?
     @State private var failed: FinalizePrompt.Action?
     @State private var isFinalizing = false
-    @State private var confirmsDelete = false
 
     init(id: UUID) {
         self.id = id
@@ -69,7 +68,9 @@ struct PreviewView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Delete Draft", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+                    Button("Delete Draft", systemImage: "trash", role: .destructive) {
+                        Task { await app.deleteDraft(id) }
+                    }
                 } label: {
                     Label("More", systemImage: "ellipsis")
                 }
@@ -93,12 +94,6 @@ struct PreviewView: View {
             Button("OK", role: .cancel) {}
         } message: { _ in
             Text("Your draft is safe and no number was used.")
-        }
-        .confirmationDialog("Delete this draft?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button("Delete Draft", role: .destructive) { Task { await app.deleteDraft(id) } }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("It moves to Recently Deleted, where it is kept for 30 days.")
         }
     }
 

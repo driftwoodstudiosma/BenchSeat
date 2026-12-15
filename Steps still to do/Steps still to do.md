@@ -233,6 +233,18 @@ SEND-10 now asks one question when a business name or customer is missing (Optio
 - [ ] **Rebuild the Requirements Word copy** with tools/docx/build.py and fix.py once pandoc and python-docx are on the Mac (not installed; see the December 14 note).
 - [ ] **Run the Styling Guidelines 2.8 review on the three screens** once they are drawn; the app's sheet was checked in the simulator on December 15.
 
+## Round 10 · Eight open questions (December 15)
+
+Sections 3, 5, 6 and 7 of the handoff are built, with tests and documents. Still open:
+
+- [ ] **Redraw 03 and 07** with one miniature page on the empty card, every device and mode.
+- [ ] **Redraw 31d** as the INV-0041 v2 draft with the banner and Discard, and rename it "31d New version draft - paid invoice.png" in every device and mode.
+- [ ] **Redraw 35 Settings - full scroll** (and the folded form) without View Sample Document in About.
+- [ ] **Draw 07b Documents - draft deleted** with the Draft deleted · Undo message.
+- [ ] **Run the Styling Guidelines 2.8 review** on those screens once drawn.
+- [ ] **Rebuild the Word copies** of the Requirements, Styling Guidelines, Technical Design, go live plan and milestones plan (tools/docx needs pandoc and python-docx, not installed).
+- [ ] **Owner: deleting a finalized estimate** (Requirements still undefined, 25).
+
 ---
 
 ## Done

@@ -146,12 +146,8 @@ struct DocumentQuestions: ViewModifier {
         switch question.kind {
         case .void:
             Button("Void Invoice", role: .destructive) { Task { await app.void(id) } }
-        case .replace:
-            Button("Replace with New Version") { Task { await app.startNewVersion(of: id) } }
         case .deleteEstimate:
             Button(LifecycleWords.delete(question.term), role: .destructive) { Task { await app.delete(id) } }
-        case .deleteDraft:
-            Button("Delete Draft", role: .destructive) { Task { await app.delete(id) } }
         case .startFromDeclined:
             Button("Start Invoice") { Task { await app.startInvoice(from: id) } }
         case .startWithInvoice(let invoiceID, let number):

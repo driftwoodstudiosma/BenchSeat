@@ -1,6 +1,6 @@
 # Out Loud Invoicing: milestones and execution plan
 
-_Version 0.1 · December 13, 2026 · the owner's step-by-step plan from an empty code folder to the App Store, built on the milestones in Technical Design section 16_
+_Version 0.2 · December 15, 2026 (Acknowledgements checks added to M13) · the owner's step-by-step plan from an empty code folder to the App Store, built on the milestones in Technical Design section 16_
 
 ## How to use this plan
 
@@ -322,6 +322,7 @@ Nothing can be signed, uploaded or tested on a phone without these.
 - [ ] Answer App Privacy (no data collected), age rating and Accessibility Nutrition Labels in App Store Connect.
 - [ ] App Review notes and a review contact.
 - [ ] Support and privacy pages live; the website page corrected (full name everywhere) and ready.
+- [ ] Acknowledgements checks (go live plan, section 4): the bundled Arimo-OFL.txt matches the release's OFL.txt, copyright line included; the screen shows the copyright line and the full licence; Arimo-Regular.ttf and Arimo-Bold.ttf are the unmodified 1.33 release files; 1.33 is under the SIL Open Font License 1.1; a lawyer has glanced at the screen and the licence file.
 
 **Claude Code does:** the release-candidate build (the exact App Store build, tester tools compiled out), screenshots from the sample job, the review notes, the release checklist (Technical Design 15.5).
 

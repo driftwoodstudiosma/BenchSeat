@@ -74,6 +74,20 @@ enum LifecycleWords {
     }
 
     /// The same terms inside a button: Use 30 Days and Finalize.
+    /// The banner on a version draft (LIFE-05).
+    static func versionBanner(_ number: String, _ original: OriginalUntilFinalized) -> String {
+        switch original {
+        case .staysPaid:
+            String(localized: "New version of \(number). \(number) stays Paid until you finalize this one.")
+        case .staysAccepted:
+            String(localized: "New version of \(number). \(number) stays Accepted until you finalize this one.")
+        case .staysDeclined:
+            String(localized: "New version of \(number). \(number) stays Declined until you finalize this one.")
+        case .staysAsItIs:
+            String(localized: "New version of \(number). \(number) stays as it is until you finalize this one.")
+        }
+    }
+
     static func termsTitle(_ terms: DraftTerms) -> String {
         switch terms {
         case .invoice(.dueOnReceipt): String(localized: "Due on Receipt")
@@ -201,9 +215,7 @@ extension DocumentQuestion {
             let date = DateWords.short(paidOn, today: today, calendar: calendar, locale: locale)
             return String(localized: "\(number) was marked paid on \(date). Void it anyway?")
         case .void: return String(localized: "Void \(number)?")
-        case .replace: return String(localized: "Replace \(number) with a new version?")
         case .deleteEstimate: return String(localized: "Delete \(number)?")
-        case .deleteDraft: return String(localized: "Delete this draft?")
         case .startFromDeclined: return String(localized: "\(number) was declined. Start an invoice anyway?")
         case .startWithInvoice(_, let invoice?):
             return String(localized: "\(number) already has \(invoice). Start another invoice from it?")
@@ -224,15 +236,7 @@ extension DocumentQuestion {
                 : String(localized: "It stays in your records with its number, marked Void. This can't be undone.")
             if let draft { text += " " + String(localized: "The draft \(draft) will be discarded.") }
             return text
-        case .replace(let state, let next):
-            let version = next.split(separator: " ").last.map(String.init) ?? next
-            let was = LifecycleWords.state(state)
-            let starts = state == .paid ? LifecycleWords.state(.unpaid) : LifecycleWords.state(.open)
-            return String(
-                localized:
-                    "You'll get an editable copy, \(next). \(number) stays \(was) until \(version) is finalized; then \(version) replaces it and starts \(starts)."
-            )
-        case .deleteEstimate, .deleteDraft:
+        case .deleteEstimate:
             return String(localized: "It moves to Recently Deleted, where it is kept for 30 days.")
         case .startFromDeclined, .startWithInvoice: return nil
         }

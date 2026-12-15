@@ -83,6 +83,15 @@ public struct DraftSnapshot: Equatable, Sendable {
     /// False for a new document that has not been written yet (NEW-03).
     public var isStored: Bool
     public var content: DraftContent
+    /// The finished version a version draft replaces when it is finalized (LIFE-05).
+    public var original: VersionOriginal? = nil
+}
+
+/// What the banner on a version draft names (LIFE-05).
+public struct VersionOriginal: Equatable, Sendable {
+    public var id: UUID
+    public var number: String
+    public var state: DocumentState
 }
 
 public enum DraftSaveOutcome: Equatable, Sendable {
@@ -144,7 +153,10 @@ extension DocumentStore {
             taxFromOriginal: document.taxFromOriginal
                 ? DraftTax(rate: document.taxRate, label: document.taxLabel) : nil,
             sourceEstimate: document.kind == .invoice ? document.sourceEstimateNumberDisplay : nil,
-            defaultTerms: profile.defaultTerms(for: document.kind), isStored: true, content: document.draftContent)
+            defaultTerms: profile.defaultTerms(for: document.kind), isStored: true, content: document.draftContent,
+            original: document.previousVersion.flatMap { original in
+                original.number.map { VersionOriginal(id: original.id, number: $0.display, state: original.state) }
+            })
     }
 
     /// A new document that exists only in the editor until something meaningful is saved (NEW-03).

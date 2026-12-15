@@ -284,11 +284,9 @@ private struct StartCard: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            HStack(spacing: 8) {
-                DocumentThumbnailView(image: nil, isDraft: true)
-                if scope == .all || scope == .drafts { DocumentThumbnailView(image: nil, isDraft: true) }
-            }
-            .padding(.bottom, 4)
+            // One miniature page on every card (LIST-11, owner, December 15).
+            DocumentThumbnailView(image: nil, isDraft: true)
+                .padding(.bottom, 4)
             Text(title)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(Palette.ink)

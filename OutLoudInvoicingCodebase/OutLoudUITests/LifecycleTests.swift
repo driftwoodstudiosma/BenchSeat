@@ -131,18 +131,15 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(row(app, "INV-0001").hasLabel("INV-0001, Rosa Kettering, $820.00, Paid"))
         XCTAssertTrue(element(app, "owed-total").hasLabel("Owed to you, $0.00"))
 
-        // D: a paid invoice asks first, and its new version starts Unpaid.
+        // D: a paid invoice opens its new version with no question; the banner explains it, and
+        // the new version starts Unpaid.
         row(app, "INV-0001").tap()
         XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 12, 2026 · Was due Dec 27"))
         menu(app, "Replace with New Version")
-        XCTAssertTrue(shows(app, "Replace INV-0001 with a new version?"))
-        XCTAssertTrue(
-            shows(
-                app,
-                "You'll get an editable copy, INV-0001 v2. INV-0001 stays Paid until v2 is finalized; then v2 replaces it and starts Unpaid."
-            ))
-        confirm(app, "Replace with New Version")
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
+        XCTAssertTrue(
+            element(app, "version-banner").hasLabel(
+                "New version of INV-0001. INV-0001 stays Paid until you finalize this one."))
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
         XCTAssertTrue(shows(app, "Finalize INV-0001 v2?"))
@@ -238,6 +235,29 @@ final class LifecycleTests: XCTestCase {
         element(app, "keyboard-done").tap()
 
         finalize(app, expecting: "EST-0001")
+    }
+
+    // LIFE-05: Discard on the banner deletes the version draft, opens the original, and Undo brings it back.
+    func testDiscardANewVersion() {
+        let app = launchApp(fixture: "documents")
+        row(app, "INV-0042").tap()
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(
+            element(app, "version-banner").hasLabel(
+                "New version of INV-0042. INV-0042 stays as it is until you finalize this one."))
+        element(app, "version-discard").tap()
+        XCTAssertTrue(element(app, "issued-status").appears())
+        XCTAssertTrue(shows(app, "New version discarded"))
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(element(app, "issued-status").exists)
+        // Undone, so nothing is left in Recently Deleted.
+        back(app)
+        element(app, "settings-button").tap()
+        let recentlyDeleted = element(app, "recently-deleted")
+        XCTAssertTrue(recentlyDeleted.appears())
+        app.swipeUp()
+        recentlyDeleted.tap()
+        XCTAssertTrue(shows(app, "Nothing deleted"))
     }
 
     // SEND-01, LIST-10: Finalize in the row menu opens Preview and assigns nothing.

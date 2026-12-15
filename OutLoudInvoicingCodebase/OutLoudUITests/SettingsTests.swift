@@ -363,11 +363,9 @@ final class SettingsTests: XCTestCase {
         }
         XCTAssertFalse(showsText(app, containing: "Privacy policy"))
         XCTAssertTrue(showsText(app, containing: "choose Require Face ID."))
-        // SAMPLE-01: Settings opens the sample invoice.
-        open(app, "settings-sample")
-        XCTAssertTrue(app.navigationBars["Sample Invoice"].appears())
-        XCTAssertFalse(app.buttons["New Invoice"].exists || app.buttons["Start Your First Invoice"].exists)
-        app.buttons["Done"].tap()
+        // SAMPLE-01: the sample is reached from the empty states only.
+        XCTAssertFalse(element(app, "settings-sample").exists)
+        XCTAssertFalse(showsText(app, containing: "View Sample Document"))
         open(app, "settings-acknowledgements")
         XCTAssertTrue(showsText(app, containing: "SIL Open Font License"))
         back(app)

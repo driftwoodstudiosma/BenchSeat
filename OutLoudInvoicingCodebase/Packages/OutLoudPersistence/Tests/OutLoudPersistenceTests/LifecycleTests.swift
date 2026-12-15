@@ -32,6 +32,18 @@ struct LifecycleTests {
         #expect(try harness.document(id).validUntil == day(2026, 12, 1))
     }
 
+    @Test("LIFE-05: a version draft's snapshot names the original it replaces")
+    func versionDraftNamesItsOriginal() async throws {
+        let harness = try Harness()
+        let original = try await harness.seedFinalized(.invoice)
+        let draft = try await harness.store.newVersion(of: original, now: day(2026, 12, 9))
+        let snapshot = try await harness.store.draftSnapshot(draft, profileDefaults: harness.defaults)
+        let number = try #require(try harness.document(original).number)
+        #expect(snapshot.original == VersionOriginal(id: original, number: number.display, state: .unpaid))
+        let plain = try await harness.store.draftSnapshot(original, profileDefaults: harness.defaults)
+        #expect(plain.original == nil)
+    }
+
     @Test("LIFE-04: Use the current rate changes only the version draft")
     func useCurrentTax() async throws {
         let harness = try Harness()

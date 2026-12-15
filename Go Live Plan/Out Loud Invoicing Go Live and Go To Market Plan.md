@@ -1,6 +1,6 @@
 # Out Loud Invoicing: go live and go to market plan
 
-_Version 0.2 · December 13, 2026 · includes the owner's decisions of December 13 (section 13). It gathers what the Requirements, Technical Design, Styling Guidelines, handoff note, owner's list, monetization plan and saved website copy already say about launch, and adds the marketing side, which none of them covers._
+_Version 0.3 · December 15, 2026 · includes the owner's decisions of December 13 (section 13) and the Acknowledgements checks of December 15 (section 4). It gathers what the Requirements, Technical Design, Styling Guidelines, handoff note, owner's list, monetization plan and saved website copy already say about launch, and adds the marketing side, which none of them covers._
 
 ## Summary
 
@@ -111,6 +111,11 @@ Three points that are easy to miss:
 | App Privacy answers, age rating and Accessibility Nutrition Labels answered in App Store Connect | F5, F6, F7 |
 | App Review notes and a review contact | F10 |
 | Marketing page live on the Driftwood Studios site, with the short form of the name corrected | F3, C21 |
+| Acknowledgements, licence file copyright line: the bundled Arimo-OFL.txt begins "Copyright 2026 The Arimo Project Authors". Compare it with the OFL.txt in the googlefonts/Arimo release that was downloaded; if they differ, replace the bundled file with the original, unchanged | December 15 |
+| Acknowledgements, full licence shown: the screen shows the copyright line and the full licence text, not only the one-sentence summary | December 15 |
+| Acknowledgements, font files unmodified: Arimo-Regular.ttf and Arimo-Bold.ttf are the release files, version 1.33, not modified or renamed | December 15 |
+| Acknowledgements, licence of that release: confirm that version 1.33 is under the SIL Open Font License 1.1, as the Technical Design says (earlier releases were Apache 2.0) | December 15 |
+| Acknowledgements, legal glance: a lawyer glances at the Acknowledgements screen and the licence file before submission | December 15 |
 
 ## 5. Testers
 

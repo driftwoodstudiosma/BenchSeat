@@ -15,6 +15,12 @@ Reference pictures of every screen in Out Loud Invoicing. Match these when build
 
 **Screens 25d, 25g and 25h (to be redrawn, December 15).** A missing business name or customer is now one question in a sheet, with no message: 25d Finalize EST-0019 without a customer? with Finalize and Add Customer; 25g Finalize EST-0019 without a business name? with Finalize and Add Business Name; new 25h Finalize EST-0019 without a business name or customer? with Finalize and Add Them First. No Cancel button; Finalize is filled. Until they are redrawn, the pictures of 25d and 25g show the old notes and Finalize and Don't Mention It Again, which is gone (SEND-10).
 
+**Decisions of December 15 (to be redrawn).** Until the pictures are redrawn they show the old behavior:
+- **03 Documents - first launch** and **07 Documents - Drafts**: one miniature page on the card, not two (LIST-11).
+- **31d**: becomes "31d New version draft - paid invoice", the INV-0041 v2 draft in the editor with the banner New version of INV-0041. INV-0041 stays Paid until you finalize this one. and Discard. The file keeps its old name, "31d Replace with new version - paid invoice", until it is redrawn and renamed in every device and mode. There is no Replace question any more (LIFE-05).
+- **35 Settings - full scroll** (and its folded form): About has no View Sample Document row (SAMPLE-01).
+- **New 07b Documents - draft deleted**: Documents with the message Draft deleted and Undo at the bottom. No screen showed the old Delete this draft? question, so this is a new picture (LIFE-07).
+
 **Screen 03b.** Since December 14 the recovery screen shows Try Again only; Share Diagnostics is in a ••• menu in the navigation bar (ERR-06). The picture still shows it as a second button until it is redrawn.
 
 ## iPhone Duo poses

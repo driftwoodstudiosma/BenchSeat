@@ -22,7 +22,6 @@ struct EditorView: View {
     @State private var jobDetailsOpen = false
     @State private var showsCalendar = false
     @State private var showsContacts = false
-    @State private var confirmsDelete = false
     @FocusState private var focus: PageField?
 
     private var term: DocumentTerm { profile?.documentTerm ?? .estimate }
@@ -35,6 +34,14 @@ struct EditorView: View {
             let margin = max(14, (geometry.size.width - paperWidth) / 2)
             ScrollViewReader { proxy in
                 List {
+                    if let original = model.original {
+                        VersionBanner(original: original) {
+                            Task { await app.discardVersion(model.id, returningTo: original.id) }
+                        }
+                        .listRowInsets(EdgeInsets(top: 8, leading: margin, bottom: 4, trailing: margin))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
                     EditorPage(
                         model: model, profile: profile, term: term, laborWord: laborWord, margin: margin,
                         jobDetailsOpen: $jobDetailsOpen, showsCalendar: $showsCalendar, showsContacts: $showsContacts,
@@ -81,17 +88,11 @@ struct EditorView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Delete Draft", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+                    Button("Delete Draft", systemImage: "trash", role: .destructive) { deleteDraft() }
                 } label: {
                     Label("More", systemImage: "ellipsis")
                 }
             }
-        }
-        .confirmationDialog("Delete this draft?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button("Delete Draft", role: .destructive) { deleteDraft() }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("It moves to Recently Deleted, where it is kept for 30 days.")
         }
         .sheet(isPresented: compactLineSheet) {
             LineSheet(model: model, laborWord: laborWord)
@@ -201,5 +202,29 @@ struct EditorScreen: View {
             guard model == nil, let draft = await app.draft(for: route) else { return }
             model = EditorModel(draft, taxSettings: profile?.taxSettings ?? .initial(label: ""), app: app)
         }
+    }
+}
+
+/// Above the page of a version draft, never printed (LIFE-05): what happens to the original,
+/// and Discard, which deletes the draft as Delete Draft does.
+private struct VersionBanner: View {
+    let original: VersionOriginal
+    let discard: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(LifecycleWords.versionBanner(original.number, OriginalUntilFinalized(originalState: original.state)))
+                .font(.subheadline)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityIdentifier("version-banner")
+            Button("Discard", action: discard)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.accent)
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("version-discard")
+        }
+        .padding(14)
+        .background(Palette.tint, in: .rect(cornerRadius: 12))
     }
 }

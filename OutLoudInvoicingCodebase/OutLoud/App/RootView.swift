@@ -43,7 +43,7 @@ struct RootView: View {
             switch sheet {
             case .newDocument: NewDocumentSheet()
             case .chooseEstimate: NewDocumentSheet(startsAtPicker: true)
-            case .sample(let kind, let canStart): SampleDocumentView(kind: kind, canStart: canStart)
+            case .sample(let kind): SampleDocumentView(kind: kind)
             case .companyProfile: CompanyProfileSheet()
             case .finalized(let id): FinalizedSheet(id: id)
             }
