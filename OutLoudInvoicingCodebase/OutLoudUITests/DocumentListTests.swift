@@ -106,11 +106,13 @@ final class DocumentListTests: XCTestCase {
         app.buttons["Estimates"].tap()
         XCTAssertTrue(row(app, "EST-0018").appears())
         XCTAssertTrue(row(app, "INV-0042").waitForNonExistence(timeout: 5))
-        XCTAssertTrue(row(app, "draft-José Ortega").waitForNonExistence(timeout: 5))
+        // An estimate draft shows under Estimates as well as under Drafts (LIST-07).
+        XCTAssertTrue(row(app, "draft-José Ortega").appears())
 
         app.buttons["Invoices"].tap()
         XCTAssertTrue(row(app, "INV-0042").appears())
         XCTAssertTrue(row(app, "EST-0018").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(row(app, "draft-José Ortega").waitForNonExistence(timeout: 5))
 
         app.buttons["Drafts"].tap()
         XCTAssertTrue(row(app, "draft-José Ortega").appears())
@@ -197,12 +199,12 @@ final class DocumentListTests: XCTestCase {
         let app = launchApp(fixture: "empty")
         app.buttons["Estimates"].tap()
         XCTAssertTrue(shows(app, "No estimates yet"))
-        XCTAssertTrue(shows(app, "Estimates appear here once you finalize them."))
+        XCTAssertTrue(shows(app, "Estimates appear here."))
         XCTAssertTrue(app.buttons["empty-new-estimate"].hasLabel("New estimate"))
         XCTAssertTrue(app.buttons["View sample estimate"].exists)
 
         app.buttons["Invoices"].tap()
-        XCTAssertTrue(shows(app, "Invoices appear here once you finalize them."))
+        XCTAssertTrue(shows(app, "Invoices appear here."))
         XCTAssertTrue(app.buttons["empty-new-invoice"].hasLabel("New invoice"))
         // SAMPLE-01: the same job as an invoice.
         app.buttons["View sample invoice"].tap()

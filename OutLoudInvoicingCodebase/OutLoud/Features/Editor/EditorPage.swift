@@ -8,6 +8,7 @@ import SwiftUI
 struct EditorPage: View {
     @Environment(AppModel.self) private var app
     @Environment(\.undoManager) private var undoManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var model: EditorModel
     let profile: CompanyProfile?
     let term: DocumentTerm
@@ -461,6 +462,7 @@ struct EditorPage: View {
                 fill: reason != nil
                     ? Palette.overdueFill : isOpen || model.isNew(line.id) ? Palette.tint : nil,
                 outline: reason != nil ? Palette.danger : nil)
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.8), value: model.isNew(line.id))
         )
         .swipeActions(edge: .trailing) {
             Button("Delete", role: .destructive) { model.deleteLine(line.id, undoManager: undoManager) }

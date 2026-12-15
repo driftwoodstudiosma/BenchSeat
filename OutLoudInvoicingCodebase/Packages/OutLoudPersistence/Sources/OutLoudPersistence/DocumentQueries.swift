@@ -29,9 +29,10 @@ public enum DocumentQueries {
                     && (folded.isEmpty || $0.searchText.contains(folded))
             }
         case .estimates, .invoices:
+            // Drafts show under their kind as well as under Drafts (owner, December 14).
             let kind = (filter == .estimates ? DocumentKind.estimate : .invoice).rawValue
             predicate = #Predicate {
-                $0.kindRaw == kind && $0.stateRaw != deleted && $0.stateRaw != replaced && $0.stateRaw != draft
+                $0.kindRaw == kind && $0.stateRaw != deleted && $0.stateRaw != replaced
                     && (folded.isEmpty || $0.searchText.contains(folded))
             }
         case .drafts:

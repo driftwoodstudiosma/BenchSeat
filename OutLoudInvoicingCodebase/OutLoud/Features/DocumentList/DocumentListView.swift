@@ -338,7 +338,7 @@ private struct StartCard: View {
                 ? String(localized: "Start with an estimate, or create an invoice for work you've already done.")
                 : String(localized: "Start with a quote, or create an invoice for work you've already done.")
         case .estimates: term.noneYetDetail
-        case .invoices: String(localized: "Invoices appear here once you finalize them.")
+        case .invoices: String(localized: "Invoices appear here.")
         case .drafts:
             term == .estimate
                 ? String(localized: "Estimates and invoices you start but don't finish appear here.")

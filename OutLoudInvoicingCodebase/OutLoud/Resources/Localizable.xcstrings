@@ -603,7 +603,7 @@
     "Estimates and invoices you start but don't finish appear here." : {
 
     },
-    "Estimates appear here once you finalize them." : {
+    "Estimates appear here." : {
 
     },
     "Estimates are valid for this many days after their date, from 1 to 365." : {
@@ -705,7 +705,7 @@
     "Invoices" : {
 
     },
-    "Invoices appear here once you finalize them." : {
+    "Invoices appear here." : {
 
     },
     "Invoices are due this many days after their date, from 1 to 365." : {
@@ -1122,7 +1122,7 @@
     "Quotes and invoices you start but don't finish appear here." : {
 
     },
-    "Quotes appear here once you finalize them." : {
+    "Quotes appear here." : {
 
     },
     "Quotes are valid for this many days after their date, from 1 to 365." : {

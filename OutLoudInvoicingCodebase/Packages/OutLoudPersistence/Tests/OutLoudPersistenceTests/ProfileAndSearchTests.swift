@@ -108,7 +108,7 @@ struct SearchTests {
         #expect(try h.document(rosa).matchHint(for: "deposit") == .notes("50% deposit received Dec 1."))
     }
 
-    @Test("Each filter shows exactly its documents, and search applies inside the filter")
+    @Test("Each filter shows exactly its documents, drafts under their kind too, and search applies inside the filter")
     func filters() async throws {
         let h = try Harness()
         let estimate = try await h.seedFinalized(.estimate, customer: "Dana Whitfield", on: day(2026, 12, 1))
@@ -120,7 +120,7 @@ struct SearchTests {
         try await h.store.softDelete(deleted, now: day(2026, 12, 5))
 
         #expect(try h.list(.all).map(\.id) == [draft, voided, invoice, estimate])
-        #expect(try h.list(.estimates).map(\.id) == [estimate])
+        #expect(try h.list(.estimates).map(\.id) == [draft, estimate])
         #expect(try h.list(.invoices).map(\.id) == [voided, invoice])
         #expect(try h.list(.drafts).map(\.id) == [draft])
         #expect(try h.list(.invoices, query: "pat").map(\.id) == [invoice])

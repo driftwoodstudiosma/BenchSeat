@@ -35,8 +35,8 @@ extension DocumentTerm {
 
     var noneYetDetail: String {
         switch self {
-        case .estimate: String(localized: "Estimates appear here once you finalize them.")
-        case .quote: String(localized: "Quotes appear here once you finalize them.")
+        case .estimate: String(localized: "Estimates appear here.")
+        case .quote: String(localized: "Quotes appear here.")
         }
     }
 

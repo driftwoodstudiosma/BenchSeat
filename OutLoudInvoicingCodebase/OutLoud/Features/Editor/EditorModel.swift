@@ -34,8 +34,10 @@ final class EditorModel {
     var newLineDraft: LineDraft?
     /// Add line was tapped on a form with no description (EDIT-15).
     var newLineNeedsDescription = false
-    /// Lines added in this session stay tinted until the editor closes (EDIT-10).
+    /// Lines just added are tinted, then fade a few seconds after the page is back in view (EDIT-10).
     private(set) var sessionNewLineIDs: Set<UUID> = []
+    private var newLineFade: Task<Void, Never>?
+    static let newLineTintSeconds = 3
     /// Set by Preview on a document with problem lines; cleared when it previews (VAL-02).
     private(set) var showsProblems = false
     /// What the page should bring into view: a line above the sheet, or a field with its suggestions.
@@ -154,6 +156,18 @@ final class EditorModel {
         commitDraft()
         openLineID = nil
         lineDraft = nil
+        fadeNewLines()
+    }
+
+    /// Starts the fade once no sheet covers the page, so the user sees the tint before it goes.
+    /// A later addition restarts the clock for every line still tinted.
+    private func fadeNewLines() {
+        guard !sessionNewLineIDs.isEmpty, newLineDraft == nil, lineDraft == nil else { return }
+        newLineFade?.cancel()
+        newLineFade = Task {
+            try? await Task.sleep(for: .seconds(Self.newLineTintSeconds))
+            if !Task.isCancelled { sessionNewLineIDs.removeAll() }
+        }
     }
 
     func deleteLine(_ lineID: UUID, undoManager: UndoManager?) {
@@ -228,12 +242,14 @@ final class EditorModel {
         newLineDraft = keepOpen ? LineDraft(values.nextLineTemplate, currency: currency, locale: locale) : nil
         if !keepOpen { scrollTarget = .line(line.id) }
         saveNow()
+        fadeNewLines()
         return true
     }
 
     func cancelNewLine() {
         newLineDraft = nil
         newLineNeedsDescription = false
+        fadeNewLines()
     }
 
     /// The total the document would have with the form's line added (EDIT-15).
