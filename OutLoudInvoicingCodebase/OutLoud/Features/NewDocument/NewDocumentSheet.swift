@@ -42,7 +42,8 @@ struct NewDocumentSheet: View {
                 EstimatePickerView(term: term)
             }
         }
-        .presentationDetents(showsPicker ? [.large] : [.medium, .large])
+        // Three choices fit at half height; growing would only add empty space (owner, December 14).
+        .presentationDetents(showsPicker ? [.large] : [.medium])
     }
 
     private func choice(
