@@ -18,6 +18,7 @@ struct DocumentListView: View {
     @State private var headerIsOffScreen = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let topRow = "list-top"
+    @State private var scroller = ListScroller()
 
     private static var anyInvoice: FetchDescriptor<Document> {
         var descriptor = DocumentQueries.list(filter: .invoices)
@@ -69,6 +70,13 @@ struct DocumentListView: View {
 
     /// Only scrolls: the filter, the search text and the owed view stay as they are (LIST-13).
     private func scrollToTop(_ proxy: ScrollViewProxy) {
+        if scroller.scrollToTop(animated: !reduceMotion) {
+            Task {
+                try? await Task.sleep(for: .milliseconds(450))
+                scroller.settleAtTop()
+            }
+            return
+        }
         if reduceMotion {
             proxy.scrollTo(Self.topRow, anchor: .top)
         } else {
@@ -96,6 +104,7 @@ struct DocumentListView: View {
                     .buttonStyle(.borderless)
                     .accessibilityIdentifier("settings-button")
             }
+            .background { ScrollViewFinder(scroller: scroller) }
             .plainListRow()
             .id(Self.topRow)
 
