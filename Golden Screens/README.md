@@ -11,6 +11,8 @@ Reference pictures of every screen in Out Loud Invoicing. Match these when build
 
 **Capitalization.** Labels on the pictures still use the old sentence case (Mark paid, New estimate, Add line item) until they are redrawn. Capitalization moved to Apple's convention on December 14: title-style for what you tap or what names a screen, sentence-style for what you read. Until the redraw, Styling Guidelines section 3.3 wins over the picture for capitalization only.
 
+**Screens 25c to 25g.** The tinted note boxes in the finalize question are for context only. The app uses the standard iOS confirmation dialog, which shows the notes as plain text; the wording and buttons on the pictures are what count (ADAPT-05, closed December 14).
+
 **Screen 03b.** Since December 14 the recovery screen shows Try Again only; Share Diagnostics is in a ••• menu in the navigation bar (ERR-06). The picture still shows it as a second button until it is redrawn.
 
 ## iPhone Duo poses

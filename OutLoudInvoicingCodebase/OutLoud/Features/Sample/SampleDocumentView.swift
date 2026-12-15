@@ -43,40 +43,44 @@ struct SampleDocumentView: View {
             kind: kind, term: term, currency: profiles.first?.currency ?? .usd, calendar: app.calendar)
         let total = sample.totals.total.amount.formatted(.currency(code: sample.currency.identifier).locale(app.locale))
         NavigationStack {
-            VStack(alignment: .leading, spacing: 0) {
+            // One scrolling column, as on a finished document (screens 27, 28): the note and the
+            // amount scroll away with the page instead of holding it under a fixed header.
+            ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Label {
-                        Text("This is an example. It isn't saved to your documents and never gets a number.")
+                    VStack(alignment: .leading, spacing: 0) {
+                        Label {
+                            Text("This is an example. It isn't saved to your documents and never gets a number.")
+                                .foregroundStyle(Palette.ink)
+                        } icon: {
+                            Image(systemName: "doc.text").foregroundStyle(Palette.accent)
+                        }
+                        .font(.subheadline)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Palette.tint, in: .rect(cornerRadius: 12))
+
+                        Text(verbatim: "\(sample.number.display) · \(sample.customer) · \(sample.job)")
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.secondary)
+                            .padding(.top, 16)
+                        // An unpaid invoice reads Amount due, as its page does.
+                        Text(kind == .invoice ? String(localized: "Amount due") : term.totalLabel)
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.secondary)
+                            .padding(.top, 10)
+                        Text(total)
+                            .font(.largeTitle.bold())
+                            .monospacedDigit()
                             .foregroundStyle(Palette.ink)
-                    } icon: {
-                        Image(systemName: "doc.text").foregroundStyle(Palette.accent)
+                            .accessibilityIdentifier("sample-total")
                     }
-                    .font(.subheadline)
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.tint, in: .rect(cornerRadius: 12))
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 4)
 
-                    Text(verbatim: "\(sample.number.display) · \(sample.customer) · \(sample.job)")
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.secondary)
-                        .padding(.top, 16)
-                    // An unpaid invoice reads Amount due, as its page does.
-                    Text(kind == .invoice ? String(localized: "Amount due") : term.totalLabel)
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.secondary)
-                        .padding(.top, 10)
-                    Text(total)
-                        .font(.largeTitle.bold())
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityIdentifier("sample-total")
+                    // The real page, in the user's template and paper size (SAMPLE-01, SEND-12).
+                    InlinePDFPage(data: pdf(sample))
+                        .accessibilityIdentifier("sample-page")
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 4)
-
-                // The real page, in the user's template and paper size (SAMPLE-01, SEND-12).
-                PDFPageView(data: pdf(sample))
-                    .accessibilityIdentifier("sample-page")
             }
             .background(Palette.background)
             .safeAreaInset(edge: .bottom) {

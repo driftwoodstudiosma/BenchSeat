@@ -92,8 +92,8 @@ The list works with sample data. These parts were left as stand-ins, on purpose,
 - [x] **Real thumbnails (M4).** Done in M4. Rows show a stand-in drawing of a page. Replace it with the miniature of the real first page, so a six-line job looks fuller than a two-line one (LIST-03).
 - [x] **The sample estimate's page (M4).** Done in M4, except that the face is Arial until the Arimo files are added (round 4). It is a stand-in drawn in SwiftUI with the system font. Replace it with the real page in Arimo from the layout engine (SAMPLE-01, PDF-01).
 - [x] **Row share button (M6).** Done in M6; confirmed and given a UI test (`testRowShareButton`) December 14. It opened the document at first. It should share the stored PDF, or open Preview on a draft (LIST-10).
-- [ ] **Choosing a draft estimate in the picker (M6).** Moved from M4: the page can be drawn now, but the step also needs finalize. Tapping a draft does nothing yet; it needs the page drawn to finalize it on the way (screen 11c, NEW-04).
-- [ ] **Row menu: Share, Replace with new version, Delete, Void (M4 to M6).** The menu has Mark paid, Mark unpaid, Start invoice, Mark accepted, Mark declined, Mark Open again and Duplicate.
+- [x] **Choosing a draft estimate in the picker (M6).** Done: it asks Finalize and accept this estimate? with Finalize, Accept and Start Invoice (`testInvoiceFromADraftEstimate`; confirmed December 14). Moved from M4: the page can be drawn now, but the step also needs finalize. Tapping a draft does nothing yet; it needs the page drawn to finalize it on the way (screen 11c, NEW-04).
+- [x] **Row menu: Share, Replace with new version, Delete, Void (M4 to M6).** Done: the menu now also holds Share, Replace with New Version, Previous Versions, Void Invoice and Delete, by state (confirmed December 14). The menu has Mark paid, Mark unpaid, Start invoice, Mark accepted, Mark declined, Mark Open again and Duplicate.
 - [ ] **The document screen (M5 and M6).** Drafts and new documents open the editor (done in M5). Finished documents still open a stand-in screen (M6).
 - [x] **Settings button on the list (M8).** Not shown yet.
 - [ ] **Statuses at midnight (M11).** A list left open overnight does not yet turn Unpaid into Overdue until it redraws.
@@ -112,7 +112,7 @@ The layout engine, the three templates, the PDF, thumbnails and the PAID and VOI
 - [x] **Add the Arimo font files.** Done December 13: Arimo-Regular.ttf, Arimo-Bold.ttf (version 1.33) and Arimo-OFL.txt are in the Services package's Resources. The page pictures and sample PDFs were made again in Arimo, the embedded-face test runs, and lint fails if a file is missing.
 - [x] **Show Arimo's licence in Settings › About › Acknowledgements (M8).** It is the SIL Open Font License 1.1, not Apache 2.0 as first written. The text to show is Arimo-OFL.txt (SET-04).
 - [ ] **Preview with Finalize (M6).** The stand-in document screen shows a draft's page with its provisional number. The Preview screen itself (Edit, the template and paper label, Pinch to zoom, Finalize; screens 24 and 24c) comes with finalize.
-- [ ] **The page under a header that scrolls with it (M6).** On the sample estimate and the stand-in document screen the page scrolls by itself under a fixed header. Screens 27 and 28 show the amount and buttons scrolling away with the page.
+- [x] **The page under a header that scrolls with it (M6).** Done: finished documents in M6; the sample screen on December 14, now one scrolling column with Start Your First Invoice pinned at the bottom. On the sample estimate and the stand-in document screen the page scrolls by itself under a fixed header. Screens 27 and 28 show the amount and buttons scrolling away with the page.
 - [x] **A logo on the sample data (M8).** The fixtures have no logo, so no screen shows one yet. The layout with a square and a wide logo is covered by the page pictures.
 - [x] **Template and Paper size screens (M8).** The templates exist; choosing one is in Settings (screens 35b, 35c, 35g).
 - [ ] **Draft thumbnails kept on disk (M11, only if needed).** They are drawn on demand and kept in memory (Technical Design 7.3).
@@ -157,7 +157,7 @@ Finalize, share, invoice from an estimate, mark paid, new version, void and Rece
 - [x] **Settings (M8).** The gear opens a sheet with Recently deleted only.
 - [ ] **iPad and iPhone Duo (M10).** Where the share sheet and the question popovers point, the form-sized Finalized sheet, and keeping the page off the fold are untested beyond building.
 - [ ] **Dark mode and large text passes** on Preview, the finished-document screens, Previous versions and Recently deleted were not done in this round.
-- [ ] **Notes in the finalize question.** The system dialog shows the notes (no customer, past date, zero total) as plain text, not the tinted boxes drawn on 25c to 25g.
+- [x] **Notes in the finalize question.** Closed December 14 (owner): the standard iOS dialog stays and shows the notes (no customer, past date, zero total) as plain text. Under ADAPT-05 a golden screen fixes a confirmation's wording and buttons, not its layout, so the tinted boxes drawn on 25c to 25g are not built.
 
 For the owner to settle:
 
