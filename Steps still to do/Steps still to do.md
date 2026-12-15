@@ -91,7 +91,7 @@ The list works with sample data. These parts were left as stand-ins, on purpose,
 
 - [x] **Real thumbnails (M4).** Done in M4. Rows show a stand-in drawing of a page. Replace it with the miniature of the real first page, so a six-line job looks fuller than a two-line one (LIST-03).
 - [x] **The sample estimate's page (M4).** Done in M4, except that the face is Arial until the Arimo files are added (round 4). It is a stand-in drawn in SwiftUI with the system font. Replace it with the real page in Arimo from the layout engine (SAMPLE-01, PDF-01).
-- [ ] **Row share button (M6).** It opens the document for now. It should share the stored PDF, or open Preview on a draft (LIST-10).
+- [x] **Row share button (M6).** Done in M6; confirmed and given a UI test (`testRowShareButton`) December 14. It opened the document at first. It should share the stored PDF, or open Preview on a draft (LIST-10).
 - [ ] **Choosing a draft estimate in the picker (M6).** Moved from M4: the page can be drawn now, but the step also needs finalize. Tapping a draft does nothing yet; it needs the page drawn to finalize it on the way (screen 11c, NEW-04).
 - [ ] **Row menu: Share, Replace with new version, Delete, Void (M4 to M6).** The menu has Mark paid, Mark unpaid, Start invoice, Mark accepted, Mark declined, Mark Open again and Duplicate.
 - [ ] **The document screen (M5 and M6).** Drafts and new documents open the editor (done in M5). Finished documents still open a stand-in screen (M6).

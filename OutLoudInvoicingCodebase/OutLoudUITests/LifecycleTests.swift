@@ -242,6 +242,20 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Estimate"].appears())
     }
 
+    // LIST-10: the row's share button sends a finished PDF without opening it; on a draft it opens Preview.
+    func testRowShareButton() {
+        let app = launchApp(fixture: "documents")
+        element(app, "row-INV-0042-share").tap()
+        XCTAssertTrue(showsText(app, containing: "INV-0042 Rosa Kettering"))
+        XCTAssertFalse(app.navigationBars["Invoice"].exists)
+        app.swipeDown(velocity: .fast)
+        XCTAssertTrue(app.navigationBars["Documents"].appears())
+
+        element(app, "row-draft-José Ortega-share").tap()
+        XCTAssertTrue(app.navigationBars["Preview"].appears())
+        XCTAssertTrue(shows(app, "EST-0019 is the number this estimate will get when you finalize it."))
+    }
+
     // NEW-04, LIFE-10: a draft estimate is finalized and accepted on the way, with Undo.
     func testInvoiceFromADraftEstimate() {
         let app = launchApp(fixture: "documents")

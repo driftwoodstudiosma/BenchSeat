@@ -36,6 +36,7 @@ struct DocumentRowView: View {
                     .frame(width: 44, height: 44)
                     .padding(.top, 16)
                     .padding(.trailing, -8)
+                    .accessibilityIdentifier("\(snapshot.accessibilityIdentifier)-share")
             }
         }
         .padding(.vertical, 8)
