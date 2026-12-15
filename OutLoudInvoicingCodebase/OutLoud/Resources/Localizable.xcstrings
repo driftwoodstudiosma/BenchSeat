@@ -113,6 +113,16 @@
         }
       }
     },
+    "%@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
     "%@. Undo available" : {
 
     },
@@ -509,9 +519,6 @@
     "Drafts" : {
 
     },
-    "Drafts get a number when you finalize them." : {
-
-    },
     "Drag and pinch to fit your logo in the frame." : {
 
     },
@@ -594,6 +601,9 @@
 
     },
     "Estimates and invoices you start but don't finish appear here." : {
+
+    },
+    "Estimates appear here once you finalize them." : {
 
     },
     "Estimates are valid for this many days after their date, from 1 to 365." : {
@@ -693,6 +703,9 @@
 
     },
     "Invoices" : {
+
+    },
+    "Invoices appear here once you finalize them." : {
 
     },
     "Invoices are due this many days after their date, from 1 to 365." : {
@@ -917,10 +930,16 @@
     "No end date" : {
 
     },
+    "No estimates yet" : {
+
+    },
     "No invoices yet" : {
 
     },
     "No line items yet" : {
+
+    },
+    "No quotes yet" : {
 
     },
     "No tax, as on the original." : {
@@ -1037,12 +1056,6 @@
     "Paid" : {
 
     },
-    "Paid on %@" : {
-
-    },
-    "Paid today" : {
-
-    },
     "Paper size" : {
 
     },
@@ -1109,6 +1122,9 @@
     "Quotes and invoices you start but don't finish appear here." : {
 
     },
+    "Quotes appear here once you finalize them." : {
+
+    },
     "Quotes are valid for this many days after their date, from 1 to 365." : {
 
     },
@@ -1163,6 +1179,9 @@
     "Sample estimate" : {
 
     },
+    "Sample invoice" : {
+
+    },
     "Sample quote" : {
 
     },
@@ -1170,6 +1189,9 @@
 
     },
     "Save your logo as a PNG or JPEG and choose it again. Your current logo was kept." : {
+
+    },
+    "Scroll to top" : {
 
     },
     "Search" : {
@@ -1248,6 +1270,9 @@
 
     },
     "Start your first estimate" : {
+
+    },
+    "Start your first invoice" : {
 
     },
     "Start your first quote" : {
@@ -1401,6 +1426,9 @@
     "Today" : {
 
     },
+    "Top" : {
+
+    },
     "Total" : {
 
     },
@@ -1465,7 +1493,13 @@
     "Version" : {
 
     },
+    "View sample document" : {
+
+    },
     "View sample estimate" : {
+
+    },
+    "View sample invoice" : {
 
     },
     "View sample quote" : {

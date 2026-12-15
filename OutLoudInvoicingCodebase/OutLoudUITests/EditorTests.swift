@@ -37,6 +37,20 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(element(app, "customer-name").appears())
     }
 
+    // EDIT-12: a tap anywhere in the Notes block starts typing, not only on its first line.
+    func testTappingTheNotesLabelStartsTyping() {
+        let app = launchApp(fixture: "documents")
+        openDraft(app, "José Ortega")
+        let notes = element(app, "notes")
+        app.swipeUp()
+        XCTAssertTrue(notes.appears())
+        let label = notes.frame.minY - 14
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: notes.frame.maxX - 20, dy: label)).tap()
+        XCTAssertTrue(app.keyboards.firstMatch.appears())
+        notes.typeText("Use the side entrance.")
+        XCTAssertEqual(notes.value as? String, "Use the side entrance.")
+    }
+
     // Scenario A, up to Preview: EDIT-03, EDIT-04, EDIT-08, EDIT-09, EDIT-11, EDIT-12, EDIT-15, LINE-07, VAL-01
     func testWriteAnEstimateUpToPreview() {
         let app = launchApp(fixture: "empty")

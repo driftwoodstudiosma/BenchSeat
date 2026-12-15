@@ -570,5 +570,9 @@ struct EditorPage: View {
                 .accessibilityIdentifier("notes")
         }
         .padding(.top, 16)
+        // The field only answers taps on its text line; the label and the blank space under it
+        // read as part of the field, so a tap anywhere in the block starts typing.
+        .contentShape(.rect)
+        .onTapGesture { focus.wrappedValue = .notes }
     }
 }
