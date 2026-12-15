@@ -182,13 +182,11 @@ final class DocumentListTests: XCTestCase {
         app.swipeUp()
         XCTAssertTrue(top.appears())
         XCTAssertEqual(top.label, "Scroll to top")
-        XCTAssertFalse(gear.isHittable)
+        XCTAssertTrue(gear.waitForNonExistence(timeout: 5))
 
         top.tap()
         XCTAssertTrue(top.waitForNonExistence(timeout: 5))
-        // The scroll is animated, so the gear may still be arriving.
-        let arrived = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: gear)
-        XCTAssertEqual(XCTWaiter().wait(for: [arrived], timeout: 5), .completed)
+        XCTAssertTrue(gear.appears())
         XCTAssertTrue(app.staticTexts["owed-total"].isHittable)
         // Only the scroll changed.
         XCTAssertTrue(app.buttons["All"].isSelected)

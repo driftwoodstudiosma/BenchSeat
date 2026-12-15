@@ -45,7 +45,14 @@ struct DocumentListView: View {
         ScrollViewReader { proxy in
             list(summary, selection: $router.selection)
                 .toolbar {
-                    // Only while the header is folded into the bar, from the same signal (LIST-13).
+                    // Top while the header is folded into the bar, Settings while it is not: one signal
+                    // (LIST-13, SET-05), so the gear never follows the user down the list.
+                    if !headerIsOffScreen {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Settings", systemImage: "gearshape") { app.router.openSettings() }
+                                .accessibilityIdentifier("settings-button")
+                        }
+                    }
                     if headerIsOffScreen {
                         ToolbarItem(placement: .topBarLeading) {
                             Button {
@@ -86,23 +93,12 @@ struct DocumentListView: View {
 
     private func list(_ summary: OwedSummary, selection: Binding<DetailRoute?>) -> some View {
         List(selection: selection) {
-            // Settings sits in the page, not the bar, so it scrolls away with the header (SET-05).
-            HStack(alignment: .top, spacing: 8) {
-                OwedHeader(
-                    summary: summary, hasFinishedInvoices: !finishedInvoices.isEmpty, locale: app.locale,
-                    showsOthers: $showsOtherCurrencies
-                ) {
-                    showsOwedOnly.toggle()
-                    if showsOwedOnly { storedFilter = ListFilter.invoices.rawValue }
-                }
-                Button("Settings", systemImage: "gearshape") { app.router.openSettings() }
-                    .labelStyle(.iconOnly)
-                    .font(.title3)
-                    .foregroundStyle(Palette.ink)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect)
-                    .buttonStyle(.borderless)
-                    .accessibilityIdentifier("settings-button")
+            OwedHeader(
+                summary: summary, hasFinishedInvoices: !finishedInvoices.isEmpty, locale: app.locale,
+                showsOthers: $showsOtherCurrencies
+            ) {
+                showsOwedOnly.toggle()
+                if showsOwedOnly { storedFilter = ListFilter.invoices.rawValue }
             }
             .background { ScrollViewFinder(scroller: scroller) }
             .plainListRow()

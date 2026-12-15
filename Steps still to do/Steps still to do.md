@@ -200,7 +200,7 @@ For the owner to settle:
 - [ ] **Draw an editor line with the ochre Needs hours and a price note** (VAL-04, decided December 14). No golden screen shows it; screen 18 shows only the red state after Preview.
 - [ ] **Redraw screen 03 with View sample invoice** (LIST-11, decided December 14), with its dark, iPad and iPhone Duo copies.
 - [ ] **Redraw the list screens with paid rows as Paid, no date** (LIST-04, decided December 14): 05, 05b to 05f, 06, 06b, 09, 43, 46, 46b and their copies. Screen 31 keeps Paid · Dec 1.
-- [ ] **The golden list screens still draw the gear in the navigation bar.** It now sits beside Owed to you and scrolls away (SET-05). Not yet looked at on iPad and iPhone Duo (M10).
+- [x] **The golden list screens draw the gear in the navigation bar.** Right again since December 14: the gear is in the bar at the top of the list and gives way to Top when scrolled (SET-05). Not yet looked at on iPad and iPhone Duo (M10).
 - [ ] **Screen 07 still draws the line Drafts get a number when you finalize them.** It was removed from the app in testing remediation (LIST-07).
 - [ ] **The Require Face ID sentence now sits under About** because the summary screen that held it is gone (PRIV-05). Say if it should go elsewhere or only on the website.
 - [x] **Settings is pushed, not a sheet.** Decided December 14: pushed, as on screen 35 (Requirements SET-05). Other sheets may become pushes later; that is a separate look.
