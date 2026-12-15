@@ -97,9 +97,11 @@ final class AppModel {
     func duplicate(_ id: UUID, message: String) async {
         await attempt { [self] store in
             let copy = try await store.duplicate(id, now: now, profileDefaults: profileDefaults)
+            // Undo goes back to what was open: the original's screen, or the list (NEW-07).
+            let before = router.selection
             router.open(copy)
             toast = Toast(message: message) { [self] in
-                if router.selection == .document(copy) { router.selection = nil }
+                if router.selection == .document(copy) { router.selection = before }
                 await attempt { try await $0.discardDraft(copy) }
             }
         }

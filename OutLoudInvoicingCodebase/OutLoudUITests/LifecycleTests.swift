@@ -198,6 +198,11 @@ final class LifecycleTests: XCTestCase {
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Delete")).firstMatch.exists)
         app.buttons["Duplicate"].tap()
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
+
+        // Undo returns to the invoice it was copied from, not the list (NEW-07).
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(element(app, "issued-status").appears())
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Void · Dec 12, 2026 · Not counted as owed"))
     }
 
     // SEND-10: no customer, then never again.
