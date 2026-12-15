@@ -270,19 +270,96 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(shows(app, "No documents yet"))
     }
 
-    // NEW-04: the picker names an estimate's invoice and asks before making a second one.
+    private func openPicker(_ app: XCUIApplication, title: String = "Choose an Estimate") {
+        app.buttons["New"].firstMatch.tap()
+        app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Invoice from a")).firstMatch.tap()
+        XCTAssertTrue(app.navigationBars[title].appears())
+    }
+
+    /// The list under the sheet has rows of the same name; only the picker's are buttons.
+    private func pickerRow(_ app: XCUIApplication, _ number: String) -> XCUIElement {
+        app.buttons.matching(identifier: "row-\(number)").firstMatch
+    }
+
+    /// XCTest's own tap on a picker row does not reach its button; a tap at the row's middle does.
+    private func tapMiddle(_ app: XCUIApplication, _ element: XCUIElement) {
+        let frame = element.frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY)).tap()
+    }
+
+    // NEW-04: an invoiced estimate waits behind Already Invoiced, which starts closed every time.
     func testEstimatePickerAsksWhenAlreadyInvoiced() {
         let app = launchApp(fixture: "documents")
-        app.buttons["New"].tap()
-        app.staticTexts["Invoice from an Estimate"].tap()
-        XCTAssertTrue(app.navigationBars["Choose an Estimate"].appears())
+        openPicker(app)
+        XCTAssertTrue(pickerRow(app, "EST-0018").appears())
+        XCTAssertFalse(pickerRow(app, "EST-0017").exists)
 
-        let estimate = row(app, "EST-0017")
+        let invoiced = app.buttons["picker-already-invoiced"]
+        XCTAssertTrue(invoiced.hasLabel("Already Invoiced, 1"))
+        invoiced.tap()
+        let estimate = pickerRow(app, "EST-0017")
         XCTAssertTrue(estimate.hasLabel("EST-0017, Rosa Kettering, Back stair repair, $820.00, Accepted, INV-0042"))
-        estimate.tap()
+        invoiced.tap()
+        XCTAssertFalse(estimate.waitForExistence(timeout: 2))
+        invoiced.tap()
+        tapMiddle(app, estimate)
         XCTAssertTrue(shows(app, "EST-0017 already has INV-0042. Start another invoice from it?"))
         XCTAssertTrue(app.buttons["Open INV-0042"].exists)
         XCTAssertTrue(app.buttons["Start Another Invoice"].exists)
+        app.buttons["Cancel"].firstMatch.tap()
+
+        app.navigationBars["Choose an Estimate"].buttons["Cancel"].tap()
+        openPicker(app)
+        XCTAssertTrue(app.buttons["picker-already-invoiced"].appears())
+        XCTAssertFalse(pickerRow(app, "EST-0017").exists)
+    }
+
+    // NEW-04: an estimate whose invoice is a draft stays in the main list and reopens that draft.
+    func testEstimatePickerReopensAnInvoiceDraft() {
+        let app = launchApp(fixture: "documents")
+        openPicker(app)
+        tapMiddle(app, pickerRow(app, "EST-0018"))
+        XCTAssertTrue(app.navigationBars["Invoice"].appears())
+        app.navigationBars.firstMatch.buttons.firstMatch.tap()
+
+        openPicker(app)
+        let estimate = pickerRow(app, "EST-0018")
+        XCTAssertTrue(estimate.hasLabel("EST-0018, Dana Whitfield, Back deck rebuild, $4,310.00, Open, Invoice draft"))
+        tapMiddle(app, estimate)
+        XCTAssertTrue(app.navigationBars["Invoice"].appears())
+        app.navigationBars.firstMatch.buttons.firstMatch.tap()
+
+        app.buttons["Drafts"].tap()
+        let drafts = app.descendants(matching: .any).matching(identifier: "row-draft-Dana Whitfield")
+        XCTAssertTrue(drafts.firstMatch.appears())
+        XCTAssertEqual(drafts.count, 1)
+    }
+
+    // NEW-04: search looks through both groups, with Already Invoiced under its own heading.
+    func testEstimatePickerSearchesBothGroups() {
+        let app = launchApp(fixture: "documents")
+        openPicker(app)
+        let search = app.searchFields.firstMatch
+        search.tap()
+        search.typeText("rosa")
+        XCTAssertTrue(app.descendants(matching: .any)["picker-invoiced-heading"].appears())
+        XCTAssertTrue(pickerRow(app, "EST-0017").appears())
+        XCTAssertFalse(pickerRow(app, "EST-0018").exists)
+
+        search.typeText("zzz")
+        XCTAssertTrue(shows(app, "No documents match \"rosazzz\""))
+    }
+
+    // NEW-04, LIST-11: with no estimates at all the picker offers the two ways to start.
+    func testEstimatePickerWithNoEstimates() {
+        let app = launchApp(fixture: "empty")
+        openPicker(app)
+        XCTAssertTrue(shows(app, "No estimates yet"))
+        XCTAssertTrue(shows(app, "Make an estimate first, or start an invoice from scratch."))
+        XCTAssertTrue(app.buttons["picker-new-estimate"].hasLabel("New Estimate"))
+        XCTAssertFalse(app.buttons["picker-already-invoiced"].exists)
+        app.buttons["picker-new-blank-invoice"].tap()
+        XCTAssertTrue(app.navigationBars["New Invoice"].appears())
     }
 
     // TERM-06: after switching to Quote, the list and the New sheet use the word.
@@ -295,5 +372,10 @@ final class DocumentListTests: XCTestCase {
         app.buttons["New"].tap()
         XCTAssertTrue(shows(app, "New Quote"))
         XCTAssertTrue(shows(app, "Invoice from a Quote"))
+        app.staticTexts["Invoice from a Quote"].tap()
+        XCTAssertTrue(app.navigationBars["Choose a Quote"].appears())
+        app.buttons["picker-already-invoiced"].tap()
+        tapMiddle(app, pickerRow(app, "EST-0017"))
+        XCTAssertTrue(shows(app, "EST-0017 already has INV-0042. Start another invoice from it?"))
     }
 }

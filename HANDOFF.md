@@ -284,6 +284,16 @@ Decided on the canvas "Out Loud Invoicing: eight open questions". Do not reopen 
 - **Empty cards (7): one miniature page on every card** (LIST-11).
 - **Finalize with a missing name (8):** one question with two buttons, in a sheet (SEND-10, separate handoff). Asked on December 15 why a sheet and not the standard dialog, the owner chose to keep the sheet for now.
 
+### Invoice from an estimate, option F (December 15, Requirements 1.53, Technical Design 1.51, Styling Guidelines 0.40)
+
+Decided on the canvas "Out Loud Invoicing: invoice from an estimate".
+
+- Choose an Estimate shows the estimates you can bill now plus those whose invoice is still a draft; choosing one of the latter reopens that draft and creates nothing.
+- Estimates with a finalized invoice sit behind an Already Invoiced button (count and chevron) that opens in place and starts closed every time. Search looks through both groups, with an Already Invoiced heading.
+- Two empty states on the white card: No estimates without invoices (with the Already Invoiced button below) and No estimates yet, each with New Estimate and New Blank Invoice.
+- No new estimate status: the grouping comes from linked invoices (`PickerPlacement`). Start Invoice on the estimate (NEW-06) is still how to start a second invoice while one is a draft.
+- A DisclosureGroup indented the document cards, so the button sits over a native `Section(isExpanded:)`.
+
 ## 4. How the owner likes to work
 
 - **Show options before applying anything.** Mock options on a separate page (not the canvas), let the owner pick, then apply. Don't change documents or screens first.

@@ -44,6 +44,44 @@ struct LifecycleTests {
         #expect(plain.original == nil)
     }
 
+    @Test("NEW-04: an estimate moves between the picker's groups as its invoice is finalized and voided")
+    func pickerGroups() async throws {
+        let harness = try Harness()
+        let estimate = try await harness.seedFinalized(.estimate)
+        #expect(try harness.document(estimate).pickerPlacement.tap == .startInvoice)
+
+        let invoice = try await harness.store.convertToInvoice(
+            estimateID: estimate, now: day(2026, 12, 9), calendar: chicago, profileDefaults: harness.defaults
+        ).invoiceID
+        let drafted = try harness.document(estimate).pickerPlacement
+        #expect(drafted.group == .main && drafted.showsInvoiceDraft && drafted.tap == .reopenInvoiceDraft(invoice))
+
+        let number = try await harness.finalize(invoice, on: day(2026, 12, 9))
+        let invoiced = try harness.document(estimate).pickerPlacement
+        #expect(invoiced.group == .alreadyInvoiced && invoiced.invoiceNumber == number.display)
+
+        try await harness.store.transition(invoice, .void, now: day(2026, 12, 10))
+        let voided = try harness.document(estimate).pickerPlacement
+        #expect(voided.group == .main && voided.tap == .startInvoice)
+    }
+
+    @Test("NEW-04: a new version still in draft is hidden; its original stays, with the invoice of any version")
+    func pickerVersions() async throws {
+        let harness = try Harness()
+        let estimate = try await harness.seedFinalized(.estimate)
+        let invoice = try await harness.store.convertToInvoice(
+            estimateID: estimate, now: day(2026, 12, 9), calendar: chicago, profileDefaults: harness.defaults
+        ).invoiceID
+        try await harness.finalize(invoice, on: day(2026, 12, 9))
+        let v2 = try await harness.store.newVersion(of: estimate, now: day(2026, 12, 10))
+        #expect(try harness.document(v2).pickerPlacement.group == .hidden)
+        #expect(try harness.document(estimate).pickerPlacement.group == .alreadyInvoiced)
+
+        try await harness.finalize(v2, on: day(2026, 12, 10))
+        #expect(try harness.document(estimate).pickerPlacement.group == .hidden)
+        #expect(try harness.document(v2).pickerPlacement.group == .alreadyInvoiced)
+    }
+
     @Test("LIFE-04: Use the current rate changes only the version draft")
     func useCurrentTax() async throws {
         let harness = try Harness()

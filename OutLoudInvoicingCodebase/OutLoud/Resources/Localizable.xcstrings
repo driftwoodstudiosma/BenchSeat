@@ -318,6 +318,9 @@
     "All invoices paid" : {
 
     },
+    "Already Invoiced" : {
+      "comment" : "Title-style button."
+    },
     "Amount" : {
 
     },
@@ -624,6 +627,9 @@
     "Estimates Valid For" : {
       "comment" : "Title-style settings row."
     },
+    "Estimates you haven't invoiced appear here." : {
+
+    },
     "Example" : {
 
     },
@@ -810,6 +816,12 @@
     "Logo, address, ID numbers, payment" : {
 
     },
+    "Make a quote first, or start an invoice from scratch." : {
+
+    },
+    "Make an estimate first, or start an invoice from scratch." : {
+
+    },
     "Mark Accepted" : {
       "comment" : "Title-style menu item."
     },
@@ -848,6 +860,9 @@
     },
     "New" : {
 
+    },
+    "New Blank Invoice" : {
+      "comment" : "Title-style button."
     },
     "New Estimate" : {
       "comment" : "Title-style button."
@@ -960,6 +975,9 @@
     "No end date" : {
 
     },
+    "No estimates without invoices" : {
+
+    },
     "No estimates yet" : {
 
     },
@@ -967,6 +985,9 @@
 
     },
     "No line items yet" : {
+
+    },
+    "No quotes without invoices" : {
 
     },
     "No quotes yet" : {
@@ -1160,6 +1181,9 @@
     },
     "Quotes Valid For" : {
       "comment" : "Title-style settings row."
+    },
+    "Quotes you haven't invoiced appear here." : {
+
     },
     "Rate" : {
 

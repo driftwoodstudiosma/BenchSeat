@@ -169,6 +169,17 @@ extension Document {
         return live.max { $0.createdAt < $1.createdAt }
     }
 
+    /// Where Choose an Estimate puts this estimate (NEW-04). Reads stored fields and relationships
+    /// only, so rows never touch files.
+    public var pickerPlacement: PickerPlacement {
+        let invoices = versionChain.flatMap { $0.invoicesFromThis ?? [] }.map {
+            PickerPlacement.LinkedInvoice(
+                id: $0.id, state: $0.state, number: $0.number?.display, isVersionDraft: $0.isVersionDraft,
+                createdAt: $0.createdAt, issueDate: $0.issueDate)
+        }
+        return PickerPlacement(estimateState: state, isVersionDraft: isVersionDraft, invoices: invoices)
+    }
+
     /// Replaces the lines with copies of `values`, in order, with new identities.
     func setLines(_ values: [LineValues], in context: ModelContext) {
         for old in lines ?? [] { context.delete(old) }

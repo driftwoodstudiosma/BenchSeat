@@ -245,6 +245,15 @@ Sections 3, 5, 6 and 7 of the handoff are built, with tests and documents. Still
 - [ ] **Rebuild the Word copies** of the Requirements, Styling Guidelines, Technical Design, go live plan and milestones plan (tools/docx needs pandoc and python-docx, not installed).
 - [ ] **Owner: deleting a finalized estimate** (Requirements still undefined, 25).
 
+## Round 11 · Invoice from an estimate, option F (December 15)
+
+The picker, its tests and the documents are done. Still open:
+
+- [ ] **Draw 11 and 11b again, and new 11d, 11e and 11f**, every device and mode (Golden Screens README). Check Tom Alvarez and Priya Nair are not real businesses, and pick an invoice number for Priya Nair other than INV-0039, which is Pat Lindqvist's.
+- [ ] **Run the Styling Guidelines 2.8 review** on screens 11 to 11f once drawn.
+- [ ] **UI tests for the two cases the fixtures can't reach:** "No estimates without invoices" (every estimate invoiced) and the Quote wording of both empty states. Domain tests cover the placement; the words are checked only by reading the code.
+- [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
+
 ---
 
 ## Done

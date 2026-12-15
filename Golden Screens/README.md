@@ -21,6 +21,14 @@ Reference pictures of every screen in Out Loud Invoicing. Match these when build
 - **35 Settings - full scroll** (and its folded form): About has no View Sample Document row (SAMPLE-01).
 - **New 07b Documents - draft deleted**: Documents with the message Draft deleted and Undo at the bottom. No screen showed the old Delete this draft? question, so this is a new picture (LIFE-07).
 
+**Choose an Estimate, option F (December 15, to be drawn).** Every device and mode; 11c is unchanged. Until then the pictures show one list with every estimate.
+- **11 Invoice from an estimate:** redraw with the main list (including EST-0012 Tom Alvarez, $640.00, fence repair, "Open · Invoice draft") and the closed Already Invoiced button.
+- **11b Choose an estimate - already invoiced:** redraw with the Already Invoiced group open and the existing sheet over it.
+- **New 11d Choose an estimate - already invoiced open:** the group open, with EST-0017 Rosa Kettering and EST-0013 Priya Nair ($1,980.00, gutter replacement, INV-0039).
+- **New 11e Choose an estimate - nothing to invoice:** No estimates without invoices, New Estimate, New Blank Invoice, and the Already Invoiced button below the card.
+- **New 11f Choose an estimate - no estimates:** No estimates yet, New Estimate and New Blank Invoice.
+- Tom Alvarez and Priya Nair are invented sample names for these pictures; check them against real businesses before drawing. INV-0039 is Pat Lindqvist's in screen 01 and the test fixture, so 11d needs a different number (INV-0038 is free) unless 01 changes too.
+
 **Screen 03b.** Since December 14 the recovery screen shows Try Again only; Share Diagnostics is in a ••• menu in the navigation bar (ERR-06). The picture still shows it as a second button until it is redrawn.
 
 ## iPhone Duo poses

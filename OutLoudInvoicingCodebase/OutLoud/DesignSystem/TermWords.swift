@@ -61,6 +61,27 @@ extension DocumentTerm {
         }
     }
 
+    var noneUninvoicedTitle: String {
+        switch self {
+        case .estimate: String(localized: "No estimates without invoices")
+        case .quote: String(localized: "No quotes without invoices")
+        }
+    }
+
+    var noneUninvoicedDetail: String {
+        switch self {
+        case .estimate: String(localized: "Estimates you haven't invoiced appear here.")
+        case .quote: String(localized: "Quotes you haven't invoiced appear here.")
+        }
+    }
+
+    var pickerNoneYetDetail: String {
+        switch self {
+        case .estimate: String(localized: "Make an estimate first, or start an invoice from scratch.")
+        case .quote: String(localized: "Make a quote first, or start an invoice from scratch.")
+        }
+    }
+
     var chooseTitle: String {
         switch self {
         case .estimate: String(localized: "Choose an Estimate")
