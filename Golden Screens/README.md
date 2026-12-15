@@ -43,6 +43,8 @@ Confirmations are drawn here as bottom action sheets. Build them with the standa
 
 ## Known rough spots in the first pass
 
+- Decided December 14 in testing, pictures not yet redrawn: the first-launch card (**03**) reads **View sample invoice**, not View sample estimate, and opens the sample invoice; the empty Drafts card does the same. Only the empty Estimates card keeps View sample estimate (LIST-11, SAMPLE-01). Screen 04 still shows the sample estimate as opened from Estimates.
+
 - Decided December 14 in testing, pictures not yet redrawn: a paid invoice's row reads **Paid** with no date (LIST-04). List screens that show Paid · Dec 1, Paid · Nov 24 or Paid · Today (05, 05b to 05f, 06, 06b, 09, 43, 46, 46b and their dark, iPad and iPhone Duo copies) are out of date on that one point; the invoice's own screen (31) keeps its date.
 
 - Decided December 14 in testing, pictures not yet redrawn: **05b** (Documents, scrolled, total in the bar) is waiting to be redrawn with the **Top** button at the left of the bar, in iPhone light and dark and wherever a scrolled list appears in the iPad and iPhone Duo folders (canvas boards `S05bListScrolled` and `DarkS05bListScrolled`). Until then the requirement (LIST-13) wins over the picture. The same day the Settings gear moved out of the bar to sit beside Owed to you (SET-05), which the list screens also do not show yet.

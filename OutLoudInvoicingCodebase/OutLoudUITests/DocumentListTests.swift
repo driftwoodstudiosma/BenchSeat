@@ -214,7 +214,10 @@ final class DocumentListTests: XCTestCase {
         app.buttons["Drafts"].tap()
         XCTAssertTrue(shows(app, "No drafts"))
         XCTAssertTrue(app.buttons["New estimate"].exists && app.buttons["New invoice"].exists)
-        XCTAssertTrue(app.buttons["View sample estimate"].exists)
+        XCTAssertFalse(app.buttons["View sample estimate"].exists)
+        app.buttons["View sample invoice"].tap()
+        XCTAssertTrue(app.navigationBars["Sample invoice"].appears())
+        app.buttons["Done"].tap()
 
         app.buttons["Invoices"].tap()
         app.buttons["empty-new-invoice"].tap()
@@ -222,21 +225,26 @@ final class DocumentListTests: XCTestCase {
     }
 
     // LIST-11, SAMPLE-01
-    func testFirstLaunchAndSampleEstimate() {
+    func testFirstLaunchAndSampleInvoice() {
         let app = launchApp(fixture: "empty")
         XCTAssertTrue(shows(app, "No documents yet"))
         XCTAssertTrue(shows(app, "$0.00"))
         XCTAssertTrue(owedCount(app).hasLabel("No invoices yet"))
         XCTAssertTrue(app.buttons["New estimate"].exists && app.buttons["New invoice"].exists)
 
-        app.buttons["View sample estimate"].tap()
-        XCTAssertTrue(app.navigationBars["Sample estimate"].appears())
+        XCTAssertFalse(app.buttons["View sample estimate"].exists)
+        app.buttons["View sample invoice"].tap()
+        XCTAssertTrue(app.navigationBars["Sample invoice"].appears())
         XCTAssertTrue(app.staticTexts["sample-total"].hasLabel("$820.00"))
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "sample-page").firstMatch.exists)
-        XCTAssertTrue(app.buttons["Start your first estimate"].exists)
+        XCTAssertTrue(app.buttons["Start your first invoice"].exists)
         app.buttons["Done"].tap()
         // The sample never joins the list.
         XCTAssertTrue(shows(app, "No documents yet"))
+        // Its button starts a new invoice.
+        app.buttons["View sample invoice"].tap()
+        app.buttons["Start your first invoice"].tap()
+        XCTAssertTrue(app.navigationBars["New invoice"].appears())
     }
 
     // SEND-12, PDF-11: a finished document opens as its page.

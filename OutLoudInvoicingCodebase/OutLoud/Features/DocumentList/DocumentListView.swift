@@ -305,8 +305,10 @@ private struct StartCard: View {
                 VStack(spacing: 12) { startButtons }
             }
             .padding(.top, 8)
-            Button(scope == .invoices ? String(localized: "View sample invoice") : term.viewSample) {
-                app.router.sheet = .sample(scope == .invoices ? .invoice : .estimate)
+            // Only the Estimates card shows the sample estimate; every other card shows the invoice.
+            let showsInvoice = scope != .estimates
+            Button(showsInvoice ? String(localized: "View sample invoice") : term.viewSample) {
+                app.router.sheet = .sample(showsInvoice ? .invoice : .estimate)
             }
             .fontWeight(.semibold)
             .buttonStyle(.borderless)

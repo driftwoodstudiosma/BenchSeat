@@ -111,7 +111,7 @@ final class EditorTests: XCTestCase {
         let app = launchApp(fixture: "empty")
         startNew(app, "New invoice")
         app.navigationBars["New invoice"].buttons.firstMatch.tap()
-        XCTAssertTrue(app.buttons["View sample estimate"].appears())
+        XCTAssertTrue(app.buttons["View sample invoice"].appears())
         XCTAssertFalse(element(app, "row-draft-No customer yet").exists)
     }
 

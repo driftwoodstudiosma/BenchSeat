@@ -197,6 +197,7 @@ For the owner to settle:
 - [ ] **Top button while the list is still moving** has no UI test: the test tool waits for the list to settle before it taps. Checked by hand in the simulator after the December 14 fix.
 - [ ] **Top button: check by hand** that a status bar tap still scrolls the list to the top on a phone (the simulator and UI tests cannot tap the status bar), and try it with VoiceOver, Voice Control ("Top") and Reduce Motion. After Top, the large Documents title stays small until the list is pulled down; say if that should be fixed.
 - [ ] **The Word copies were not rebuilt** after the December 14 changes: `tools/docx/` needs pandoc and python-docx, which are not installed on this Mac.
+- [ ] **Redraw screen 03 with View sample invoice** (LIST-11, decided December 14), with its dark, iPad and iPhone Duo copies.
 - [ ] **Redraw the list screens with paid rows as Paid, no date** (LIST-04, decided December 14): 05, 05b to 05f, 06, 06b, 09, 43, 46, 46b and their copies. Screen 31 keeps Paid · Dec 1.
 - [ ] **The golden list screens still draw the gear in the navigation bar.** It now sits beside Owed to you and scrolls away (SET-05). Not yet looked at on iPad and iPhone Duo (M10).
 - [ ] **Screen 07 still draws the line Drafts get a number when you finalize them.** It was removed from the app in testing remediation (LIST-07).
