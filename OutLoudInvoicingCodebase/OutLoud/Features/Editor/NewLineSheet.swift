@@ -35,7 +35,7 @@ struct NewLineSheet: View {
             // While the keyboard is up it covers the buttons, so the fields keep the room (screen 15b).
             .safeAreaInset(edge: .bottom) { if focus == nil { footer } }
             .background(Palette.card)
-            .navigationTitle("New line item")
+            .navigationTitle("New Line Item")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -45,8 +45,8 @@ struct NewLineSheet: View {
                 }
             }
             .confirmationDialog("Discard this line?", isPresented: $confirmsDiscard, titleVisibility: .visible) {
-                Button("Discard line", role: .destructive) { model.cancelNewLine() }
-                Button("Keep editing", role: .cancel) {}
+                Button("Discard Line", role: .destructive) { model.cancelNewLine() }
+                Button("Keep Editing", role: .cancel) {}
             }
         }
         .presentationDetents([.large])
@@ -84,7 +84,7 @@ struct NewLineSheet: View {
         VStack(spacing: 10) {
             Divider()
             HStack(alignment: .firstTextBaseline) {
-                Text("This line").foregroundStyle(Palette.secondary)
+                Text("This Line").foregroundStyle(Palette.secondary)
                 Spacer()
                 Text(model.money(lineAmount))
                     .font(.title2.bold())
@@ -104,11 +104,11 @@ struct NewLineSheet: View {
             .foregroundStyle(Palette.secondary)
             .accessibilityElement(children: .combine)
             HStack(spacing: 10) {
-                Button("Add + another") {
+                Button("Add + Another") {
                     if model.addNewLine(keepOpen: true) { focus = .description }
                 }
                 .buttonStyle(OutlinedButtonStyle())
-                Button("Add line") { model.addNewLine(keepOpen: false) }
+                Button("Add Line") { model.addNewLine(keepOpen: false) }
                     .buttonStyle(PrimaryButtonStyle())
             }
         }

@@ -69,7 +69,7 @@ final class LifecycleTests: XCTestCase {
     func testWriteFinalizeInvoiceGetPaidAndReplace() {
         let app = launchApp(fixture: "empty")
         app.buttons["New"].firstMatch.tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New estimate")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Estimate")).firstMatch.tap()
         type(app, "customer-name", "Rosa Kettering")
         element(app, "keyboard-done").tap()
         element(app, "add-line").tap()
@@ -77,13 +77,13 @@ final class LifecycleTests: XCTestCase {
         type(app, "line-quantity", "3.5")
         type(app, "line-price", "80")
         element(app, "keyboard-done").tap()
-        app.buttons["Add + another"].tap()
+        app.buttons["Add + Another"].tap()
         app.buttons["Materials"].tap()
         app.buttons["Flat"].tap()
         type(app, "line-description", "Lumber")
         type(app, "line-price", "500")
         element(app, "keyboard-done").tap()
-        app.buttons["Add line"].tap()
+        app.buttons["Add Line"].tap()
 
         // A: one confirmation reaches the Finalized sheet; Done leaves the share card.
         finalize(app, expecting: "EST-0001")
@@ -106,7 +106,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertFalse(element(app, "card-share").exists)
 
         // B: accepted, then an invoice from it.
-        menu(app, "Mark accepted")
+        menu(app, "Mark Accepted")
         XCTAssertTrue(element(app, "issued-status").hasLabel("Accepted · Dec 12, 2026"))
         element(app, "start-invoice").tap()
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
@@ -127,21 +127,21 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(row(app, "EST-0001").hasLabel("EST-0001, Rosa Kettering, $780.00, Accepted on December 12, 2026"))
 
         row(app, "INV-0001").press(forDuration: 1.2)
-        app.buttons["Mark paid"].tap()
+        app.buttons["Mark Paid"].tap()
         XCTAssertTrue(row(app, "INV-0001").hasLabel("INV-0001, Rosa Kettering, $820.00, Paid"))
         XCTAssertTrue(element(app, "owed-total").hasLabel("Owed to you, $0.00"))
 
         // D: a paid invoice asks first, and its new version starts Unpaid.
         row(app, "INV-0001").tap()
         XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 12, 2026 · Was due Dec 27"))
-        menu(app, "Replace with new version")
+        menu(app, "Replace with New Version")
         XCTAssertTrue(shows(app, "Replace INV-0001 with a new version?"))
         XCTAssertTrue(
             shows(
                 app,
                 "You'll get an editable copy, INV-0001 v2. INV-0001 stays Paid until v2 is finalized; then v2 replaces it and starts Unpaid."
             ))
-        confirm(app, "Replace with new version")
+        confirm(app, "Replace with New Version")
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
@@ -149,15 +149,15 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(
             shows(
                 app,
-                "This replaces the current version of INV-0001, which was marked Paid. v2 will be Unpaid. The earlier version stays under Previous versions."
+                "This replaces the current version of INV-0001, which was marked Paid. v2 will be Unpaid. The earlier version stays under Previous Versions."
             ))
         confirm(app, "Finalize", not: "finalize-button")
         XCTAssertTrue(element(app, "finalized-heading").hasLabel("INV-0001 v2 is finalized"))
         element(app, "finalized-done").tap()
         XCTAssertTrue(element(app, "issued-status").hasLabel("Unpaid · Due Dec 27, 2026"))
 
-        menu(app, "Previous versions")
-        XCTAssertTrue(app.navigationBars["Previous versions"].appears())
+        menu(app, "Previous Versions")
+        XCTAssertTrue(app.navigationBars["Previous Versions"].appears())
         XCTAssertTrue(
             row(app, "INV-0001 v2").hasLabel(
                 "INV-0001 v2, Rosa Kettering, Current version, $820.00, Unpaid, due December 27, 2026"))
@@ -166,8 +166,8 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(shows(app, "This is an earlier version. It can be shared or duplicated but not changed."))
         element(app, "more-menu").tap()
         XCTAssertTrue(app.buttons["Duplicate"].appears())
-        XCTAssertFalse(app.buttons["Replace with new version"].exists)
-        XCTAssertFalse(app.buttons["Void invoice"].exists)
+        XCTAssertFalse(app.buttons["Replace with New Version"].exists)
+        XCTAssertFalse(app.buttons["Void Invoice"].exists)
     }
 
     // Scenario C: LIFE-06, SEND-04
@@ -179,22 +179,22 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(element(app, "mark-paid").exists)
         XCTAssertTrue(element(app, "share-button").exists)
 
-        menu(app, "Void invoice")
+        menu(app, "Void Invoice")
         XCTAssertTrue(shows(app, "Void INV-0039?"))
         XCTAssertTrue(
             shows(
                 app,
                 "It stays in your records with its number, marked Void, and no longer counts as owed. This can't be undone."
             ))
-        confirm(app, "Void invoice")
+        confirm(app, "Void Invoice")
         XCTAssertTrue(element(app, "issued-status").hasLabel("Void · Dec 12, 2026 · Not counted as owed"))
         XCTAssertTrue(element(app, "duplicate-button").exists)
 
         // Final, and never deleted.
         element(app, "more-menu").tap()
         XCTAssertTrue(app.buttons["Duplicate"].appears())
-        XCTAssertFalse(app.buttons["Void invoice"].exists)
-        XCTAssertFalse(app.buttons["Mark paid"].exists)
+        XCTAssertFalse(app.buttons["Void Invoice"].exists)
+        XCTAssertFalse(app.buttons["Mark Paid"].exists)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Delete")).firstMatch.exists)
         app.buttons["Duplicate"].tap()
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
@@ -205,23 +205,23 @@ final class LifecycleTests: XCTestCase {
         let app = launchApp(fixture: "empty")
         for number in ["EST-0001", "EST-0002"] {
             app.buttons["New"].firstMatch.tap()
-            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New estimate")).firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Estimate")).firstMatch.tap()
             element(app, "add-line").tap()
             app.buttons["Flat"].tap()
             type(app, "line-description", "Call-out")
             type(app, "line-price", "90")
             element(app, "keyboard-done").tap()
-            app.buttons["Add line"].tap()
+            app.buttons["Add Line"].tap()
             element(app, "preview-button").tap()
             element(app, "finalize-button").tap()
             XCTAssertTrue(shows(app, "Finalize \(number)?"))
             let note = "There's no customer on this estimate. It will be finalized without a name."
             if number == "EST-0001" {
                 XCTAssertTrue(showsText(app, containing: note))
-                confirm(app, "Finalize and don't mention it again")
+                confirm(app, "Finalize and Don't Mention It Again")
             } else {
                 XCTAssertFalse(showsText(app, containing: note))
-                XCTAssertFalse(app.buttons["Finalize and don't mention it again"].exists)
+                XCTAssertFalse(app.buttons["Finalize and Don't Mention It Again"].exists)
                 confirm(app, "Finalize", not: "finalize-button")
             }
             XCTAssertTrue(element(app, "finalized-heading").hasLabel("\(number) is finalized"))
@@ -260,9 +260,9 @@ final class LifecycleTests: XCTestCase {
     func testInvoiceFromADraftEstimate() {
         let app = launchApp(fixture: "documents")
         app.buttons["New"].firstMatch.tap()
-        app.staticTexts["Invoice from an estimate"].tap()
+        app.staticTexts["Invoice from an Estimate"].tap()
         // The list under the sheet has a row of the same name; only the picker's is a button.
-        XCTAssertTrue(app.navigationBars["Choose an estimate"].appears())
+        XCTAssertTrue(app.navigationBars["Choose an Estimate"].appears())
         let draft = app.buttons.matching(identifier: "row-draft-José Ortega").firstMatch
         XCTAssertTrue(draft.appears())
         // XCTest's own tap on this row does not reach its button; a tap at the row's middle does.
@@ -274,11 +274,11 @@ final class LifecycleTests: XCTestCase {
                 app,
                 "Starting an invoice from a draft finalizes José Ortega's estimate as EST-0019 and marks it Accepted. You can still make a new version of it later."
             ))
-        confirm(app, "Finalize, accept and start invoice")
+        confirm(app, "Finalize, Accept and Start Invoice")
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
         XCTAssertTrue(shows(app, "EST-0019 finalized and accepted"))
         app.buttons["Undo"].tap()
-        XCTAssertTrue(app.navigationBars["Choose an estimate"].appears())
+        XCTAssertTrue(app.navigationBars["Choose an Estimate"].appears())
         XCTAssertTrue(row(app, "draft-José Ortega").appears())
     }
 
@@ -286,9 +286,9 @@ final class LifecycleTests: XCTestCase {
     func testDeleteAnEstimateAndRestoreIt() {
         let app = launchApp(fixture: "documents")
         row(app, "EST-0018").press(forDuration: 1.2)
-        app.buttons["Delete estimate"].tap()
+        app.buttons["Delete Estimate"].tap()
         XCTAssertTrue(shows(app, "Delete EST-0018?"))
-        confirm(app, "Delete estimate")
+        confirm(app, "Delete Estimate")
         XCTAssertFalse(row(app, "EST-0018").waitForExistence(timeout: 2))
 
         element(app, "settings-button").tap()
@@ -312,9 +312,9 @@ final class LifecycleTests: XCTestCase {
         app.launch()
         row(app, "INV-0042").tap()
         element(app, "share-button").tap()
-        XCTAssertTrue(shows(app, "Couldn't prepare the PDF"))
+        XCTAssertTrue(shows(app, "Couldn't Prepare the PDF"))
         XCTAssertTrue(shows(app, "Nothing was changed. Check that your iPhone has free space, then try again."))
-        confirm(app, "Try again")
+        confirm(app, "Try Again")
         XCTAssertTrue(showsText(app, containing: "INV-0042 Rosa Kettering"))
     }
 }

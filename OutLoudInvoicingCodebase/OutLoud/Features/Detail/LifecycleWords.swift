@@ -13,12 +13,12 @@ enum LifecycleWords {
 
     static func share(_ kind: DocumentKind, _ term: DocumentTerm) -> String {
         pick(
-            kind, term, estimate: String(localized: "Share estimate"), quote: String(localized: "Share quote"),
-            invoice: String(localized: "Share invoice"))
+            kind, term, estimate: String(localized: "Share Estimate"), quote: String(localized: "Share Quote"),
+            invoice: String(localized: "Share Invoice"))
     }
 
     static func delete(_ term: DocumentTerm) -> String {
-        term == .quote ? String(localized: "Delete quote") : String(localized: "Delete estimate")
+        term == .quote ? String(localized: "Delete Quote") : String(localized: "Delete Estimate")
     }
 
     static func previewNote(_ number: String, _ kind: DocumentKind, _ term: DocumentTerm) -> String {
@@ -72,6 +72,15 @@ enum LifecycleWords {
         default: String(localized: "\(terms.days ?? 0) days")
         }
     }
+
+    /// The same terms inside a button: Use 30 Days and Finalize.
+    static func termsTitle(_ terms: DraftTerms) -> String {
+        switch terms {
+        case .invoice(.dueOnReceipt): String(localized: "Due on Receipt")
+        case .estimate(.none): String(localized: "No End Date")
+        default: String(localized: "\(terms.days ?? 0) Days")
+        }
+    }
 }
 
 extension FinalizeQuestion {
@@ -88,14 +97,15 @@ extension FinalizeQuestion {
     func label(for action: FinalizePrompt.Action, today: Date, calendar: Calendar, locale: Locale) -> String {
         switch action {
         case .finalize: String(localized: "Finalize")
-        case .finalizeAndStopReminding: String(localized: "Finalize and don't mention it again")
-        case .useDefaultDateAndFinalize: String(localized: "Use \(LifecycleWords.terms(defaultTerms)) and finalize")
+        case .finalizeAndStopReminding: String(localized: "Finalize and Don't Mention It Again")
+        case .useDefaultDateAndFinalize:
+            String(localized: "Use \(LifecycleWords.termsTitle(defaultTerms)) and Finalize")
         case .keepDateAndFinalize:
             String(
                 localized:
-                    "Keep \(pickedDate.map { DateWords.short($0, today: today, calendar: calendar, locale: locale) } ?? "") and finalize"
+                    "Keep \(pickedDate.map { DateWords.short($0, today: today, calendar: calendar, locale: locale) } ?? "") and Finalize"
             )
-        case .addBusinessName: String(localized: "Add business name")
+        case .addBusinessName: String(localized: "Add Business Name")
         }
     }
 
@@ -165,17 +175,17 @@ extension FinalizeQuestion {
         case .paid:
             return String(
                 localized:
-                    "This replaces the current version of \(replaced), which was marked \(was). \(version) will be Unpaid. The earlier version stays under Previous versions."
+                    "This replaces the current version of \(replaced), which was marked \(was). \(version) will be Unpaid. The earlier version stays under Previous Versions."
             )
         case .accepted, .declined:
             return String(
                 localized:
-                    "This replaces the current version of \(replaced), which was marked \(was). \(version) will be Open. The earlier version stays under Previous versions."
+                    "This replaces the current version of \(replaced), which was marked \(was). \(version) will be Open. The earlier version stays under Previous Versions."
             )
         default:
             return String(
                 localized:
-                    "This replaces the current version of \(replaced). The earlier version stays under Previous versions."
+                    "This replaces the current version of \(replaced). The earlier version stays under Previous Versions."
             )
         }
     }

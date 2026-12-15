@@ -198,8 +198,8 @@
         }
       }
     },
-    "+%lld currencies" : {
-      "comment" : "Owed to you: a button that shows what is owed in other currencies.",
+    "+%lld Currencies" : {
+      "comment" : "Title-style button. Owed to you: shows what is owed in other currencies.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -207,13 +207,13 @@
               "one" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "+%lld currency"
+                  "value" : "+%lld Currency"
                 }
               },
               "other" : {
                 "stringUnit" : {
                   "state" : "translated",
-                  "value" : "+%lld currencies"
+                  "value" : "+%lld Currencies"
                 }
               }
             }
@@ -258,7 +258,7 @@
 
     },
     "Acknowledgements" : {
-
+      "comment" : "Title-style settings row."
     },
     "Add %@ (%@)" : {
       "localizations" : {
@@ -270,8 +270,8 @@
         }
       }
     },
-    "Add + another" : {
-
+    "Add + Another" : {
+      "comment" : "Title-style button."
     },
     "Add a half" : {
 
@@ -279,17 +279,17 @@
     "Add a quarter" : {
 
     },
-    "Add business name" : {
-
+    "Add Business Name" : {
+      "comment" : "Title-style alert button."
     },
-    "Add line" : {
-
+    "Add Line" : {
+      "comment" : "Title-style button."
     },
-    "Add line item" : {
-
+    "Add Line Item" : {
+      "comment" : "Title-style button."
     },
-    "Add logo" : {
-
+    "Add Logo" : {
+      "comment" : "Title-style button."
     },
     "Add one" : {
 
@@ -297,8 +297,8 @@
     "Add them one at a time." : {
 
     },
-    "Add your business name" : {
-
+    "Add Your Business Name" : {
+      "comment" : "Title-style button."
     },
     "Address" : {
 
@@ -306,8 +306,8 @@
     "All" : {
 
     },
-    "All currencies" : {
-
+    "All Currencies" : {
+      "comment" : "Title-style section header."
     },
     "All invoices paid" : {
 
@@ -327,14 +327,14 @@
     "Billed to" : {
 
     },
-    "Call them estimates" : {
-
+    "Call Them Estimates" : {
+      "comment" : "Title-style alert button."
     },
     "Call them estimates?" : {
 
     },
-    "Call them quotes" : {
-
+    "Call Them Quotes" : {
+      "comment" : "Title-style alert button."
     },
     "Call them quotes?" : {
 
@@ -345,32 +345,32 @@
     "Category" : {
 
     },
-    "Change logo" : {
-
+    "Change Logo" : {
+      "comment" : "Title-style button."
     },
     "Changes apply to new documents. Existing documents keep their currency." : {
 
     },
-    "Charge by" : {
-
+    "Charge By" : {
+      "comment" : "Title-style field label."
     },
-    "Charge sales tax" : {
-
+    "Charge Sales Tax" : {
+      "comment" : "Title-style field label."
     },
     "Check this email" : {
 
     },
-    "Choose a quote" : {
-
+    "Choose a Quote" : {
+      "comment" : "Title-style screen title."
     },
-    "Choose an estimate" : {
-
+    "Choose an Estimate" : {
+      "comment" : "Title-style screen title."
     },
     "Choose from Contacts" : {
-
+      "comment" : "Title-style button."
     },
-    "Choose new logo" : {
-
+    "Choose New Logo" : {
+      "comment" : "Title-style section header."
     },
     "Classic" : {
 
@@ -384,11 +384,11 @@
     "Company" : {
 
     },
-    "Company name" : {
-
+    "Company Name" : {
+      "comment" : "Title-style field label."
     },
-    "Company profile" : {
-
+    "Company Profile" : {
+      "comment" : "Title-style settings row."
     },
     "Copied from %@" : {
 
@@ -402,23 +402,23 @@
     "Copy an estimate's lines into a new invoice." : {
 
     },
-    "Couldn't finalize" : {
-
+    "Couldn't Finalize" : {
+      "comment" : "Title-style alert title."
     },
-    "Couldn't open your documents" : {
-
+    "Couldn't Open Your Documents" : {
+      "comment" : "Title-style alert title."
     },
-    "Couldn't prepare the PDF" : {
-
+    "Couldn't Prepare the PDF" : {
+      "comment" : "Title-style alert title."
     },
-    "Couldn't save that change" : {
-
+    "Couldn't Save That Change" : {
+      "comment" : "Title-style alert title."
     },
-    "Crop logo" : {
-
+    "Crop Logo" : {
+      "comment" : "Title-style screen title."
     },
     "Currency" : {
-
+      "comment" : "Title-style settings row."
     },
     "Current version" : {
 
@@ -429,14 +429,14 @@
     "Customer name" : {
 
     },
-    "Customer phone" : {
-
+    "Customer Phone" : {
+      "comment" : "Title-style field label."
     },
     "Data" : {
 
     },
-    "Day rate" : {
-
+    "Day Rate" : {
+      "comment" : "Title-style field label."
     },
     "days" : {
 
@@ -456,23 +456,23 @@
     "Delete %@?" : {
 
     },
-    "Delete draft" : {
-
+    "Delete Draft" : {
+      "comment" : "Title-style menu item."
     },
-    "Delete estimate" : {
-
+    "Delete Estimate" : {
+      "comment" : "Title-style menu item."
     },
-    "Delete line item" : {
-
+    "Delete Line Item" : {
+      "comment" : "Title-style button."
     },
-    "Delete now" : {
-
+    "Delete Now" : {
+      "comment" : "Title-style button."
     },
     "Delete now?" : {
 
     },
-    "Delete quote" : {
-
+    "Delete Quote" : {
+      "comment" : "Title-style menu item."
     },
     "Delete this draft?" : {
 
@@ -495,14 +495,14 @@
     "Description" : {
 
     },
-    "Discard line" : {
-
+    "Discard Line" : {
+      "comment" : "Title-style alert button."
     },
     "Discard this line?" : {
 
     },
     "Documents" : {
-      "comment" : "Title of the first screen, the list of estimates and invoices."
+      "comment" : "Title-style screen title. Title of the first screen, the list of estimates and invoices."
     },
     "Documents are set in Arimo, used under the SIL Open Font License." : {
 
@@ -538,10 +538,10 @@
 
     },
     "Duplicate" : {
-
+      "comment" : "Title-style button."
     },
-    "Duplicate as new invoice" : {
-
+    "Duplicate as New Invoice" : {
+      "comment" : "Title-style button."
     },
     "Duplicate number" : {
 
@@ -592,7 +592,7 @@
 
     },
     "Estimate or Quote" : {
-
+      "comment" : "Title-style settings row."
     },
     "Estimate total" : {
 
@@ -609,8 +609,8 @@
     "Estimates are valid for this many days after their date, from 1 to 365." : {
 
     },
-    "Estimates valid for" : {
-
+    "Estimates Valid For" : {
+      "comment" : "Title-style settings row."
     },
     "Example" : {
 
@@ -631,7 +631,7 @@
 
     },
     "Finalize" : {
-
+      "comment" : "Title-style button."
     },
     "Finalize %@?" : {
 
@@ -642,11 +642,11 @@
     "Finalize and accept this quote?" : {
 
     },
-    "Finalize and don't mention it again" : {
-
+    "Finalize and Don't Mention It Again" : {
+      "comment" : "Title-style alert button."
     },
-    "Finalize, accept and start invoice" : {
-
+    "Finalize, Accept and Start Invoice" : {
+      "comment" : "Title-style alert button."
     },
     "Finalized as %@" : {
 
@@ -672,8 +672,8 @@
     "Ft" : {
 
     },
-    "Help and support" : {
-
+    "Help and Support" : {
+      "comment" : "Title-style settings row."
     },
     "Hours" : {
 
@@ -681,8 +681,8 @@
     "hr" : {
 
     },
-    "ID numbers" : {
-
+    "ID Numbers" : {
+      "comment" : "Title-style section header."
     },
     "invoice" : {
 
@@ -693,11 +693,11 @@
     "Invoice draft" : {
 
     },
-    "Invoice from a quote" : {
-
+    "Invoice from a Quote" : {
+      "comment" : "Title-style button."
     },
-    "Invoice from an estimate" : {
-
+    "Invoice from an Estimate" : {
+      "comment" : "Title-style button."
     },
     "Invoice total" : {
 
@@ -711,8 +711,8 @@
     "Invoices are due this many days after their date, from 1 to 365." : {
 
     },
-    "Invoices due" : {
-
+    "Invoices Due" : {
+      "comment" : "Title-style settings row."
     },
     "Invoices need a different prefix from %@." : {
 
@@ -747,29 +747,29 @@
     "It's locked with its number. Send it to %@ now, or any time from the quote." : {
 
     },
-    "Job details" : {
-
+    "Job Details" : {
+      "comment" : "Title-style field label."
     },
     "Job name, address, phone, email" : {
 
     },
-    "Keep %@ and finalize" : {
-
+    "Keep %@ and Finalize" : {
+      "comment" : "Title-style alert button."
     },
-    "Keep editing" : {
-
+    "Keep Editing" : {
+      "comment" : "Title-style alert button."
     },
     "Label" : {
 
     },
-    "Label on documents" : {
-
+    "Label on Documents" : {
+      "comment" : "Title-style field label."
     },
     "Labor" : {
 
     },
     "Labor or Time" : {
-
+      "comment" : "Title-style settings row."
     },
     "Letter" : {
 
@@ -792,20 +792,20 @@
     "Logo, address, ID numbers, payment" : {
 
     },
-    "Mark accepted" : {
-
+    "Mark Accepted" : {
+      "comment" : "Title-style menu item."
     },
-    "Mark declined" : {
-
+    "Mark Declined" : {
+      "comment" : "Title-style menu item."
     },
-    "Mark Open again" : {
-
+    "Mark Open Again" : {
+      "comment" : "Title-style menu item."
     },
-    "Mark paid" : {
-
+    "Mark Paid" : {
+      "comment" : "Title-style button."
     },
-    "Mark unpaid" : {
-
+    "Mark Unpaid" : {
+      "comment" : "Title-style menu item."
     },
     "Materials" : {
 
@@ -834,8 +834,8 @@
     "New" : {
 
     },
-    "New estimate" : {
-
+    "New Estimate" : {
+      "comment" : "Title-style button."
     },
     "New estimate total" : {
 
@@ -856,20 +856,20 @@
     "New estimates will say Estimate, numbered from %@." : {
 
     },
-    "New invoice" : {
-
+    "New Invoice" : {
+      "comment" : "Title-style button."
     },
     "New invoice total" : {
 
     },
-    "New line item" : {
-
+    "New Line Item" : {
+      "comment" : "Title-style screen title."
     },
     "New lines start taxable or not based on their category. You can change it on any line. You decide the rate and which lines are taxable. Tax rules vary by place and by kind of job." : {
 
     },
-    "New quote" : {
-
+    "New Quote" : {
+      "comment" : "Title-style button."
     },
     "New quote total" : {
 
@@ -900,17 +900,17 @@
         }
       }
     },
-    "Next estimate" : {
-
+    "Next Estimate" : {
+      "comment" : "Title-style settings row."
     },
-    "Next invoice" : {
-
+    "Next Invoice" : {
+      "comment" : "Title-style settings row."
     },
-    "Next number" : {
-
+    "Next Number" : {
+      "comment" : "Title-style field label."
     },
-    "Next quote" : {
-
+    "Next Quote" : {
+      "comment" : "Title-style settings row."
     },
     "No customer yet" : {
 
@@ -964,7 +964,7 @@
 
     },
     "Numbering" : {
-
+      "comment" : "Title-style screen title."
     },
     "Numbers are given when you finalize, never to drafts. You can start higher, for example to continue from your old system, but not lower than a number you've already used." : {
 
@@ -984,8 +984,8 @@
     "Open %@" : {
 
     },
-    "Open draft" : {
-
+    "Open Draft" : {
+      "comment" : "Title-style button."
     },
     "Open, valid until %@" : {
 
@@ -1056,11 +1056,11 @@
     "Paid" : {
 
     },
-    "Paper size" : {
-
+    "Paper Size" : {
+      "comment" : "Title-style settings row."
     },
-    "Payment instructions" : {
-
+    "Payment Instructions" : {
+      "comment" : "Title-style field label."
     },
     "Phone" : {
 
@@ -1078,19 +1078,19 @@
 
     },
     "Preview" : {
-
+      "comment" : "Title-style button."
     },
-    "Previous versions" : {
-
+    "Previous Versions" : {
+      "comment" : "Title-style screen title."
     },
-    "Price each" : {
-
+    "Price Each" : {
+      "comment" : "Title-style field label."
     },
-    "Price per ft" : {
-
+    "Price per Ft" : {
+      "comment" : "Title-style field label."
     },
-    "Price per sq ft" : {
-
+    "Price per Sq Ft" : {
+      "comment" : "Title-style field label."
     },
     "Printed on every invoice, not on %@." : {
 
@@ -1128,14 +1128,14 @@
     "Quotes are valid for this many days after their date, from 1 to 365." : {
 
     },
-    "Quotes valid for" : {
-
+    "Quotes Valid For" : {
+      "comment" : "Title-style settings row."
     },
     "Rate" : {
 
     },
-    "Rate per hour" : {
-
+    "Rate per Hour" : {
+      "comment" : "Title-style field label."
     },
     "Re: %@" : {
 
@@ -1146,44 +1146,47 @@
     "Ready to send." : {
 
     },
-    "Recently deleted" : {
-
+    "Recently Deleted" : {
+      "comment" : "Title-style screen title."
     },
-    "Remind if no customer" : {
-
+    "Remind If No Customer" : {
+      "comment" : "Title-style settings row."
     },
-    "Remove logo" : {
-
+    "Remove Logo" : {
+      "comment" : "Title-style button."
     },
-    "Remove tax" : {
-
+    "Remove Tax" : {
+      "comment" : "Title-style button."
     },
     "Replace %@ with a new version?" : {
 
     },
-    "Replace with new version" : {
-
+    "Replace with New Version" : {
+      "comment" : "Title-style menu item."
     },
     "Replaced" : {
 
     },
     "Reset to %@" : {
-
+      "comment" : "Title-style button. Calendar footer, when the default has no end date."
     },
     "Restore" : {
-
+      "comment" : "Title-style button."
     },
     "Sales tax" : {
 
     },
-    "Sample estimate" : {
-
+    "Sales Tax" : {
+      "comment" : "Title-style settings row and screen title. The printed label is Sales tax."
     },
-    "Sample invoice" : {
-
+    "Sample Estimate" : {
+      "comment" : "Title-style screen title."
     },
-    "Sample quote" : {
-
+    "Sample Invoice" : {
+      "comment" : "Title-style screen title."
+    },
+    "Sample Quote" : {
+      "comment" : "Title-style screen title."
     },
     "Save" : {
 
@@ -1218,26 +1221,26 @@
     "Share" : {
 
     },
-    "Share diagnostics" : {
-
+    "Share Diagnostics" : {
+      "comment" : "Title-style settings row."
     },
-    "Share estimate" : {
-
+    "Share Estimate" : {
+      "comment" : "Title-style menu item."
     },
-    "Share invoice" : {
-
+    "Share Invoice" : {
+      "comment" : "Title-style menu item."
     },
-    "Share quote" : {
-
+    "Share Quote" : {
+      "comment" : "Title-style menu item."
     },
     "Show" : {
 
     },
-    "Show all" : {
-
+    "Show All" : {
+      "comment" : "Title-style button."
     },
-    "Show less" : {
-
+    "Show Less" : {
+      "comment" : "Title-style button."
     },
     "Showing %lld unpaid" : {
 
@@ -1251,17 +1254,17 @@
     "sq ft" : {
 
     },
-    "Sq ft" : {
-
+    "Sq Ft" : {
+      "comment" : "Title-style field label."
     },
     "Square" : {
 
     },
-    "Start another invoice" : {
-
+    "Start Another Invoice" : {
+      "comment" : "Title-style button."
     },
-    "Start invoice" : {
-
+    "Start Invoice" : {
+      "comment" : "Title-style button."
     },
     "Start with a quote, or create an invoice for work you've already done." : {
 
@@ -1269,14 +1272,14 @@
     "Start with an estimate, or create an invoice for work you've already done." : {
 
     },
-    "Start your first estimate" : {
-
+    "Start Your First Estimate" : {
+      "comment" : "Title-style button."
     },
-    "Start your first invoice" : {
-
+    "Start Your First Invoice" : {
+      "comment" : "Title-style button."
     },
-    "Start your first quote" : {
-
+    "Start Your First Quote" : {
+      "comment" : "Title-style button."
     },
     "Starting an invoice from a draft finalizes %@'s estimate as %@ and marks it Accepted. You can still make a new version of it later." : {
       "localizations" : {
@@ -1325,11 +1328,11 @@
     "Taxable" : {
 
     },
-    "Taxable by default" : {
-
+    "Taxable by Default" : {
+      "comment" : "Title-style section header."
     },
     "Template" : {
-
+      "comment" : "Title-style settings row."
     },
     "Terms, deposits, instructions" : {
 
@@ -1385,8 +1388,8 @@
     "This is an example. It isn't saved to your documents and never gets a number." : {
 
     },
-    "This line" : {
-
+    "This Line" : {
+      "comment" : "Title-style field label."
     },
     "This locks this version and gives it its number. You can make a new version of it later." : {
 
@@ -1394,27 +1397,27 @@
     "This quote totals %@." : {
 
     },
-    "This replaces the current version of %@, which was marked %@. %@ will be Open. The earlier version stays under Previous versions." : {
+    "This replaces the current version of %@, which was marked %@. %@ will be Open. The earlier version stays under Previous Versions." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "This replaces the current version of %1$@, which was marked %2$@. %3$@ will be Open. The earlier version stays under Previous versions."
+            "value" : "This replaces the current version of %1$@, which was marked %2$@. %3$@ will be Open. The earlier version stays under Previous Versions."
           }
         }
       }
     },
-    "This replaces the current version of %@, which was marked %@. %@ will be Unpaid. The earlier version stays under Previous versions." : {
+    "This replaces the current version of %@, which was marked %@. %@ will be Unpaid. The earlier version stays under Previous Versions." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "This replaces the current version of %1$@, which was marked %2$@. %3$@ will be Unpaid. The earlier version stays under Previous versions."
+            "value" : "This replaces the current version of %1$@, which was marked %2$@. %3$@ will be Unpaid. The earlier version stays under Previous Versions."
           }
         }
       }
     },
-    "This replaces the current version of %@. The earlier version stays under Previous versions." : {
+    "This replaces the current version of %@. The earlier version stays under Previous Versions." : {
 
     },
     "Time" : {
@@ -1432,17 +1435,14 @@
     "Total" : {
 
     },
-    "Try again" : {
-
-    },
     "Try Again" : {
-
+      "comment" : "Title-style alert button."
     },
     "Try the customer's name or street address." : {
 
     },
     "Undo" : {
-
+      "comment" : "Title-style button."
     },
     "Unpaid" : {
 
@@ -1462,8 +1462,8 @@
     "Use %@" : {
 
     },
-    "Use %@ and finalize" : {
-
+    "Use %@ and Finalize" : {
+      "comment" : "Title-style alert button."
     },
     "Use your default of %@ (%@) instead?" : {
       "localizations" : {
@@ -1481,8 +1481,8 @@
     "Used for every new %@ and invoice. Finished documents keep the template they were made with." : {
 
     },
-    "Valid until" : {
-
+    "Valid Until" : {
+      "comment" : "Title-style field label."
     },
     "Valid until %@" : {
 
@@ -1493,17 +1493,17 @@
     "Version" : {
 
     },
-    "View sample document" : {
-
+    "View Sample Document" : {
+      "comment" : "Title-style settings row."
     },
-    "View sample estimate" : {
-
+    "View Sample Estimate" : {
+      "comment" : "Title-style button."
     },
-    "View sample invoice" : {
-
+    "View Sample Invoice" : {
+      "comment" : "Title-style button."
     },
-    "View sample quote" : {
-
+    "View Sample Quote" : {
+      "comment" : "Title-style button."
     },
     "Void" : {
 
@@ -1511,8 +1511,8 @@
     "Void %@?" : {
 
     },
-    "Void invoice" : {
-
+    "Void Invoice" : {
+      "comment" : "Title-style menu item."
     },
     "Void since %@" : {
 
@@ -1582,6 +1582,67 @@
     },
     "Zoom %lld percent" : {
 
+    },
+    "Describe the Job" : {
+      "comment" : "Title-style button."
+    },
+    "Job Name" : {
+      "comment" : "Title-style field label."
+    },
+    "Customer Email" : {
+      "comment" : "Title-style field label."
+    },
+    "Due on Receipt" : {
+      "comment" : "Title-style button. The value itself is Due on receipt."
+    },
+    "No End Date" : {
+      "comment" : "Title-style button. The value itself is No end date."
+    },
+    "%lld Days" : {
+      "comment" : "Title-style button part: the terms inside Use 30 Days and Finalize.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Reset to %lld Days" : {
+      "comment" : "Title-style button. Calendar footer.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reset to %lld Day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reset to %lld Days"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

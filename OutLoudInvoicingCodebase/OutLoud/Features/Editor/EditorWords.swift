@@ -42,7 +42,7 @@ extension LineUnit {
         case .days: String(localized: "Days")
         case .each: String(localized: "Each")
         case .feet: String(localized: "Ft")
-        case .squareFeet: String(localized: "Sq ft")
+        case .squareFeet: String(localized: "Sq Ft")
         case .flat: String(localized: "Flat")
         }
     }
@@ -54,18 +54,18 @@ extension LineUnit {
         case .days: String(localized: "Days")
         case .each, .flat: String(localized: "Qty")
         case .feet: String(localized: "Feet")
-        case .squareFeet: String(localized: "Sq ft")
+        case .squareFeet: String(localized: "Sq Ft")
         }
     }
 
     /// The label over the price field (LINE-03).
     var priceLabel: String {
         switch self {
-        case .hours: String(localized: "Rate per hour")
-        case .days: String(localized: "Day rate")
-        case .each: String(localized: "Price each")
-        case .feet: String(localized: "Price per ft")
-        case .squareFeet: String(localized: "Price per sq ft")
+        case .hours: String(localized: "Rate per Hour")
+        case .days: String(localized: "Day Rate")
+        case .each: String(localized: "Price Each")
+        case .feet: String(localized: "Price per Ft")
+        case .squareFeet: String(localized: "Price per Sq Ft")
         case .flat: String(localized: "Amount")
         }
     }
@@ -180,7 +180,7 @@ extension EditorModel {
     }
 
     var endDateLabel: String {
-        kind == .invoice ? String(localized: "Due") : String(localized: "Valid until")
+        kind == .invoice ? String(localized: "Due") : String(localized: "Valid Until")
     }
 
     var endDateText: String {
@@ -193,6 +193,11 @@ extension EditorModel {
         kind == .invoice ? String(localized: "Due on receipt") : String(localized: "No end date")
     }
 
+    /// The same choice as a button in the calendar's footer.
+    var noEndDateButton: String {
+        kind == .invoice ? String(localized: "Due on Receipt") : String(localized: "No End Date")
+    }
+
     private func daysTitle(_ days: Int?) -> String {
         days.map { String(localized: "\($0) days") } ?? noEndDateTitle
     }
@@ -200,5 +205,7 @@ extension EditorModel {
     /// 30 days (your default), while the date still follows the terms.
     var defaultFooter: String { String(localized: "\(daysTitle(termsDays)) (your default)") }
     /// Reset to 30 days, once the user has picked something else.
-    var resetTitle: String { String(localized: "Reset to \(daysTitle(defaultDays))") }
+    var resetTitle: String {
+        defaultDays.map { String(localized: "Reset to \($0) Days") } ?? String(localized: "Reset to \(noEndDateButton)")
+    }
 }

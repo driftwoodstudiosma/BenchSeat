@@ -170,7 +170,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 ### Mark unpaid (late December 12, Requirements 1.15)
 - **Mark unpaid was required but never drawn or fully defined.** It now leads a paid invoice's More menu (31b) and follows Share in the paid row's long-press menu (06b). Share stays the paid invoice's main button.
 - **No confirmation, Undo instead** (31c), matching Mark paid and the fewest-blockers preference. The status is worked out again from the due date (here Overdue · 7 days), Owed to you goes back up, the paid date is cleared (Undo restores it), and the PAID stamp goes.
-- Only on the current version of a paid invoice; never void, replaced or draft. Last change wins across devices (SYNC-03). Undo messages are announced to VoiceOver (A11Y-02). "Mark paid" and "Mark unpaid" are sentence case everywhere.
+- Only on the current version of a paid invoice; never void, replaced or draft. Last change wins across devices (SYNC-03). Undo messages are announced to VoiceOver (A11Y-02). "Mark Paid" and "Mark Unpaid" are title-style buttons and menu items (Styling Guidelines 3.3, December 14).
 
 ### Paid mark and deleting (late December 12, Requirements 1.14)
 - **Deleting finished invoices stays out of 2.0.** Void and Replace with new version cover typos, wrong customers and test invoices; storage is small. Deleting void invoices and archiving settled documents by year are deferred (27.1), with options on their comparison page.
@@ -182,7 +182,7 @@ Typing decimals already worked (LINE-10, 3 decimals). Added: Describe the job un
 ### Estimate or Quote (late December 12, Requirements 1.12)
 The owner made the word a user choice. Requirements section 13.1 (TERM-01 to TERM-09) holds the rules; Styling Guidelines 3.2 holds the copy table.
 - **Setup:** a required first step, Estimates or quotes? (01b, 01c): no Skip, nothing preselected, Continue disabled until a pick. Setup is now 3 steps (01 is Step 2 of 3 with Back and Skip; 02 is Step 3 of 3). Asked on each new device; latest choice wins.
-- **Setting:** Settings › Documents first row, **Estimate or Quote** with both capitals (owner's explicit choice, a recorded exception to sentence case). The choice screen (35h) footer says documents keep the word and number they were "finalized with" (owner's wording). Switching asks once with real counts (35i: Call them quotes? / Call them estimates?), or switches silently when there are no estimates.
+- **Setting:** Settings › Documents first row, **Estimate or Quote**, title-style like every Settings row (Styling Guidelines 3.3). The choice screen (35h) footer says documents keep the word and number they were "finalized with" (owner's wording). Switching asks once with real counts (35i: Call them quotes? / Call them estimates?), or switches silently when there are no estimates.
 - **Rules:** prefix follows (EST or QUO) unless customized; one number sequence across switches (EST-0019 then QUO-0020); finished documents keep their word, number and PDF; drafts follow the new word; versions keep their number and word; Re: shows the number as issued; one filter named by the current word; CSV type column holds each document's own word; only two words; Spanish (Presupuesto or Cotización) later.
 - **Golden screens stay in Estimate.** The Quote side is shown on 01c, 05f, 10b, 27d, 35h and 35i. Any new screen should be drawn in Estimate unless it is about the switch.
 - **The owner first wrote "inv or quo"** for the prefix; only the estimate prefix changes (EST or QUO). Invoices stay INV.
@@ -261,6 +261,14 @@ Golden screens not yet redrawn for these are listed in Golden Screens/README.md 
 - The Letter and A4 pictures on Paper size choose the size.
 - The Settings gear sits beside Owed to you and scrolls away with it (SET-05).
 - **Top button (LIST-13):** while the Documents list is scrolled, a Top button at the left of the navigation bar scrolls back to the top. Chosen by the owner over a button beside Search, a floating button, an arrow beside the title, a one-time tip, and the status bar tap alone. Screen 05b is waiting to be redrawn with it (boards `S05bListScrolled`, `DarkS05bListScrolled`); until then the requirement wins over the picture.
+
+### Capitalization (December 14, Requirements 1.50, Technical Design 1.48, Styling Guidelines 0.37)
+
+- The app follows Apple's convention: title-style for what you tap or what names a screen (New Invoice, Mark Paid, Add Line Item, Company Name), sentence-style for what you read (messages, hints, status lines, footers, notices, placeholders). It replaces "Use sentence case for titles and actions". The rule, the table and the exceptions are in Styling Guidelines 3.3.
+- Documents stay paperwork: the PDF, Preview and thumbnails keep Billed to, Amount due, Valid until. On the editor page the owner chose to title-style the controls and the field labels (Add Line Item, Job Name, Customer Phone, Job Details, Valid Until) and keep the printed labels.
+- The recovery screen (ERR-06) shows only Try Again; Share Diagnostics sits in its ••• menu. The owner does not want an action the user feels they must do something with, but support can point to it, because Settings cannot be reached from that screen. Settings › About keeps its Share Diagnostics row.
+- String Catalog entries for labels carry a "Title-style" comment, and `TitleStyleTests` (OutLoudDomain tests) checks them and every label written in a view (Technical Design 18.7).
+- Labels on the pictures still use the old sentence case (Mark paid, New estimate, Add line item) until they are redrawn. Capitalization moved to Apple's convention on December 14: title-style for what you tap or what names a screen, sentence-style for what you read. Until the redraw, Styling Guidelines section 3.3 wins over the picture for capitalization only.
 
 ## 4. How the owner likes to work
 
@@ -412,6 +420,7 @@ Check these before changing any shared part:
 6. **Change history:** done. Both documents run to 1.8 (1.6 is the earlier December 12 work).
 7. **Rebuild the Word copies** whenever the Markdown changes (`tools/docx/`). Last rebuilt December 13, after the 1.28 edits (Requirements 1.28, Technical Design 1.28, Styling Guidelines 0.26).
 8. **The owner's list from the December 13 review** (`Claude outputs/Out Loud Invoicing items waiting for the owner.md`): decisions, outside tasks and screen redraws.
+9. **Golden screens show the old capitals.** Labels on the pictures still use the old sentence case (Mark paid, New estimate, Add line item) until they are redrawn. Capitalization moved to Apple's convention on December 14: title-style for what you tap or what names a screen, sentence-style for what you read. Until the redraw, Styling Guidelines section 3.3 wins over the picture for capitalization only. Listed for redraw in the owner's list and Steps still to do.
 
 ## 8. Deferred on purpose
 

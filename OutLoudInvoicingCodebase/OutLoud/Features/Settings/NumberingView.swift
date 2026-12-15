@@ -63,8 +63,8 @@ struct NumberingView: View {
                     .focused($focus, equals: .prefix(kind))
                     .accessibilityIdentifier("prefix-\(kind.rawValue)")
             }
-            LabeledContent("Next number") {
-                TextField("Next number", text: digits($next, kind))
+            LabeledContent("Next Number") {
+                TextField("Next Number", text: digits($next, kind))
                     .keyboardType(.numberPad)
                     .multilineTextAlignment(.trailing)
                     .monospacedDigit()

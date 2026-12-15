@@ -54,8 +54,8 @@ final class EditorTests: XCTestCase {
     // Scenario A, up to Preview: EDIT-03, EDIT-04, EDIT-08, EDIT-09, EDIT-11, EDIT-12, EDIT-15, LINE-07, VAL-01
     func testWriteAnEstimateUpToPreview() {
         let app = launchApp(fixture: "empty")
-        startNew(app, "New estimate")
-        XCTAssertTrue(app.navigationBars["New estimate"].exists)
+        startNew(app, "New Estimate")
+        XCTAssertTrue(app.navigationBars["New Estimate"].exists)
         XCTAssertFalse(element(app, "preview-button").isEnabled)
 
         type(app, "customer-name", "Rosa Kettering")
@@ -65,14 +65,14 @@ final class EditorTests: XCTestCase {
         element(app, "keyboard-done").tap()
 
         element(app, "add-line").tap()
-        XCTAssertTrue(app.navigationBars["New line item"].appears())
+        XCTAssertTrue(app.navigationBars["New Line Item"].appears())
         type(app, "line-description", "Cabinet install")
         type(app, "line-quantity", "3.5")
         type(app, "line-price", "80")
         element(app, "keyboard-done").tap()
-        XCTAssertTrue(element(app, "new-line-amount").hasLabel("This line, $280.00"))
+        XCTAssertTrue(element(app, "new-line-amount").hasLabel("This Line, $280.00"))
         XCTAssertTrue(element(app, "new-line-total").hasLabel("New estimate total, $280.00"))
-        app.buttons["Add + another"].tap()
+        app.buttons["Add + Another"].tap()
 
         // LINE-07: the sheet stays open, and the summary keeps the user's place.
         XCTAssertTrue(element(app, "new-line-summary").hasLabel("Estimate for Rosa Kettering · 1 line, $280.00"))
@@ -81,7 +81,7 @@ final class EditorTests: XCTestCase {
         type(app, "line-description", "Lumber")
         type(app, "line-price", "500")
         element(app, "keyboard-done").tap()
-        app.buttons["Add line"].tap()
+        app.buttons["Add Line"].tap()
 
         XCTAssertTrue(element(app, "document-total").hasLabel("Estimate total, $780.00"))
         XCTAssertTrue(element(app, "line-1").hasLabel("Cabinet install, Labor · 3.5 hr × $80.00, $280.00"))
@@ -109,16 +109,16 @@ final class EditorTests: XCTestCase {
     // NEW-03
     func testNewDocumentLeftUntouchedCreatesNothing() {
         let app = launchApp(fixture: "empty")
-        startNew(app, "New invoice")
-        app.navigationBars["New invoice"].buttons.firstMatch.tap()
-        XCTAssertTrue(app.buttons["View sample invoice"].appears())
+        startNew(app, "New Invoice")
+        app.navigationBars["New Invoice"].buttons.firstMatch.tap()
+        XCTAssertTrue(app.buttons["View Sample Invoice"].appears())
         XCTAssertFalse(element(app, "row-draft-No customer yet").exists)
     }
 
     // EDIT-03
     func testCustomerSuggestionFillsTheName() {
         let app = launchApp(fixture: "documents")
-        startNew(app, "New estimate")
+        startNew(app, "New Estimate")
         type(app, "customer-name", "Ros")
         XCTAssertTrue(app.buttons["Choose from Contacts"].appears())
         let suggestion = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Rosa Kettering")).firstMatch
@@ -131,7 +131,7 @@ final class EditorTests: XCTestCase {
     // EDIT-04
     func testPhoneIsShapedAndADoubtfulEmailIsFlagged() {
         let app = launchApp(fixture: "empty")
-        startNew(app, "New estimate")
+        startNew(app, "New Estimate")
         element(app, "job-details").tap()
         type(app, "field-phone", "5155550163")
         XCTAssertEqual(element(app, "field-phone").value as? String, "(515) 555-0163")
@@ -148,21 +148,21 @@ final class EditorTests: XCTestCase {
     // VAL-04: a line with neither hours nor price says both.
     func testUnfinishedLineIsNoted() {
         let app = launchApp(fixture: "empty")
-        startNew(app, "New estimate")
+        startNew(app, "New Estimate")
         element(app, "add-line").tap()
         type(app, "line-description", "Grout sealing")
         element(app, "keyboard-done").tap()
-        app.buttons["Add line"].tap()
+        app.buttons["Add Line"].tap()
         XCTAssertTrue(
             element(app, "line-1").hasLabel("Grout sealing, Labor · 0 hr × $0.00, $0.00, Needs hours and a price"))
     }
 
     func testEmptyNewLineIsNotAdded() {
         let app = launchApp(fixture: "empty")
-        startNew(app, "New estimate")
+        startNew(app, "New Estimate")
         element(app, "add-line").tap()
         element(app, "keyboard-done").tap()
-        app.buttons["Add line"].tap()
+        app.buttons["Add Line"].tap()
         XCTAssertTrue(shows(app, "Enter a description"))
         app.buttons["Cancel"].tap()
         XCTAssertTrue(shows(app, "No line items yet"))
@@ -171,7 +171,7 @@ final class EditorTests: XCTestCase {
     // EDIT-15: the keypad bar
     func testQuickAmounts() {
         let app = launchApp(fixture: "empty")
-        startNew(app, "New estimate")
+        startNew(app, "New Estimate")
         element(app, "add-line").tap()
         type(app, "line-quantity", "2")
         app.buttons["Add a half"].tap()
@@ -183,12 +183,12 @@ final class EditorTests: XCTestCase {
     // VAL-01, VAL-02, VAL-04
     func testPreviewMarksProblemLines() {
         let app = launchApp(fixture: "empty")
-        startNew(app, "New estimate")
+        startNew(app, "New Estimate")
         element(app, "add-line").tap()
         type(app, "line-description", "Cabinet install")
         type(app, "line-price", "80")
         element(app, "keyboard-done").tap()
-        app.buttons["Add line"].tap()
+        app.buttons["Add Line"].tap()
         // VAL-04: noted at once in ochre, before Preview is tried.
         XCTAssertTrue(
             element(app, "line-1").hasLabel("Cabinet install, Labor · 0 hr × $80.00, $0.00, Needs hours"))
@@ -219,7 +219,7 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(shows(app, "Line 2"))
         XCTAssertTrue(element(app, "document-total").hasLabel("Estimate total, $5,900.00"))
 
-        app.buttons["Delete line item"].tap()
+        app.buttons["Delete Line Item"].tap()
         XCTAssertTrue(shows(app, "Line deleted"))
         XCTAssertTrue(element(app, "document-total").hasLabel("Estimate total, $2,950.00"))
         app.buttons["Undo"].tap()
@@ -230,15 +230,15 @@ final class EditorTests: XCTestCase {
     // DATE-04
     func testValidUntilCanBeChangedAndReset() {
         let app = launchApp(fixture: "empty")
-        startNew(app, "New estimate")
+        startNew(app, "New Estimate")
         let date = element(app, "end-date")
         XCTAssertTrue(date.hasLabel("Jan 11, 2027"))
         date.tap()
         XCTAssertTrue(shows(app, "30 days (your default)"))
-        app.buttons["No end date"].tap()
+        app.buttons["No End Date"].tap()
         XCTAssertTrue(date.hasLabel("No end date"))
         date.tap()
-        app.buttons["Reset to 30 days"].tap()
+        app.buttons["Reset to 30 Days"].tap()
         XCTAssertTrue(date.hasLabel("Jan 11, 2027"))
     }
 
@@ -247,9 +247,9 @@ final class EditorTests: XCTestCase {
         let app = launchApp(fixture: "documents")
         openDraft(app, "José Ortega")
         app.buttons["More"].tap()
-        app.buttons["Delete draft"].tap()
+        app.buttons["Delete Draft"].tap()
         XCTAssertTrue(shows(app, "Delete this draft?"))
-        app.buttons["Delete draft"].firstMatch.tap()
+        app.buttons["Delete Draft"].firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Documents"].appears())
         XCTAssertFalse(element(app, "row-draft-José Ortega").exists)
     }

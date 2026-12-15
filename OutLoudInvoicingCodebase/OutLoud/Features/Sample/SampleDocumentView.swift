@@ -33,7 +33,7 @@ struct SampleDocumentView: View {
 
     private var startTitle: String {
         if kind == .invoice {
-            return documents.isEmpty ? String(localized: "Start your first invoice") : String(localized: "New invoice")
+            return documents.isEmpty ? String(localized: "Start Your First Invoice") : String(localized: "New Invoice")
         }
         return documents.isEmpty ? term.startFirst : term.newTitle
     }
@@ -88,7 +88,7 @@ struct SampleDocumentView: View {
                         .background(Palette.background)
                 }
             }
-            .navigationTitle(kind == .invoice ? String(localized: "Sample invoice") : term.sampleTitle)
+            .navigationTitle(kind == .invoice ? String(localized: "Sample Invoice") : term.sampleTitle)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

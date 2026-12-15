@@ -55,7 +55,7 @@ struct LineSheet: View {
                 if let id = model.openLineID { model.deleteLine(id, undoManager: undoManager) }
             }
             .foregroundStyle(Palette.danger)
-            .accessibilityLabel("Delete line item")
+            .accessibilityLabel("Delete Line Item")
             Button("Duplicate") { model.duplicateOpenLine() }
                 .foregroundStyle(Palette.accent)
             Spacer()

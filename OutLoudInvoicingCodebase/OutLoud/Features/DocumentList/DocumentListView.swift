@@ -213,7 +213,7 @@ private struct DocumentRows: View {
                 Text("Showing \(visible.count) unpaid")
                     .foregroundStyle(Palette.secondary)
                 Spacer()
-                Button("Show all", action: showAll)
+                Button("Show All", action: showAll)
                     .fontWeight(.semibold)
                     .buttonStyle(.borderless)
                     .foregroundStyle(Palette.accent)
@@ -307,7 +307,7 @@ private struct StartCard: View {
             .padding(.top, 8)
             // Only the Estimates card shows the sample estimate; every other card shows the invoice.
             let showsInvoice = scope != .estimates
-            Button(showsInvoice ? String(localized: "View sample invoice") : term.viewSample) {
+            Button(showsInvoice ? String(localized: "View Sample Invoice") : term.viewSample) {
                 app.router.sheet = .sample(showsInvoice ? .invoice : .estimate)
             }
             .fontWeight(.semibold)
@@ -353,7 +353,7 @@ private struct StartCard: View {
                 .accessibilityIdentifier(scope == .estimates ? "empty-new-estimate" : "")
         }
         if scope != .estimates {
-            Button("New invoice") { app.router.startNew(.invoice) }
+            Button("New Invoice") { app.router.startNew(.invoice) }
                 .buttonStyle(OutlinedButtonStyle())
                 .accessibilityIdentifier(scope == .invoices ? "empty-new-invoice" : "")
         }

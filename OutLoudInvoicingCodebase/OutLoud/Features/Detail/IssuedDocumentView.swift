@@ -162,17 +162,17 @@ struct IssuedDocumentView: View {
         case (_, .replaced), (_, .draft), (_, .deleted):
             EmptyView()
         case (.estimate, _):
-            pair(outlined: outlined, "Start invoice", "doc.text", id: "start-invoice") {
+            pair(outlined: outlined, "Start Invoice", "doc.text", id: "start-invoice") {
                 Task { await app.requestInvoice(from: id) }
             }
         case (.invoice, .paid):
             if !outlined { main("Share", "square.and.arrow.up", id: "share-button", action: share) }
         case (.invoice, .void):
-            main("Duplicate as new invoice", "square.on.square", outlined: outlined, id: "duplicate-button") {
+            main("Duplicate as New Invoice", "square.on.square", outlined: outlined, id: "duplicate-button") {
                 Task { await app.duplicate(id, message: String(localized: "Copied from \(number)")) }
             }
         case (.invoice, _):
-            pair(outlined: outlined, "Mark paid", "checkmark", id: "mark-paid") {
+            pair(outlined: outlined, "Mark Paid", "checkmark", id: "mark-paid") {
                 Task { await app.apply(.markPaid, to: id, message: String(localized: "\(number) marked paid")) }
             }
         }

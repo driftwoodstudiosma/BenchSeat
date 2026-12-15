@@ -34,7 +34,7 @@ struct CompanyProfileView: View {
                     .listRowInsets(EdgeInsets())
             }
             Section {
-                field("Company name", \.name, id: "profile-name", content: .organizationName, capitalization: .words)
+                field("Company Name", \.name, id: "profile-name", content: .organizationName, capitalization: .words)
                 // Not LabeledContent: its value keeps to one line, and an address needs several.
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("Address").foregroundStyle(Palette.ink)
@@ -57,19 +57,19 @@ struct CompanyProfileView: View {
                 idRow($fields.idLabel1, $fields.idNumber1, placeholder: String(localized: "Lic."), id: "profile-id-1")
                 idRow($fields.idLabel2, $fields.idNumber2, placeholder: String(localized: "Tax ID"), id: "profile-id-2")
             } header: {
-                Text("ID numbers")
+                Text("ID Numbers")
             } footer: {
                 Text("Printed under your contact details. Tap a label to change it.")
             }
             Section {
                 TextField(
-                    "Payment instructions", text: $fields.paymentInstructions,
+                    "Payment Instructions", text: $fields.paymentInstructions,
                     prompt: Text("For example, checks payable to your business"), axis: .vertical
                 )
                 .lineLimit(3...8)
                 .accessibilityIdentifier("profile-payment")
             } header: {
-                Text("Payment instructions")
+                Text("Payment Instructions")
             } footer: {
                 Text(
                     "Printed on every invoice, not on \(profile.documentTerm.pluralTitle.lowercased(with: app.locale))."
@@ -148,17 +148,17 @@ struct CompanyProfileView: View {
                     .accessibilityIdentifier("profile-logo")
             }
             Menu {
-                Section(image == nil ? "" : String(localized: "Choose new logo")) {
+                Section(image == nil ? "" : String(localized: "Choose New Logo")) {
                     Button("Photos", systemImage: "photo.on.rectangle") { choosingPhoto = true }
                     Button("Files", systemImage: "folder") { choosingFile = true }
                 }
                 if image != nil {
-                    Button("Remove logo", systemImage: "trash", role: .destructive) {
+                    Button("Remove Logo", systemImage: "trash", role: .destructive) {
                         Task { await app.update(.logo(nil, isWide: false)) }
                     }
                 }
             } label: {
-                Text(image == nil ? "Add logo" : "Change logo")
+                Text(image == nil ? "Add Logo" : "Change Logo")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Palette.accent)
                     .frame(minHeight: 44)

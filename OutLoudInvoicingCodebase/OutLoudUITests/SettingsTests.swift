@@ -83,7 +83,7 @@ final class SettingsTests: XCTestCase {
 
     private func startInvoice(_ app: XCUIApplication, for customer: String) {
         app.buttons["New"].firstMatch.tap()
-        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New invoice")).firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Invoice")).firstMatch.tap()
         type(app, "customer-name", customer)
         element(app, "keyboard-done").tap()
     }
@@ -94,7 +94,7 @@ final class SettingsTests: XCTestCase {
         type(app, "line-description", "Lumber")
         type(app, "line-price", "500")
         element(app, "keyboard-done").tap()
-        app.buttons["Add line"].tap()
+        app.buttons["Add Line"].tap()
     }
 
     private func setRate(_ app: XCUIApplication, _ rate: String) {
@@ -123,7 +123,7 @@ final class SettingsTests: XCTestCase {
         type(app, "line-quantity", "3.5")
         type(app, "line-price", "80")
         element(app, "keyboard-done").tap()
-        app.buttons["Add + another"].tap()
+        app.buttons["Add + Another"].tap()
         addMaterials(app)
         XCTAssertTrue(shows(app, "Subtotal, $780.00"))
         XCTAssertTrue(shows(app, "Sales tax (6.625%) on $500.00, $33.13"))
@@ -212,14 +212,14 @@ final class SettingsTests: XCTestCase {
         } else {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
         }
-        XCTAssertFalse(app.buttons["Call them quotes"].waitForExistence(timeout: 2))
+        XCTAssertFalse(app.buttons["Call Them Quotes"].waitForExistence(timeout: 2))
         XCTAssertTrue(element(app, "choice-Estimates").isSelected)
 
         element(app, "choice-Quotes").tap()
-        app.buttons["Call them quotes"].tap()
+        app.buttons["Call Them Quotes"].tap()
         back(app)
         XCTAssertTrue(reads(app, "settings-term", "Quotes"))
-        XCTAssertTrue(shows(app, "Quotes valid for"))
+        XCTAssertTrue(shows(app, "Quotes Valid For"))
 
         open(app, "settings-labor-word")
         XCTAssertTrue(reads(app, "choice-Time", "Time · 6 hr × $85.00"))
@@ -294,19 +294,19 @@ final class SettingsTests: XCTestCase {
 
         XCTAssertTrue(element(app, "profile-logo").exists)
         element(app, "profile-logo-menu").tap()
-        app.buttons["Remove logo"].tap()
-        XCTAssertTrue(app.buttons["Add logo"].appears())
+        app.buttons["Remove Logo"].tap()
+        XCTAssertTrue(app.buttons["Add Logo"].appears())
         XCTAssertFalse(element(app, "profile-logo").exists)
 
         type(app, "profile-name", "", replacing: true)
         closeProfile(app)
-        XCTAssertTrue(reads(app, "company-header", "Add your business name"))
+        XCTAssertTrue(reads(app, "company-header", "Add Your Business Name"))
 
         // SEND-10: the note offers the profile and finalizes nothing.
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
         XCTAssertTrue(showsText(app, containing: "There's no business name on this estimate."))
-        app.buttons["Add business name"].tap()
+        app.buttons["Add Business Name"].tap()
         XCTAssertTrue(app.navigationBars["Company"].appears())
         type(app, "profile-name", "Brindle Falls Joinery")
         closeProfile(app)
@@ -323,7 +323,7 @@ final class SettingsTests: XCTestCase {
         reveal(app, "settings-version")
         XCTAssertTrue(reads(app, "settings-version", "2.0 (1)"))
         // Privacy is one row, and it leaves for the website, so it is not tapped here.
-        for (row, title) in [("settings-help", "Help and support"), ("settings-privacy", "Privacy")] {
+        for (row, title) in [("settings-help", "Help and Support"), ("settings-privacy", "Privacy")] {
             XCTAssertTrue(element(app, row).exists, "\(row) is missing")
             XCTAssertTrue(showsText(app, containing: title), "\(title) is not shown")
         }
@@ -331,8 +331,8 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(showsText(app, containing: "choose Require Face ID."))
         // SAMPLE-01: Settings opens the sample invoice.
         open(app, "settings-sample")
-        XCTAssertTrue(app.navigationBars["Sample invoice"].appears())
-        XCTAssertFalse(app.buttons["New invoice"].exists || app.buttons["Start your first invoice"].exists)
+        XCTAssertTrue(app.navigationBars["Sample Invoice"].appears())
+        XCTAssertFalse(app.buttons["New Invoice"].exists || app.buttons["Start Your First Invoice"].exists)
         app.buttons["Done"].tap()
         open(app, "settings-acknowledgements")
         XCTAssertTrue(showsText(app, containing: "SIL Open Font License"))

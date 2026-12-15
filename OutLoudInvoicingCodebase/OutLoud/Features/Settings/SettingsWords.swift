@@ -13,15 +13,15 @@ extension DocumentTerm {
 
     var validForTitle: String {
         switch self {
-        case .estimate: String(localized: "Estimates valid for")
-        case .quote: String(localized: "Quotes valid for")
+        case .estimate: String(localized: "Estimates Valid For")
+        case .quote: String(localized: "Quotes Valid For")
         }
     }
 
     var nextLabel: String {
         switch self {
-        case .estimate: String(localized: "Next estimate")
-        case .quote: String(localized: "Next quote")
+        case .estimate: String(localized: "Next Estimate")
+        case .quote: String(localized: "Next Quote")
         }
     }
 

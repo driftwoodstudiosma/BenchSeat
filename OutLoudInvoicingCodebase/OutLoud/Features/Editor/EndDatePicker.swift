@@ -23,7 +23,7 @@ struct EndDatePicker: View {
                     }
                 }
                 Spacer(minLength: 12)
-                Button(model.noEndDateTitle) {
+                Button(model.noEndDateButton) {
                     model.pickEndDate(nil)
                     isPresented = false
                 }

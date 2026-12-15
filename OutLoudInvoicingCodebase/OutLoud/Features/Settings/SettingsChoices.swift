@@ -67,7 +67,7 @@ struct EstimateOrQuoteView: View {
     }
 
     private func confirm(_ term: DocumentTerm) -> String {
-        term == .quote ? String(localized: "Call them quotes") : String(localized: "Call them estimates")
+        term == .quote ? String(localized: "Call Them Quotes") : String(localized: "Call Them Estimates")
     }
 
     private func message(_ question: Question) -> String {
@@ -160,7 +160,7 @@ struct InvoicesDueView: View {
                 Text("You can change the due date while editing an invoice.")
             }
         }
-        .settingsScreen(String(localized: "Invoices due"))
+        .settingsScreen(String(localized: "Invoices Due"))
     }
 }
 
@@ -317,12 +317,12 @@ struct CurrencyView: View {
             Section {
                 ForEach(all) { row($0, selected: $0.code == selected) }
             } header: {
-                Text("All currencies")
+                Text("All Currencies")
             } footer: {
                 Text("Changes apply to new documents. Existing documents keep their currency.")
             }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search currencies")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Currencies")
         // The title and the way back stay while searching, as on screen 35f.
         .searchPresentationToolbarBehavior(.avoidHidingContent)
         .settingsScreen(String(localized: "Currency"))
@@ -376,7 +376,7 @@ struct PaperSizeView: View {
                 Text("Finished documents keep their size.")
             }
         }
-        .settingsScreen(String(localized: "Paper size"))
+        .settingsScreen(String(localized: "Paper Size"))
     }
 
     private func choose(_ size: PaperSize) {

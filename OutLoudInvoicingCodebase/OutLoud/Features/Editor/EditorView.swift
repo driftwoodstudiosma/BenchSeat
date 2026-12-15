@@ -81,14 +81,14 @@ struct EditorView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Delete draft", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+                    Button("Delete Draft", systemImage: "trash", role: .destructive) { confirmsDelete = true }
                 } label: {
                     Label("More", systemImage: "ellipsis")
                 }
             }
         }
         .confirmationDialog("Delete this draft?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button("Delete draft", role: .destructive) { deleteDraft() }
+            Button("Delete Draft", role: .destructive) { deleteDraft() }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("It moves to Recently Deleted, where it is kept for 30 days.")
@@ -131,7 +131,7 @@ struct EditorView: View {
                 // The voice sheet opens from here once it is built (M7a).
                 Button {
                 } label: {
-                    Label("Describe the job", systemImage: "mic")
+                    Label("Describe the Job", systemImage: "mic")
                 }
                 .buttonStyle(OutlinedButtonStyle())
             #endif

@@ -2,11 +2,11 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.36 (working draft)
+- **Document version:** 0.37 (working draft)
 - **Date:** December 14, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Golden Screens/iPhone/Light mode/.
-- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1). 0.19: documents restyled as plain business paperwork (section 10): Helvetica Neue, black ink and rules, bold normal-case labels, vertical bars, a Stone (#ECEAE6) total band; the chambray rule is retired; the editor page follows. 0.20: the name is always Out Loud Invoicing; the short name is retired. 0.21: iPad and iPhone Duo note replaced with the rule for wide and folding screens; golden screens for iPad and for three iPhone Duo poses added. 0.22: Describe the job (4.5): Check this number state, words-to-line highlight, discard question, getting-ready and hard-to-hear messages, the FROM YOUR DESCRIPTION label, and no notices about Apple Intelligence on working screens (Requirements 1.24). 0.23: Line category is Labor by default, or Time by the user's setting (sections 3, 4.4, 10; Requirements TERM-10 to TERM-15). 0.24: A PDF on screen is always a page (4.5 note; Requirements SEND-11). 0.25: Clean-up after the December 13 review: list rows show the number alone (INV-0042), Estimate draft and Draft · Today, as the golden screens do (4.1, 4.2, 7); the first-use target says the business step is skipped, since the Estimate or Quote step cannot be (2.5); the page-on-screen rule is Requirements SEND-12. 0.26: Owner decisions of December 13: documents use the bundled Arimo face in place of Helvetica Neue (10.1); document rows have no swipe actions (2.6). 0.27: The keyboard is the system's, drawn on golden screens as iOS draws it in light and dark mode (section 4). 0.28: Owner's decisions after milestone M3: Paid · Today for an invoice paid today, and Open · Valid until is the only wording for an open estimate (section 7). 0.29: Milestone M4 decisions (owner, December 13), section 10: the customer and job block is two labelled columns; the tax row's wording; Provisional number and Draft in Preview; Billed to in Statement's block; Arimo's licence is the SIL Open Font License 1.1. 0.30: Milestone M5 decisions (owner, December 13), sections 4.3 and 4.4: the drag handle is the system three-line symbol; an empty Job details row shows a hint; the line sheets' buttons sit under the keyboard; wording for deleting a draft, discarding a new line and a line with no description. 0.31: the amount on a finished document's screen is Large Title, bold, as drawn on golden screens 27 and 28 (section 6 type table); it was listed as Title 2. 0.32: section 9 adds the empty states for the Estimates and Invoices filters and puts No drafts on the same card with its start buttons. 0.33: View sample invoice on the Invoices empty state; the Settings row is View sample document in both terms (3.2, 9). 0.34: the Top button on the Documents list (3.1, 4). 0.35: paid rows read Paid with no date (section 7). 0.36: the first-launch and empty Drafts cards offer View sample invoice; only the Estimates card keeps View sample estimate (section 9). Section 4.3: an unfinished line is noted in ochre on the page (VAL-04). The Estimates and Invoices cards read Estimates appear here. and Invoices appear here., because drafts now show there too.
+- **Change history:** 0.3: Coastal Deep palette. 0.4: adopted parts of an external Chambray Coastal guide. 0.5: section 2 Feel — personality, tensions, reference apps, measurable targets, hardest users, review checklist; golden screens. 0.6: thumbnail and row specification (4.2), new line sheet (4.4), Describe the job (4.5); density target 5 rows; new golden screens. 0.7: dark colors match the golden screens; one filled primary button is the usual case, not a hard rule; Owed to you. Overdue fill #F7E8E2; drag handles on editor lines; Mark paid tap target. Undo toast for quick reversible actions. Owed to you at 28 pt, collapsing on scroll; glanceability says largest number. Tappable dates in action blue. Voice asks no questions. Delete replaces Remove for lines. 0.8: rebrand to Out Loud Invoicing (short name Out Loud) and the document is the product (section 2); calendar footer reset label; Show all on Describe the job; settings wording rules (section 3.1); Statement template (10.1); amount moves under the name when it does not fit (4.2); Owed to you with more than one currency. Line category Labor renamed Time (sections 3, 6, 8). Document rows are separate cards with a 6 pt gap instead of a grouped list with dividers (section 4.1). Add line item is a full-width tinted button (section 6). 0.9: Replaced status uses secondary ink (section 7); Duplicate number shows in rust after the status word. 0.10: Estimate or Quote (section 3.2): every use of the word follows the user's choice; the Settings label Estimate or Quote keeps both capitals on purpose. 0.11: quantity display in the word list (1.5 hr, never 1.50 hr or 1½ hr). 0.12: PAID stamp on paid invoices (section 10). 0.13: Mark unpaid copy and word-list entry. 0.14: Replace with new version (copy and word list). 0.15: list rows moving after a change (section 8). 0.16: PDF templates specified (section 10.1 TO DO closed): Inter, type scale, margins, header, continuation header, footer, Statement block, Compact detail line. 0.17: action pair (Share beside the main button). 0.18: invented sample identity, Brindle Falls Woodworks and Rosa Kettering (section 9.1). 0.19: documents restyled as plain business paperwork (section 10): Helvetica Neue, black ink and rules, bold normal-case labels, vertical bars, a Stone (#ECEAE6) total band; the chambray rule is retired; the editor page follows. 0.20: the name is always Out Loud Invoicing; the short name is retired. 0.21: iPad and iPhone Duo note replaced with the rule for wide and folding screens; golden screens for iPad and for three iPhone Duo poses added. 0.22: Describe the job (4.5): Check this number state, words-to-line highlight, discard question, getting-ready and hard-to-hear messages, the FROM YOUR DESCRIPTION label, and no notices about Apple Intelligence on working screens (Requirements 1.24). 0.23: Line category is Labor by default, or Time by the user's setting (sections 3, 4.4, 10; Requirements TERM-10 to TERM-15). 0.24: A PDF on screen is always a page (4.5 note; Requirements SEND-11). 0.25: Clean-up after the December 13 review: list rows show the number alone (INV-0042), Estimate draft and Draft · Today, as the golden screens do (4.1, 4.2, 7); the first-use target says the business step is skipped, since the Estimate or Quote step cannot be (2.5); the page-on-screen rule is Requirements SEND-12. 0.26: Owner decisions of December 13: documents use the bundled Arimo face in place of Helvetica Neue (10.1); document rows have no swipe actions (2.6). 0.27: The keyboard is the system's, drawn on golden screens as iOS draws it in light and dark mode (section 4). 0.28: Owner's decisions after milestone M3: Paid · Today for an invoice paid today, and Open · Valid until is the only wording for an open estimate (section 7). 0.29: Milestone M4 decisions (owner, December 13), section 10: the customer and job block is two labelled columns; the tax row's wording; Provisional number and Draft in Preview; Billed to in Statement's block; Arimo's licence is the SIL Open Font License 1.1. 0.30: Milestone M5 decisions (owner, December 13), sections 4.3 and 4.4: the drag handle is the system three-line symbol; an empty Job details row shows a hint; the line sheets' buttons sit under the keyboard; wording for deleting a draft, discarding a new line and a line with no description. 0.31: the amount on a finished document's screen is Large Title, bold, as drawn on golden screens 27 and 28 (section 6 type table); it was listed as Title 2. 0.32: section 9 adds the empty states for the Estimates and Invoices filters and puts No drafts on the same card with its start buttons. 0.33: View sample invoice on the Invoices empty state; the Settings row is View sample document in both terms (3.2, 9). 0.34: the Top button on the Documents list (3.1, 4). 0.35: paid rows read Paid with no date (section 7). 0.36: the first-launch and empty Drafts cards offer View sample invoice; only the Estimates card keeps View sample estimate (section 9). Section 4.3: an unfinished line is noted in ochre on the page (VAL-04). The Estimates and Invoices cards read Estimates appear here. and Invoices appear here., because drafts now show there too. 0.37: capitalization follows Apple's convention (section 3.3, owner, December 14): title-style for what you tap or what names a screen, sentence-style for what you read; replaces "Use sentence case for titles and actions". The voice table, word list and Estimate or Quote table are re-capitalized; Mark Paid and Mark Unpaid are now right and Mark paid is to avoid.
 
 ## Contents
 
@@ -76,7 +76,7 @@ Out Loud Invoicing should feel like a good tool: sturdy, plain and trustworthy, 
 
 | Tension | How Out Loud Invoicing resolves it |
 | --- | --- |
-| Calm and uncluttered vs fast and no-nonsense | Calm is the look; fast is the flow. Screens stay spacious, and speed comes from fewer steps: one-tap Mark paid on the invoice, + Another line, Describe the job, Start invoice from estimate in the row menu. |
+| Calm and uncluttered vs fast and no-nonsense | Calm is the look; fast is the flow. Screens stay spacious, and speed comes from fewer steps: one-tap Mark Paid on the invoice, + Another line, Describe the Job, Start Invoice from Estimate in the row menu. |
 | Older, less technical users vs fast power users | Every action is visible and labeled for the first user, and has a shortcut for the second. Swipe actions, long-press menus and keyboard shortcuts always duplicate a visible button or menu item; nothing is gesture-only. |
 | Warm vs professional | Warmth lives in the words and the sample data, never in decoration. The PDF stays strictly professional. |
 | Distinctive vs native | Native for every control; distinctive only in the documents themselves (thumbnails, the page, the total band) and the big money numbers. |
@@ -101,10 +101,10 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 | Glanceability | The most important number on a screen (Owed to you, Amount due, Estimate total) is the largest number on it and readable in under 2 seconds. |
 | Density | At default text size, at least 5 document rows visible on a standard iPhone (the larger Adobe Scan style thumbnails trade one row for recognizable pages); at the largest accessibility size, the amount and status of each row are still fully visible (the row grows, nothing truncates the amount). |
 | Color | At most two non-neutral colors visible at once besides status words: action blue plus one status color is the norm. |
-| Actions | Usually one filled primary button per screen; avoid a second where appropriate. Other actions are outlined or text buttons, toolbar symbols or menu items. A document screen may pair its filled main action with an outlined Share of equal width beside it (Mark paid · Share, Start invoice · Share); the pair stacks at large text sizes. An outlined button is never the only main action. |
+| Actions | Usually one filled primary button per screen; avoid a second where appropriate. Other actions are outlined or text buttons, toolbar symbols or menu items. A document screen may pair its filled main action with an outlined Share of equal width beside it (Mark Paid · Share, Start Invoice · Share); the pair stacks at large text sizes. An outlined button is never the only main action. |
 | Type | At most three text styles per screen region; amounts use tabular figures and right alignment. |
-| Taps | Start invoice from estimate: 2 taps from the list. Mark paid: 1 tap on the invoice, 2 from the list (long-press menu). Share a finished document: 1 tap from the list. New estimate to typing the first line: 3 taps (New, New estimate, Add line item). Add another line: 1 tap (Add + another). |
-| One hand | Primary actions sit in the bottom half of the screen within thumb reach: New, Describe the job, Preview, Done, Add line, Add + another, Done talking. |
+| Taps | Start Invoice from Estimate: 2 taps from the list. Mark Paid: 1 tap on the invoice, 2 from the list (long-press menu). Share a finished document: 1 tap from the list. New Estimate to typing the first line: 3 taps (New, New Estimate, Add Line Item). Add another line: 1 tap (Add + Another). |
+| One hand | Primary actions sit in the bottom half of the screen within thumb reach: New, Describe the Job, Preview, Done, Add Line, Add + Another, Done Talking. |
 | Targets | At least 44 by 44 pt everywhere; at least 52 pt tall for primary buttons and line-sheet fields, so they work with work gloves. |
 | Sunlight | Body text and amounts meet 7:1 contrast against their background (WCAG AAA); everything else at least 4.5:1. Status is never color alone. |
 | Words | Button labels of three words or fewer. One-line empty states. No paragraph of instructions on any working screen. |
@@ -117,7 +117,7 @@ These make "clean, easy, accessible" checkable. A screen that misses one is not 
 | --- | --- | --- |
 | Older, less technical | Obvious labels, few choices, nothing hidden, reassurance that nothing is lost | Text labels on actions, native controls, no gesture-only actions, autosave, plain confirmations that say what will happen, large text supported everywhere |
 | On a job site | Gloves, bright sun, one hand, constant interruptions, poor signal | Large targets, 7:1 contrast, bottom-half actions, voice entry, autosave, full offline use |
-| Fast power user | Many documents a week, minimal friction | Row menus, Add + another, Return to move on, keyboard shortcuts on iPad, Start invoice from estimate in one step, voice for whole jobs |
+| Fast power user | Many documents a week, minimal friction | Row menus, Add + Another, Return to move on, keyboard shortcuts on iPad, Start Invoice from Estimate in one step, voice for whole jobs |
 
 ### 2.7 Principles
 
@@ -149,19 +149,19 @@ Run on every screen before it is accepted, by a person or an agent, on a device.
 
 ## 3. Voice and tone
 
-Use plain working words: job, time, materials, amount due, estimate, invoice. Name the action on the button. When something goes wrong, say what happened and what the person can do next, in one or two short sentences. Use sentence case for titles and actions.
+Use plain working words: job, time, materials, amount due, estimate, invoice. Name the action on the button. When something goes wrong, say what happened and what the person can do next, in one or two short sentences. Capitalize the Apple way (section 3.3): title-style for what you tap or what names a screen, sentence-style for what you read.
 
 | Moment | Use | Avoid |
 | --- | --- | --- |
-| Start a document | New estimate · New invoice | Create a new project document |
-| Introduce voice entry | Describe the job. Hint: "For example, 6 hours at $85 an hour, plus $240 for lumber." | Tell us about your project and let AI do the heavy lifting. |
-| Review the transcript | Check what you said · Turn into lines | Review your AI-generated results |
-| Use an existing estimate | Start invoice from estimate | Convert your workflow in one tap |
-| Delete a line | Delete line item (Delete inside the line sheet) | Are you sure you want to proceed? |
-| Record a payment | Mark paid | Celebrate getting paid! |
-| Change a finished document | Replace with new version. Paid invoice: "Replace INV-0041 with a new version? You'll get an editable copy, INV-0041 v2. INV-0041 stays Paid until v2 is finalized; then v2 replaces it and starts Unpaid." | New version (reads like Duplicate), Revise, Edit invoice |
-| Undo a payment | Mark unpaid. Toast: "INV-0041 marked unpaid · Undo" | Are you sure you want to revert this payment? |
-| Cancel an invoice | Void invoice. "INV-0042 stays in your records, marked Void, and won't count as owed." | This action cannot be undone. Proceed? |
+| Start a document | New Estimate · New Invoice | Create a new project document |
+| Introduce voice entry | Describe the Job. Hint: "For example, 6 hours at $85 an hour, plus $240 for lumber." | Tell us about your project and let AI do the heavy lifting. |
+| Review the transcript | Check What You Said · Turn into Lines | Review your AI-generated results |
+| Use an existing estimate | Start Invoice from Estimate | Convert your workflow in one tap |
+| Delete a line | Delete Line Item (Delete inside the line sheet) | Are you sure you want to proceed? |
+| Record a payment | Mark Paid | Celebrate getting paid! |
+| Change a finished document | Replace with New Version. Paid invoice: "Replace INV-0041 with a new version? You'll get an editable copy, INV-0041 v2. INV-0041 stays Paid until v2 is finalized; then v2 replaces it and starts Unpaid." | New version (reads like Duplicate), Revise, Edit invoice |
+| Undo a payment | Mark Unpaid. Toast: "INV-0041 marked unpaid · Undo" | Are you sure you want to revert this payment? |
+| Cancel an invoice | Void Invoice. "INV-0042 stays in your records, marked Void, and won't count as owed." | This action cannot be undone. Proceed? |
 | PDF creation fails | "Couldn't create the PDF. Your invoice is saved. Try again." | Oops! Something went wrong. |
 | Voice not available | "Voice isn't available on this iPhone. You can type the job instead." | Unsupported device detected. |
 
@@ -177,37 +177,80 @@ Use plain working words: job, time, materials, amount due, estimate, invoice. Na
 | Top (the bar button that scrolls the Documents list back up) | Back to top, Scroll up, Go to top |
 | 1.5 hr, 0.25 hr, 2.5 days | 1.50 hr, ¼ hr, 1½ hr, 2 1/2 days |
 | Delete (lines, drafts and estimates), Void (invoices) | Trash, destroy, discard |
-| Describe the job | AI assistant, smart entry, magic |
-| Replace with new version (the action); v2, Previous versions, Replaced (the result) | New version, Revise, Edit (as action names) |
-| Mark paid, Mark unpaid (sentence case) | Mark Paid, Mark as paid, Record payment, Revert payment |
+| Describe the Job (the button and the sheet title); Describe the job in running text | AI assistant, smart entry, magic |
+| Replace with New Version (the action); v2, Previous Versions, Replaced (the result) | New version, Revise, Edit (as action names) |
+| Mark Paid, Mark Unpaid (title-style, section 3.3) | Mark paid (sentence case), Mark as Paid, Record Payment, Revert Payment |
 
 Never use: effortless, seamless, made easy, supercharge, magic, smart, AI-powered, exclamation points, "Let's get started", "Oops".
 
 ### 3.2 Estimate or Quote
 
-The user chooses the word (Requirements TERM). Every example in these guidelines uses Estimate, the golden screens' default; with Quote chosen, each use changes as below. Get the article right (an estimate, a quote). Finished documents keep the word they were finalized with. The Settings label and its screen title are written **Estimate or Quote**, with both capitals: a deliberate exception to sentence case, because it names the two words as choices.
+The user chooses the word (Requirements TERM). Every example in these guidelines uses Estimate, the golden screens' default; with Quote chosen, each use changes as below. Get the article right (an estimate, a quote). Finished documents keep the word they were finalized with. The Settings label and its screen title are written **Estimate or Quote**, title-style like every Settings row (section 3.3). The chosen word has two forms: a title-style form for buttons, menu items, titles and row labels (New Estimate, Delete Quote, Share Estimate, Next Quote) and a lowercase form for running text (There's no customer on this estimate.). Never hard-code either word.
 
 | Where | Estimate | Quote |
 | --- | --- | --- |
 | List filter, Export switch | Estimates | Quotes |
-| New sheet | New estimate · Invoice from an estimate · Copy an estimate's lines into a new invoice. | New quote · Invoice from a quote · Copy a quote's lines into a new invoice. |
-| Picker | Choose an estimate · Search estimates | Choose a quote · Search quotes |
+| New sheet | New Estimate · Invoice from an Estimate · Copy an estimate's lines into a new invoice. | New Quote · Invoice from a Quote · Copy a quote's lines into a new invoice. |
+| Picker | Choose an Estimate · Search estimates | Choose a Quote · Search quotes |
 | Row type, editor and PDF title | Estimate draft · Estimate | Quote draft · Quote |
 | Totals | Estimate total | Quote total |
 | Describe the job | Adds to the estimate | Adds to the quote |
-| Finalize and share | Finalize EST-0019? · Share estimate · There's no customer on this estimate. | Finalize QUO-0019? · Share quote · There's no customer on this quote. |
+| Finalize and share | Finalize EST-0019? · Share Estimate · There's no customer on this estimate. | Finalize QUO-0019? · Share Quote · There's no customer on this quote. |
 | Draft from the picker | Finalize and accept this estimate? · EST-0019 finalized and accepted | Finalize and accept this quote? · QUO-0019 finalized and accepted |
 | Already invoiced | EST-0017 already has INV-0042 | QUO-0017 already has INV-0042 |
-| Estimate menu | Delete estimate | Delete quote |
-| Settings | Estimates valid for · Next estimate | Quotes valid for · Next quote |
+| Estimate menu | Delete Estimate | Delete Quote |
+| Settings | Estimates Valid For · Next Estimate | Quotes Valid For · Next Quote |
 | Setup and Company footers | every estimate and invoice | every quote and invoice |
-| Start invoice from estimate (voice examples) | Start invoice from estimate | Start invoice from quote |
+| Start Invoice from Estimate (voice examples) | Start Invoice from Estimate | Start Invoice from Quote |
 
 Unchanged with either word: status words (Open, Accepted, Declined, Expired), Prepared for, Valid until, and all invoice copy.
 
+### 3.3 Capitalization
+
+The app follows Apple's convention, as Apple's own apps do and as iOS draws its own controls (Cancel, Done, Save to Files):
+
+- **If you tap it, or it names a screen: title-style.** New Invoice, Mark Paid, Add Line Item.
+- **If you read it: sentence-style.** Messages, hints, status lines, footers.
+
+**Title-style.** Capitalize every word except articles (a, an, the), coordinating conjunctions (and, or, but, nor), prepositions of four letters or fewer (to, of, from, with, in, on, at, by, for, as, per) and "to" in an infinitive. Always capitalize the first and last word, whatever they are. Capitalize both parts of a hyphenated word only when each is a real word. Examples: Start Invoice from Estimate · Replace with New Version · Choose from Contacts · Describe the Job · Estimate or Quote · Mark Open Again · Remind If No Customer · Estimates Valid For.
+
+| Kind of text | Style | Examples |
+| --- | --- | --- |
+| Buttons, including toolbar and bar buttons | Title | New Invoice · Add Line Item · Mark Paid · Describe the Job · Try Again · Share Diagnostics |
+| Menu items and context-menu items | Title | Mark Unpaid · Replace with New Version · Delete Draft · Void Invoice |
+| Navigation bar and sheet titles | Title | New Estimate · Check the Lines · Company · Recently Deleted |
+| Settings rows, form field labels, switch labels, picker labels | Title | Company Name · Customer Phone · Charge Sales Tax · Valid Until · Invoices Due |
+| Section headers in Settings and forms | Title | ID Numbers · Taxable by Default · All Currencies |
+| Segmented controls and filters | Title | All · Estimates · Invoices · Drafts · Labor · Materials · Other · Sq Ft |
+| Confirmation and alert titles that are fragments | Title | Couldn't Open Your Documents · Couldn't Prepare the PDF |
+| Confirmation and alert titles that are full sentences or questions | Sentence | Finalize EST-0019? · Discard this line? · The logo couldn't be saved |
+| Buttons inside alerts and confirmations | Title | Delete Now · Keep Editing · Finalize and Don't Mention It Again |
+| Messages, footers, explanations, empty-state text | Sentence | Your documents are still on this iPhone. Nothing has been deleted. |
+| Empty-state headings | Sentence | No line items yet · No documents yet |
+| Status lines in lists and on documents | Sentence | Unpaid · Due Dec 18 · Overdue · 17 days · Paid |
+| Short notices (toasts) and their text | Sentence | 4 lines added · INV-0041 marked unpaid |
+| Placeholders inside fields, search prompts | Sentence | Customer name · Terms, deposits, instructions · Search estimates |
+| Validation messages and line notes | Sentence | Enter a price. Use 0 if free. · Needs hours and a price |
+| Values shown at the right of a Settings row, and the choices on its screen | Sentence | Due on receipt · 30 days · Not allowed · Getting ready |
+| Permission purpose strings | Sentence | As written in VOICE-24 |
+| VoiceOver labels | Sentence | Scroll to top · Your logo; except where the label is the visible button title |
+
+The same words in two roles are two strings: Valid Until (the editor's field label) and Valid until (printed on the document); Due on Receipt (the calendar's button) and Due on receipt (the value); Sales Tax (the Settings row and screen) and Sales tax (the default label printed on documents).
+
+**Decided exceptions** (owner, December 14):
+
+1. **Owed to you** stays sentence case, on Documents and in the bar when scrolled. It introduces a number; it is not a control.
+2. **Documents stay paperwork.** The PDF, Preview and thumbnails do not change: Billed to, Prepared for, Amount due, Estimate total, Valid until stay as they are. On the editor page, the controls and field labels are title-style (Add Line Item, Choose from Contacts, Job Name, Customer Phone, Customer Email, Job Details, Valid Until, Add Your Business Name); the printed labels, column headers and totals (Billed to, Prepared for, Description, Amount, Subtotal, Estimate total) and the placeholders stay.
+3. **Describe the Job** on its button, as a sheet title and as the Settings group header; Describe the job in running text (messages, the hint, the privacy summary).
+4. **Status words** (Open, Accepted, Declined, Expired, Unpaid, Overdue, Paid, Void) keep their single capital wherever they appear.
+5. **Proper names and acronyms** keep their own capitals in either style: Contacts, iCloud, Face ID, PDF, CSV, US Letter, A4, Tax ID, Apple Account.
+6. **Document numbers and prefixes** (INV-0042, EST-0019) are unchanged.
+
+System labels (Cancel, Done, Back, the share sheet, the contact picker) are Apple's and are never overridden. Golden screens drawn before December 14 still show sentence-case labels; until they are redrawn, this section wins over the picture for capitalization only.
+
 When pointing people to iOS settings, say "the Settings app" and name the feature ("You can turn it on in the Settings app"), never a menu path such as Settings › Apple Intelligence & Siri: Apple renames and moves those pages, and the copy would go stale. Status values in Settings (Allowed, Not allowed, On, Off, Getting ready) are plain secondary text, not status colors. Settings footers explain consequences; they make no privacy promises.
 
-> **Note:** Voice entry never asks the user a question. Check the lines shows how each line was read in its detail line (Flat rate, 6 hr × $85.00), and the user taps a line to change it.
+> **Note:** Voice entry never asks the user a question. Check the Lines shows how each line was read in its detail line (Flat rate, 6 hr × $85.00), and the user taps a line to change it.
 
 ---
 
@@ -252,23 +295,23 @@ The thumbnail keeps the Adobe Scan look v1 users liked. It is a miniature of the
 
 ### 4.3 Editor line
 
-On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge by, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. A line still missing its quantity or price shows Needs hours, Needs a price or Needs hours and a price under its detail text in ochre (Palette due, #7A5410), semibold, the same size as the detail; no outline, fill or icon (VAL-04). After Preview is tapped the red reason replaces it. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing. Each line starts with a small drag handle in light gray (#A9B4BF), so reordering is visible and not gesture-only; the handle is never printed on the PDF. The handle is the system three-line symbol (line.3.horizontal): the six dots drawn on the golden screens are not an SF Symbol, and the owner accepted the three lines on December 13. A line with no description reads No description in secondary text. The Job details row, while closed and empty, shows the hint Job name, address, phone, email; once anything is filled in it shows a one-line summary instead. Dates the user can change on the page (the valid-until date on an estimate and the due date on an invoice) are shown in action blue, with no chevron or icon; tapping one opens a compact calendar over the page whose footer names the default in secondary text (30 days (your default)) and the special choice (No end date, or Due on receipt). Once the user picks another date, the default label becomes an action-blue Reset to 30 days (or Reset to 15 days); gray means nothing to reset. The document date in the header is not editable this way.
+On the page, a line reads like the PDF: Pressure-treated treads, then Materials · 4 ea × $62.50 underneath, with $250.00 aligned right. Opening it shows the line sheet with description, category, Charge By, quantity and price. Choosing Flat leaves one amount field. The description and amount stay in the same places in every mode. A line still missing its quantity or price shows Needs hours, Needs a price or Needs hours and a price under its detail text in ochre (Palette due, #7A5410), semibold, the same size as the detail; no outline, fill or icon (VAL-04). After Preview is tapped the red reason replaces it. While a line is open, it gets a pale accent-tint inset on the page so you can see which one you are editing. Each line starts with a small drag handle in light gray (#A9B4BF), so reordering is visible and not gesture-only; the handle is never printed on the PDF. The handle is the system three-line symbol (line.3.horizontal): the six dots drawn on the golden screens are not an SF Symbol, and the owner accepted the three lines on December 13. A line with no description reads No description in secondary text. The Job Details row, while closed and empty, shows the hint Job name, address, phone, email; once anything is filled in it shows a one-line summary instead. Dates the user can change on the page (the valid-until date on an estimate and the due date on an invoice) are shown in action blue, with no chevron or icon; tapping one opens a compact calendar over the page whose footer names the default in secondary text (30 days (your default)) and the special choice (No end date, or Due on receipt). Once the user picks another date, the default label becomes an action-blue Reset to 30 days (or Reset to 15 days); gray means nothing to reset. The document date in the header is not editable this way.
 
 ### 4.4 Adding a line: the new line sheet
 
-The Add line item button sits under the last line: a full-width pale blue bar (accent tint #E0EAF3, 46 pt tall, 12 pt corners) with a plus and Add line item in action blue, 16 pt semibold. It is easy to see and hit with gloves while staying quieter than the navy Preview button. Add line item opens a full-height sheet titled New line item that covers the page. Hiding the page means a new line is never confused with the lines already there, and the keyboard would cover most of the page anyway.
+The Add Line Item button sits under the last line: a full-width pale blue bar (accent tint #E0EAF3, 46 pt tall, 12 pt corners) with a plus and Add Line Item in action blue, 16 pt semibold. It is easy to see and hit with gloves while staying quieter than the navy Preview button. Add Line Item opens a full-height sheet titled New Line Item that covers the page. Hiding the page means a new line is never confused with the lines already there, and the keyboard would cover most of the page anyway.
 
-- Top: Cancel on the left, New line item as the title. Under it, one summary line on a light gray fill with a small document symbol: Estimate for Rosa Kettering · 3 lines, and $820.00 at the right. This keeps the user's place.
-- Fields, in order: Description (focused, keyboard up); Category (Labor, Materials, Other; Labor reads Time when the user has chosen it); Charge by; then the number fields joined by ×.
-- Charge by shows only the choices for the category. Labor: Hours, Days, Flat. Materials: Each, Ft, Sq ft, Flat. Other: Each, Flat. Materials are never priced by the hour.
-- Field labels follow the choice: Hours × Rate per hour, Days × Day rate, Qty × Price each, Feet × Price per ft, Sq ft × Price per sq ft. Flat shows one Amount field.
-- Bottom, above the buttons, after a divider: This line with the live amount in the large amount style, and New estimate total in secondary text under it.
-- Buttons: Add + another (outlined) and Add line (filled, the one primary). Both 56 pt tall.
+- Top: Cancel on the left, New Line Item as the title. Under it, one summary line on a light gray fill with a small document symbol: Estimate for Rosa Kettering · 3 lines, and $820.00 at the right. This keeps the user's place.
+- Fields, in order: Description (focused, keyboard up); Category (Labor, Materials, Other; Labor reads Time when the user has chosen it); Charge By; then the number fields joined by ×.
+- Charge By shows only the choices for the category. Labor: Hours, Days, Flat. Materials: Each, Ft, Sq Ft, Flat. Other: Each, Flat. Materials are never priced by the hour.
+- Field labels follow the choice: Hours × Rate per Hour, Days × Day Rate, Qty × Price Each, Feet × Price per Ft, Sq Ft × Price per Sq Ft. Flat shows one Amount field.
+- Bottom, above the buttons, after a divider: This Line with the live amount in the large amount style, and New estimate total in secondary text under it.
+- Buttons: Add + Another (outlined) and Add Line (filled, the one primary). Both 56 pt tall.
 - While the keyboard is up it covers the amounts and the buttons, as on screen 15b, so the fields keep the room. Done in the bar above the keyboard puts it away and the buttons return. The line sheet for an existing line does the same with Delete, Duplicate and Done.
-- Cancel with something typed asks Discard this line? with Discard line (destructive) and Keep editing. With nothing typed it closes at once.
-- Delete draft, in the editor's More menu, asks Delete this draft? with the message It moves to Recently Deleted, where it is kept for 30 days. and the buttons Delete draft (destructive) and Cancel.
+- Cancel with something typed asks Discard this line? with Discard Line (destructive) and Keep Editing. With nothing typed it closes at once.
+- Delete Draft, in the editor's More menu, asks Delete this draft? with the message It moves to Recently Deleted, where it is kept for 30 days. and the buttons Delete Draft (destructive) and Cancel.
 
-Editing an existing line still uses the shorter line sheet over the page, with the line tinted, because there the user needs to see the line in context. Its Charge by row follows the same category rules.
+Editing an existing line still uses the shorter line sheet over the page, with the line tinted, because there the user needs to see the line in context. Its Charge By row follows the same category rules.
 
 ### 4.5 Describe the job
 
@@ -276,8 +319,8 @@ v1's talk-and-text feature felt basic: a text box, then lines appeared. In 2.0 t
 
 | Step | What the user sees | Rules |
 | --- | --- | --- |
-| 1. Listening | Sheet over the dimmed editor: Cancel, Describe the job, elapsed time. A small red dot and Listening. The words in large type (about 23 pt), oldest at the top; past about six lines they end with an ellipsis and a Show all text button (action blue), never scrolling on their own (screen 19b). Recognized hours, quantities and prices get a blue-tint highlight in semibold; the words still being recognized are gray. Under it, a Line items so far tray with a running total; the newest line is briefly tinted. A live waveform, then Type instead (text button with a keyboard symbol) and Done talking (filled). | The highlight is the only feedback that the app understood; no sparkles, no orb. Hint under the tray: Keep talking. Lines appear as you name them. |
-| 2. Check the lines | Title Check the lines. A What you said card with the highlighted transcript and Edit. The card grows to about five lines, then ends with a Show all text button (action blue) that expands it in place; it never scrolls inside itself (screen 20b). 3 LINE ITEMS with Tap a line to change it. Each line has a filled blue checkmark to include it, its description, detail line and amount. Adds to the estimate with the amount. Talk more (outlined, mic) and Add 3 lines (filled). | No questions: each line's detail (Flat rate, 6 hr × $85.00) shows how it was read, and tapping a line changes it. The button says how many lines will be added. |
+| 1. Listening | Sheet over the dimmed editor: Cancel, Describe the Job, elapsed time. A small red dot and Listening. The words in large type (about 23 pt), oldest at the top; past about six lines they end with an ellipsis and a Show All text button (action blue), never scrolling on their own (screen 19b). Recognized hours, quantities and prices get a blue-tint highlight in semibold; the words still being recognized are gray. Under it, a Line items so far tray with a running total; the newest line is briefly tinted. A live waveform, then Type Instead (text button with a keyboard symbol) and Done Talking (filled). | The highlight is the only feedback that the app understood; no sparkles, no orb. Hint under the tray: Keep talking. Lines appear as you name them. |
+| 2. Check the Lines | Title Check the Lines. A What you said card with the highlighted transcript and Edit. The card grows to about five lines, then ends with a Show All text button (action blue) that expands it in place; it never scrolls inside itself (screen 20b). 3 LINE ITEMS with Tap a line to change it. Each line has a filled blue checkmark to include it, its description, detail line and amount. Adds to the estimate with the amount. Talk more (outlined, mic) and Add 3 lines (filled). | No questions: each line's detail (Flat rate, 6 hr × $85.00) shows how it was read, and tapping a line changes it. The button says how many lines will be added. |
 | 3. Lines added | The editor, with the new lines tinted under a small note: From your description. Tap each line to check it. A dark toast near the bottom: 3 lines added · Undo, for about five seconds. | Tint stays until each line is opened or Preview is tapped. Undo is the only action on the toast. |
 
 **States and messages added in 0.22** (Requirements section 12):
@@ -287,12 +330,12 @@ v1's talk-and-text feature felt basic: a text box, then lines appeared. In 2.0 t
 | Check this number | Under the line's detail text: Check this number in ochre (#7A5410, dark #E0B062), 13 pt semibold. The doubtful number in the detail text is underlined in ochre, 2 pt. The line keeps its filled blue checkmark and its amount. Tapping the number opens the number pad on that field. | A doubtful number is still the best reading, so the line stays included; ochre is the app's "look at this" color, never red, which means missing. |
 | Missing value | As before: No price heard (or No hours heard) in destructive red in the detail text, an em dash for the amount, and the checkmark empty until the value is filled. | Red is only for something that stops the line being added. |
 | Where a line came from | Tapping a line gives its words in What you said the blue-tint highlight; the other highlights fade to plain semibold. Tapping highlighted words selects their line. Words that made no line stay plain. | Shows the user what was and was not understood, without a legend. |
-| Discard question | When lines are staged, Cancel or a swipe down shows an action sheet: Discard 4 lines? The lines from your description haven't been added to the estimate. Discard (destructive) and Keep editing. With nothing staged the sheet just closes. | One question protects minutes of talking; never a second one. |
-| Getting voice ready | In place of the waveform: Getting voice ready with a thin progress bar in action blue, and Type instead available at once. If it cannot download, one plain line says why. | First use only; typing is never blocked. |
+| Discard question | When lines are staged, Cancel or a swipe down shows an action sheet: Discard 4 lines? The lines from your description haven't been added to the estimate. Discard (destructive) and Keep Editing. With nothing staged the sheet just closes. | One question protects minutes of talking; never a second one. |
+| Getting voice ready | In place of the waveform: Getting voice ready with a thin progress bar in action blue, and Type Instead available at once. If it cannot download, one plain line says why. | First use only; typing is never blocked. |
 | Hard to hear | Under the waveform, secondary text: Hard to hear you. Move the phone closer, or type instead. After 10 seconds with no words: Didn't catch anything yet. | Plain, and always with something the user can do. |
 | Lines updated | If a second opinion replaces the lines before the user has touched anything, the list changes in one step with Lines updated in secondary text for about two seconds. | The only trace of the Apple model on a working screen. |
 | Added lines | Tinted, under the label FROM YOUR DESCRIPTION · CHECK IT, whether spoken or typed. | Typed descriptions were never "voice". |
-| Send this description | TestFlight builds only: a last row on Check the lines in action blue, with Test builds only. Sends the words and lines above to the Out Loud Invoicing team. in secondary text. | Never in the App Store app. |
+| Send This Description | TestFlight builds only: a last row on Check the Lines in action blue, with Test builds only. Sends the words and lines above to the Out Loud Invoicing team. in secondary text. | Never in the App Store app. |
 
 No working screen mentions Apple Intelligence, a model, the device's age or an error code; those states live only in Settings (SET-02). The basic reader notice on screen 23 is retired.
 
@@ -349,13 +392,13 @@ SF Pro through Dynamic Type text styles only, so everything scales with the user
 | Supporting text, metadata, status details | Subheadline or Footnote | Secondary text color |
 | Amounts in lists | Headline, tabular figures | Right-aligned so $820.00 and $1,265.50 line up |
 | Amount on a finished document's screen (Amount due, Invoice total, Estimate total) | Large Title, bold, tabular figures | The strongest type on the screen, as drawn on golden screens 27 and 28 |
-| Owed to you on the Documents list | Title 1 size (28 pt), semibold, tabular figures | Deliberately smaller than the Large Title amounts on document screens, so the list starts higher. Label above, count line under it. Folds into the navigation bar as small text when the list scrolls. With more than one currency owed, the count line ends with a blue +n currency that expands other currencies in place (17 pt totals, secondary counts) with Show less; it never adds a second large number. |
+| Owed to you on the Documents list | Title 1 size (28 pt), semibold, tabular figures | Deliberately smaller than the Large Title amounts on document screens, so the list starts higher. Label above, count line under it. Folds into the navigation bar as small text when the list scrolls. With more than one currency owed, the count line ends with a blue +n currency that expands other currencies in place (17 pt totals, secondary counts) with Show Less; it never adds a second large number. |
 
 ### 6.1 Icons
 
-- SF Symbols only: square.and.arrow.up for Share, magnifyingglass for Search, plus for New, mic for Describe the job.
+- SF Symbols only: square.and.arrow.up for Share, magnifyingglass for Search, plus for New, mic for Describe the Job.
 - Icon-only controls have an accessibility label and at least a 44 by 44 pt hit area.
-- Unfamiliar actions use text labels, for example Start invoice from estimate. Never an unlabeled symbol.
+- Unfamiliar actions use text labels, for example Start Invoice from Estimate. Never an unlabeled symbol.
 - No decorative icon beside every field.
 
 ---
@@ -375,7 +418,7 @@ Status sits on a short line under the amount. Only the status word takes color; 
 | Accepted · Dec 7 | Muted green, estimates |
 | Declined · Dec 7 | Secondary ink, estimates |
 | Void · Dec 7 | Secondary ink; on the detail screen the amount stays legible and is struck through |
-| Replaced · Dec 8 | Secondary ink, earlier versions under Previous versions |
+| Replaced · Dec 8 | Secondary ink, earlier versions under Previous Versions |
 | Unpaid · Duplicate number | The status word keeps its color; Duplicate number in rust, a warning that needs a fix (NUM-05) |
 
 Example: the row for Rosa Kettering shows $820.00 at the upper right in headline weight, and Unpaid · Due Dec 18 in the middle column under the job line. Where collecting payment is the task (an overdue invoice's detail screen), Overdue may get an emphasis fill from section 5.
@@ -393,7 +436,7 @@ Standard iOS navigation, sheet and keyboard transitions. For custom behavior, mo
 - A line from a description keeps a pale blue background until the user reviews it.
 - While listening, a small live waveform shows the microphone level. No pulsing orb.
 - A checkmark confirms that a PDF was saved. No confetti.
-- Quick, reversible actions (Mark paid, Mark unpaid, adding voice lines) confirm with a dark toast and Undo for about five seconds instead of a dialog.
+- Quick, reversible actions (Mark Paid, Mark Unpaid, adding voice lines) confirm with a dark toast and Undo for about five seconds instead of a dialog.
 - With Reduce Motion on, custom state changes appear immediately.
 
 ---
@@ -404,12 +447,12 @@ An empty state explains the current view in one line and offers the next action 
 
 | Situation | Title and text | Actions |
 | --- | --- | --- |
-| First launch | No documents yet · "Start with an estimate, or create an invoice for work you've already done." | New estimate, New invoice, View sample invoice |
-| No drafts | No drafts · "Estimates and invoices you start but don't finish appear here." On the same white card as first launch. | New estimate, New invoice, View sample invoice |
-| No estimates (Estimates filter) | No estimates yet · "Estimates appear here." On the same white card as first launch, with one miniature page. | New estimate, View sample estimate |
-| No invoices (Invoices filter) | No invoices yet · "Invoices appear here." On the same white card, with one miniature page. | New invoice, View sample invoice |
+| First launch | No documents yet · "Start with an estimate, or create an invoice for work you've already done." | New Estimate, New Invoice, View Sample Invoice |
+| No drafts | No drafts · "Estimates and invoices you start but don't finish appear here." On the same white card as first launch. | New Estimate, New Invoice, View Sample Invoice |
+| No estimates (Estimates filter) | No estimates yet · "Estimates appear here." On the same white card as first launch, with one miniature page. | New Estimate, View Sample Estimate |
+| No invoices (Invoices filter) | No invoices yet · "Invoices appear here." On the same white card, with one miniature page. | New Invoice, View Sample Invoice |
 | Search finds nothing | No documents match "Parker deck" · "Try the customer's name or street address." | None |
-| New document, no lines | No line items yet | Add line item, Describe the job |
+| New document, no lines | No line items yet | Add Line Item, Describe the Job |
 
 ### 9.1 The sample job
 
@@ -422,7 +465,7 @@ Every screenshot, preview, demo and test fixture uses one coherent job, and the 
 | Exterior screws and hardware | Materials, flat | Flat rate | $60.00 |
 | Total |  |  | $820.00 |
 
-Business: Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734. Customer: Rosa Kettering. Job: Back stair repair. Sample documents open from View sample invoice or View sample estimate and never appear in the user's own document list. All sample names, addresses, phone numbers and websites are invented: Brindle Falls, IA 51734 is not a real town or ZIP code, 555-01xx numbers are reserved for fiction, and .example domains are reserved for examples.
+Business: Brindle Falls Woodworks, 65 Millrace Ln, Brindle Falls, IA 51734. Customer: Rosa Kettering. Job: Back stair repair. Sample documents open from View Sample Invoice or View Sample Estimate and never appear in the user's own document list. All sample names, addresses, phone numbers and websites are invented: Brindle Falls, IA 51734 is not a real town or ZIP code, 555-01xx numbers are reserved for fiction, and .example domains are reserved for examples.
 
 ---
 
@@ -483,7 +526,7 @@ A finished document should look as considered on the customer's kitchen table as
 
 - Statement's summary block: Stone fill (#ECEAE6), square corners, no rule; Billed to (Prepared for on estimates) and Job at the left, Amount due label, 26 pt total and by (date) or Due on receipt at the right.
 - Compact's detail line: 8.5 pt secondary gray under the description, written with a comma (Materials, 4 ea × $62.50).
-- The editor page follows the same look: Arimo, black text and rules, bold normal-case Description and Amount headings, and the total in a Stone band. The app's own controls on the page (Job details, dates, Add line item) keep action blue.
+- The editor page follows the same look: Arimo, black text and rules, bold normal-case Description and Amount headings, and the total in a Stone band. The app's own controls on the page (Job Details, dates, Add Line Item) keep action blue.
 - Classic has no fills other than the total band.
 - PDFs are never marked Overdue. PAID and VOID are the only stamps (PDF-06, PDF-11).
 
@@ -504,8 +547,8 @@ These rules keep Out Loud Invoicing from looking machine-made and keep the work 
 | Shadows only on things that represent paper | A shadow on a thumbnail says "this is a document". Shadows on rows and buttons are noise. | Default |
 | No decorative colored stripes or left-border accents | They decorate rather than inform, and are a common generated-UI tell. | Default. Allowed when the color encodes data. |
 | No pill for every status, and no accent color per document type | The eye should land on the customer and the amount first; colored capsules compete with them. | Default. Overdue may get an emphasis fill where collecting payment is the task. |
-| No sparkles, orbs or hype words for voice entry | "Describe the job" tells a contractor what to do; "let AI work its magic" leaves them guessing. | Hard. A mic icon and a small live waveform are useful feedback. |
-| No emoji as icons; no decorative icon beside every field; no unlabeled icons for unfamiliar actions | Emoji render inconsistently and are read aloud by VoiceOver. A symbol for Start invoice from estimate makes the user guess. | Default. Familiar symbols (share, search, plus, mic) are fine. |
+| No sparkles, orbs or hype words for voice entry | "Describe the Job" tells a contractor what to do; "let AI work its magic" leaves them guessing. | Hard. A mic icon and a small live waveform are useful feedback. |
+| No emoji as icons; no decorative icon beside every field; no unlabeled icons for unfamiliar actions | Emoji render inconsistently and are read aloud by VoiceOver. A symbol for Start Invoice from Estimate makes the user guess. | Default. Familiar symbols (share, search, plus, mic) are fine. |
 | No animated totals, bouncing buttons, confetti, idle pulsing or sliding lists | When someone changes 6 hours to 7, they want to check the new total immediately. | Default. Motion that explains a change is kept (section 8). |
 | No color literals in views | Dark mode, consistency and a future palette change all depend on one source of colors. | Hard. PDF template colors live in the template definitions. |
 | No marketing words or exclamation points in interface copy | Tradespeople distrust hype; plain words read as competent. | Hard in the app. App Store copy may be warmer. |

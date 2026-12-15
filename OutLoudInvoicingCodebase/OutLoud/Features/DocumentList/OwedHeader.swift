@@ -68,7 +68,7 @@ struct OwedHeader: View {
     }
 
     private var currencyButton: some View {
-        Button("+\(summary.others.count) currencies") { showsOthers = true }
+        Button("+\(summary.others.count) Currencies") { showsOthers = true }
             .fontWeight(.semibold)
             .buttonStyle(.borderless)
             .foregroundStyle(Palette.accent)
@@ -101,7 +101,7 @@ struct OwedHeader: View {
                 .padding(.top, 10)
                 .accessibilityElement(children: .combine)
             }
-            Button("Show less") { showsOthers = false }
+            Button("Show Less") { showsOthers = false }
                 .font(.subheadline.weight(.semibold))
                 .buttonStyle(.borderless)
                 .foregroundStyle(Palette.accent)

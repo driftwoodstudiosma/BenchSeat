@@ -65,7 +65,7 @@ struct PreviewView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Delete draft", systemImage: "trash", role: .destructive) { confirmsDelete = true }
+                    Button("Delete Draft", systemImage: "trash", role: .destructive) { confirmsDelete = true }
                 } label: {
                     Label("More", systemImage: "ellipsis")
                 }
@@ -82,14 +82,14 @@ struct PreviewView: View {
             // Finalized or deleted on another device: there is no draft left to preview.
             if state != .draft, !isFinalizing { app.router.pushed = nil }
         }
-        .alert("Couldn't finalize", isPresented: failedBinding, presenting: failed) { action in
-            Button("Try again") { retry(action) }
+        .alert("Couldn't Finalize", isPresented: failedBinding, presenting: failed) { action in
+            Button("Try Again") { retry(action) }
             Button("OK", role: .cancel) {}
         } message: { _ in
             Text("Your draft is safe and no number was used.")
         }
         .confirmationDialog("Delete this draft?", isPresented: $confirmsDelete, titleVisibility: .visible) {
-            Button("Delete draft", role: .destructive) { Task { await app.deleteDraft(id) } }
+            Button("Delete Draft", role: .destructive) { Task { await app.deleteDraft(id) } }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("It moves to Recently Deleted, where it is kept for 30 days.")

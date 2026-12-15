@@ -54,7 +54,7 @@ struct LogoCropView: View {
             }
             .padding(.horizontal, 20)
             .background(Color.black.ignoresSafeArea())
-            .navigationTitle("Crop logo")
+            .navigationTitle("Crop Logo")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

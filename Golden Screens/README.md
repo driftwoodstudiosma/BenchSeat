@@ -9,6 +9,10 @@ Reference pictures of every screen in Out Loud Invoicing. Match these when build
 | `iPad/Light mode`, `iPad/Dark mode` | Only the screens whose layout differs on a wide screen, plus hand-drawn 46 and 46b | 18 screens per mode, first pass |
 | `iPhone Duo/Light mode`, `iPhone Duo/Dark mode` | Key screens in three poses (see below) | 24 screens per mode, first pass |
 
+**Capitalization.** Labels on the pictures still use the old sentence case (Mark paid, New estimate, Add line item) until they are redrawn. Capitalization moved to Apple's convention on December 14: title-style for what you tap or what names a screen, sentence-style for what you read. Until the redraw, Styling Guidelines section 3.3 wins over the picture for capitalization only.
+
+**Screen 03b.** Since December 14 the recovery screen shows Try Again only; Share Diagnostics is in a ••• menu in the navigation bar (ERR-06). The picture still shows it as a second button until it is redrawn.
+
 ## iPhone Duo poses
 
 | File name | Pose | Size drawn |

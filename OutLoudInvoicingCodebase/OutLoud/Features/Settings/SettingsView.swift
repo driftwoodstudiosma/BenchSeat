@@ -82,7 +82,7 @@ struct SettingsView: View {
                             .background(Palette.tint, in: .rect(cornerRadius: 7))
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(profile.name.isEmpty ? String(localized: "Company profile") : profile.name)
+                            Text(profile.name.isEmpty ? String(localized: "Company Profile") : profile.name)
                                 .foregroundStyle(Palette.ink)
                             Text("Logo, address, ID numbers, payment")
                                 .font(.footnote)
@@ -98,16 +98,16 @@ struct SettingsView: View {
                 row(
                     "Labor or Time", LineCategory.labor.title(profile.laborWord), .laborOrTime,
                     id: "settings-labor-word")
-                row("Invoices due", profile.invoiceTerms.label, .invoicesDue, id: "settings-invoices-due")
+                row("Invoices Due", profile.invoiceTerms.label, .invoicesDue, id: "settings-invoices-due")
                 row(
                     LocalizedStringKey(term.validForTitle), profile.estimateValidity.label, .estimatesValidFor,
                     id: "settings-valid-for")
                 row(
                     "Currency", SettingsWords.currencyName(profile.currency.identifier, locale: app.locale), .currency,
                     id: "settings-currency")
-                row("Paper size", profile.paperSize.shortLabel, .paperSize, id: "settings-paper")
+                row("Paper Size", profile.paperSize.shortLabel, .paperSize, id: "settings-paper")
                 Toggle(
-                    "Remind if no customer",
+                    "Remind If No Customer",
                     isOn: Binding(
                         get: { profile.remindMissingCustomer },
                         set: { value in Task { await app.update(.remindMissingCustomer(value)) } })
@@ -121,18 +121,18 @@ struct SettingsView: View {
             }
             Section("Data") {
                 row(
-                    "Recently deleted", heads.isEmpty ? "" : heads.count.formatted(.number.locale(app.locale)),
+                    "Recently Deleted", heads.isEmpty ? "" : heads.count.formatted(.number.locale(app.locale)),
                     .recentlyDeleted, id: "recently-deleted")
             }
             Section("Numbering") {
                 row(
                     LocalizedStringKey(term.nextLabel), number(profile, .estimate), .numbering,
                     id: "settings-next-estimate")
-                row("Next invoice", number(profile, .invoice), .numbering, id: "settings-next-invoice")
+                row("Next Invoice", number(profile, .invoice), .numbering, id: "settings-next-invoice")
             }
             Section("Tax") {
                 row(
-                    "Sales tax",
+                    "Sales Tax",
                     tax.isEnabled ? SettingsWords.percent(tax.rate, locale: app.locale) : String(localized: "Off"),
                     .tax, id: "settings-tax")
             }
@@ -140,19 +140,19 @@ struct SettingsView: View {
                 Button {
                     app.router.sheet = .sample(.invoice, canStart: false)
                 } label: {
-                    LabeledContent("View sample document") { chevron }.foregroundStyle(Palette.ink)
+                    LabeledContent("View Sample Document") { chevron }.foregroundStyle(Palette.ink)
                 }
                 .accessibilityIdentifier("settings-sample")
                 Button {
                     if let url = SupportPage.url { openURL(url) }
                 } label: {
-                    LabeledContent("Help and support") { chevron }.foregroundStyle(Palette.ink)
+                    LabeledContent("Help and Support") { chevron }.foregroundStyle(Palette.ink)
                 }
                 .accessibilityIdentifier("settings-help")
                 Button {
                     Task { await app.shareDiagnostics() }
                 } label: {
-                    LabeledContent("Share diagnostics") { chevron }.foregroundStyle(Palette.ink)
+                    LabeledContent("Share Diagnostics") { chevron }.foregroundStyle(Palette.ink)
                 }
                 .accessibilityIdentifier("settings-diagnostics")
                 Button {

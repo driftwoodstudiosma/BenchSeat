@@ -26,12 +26,12 @@ struct RecentlyDeletedView: View {
                 let snapshot = snapshot(document)
                 DocumentRowView(snapshot: snapshot, share: nil)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("Delete now") { deleting = snapshot }.tint(Palette.danger)
+                        Button("Delete Now") { deleting = snapshot }.tint(Palette.danger)
                         Button("Restore") { restore(snapshot) }.tint(Palette.accent)
                     }
                     .contextMenu {
                         Button("Restore", systemImage: "arrow.uturn.backward") { restore(snapshot) }
-                        Button("Delete now", systemImage: "trash", role: .destructive) { deleting = snapshot }
+                        Button("Delete Now", systemImage: "trash", role: .destructive) { deleting = snapshot }
                     }
                     .documentCardRow()
             }
@@ -47,13 +47,13 @@ struct RecentlyDeletedView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Palette.background)
-        .navigationTitle("Recently deleted")
+        .navigationTitle("Recently Deleted")
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog(
             "Delete now?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
             titleVisibility: .visible, presenting: deleting
         ) { snapshot in
-            Button("Delete now", role: .destructive) { Task { await app.deleteNow(snapshot.id) } }
+            Button("Delete Now", role: .destructive) { Task { await app.deleteNow(snapshot.id) } }
             Button("Cancel", role: .cancel) {}
         } message: { _ in
             Text("It is removed from all your devices. This can't be undone.")

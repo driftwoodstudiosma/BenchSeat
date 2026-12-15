@@ -48,7 +48,7 @@ struct PreviousVersionsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Palette.background)
-        .navigationTitle("Previous versions")
+        .navigationTitle("Previous Versions")
         .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $router.earlierVersion) { IssuedDocumentView(id: $0) }
     }

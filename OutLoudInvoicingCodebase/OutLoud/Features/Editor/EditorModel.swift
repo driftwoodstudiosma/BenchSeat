@@ -309,7 +309,7 @@ final class EditorModel {
                 String(localized: "Use \(percent(now))")
             )
         case (let was?, nil):
-            return (String(localized: "Tax rate from the original, \(percent(was))."), String(localized: "Remove tax"))
+            return (String(localized: "Tax rate from the original, \(percent(was))."), String(localized: "Remove Tax"))
         case (nil, let now?):
             return (
                 String(localized: "No tax, as on the original."),

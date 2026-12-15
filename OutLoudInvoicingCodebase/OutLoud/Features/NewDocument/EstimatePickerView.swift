@@ -82,14 +82,14 @@ private struct PickerRows: View {
             ) { question in
                 switch question.reason {
                 case .hasInvoice(let invoiceID, let number):
-                    Button(number.map { String(localized: "Open \($0)") } ?? String(localized: "Open draft")) {
+                    Button(number.map { String(localized: "Open \($0)") } ?? String(localized: "Open Draft")) {
                         app.router.open(invoiceID)
                     }
-                    Button("Start another invoice") { start(question.estimateID) }
+                    Button("Start Another Invoice") { start(question.estimateID) }
                 case .declined:
-                    Button("Start invoice") { start(question.estimateID) }
+                    Button("Start Invoice") { start(question.estimateID) }
                 case .draft:
-                    Button("Finalize, accept and start invoice") {
+                    Button("Finalize, Accept and Start Invoice") {
                         Task { await app.startInvoice(finalizingDraft: question.estimateID) }
                     }
                 }

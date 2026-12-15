@@ -30,13 +30,13 @@ struct DocumentMenu: View {
             status
             Section {
                 if can(.newVersion) {
-                    Button("Replace with new version", systemImage: "pencil") {
+                    Button("Replace with New Version", systemImage: "pencil") {
                         Task { await app.requestNewVersion(of: id) }
                     }
                 }
                 duplicate
                 if snapshot.hasEarlierVersions {
-                    Button("Previous versions", systemImage: "clock.arrow.circlepath") {
+                    Button("Previous Versions", systemImage: "clock.arrow.circlepath") {
                         app.router.showPreviousVersions(of: id)
                     }
                 }
@@ -53,12 +53,12 @@ struct DocumentMenu: View {
             Button("Share", systemImage: "square.and.arrow.up") { Task { await app.share(id) } }
         }
         if can(.markPaid) {
-            Button("Mark paid", systemImage: "checkmark") {
+            Button("Mark Paid", systemImage: "checkmark") {
                 act(.markPaid, String(localized: "\(number) marked paid"))
             }
         }
         if snapshot.kind == .estimate, snapshot.state.isFinalized {
-            Button("Start invoice", systemImage: "doc.text") {
+            Button("Start Invoice", systemImage: "doc.text") {
                 Task { await app.requestInvoice(from: id) }
             }
         }
@@ -67,22 +67,22 @@ struct DocumentMenu: View {
     @ViewBuilder private var status: some View {
         Section {
             if can(.markUnpaid) {
-                Button("Mark unpaid", systemImage: "arrow.uturn.backward") {
+                Button("Mark Unpaid", systemImage: "arrow.uturn.backward") {
                     act(.markUnpaid, String(localized: "\(number) marked unpaid"))
                 }
             }
             if can(.markAccepted) {
-                Button("Mark accepted", systemImage: "checkmark") {
+                Button("Mark Accepted", systemImage: "checkmark") {
                     act(.markAccepted, String(localized: "\(number) marked accepted"))
                 }
             }
             if can(.markDeclined) {
-                Button("Mark declined", systemImage: "xmark") {
+                Button("Mark Declined", systemImage: "xmark") {
                     act(.markDeclined, String(localized: "\(number) marked declined"))
                 }
             }
             if can(.reopen) {
-                Button("Mark Open again", systemImage: "arrow.uturn.backward") { act(.reopen, nil) }
+                Button("Mark Open Again", systemImage: "arrow.uturn.backward") { act(.reopen, nil) }
             }
         }
     }
@@ -98,12 +98,12 @@ struct DocumentMenu: View {
 
     @ViewBuilder private var destructive: some View {
         if can(.void) {
-            Button("Void invoice", systemImage: "xmark.circle", role: .destructive) {
+            Button("Void Invoice", systemImage: "xmark.circle", role: .destructive) {
                 Task { await app.requestVoid(id) }
             }
         }
         if can(.delete) {
-            let title = snapshot.isDraft ? String(localized: "Delete draft") : LifecycleWords.delete(snapshot.term)
+            let title = snapshot.isDraft ? String(localized: "Delete Draft") : LifecycleWords.delete(snapshot.term)
             Button(title, systemImage: "trash", role: .destructive) {
                 Task { await app.requestDelete(id) }
             }
@@ -130,11 +130,11 @@ struct DocumentQuestions: ViewModifier {
                 if let message = question.message { Text(message) }
             }
             .confirmationDialog(
-                "Couldn't prepare the PDF",
+                "Couldn't Prepare the PDF",
                 isPresented: Binding(get: { app.shareFailure != nil }, set: { if !$0 { app.shareFailure = nil } }),
                 titleVisibility: .visible, presenting: app.shareFailure
             ) { id in
-                Button("Try again") { Task { await app.share(id) } }
+                Button("Try Again") { Task { await app.share(id) } }
                 Button("Cancel", role: .cancel) {}
             } message: { _ in
                 Text("Nothing was changed. Check that your \(DeviceWords.name) has free space, then try again.")
@@ -145,20 +145,20 @@ struct DocumentQuestions: ViewModifier {
         let id = question.documentID
         switch question.kind {
         case .void:
-            Button("Void invoice", role: .destructive) { Task { await app.void(id) } }
+            Button("Void Invoice", role: .destructive) { Task { await app.void(id) } }
         case .replace:
-            Button("Replace with new version") { Task { await app.startNewVersion(of: id) } }
+            Button("Replace with New Version") { Task { await app.startNewVersion(of: id) } }
         case .deleteEstimate:
             Button(LifecycleWords.delete(question.term), role: .destructive) { Task { await app.delete(id) } }
         case .deleteDraft:
-            Button("Delete draft", role: .destructive) { Task { await app.delete(id) } }
+            Button("Delete Draft", role: .destructive) { Task { await app.delete(id) } }
         case .startFromDeclined:
-            Button("Start invoice") { Task { await app.startInvoice(from: id) } }
+            Button("Start Invoice") { Task { await app.startInvoice(from: id) } }
         case .startWithInvoice(let invoiceID, let number):
-            Button(number.map { String(localized: "Open \($0)") } ?? String(localized: "Open draft")) {
+            Button(number.map { String(localized: "Open \($0)") } ?? String(localized: "Open Draft")) {
                 app.router.open(invoiceID)
             }
-            Button("Start another invoice") { Task { await app.startInvoice(from: id) } }
+            Button("Start Another Invoice") { Task { await app.startInvoice(from: id) } }
         }
     }
 }

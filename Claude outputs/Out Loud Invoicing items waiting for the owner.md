@@ -69,6 +69,8 @@ Each light iPhone change also means regenerating its dark, iPad and iPhone Duo v
 
 **Added December 14 (testing):** redraw screen **05b** with the **Top** button at the left of the bar (LIST-13), iPhone light and dark, and the scrolled lists in the iPad and iPhone Duo folders; boards `S05bListScrolled` and `DarkS05bListScrolled`. The list screens also still draw the Settings gear in the bar; it now sits beside Owed to you (SET-05).
 
+**Added December 14 (capitalization):** most golden screens show at least one label that is now title-style (Mark Paid, New Estimate, Add Line Item, View Sample Invoice, Replace with New Version). Redraw them in all four folders when convenient; until then Styling Guidelines 3.3 wins over the pictures for capitalization only.
+
 ---
 
 ## 4. Applied, and worth a look before you commit

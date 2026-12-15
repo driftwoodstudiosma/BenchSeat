@@ -42,7 +42,7 @@ final class DocumentListTests: XCTestCase {
         let invoice = row(app, "INV-0042")
         XCTAssertTrue(invoice.appears())
         invoice.press(forDuration: 1.2)
-        app.buttons["Mark paid"].tap()
+        app.buttons["Mark Paid"].tap()
 
         XCTAssertTrue(shows(app, "INV-0042 marked paid"))
         XCTAssertTrue(shows(app, "$640.00"))
@@ -60,7 +60,7 @@ final class DocumentListTests: XCTestCase {
         let invoice = row(app, "INV-0042")
         XCTAssertTrue(invoice.appears())
         invoice.press(forDuration: 1.2)
-        app.buttons["Mark paid"].tap()
+        app.buttons["Mark Paid"].tap()
         XCTAssertTrue(app.buttons["Undo"].appears(4))
         app.buttons["Undo"].tap()
 
@@ -76,7 +76,7 @@ final class DocumentListTests: XCTestCase {
         let invoice = row(app, "INV-0041")
         XCTAssertTrue(invoice.appears())
         invoice.press(forDuration: 1.2)
-        app.buttons["Mark unpaid"].tap()
+        app.buttons["Mark Unpaid"].tap()
 
         XCTAssertTrue(shows(app, "INV-0041 marked unpaid"))
         XCTAssertTrue(shows(app, "$2,725.50"))
@@ -89,8 +89,8 @@ final class DocumentListTests: XCTestCase {
         let estimate = row(app, "EST-0018")
         XCTAssertTrue(estimate.appears())
         estimate.press(forDuration: 1.2)
-        XCTAssertFalse(app.buttons["Mark paid"].exists)
-        app.buttons["Mark accepted"].tap()
+        XCTAssertFalse(app.buttons["Mark Paid"].exists)
+        app.buttons["Mark Accepted"].tap()
         XCTAssertTrue(shows(app, "EST-0018 marked accepted"))
         app.buttons["Undo"].tap()
         XCTAssertTrue(
@@ -133,7 +133,7 @@ final class DocumentListTests: XCTestCase {
         XCTAssertLessThan(overdue.frame.minY, unpaid.frame.minY)
         XCTAssertTrue(row(app, "INV-0041").waitForNonExistence(timeout: 5))
 
-        app.buttons["Show all"].tap()
+        app.buttons["Show All"].tap()
         XCTAssertTrue(row(app, "INV-0041").appears())
     }
 
@@ -141,9 +141,9 @@ final class DocumentListTests: XCTestCase {
     func testTwoCurrenciesOwed() {
         let app = launchApp(fixture: "currencies")
         XCTAssertTrue(shows(app, "$1,460.00"))
-        app.buttons["+1 currency"].tap()
+        app.buttons["+1 Currency"].tap()
         XCTAssertTrue(shows(app, "MX$12,500.00, 1 unpaid invoice"))
-        XCTAssertTrue(app.buttons["Show less"].exists)
+        XCTAssertTrue(app.buttons["Show Less"].exists)
     }
 
     // LIST-08
@@ -200,30 +200,30 @@ final class DocumentListTests: XCTestCase {
         app.buttons["Estimates"].tap()
         XCTAssertTrue(shows(app, "No estimates yet"))
         XCTAssertTrue(shows(app, "Estimates appear here."))
-        XCTAssertTrue(app.buttons["empty-new-estimate"].hasLabel("New estimate"))
-        XCTAssertTrue(app.buttons["View sample estimate"].exists)
+        XCTAssertTrue(app.buttons["empty-new-estimate"].hasLabel("New Estimate"))
+        XCTAssertTrue(app.buttons["View Sample Estimate"].exists)
 
         app.buttons["Invoices"].tap()
         XCTAssertTrue(shows(app, "Invoices appear here."))
-        XCTAssertTrue(app.buttons["empty-new-invoice"].hasLabel("New invoice"))
+        XCTAssertTrue(app.buttons["empty-new-invoice"].hasLabel("New Invoice"))
         // SAMPLE-01: the same job as an invoice.
-        app.buttons["View sample invoice"].tap()
-        XCTAssertTrue(app.navigationBars["Sample invoice"].appears())
+        app.buttons["View Sample Invoice"].tap()
+        XCTAssertTrue(app.navigationBars["Sample Invoice"].appears())
         XCTAssertTrue(app.staticTexts["sample-total"].hasLabel("$820.00"))
-        XCTAssertTrue(app.buttons["Start your first invoice"].exists)
+        XCTAssertTrue(app.buttons["Start Your First Invoice"].exists)
         app.buttons["Done"].tap()
 
         app.buttons["Drafts"].tap()
         XCTAssertTrue(shows(app, "No drafts"))
-        XCTAssertTrue(app.buttons["New estimate"].exists && app.buttons["New invoice"].exists)
-        XCTAssertFalse(app.buttons["View sample estimate"].exists)
-        app.buttons["View sample invoice"].tap()
-        XCTAssertTrue(app.navigationBars["Sample invoice"].appears())
+        XCTAssertTrue(app.buttons["New Estimate"].exists && app.buttons["New Invoice"].exists)
+        XCTAssertFalse(app.buttons["View Sample Estimate"].exists)
+        app.buttons["View Sample Invoice"].tap()
+        XCTAssertTrue(app.navigationBars["Sample Invoice"].appears())
         app.buttons["Done"].tap()
 
         app.buttons["Invoices"].tap()
         app.buttons["empty-new-invoice"].tap()
-        XCTAssertTrue(app.navigationBars["New invoice"].appears())
+        XCTAssertTrue(app.navigationBars["New Invoice"].appears())
     }
 
     // LIST-11, SAMPLE-01
@@ -232,21 +232,21 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(shows(app, "No documents yet"))
         XCTAssertTrue(shows(app, "$0.00"))
         XCTAssertTrue(owedCount(app).hasLabel("No invoices yet"))
-        XCTAssertTrue(app.buttons["New estimate"].exists && app.buttons["New invoice"].exists)
+        XCTAssertTrue(app.buttons["New Estimate"].exists && app.buttons["New Invoice"].exists)
 
-        XCTAssertFalse(app.buttons["View sample estimate"].exists)
-        app.buttons["View sample invoice"].tap()
-        XCTAssertTrue(app.navigationBars["Sample invoice"].appears())
+        XCTAssertFalse(app.buttons["View Sample Estimate"].exists)
+        app.buttons["View Sample Invoice"].tap()
+        XCTAssertTrue(app.navigationBars["Sample Invoice"].appears())
         XCTAssertTrue(app.staticTexts["sample-total"].hasLabel("$820.00"))
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "sample-page").firstMatch.exists)
-        XCTAssertTrue(app.buttons["Start your first invoice"].exists)
+        XCTAssertTrue(app.buttons["Start Your First Invoice"].exists)
         app.buttons["Done"].tap()
         // The sample never joins the list.
         XCTAssertTrue(shows(app, "No documents yet"))
         // Its button starts a new invoice.
-        app.buttons["View sample invoice"].tap()
-        app.buttons["Start your first invoice"].tap()
-        XCTAssertTrue(app.navigationBars["New invoice"].appears())
+        app.buttons["View Sample Invoice"].tap()
+        app.buttons["Start Your First Invoice"].tap()
+        XCTAssertTrue(app.navigationBars["New Invoice"].appears())
     }
 
     // SEND-12, PDF-11: a finished document opens as its page.
@@ -276,15 +276,15 @@ final class DocumentListTests: XCTestCase {
     func testEstimatePickerAsksWhenAlreadyInvoiced() {
         let app = launchApp(fixture: "documents")
         app.buttons["New"].tap()
-        app.staticTexts["Invoice from an estimate"].tap()
-        XCTAssertTrue(app.navigationBars["Choose an estimate"].appears())
+        app.staticTexts["Invoice from an Estimate"].tap()
+        XCTAssertTrue(app.navigationBars["Choose an Estimate"].appears())
 
         let estimate = row(app, "EST-0017")
         XCTAssertTrue(estimate.hasLabel("EST-0017, Rosa Kettering, Back stair repair, $820.00, Accepted, INV-0042"))
         estimate.tap()
         XCTAssertTrue(shows(app, "EST-0017 already has INV-0042. Start another invoice from it?"))
         XCTAssertTrue(app.buttons["Open INV-0042"].exists)
-        XCTAssertTrue(app.buttons["Start another invoice"].exists)
+        XCTAssertTrue(app.buttons["Start Another Invoice"].exists)
     }
 
     // TERM-06: after switching to Quote, the list and the New sheet use the word.
@@ -295,7 +295,7 @@ final class DocumentListTests: XCTestCase {
             row(app, "draft-José Ortega").hasLabel(
                 "Quote draft, José Ortega, Bathroom tile, $2,950.00, Draft, edited Today"))
         app.buttons["New"].tap()
-        XCTAssertTrue(shows(app, "New quote"))
-        XCTAssertTrue(shows(app, "Invoice from a quote"))
+        XCTAssertTrue(shows(app, "New Quote"))
+        XCTAssertTrue(shows(app, "Invoice from a Quote"))
     }
 }

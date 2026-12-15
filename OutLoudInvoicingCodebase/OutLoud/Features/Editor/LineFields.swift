@@ -65,8 +65,8 @@ struct LineFields: View {
             .controlSize(.large)
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Charge by").font(.subheadline).foregroundStyle(Palette.secondary)
-                Picker("Charge by", selection: $draft.unit) {
+                Text("Charge By").font(.subheadline).foregroundStyle(Palette.secondary)
+                Picker("Charge By", selection: $draft.unit) {
                     ForEach(choices, id: \.self) { Text($0.choiceTitle).tag($0) }
                 }
                 .pickerStyle(.segmented)

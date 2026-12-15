@@ -28,7 +28,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 
 ## Working rules
 
-- Reference requirement IDs in commit messages and pull requests (for example `LIST-05: Mark paid and Mark unpaid`).
+- Reference requirement IDs in commit messages and pull requests (for example `LIST-05: Mark Paid and Mark Unpaid`).
 - When a change alters behavior, update the requirements Markdown in the same change, keeping existing IDs. New behavior gets a new ID; retired IDs stay listed as Retired.
 - When a change alters architecture, the schema or a `TD-` decision, update the technical design Markdown in the same change.
 - Do not add features listed as deferred or out of scope (requirements sections 2.4 and 27) without being asked.
@@ -64,16 +64,17 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - Status is quiet text on a line under the amount ("Unpaid · Due Dec 18", "Overdue · 17 days", "Paid" with no date). Only the status word is colored. No pills, dots or outlined badges in lists, and no accent color per document type.
 - Amounts are right-aligned with tabular figures.
 - On documents (PDF, preview, thumbnails and the editor page) the total sits in a Stone (#ECEAE6) band. There is no blue rule above the totals.
-- Voice entry is labeled "Describe the job" with a mic symbol. No sparkles, orbs or AI hype.
+- Voice entry is labeled "Describe the Job" with a mic symbol. No sparkles, orbs or AI hype.
 - Document thumbnails are real miniature pages (Adobe Scan style) drawn from the document, in a list, not a grid. The amount sits alone at the right of the row; the status line goes under the job line.
-- New lines are entered in the full-height New line item sheet; existing lines in the shorter line sheet. The first category is Labor by default, or Time if the user chose it in Settings (TERM-10 to TERM-15): take its name from the setting, never hard-code either word, and never prompt for the setting. Charge by choices follow the category: Labor Hours, Days, Flat; Materials Each, Ft, Sq ft, Flat; Other Each, Flat. Never offer Hours for materials.
+- New lines are entered in the full-height New Line Item sheet; existing lines in the shorter line sheet. The first category is Labor by default, or Time if the user chose it in Settings (TERM-10 to TERM-15): take its name from the setting, never hard-code either word, and never prompt for the setting. Charge By choices follow the category: Labor Hours, Days, Flat; Materials Each, Ft, Sq Ft, Flat; Other Each, Flat. Never offer Hours for materials.
 - Describe the job shows recognized values highlighted and lines building while the user talks, then Check the lines (no questions; each line shows how it was read), then the added lines tinted with Undo.
 - Describe the job rules that are easy to get wrong (Requirements section 12): the app's own reader runs on every device and Apple's model is only a checked second opinion; a line never shows a number that is not in the user's words; a doubtful number is marked Check this number in ochre; no working screen mentions Apple Intelligence, a model or the device's age; the words of a description are kept in a device-only file, never in the synced document and never in logs.
 - SF Symbols only, SF Pro with Dynamic Type text styles only in the interface; documents (the PDF, the preview and the editor page) use Arimo. No emoji as icons, no decorative icon beside every field, text labels for unfamiliar actions.
 - Motion only to explain a change: lines appear in place, totals update directly (never count up), filter changes swap rows without sliding the list, a live waveform while listening. No confetti, bouncing or idle pulsing. Respect Reduce Motion.
 - No color literals in views; use the asset catalog palette (Coastal Deep, defined in the Styling Guidelines). PDF template colors live in the template definitions.
-- Copy follows the Styling Guidelines voice table: "New estimate", "Start invoice from estimate", "Delete line item", "Mark paid". No marketing words, no exclamation points, no "Oops".
-- The user chooses Estimate or Quote (Requirements TERM). Never hard-code "estimate" in copy: take the word, article, plural and prefix from DocumentTerm (Styling Guidelines section 3.2). Golden screens use Estimate; 01b, 01c, 05f, 10b, 27d, 35h and 35i show the Quote side. The Settings label "Estimate or Quote" keeps both capitals.
+- Copy follows the Styling Guidelines voice table: "New Estimate", "Start Invoice from Estimate", "Delete Line Item", "Mark Paid". No marketing words, no exclamation points, no "Oops".
+- Capitalization follows Apple's convention (Styling Guidelines section 3.3): title-style for what you tap or what names a screen, sentence-style for what you read. Documents (the PDF, Preview, thumbnails and the printed labels on the editor page) keep their own sentence-case labels. Mark a new label's String Catalog entry with a "Title-style" comment; `TitleStyleTests` checks it.
+- The user chooses Estimate or Quote (Requirements TERM). Never hard-code "estimate" in copy: take the word, article, plural and prefix from DocumentTerm (Styling Guidelines section 3.2), in its title-style form for labels (New Quote) and lowercase in running text. Golden screens use Estimate; 01b, 01c, 05f, 10b, 27d, 35h and 35i show the Quote side. The Settings label is "Estimate or Quote".
 - Screenshots, previews, demos and UI tests use the sample job: Brindle Falls Woodworks, Rosa Kettering, Back stair repair, total $820.00 (Styling Guidelines section 9.1). Never John Doe, Acme or arbitrary amounts, and never a real business, street address, town, ZIP code or phone number: new sample details must be invented and checked, with 555-01xx phones and .example websites.
 - No settings switches to hide unfinished features; use build flags. Real user preferences are fine.
 

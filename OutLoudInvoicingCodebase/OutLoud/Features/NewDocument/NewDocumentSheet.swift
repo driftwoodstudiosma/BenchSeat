@@ -22,7 +22,7 @@ struct NewDocumentSheet: View {
                 choice(term.newTitle, "Price a job before you start.", "doc.badge.plus") {
                     app.router.startNew(.estimate)
                 }
-                choice("New invoice", "Bill for work you've done.", "doc.text") {
+                choice("New Invoice", "Bill for work you've done.", "doc.text") {
                     app.router.startNew(.invoice)
                 }
                 choice(term.invoiceFromTitle, term.invoiceFromDetail, "arrow.left.arrow.right") {

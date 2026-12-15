@@ -34,7 +34,7 @@ struct EditorPage: View {
             row { jobDetailsToggle }
             if jobDetailsOpen {
                 row {
-                    field("Job name", text: $model.content.jobName, .jobName).textInputAutocapitalization(.sentences)
+                    field("Job Name", text: $model.content.jobName, .jobName).textInputAutocapitalization(.sentences)
                 }
                 row { address }.id(PageField.address)
                 row { phone }
@@ -143,7 +143,7 @@ struct EditorPage: View {
                 if !name.isEmpty {
                     Text(name).font(PaperFont.bold(15, relativeTo: .subheadline)).foregroundStyle(Palette.paperInk)
                 } else if profile?.logoData == nil {
-                    Text("Add your business name")
+                    Text("Add Your Business Name")
                         .font(PaperFont.bold(15, relativeTo: .subheadline))
                         .foregroundStyle(Palette.accent)
                 }
@@ -247,7 +247,7 @@ struct EditorPage: View {
                     .foregroundStyle(Palette.accent)
                     .frame(width: 14)
                     .accessibilityHidden(true)
-                Text("Job details").font(PaperFont.bold(14, relativeTo: .subheadline)).foregroundStyle(Palette.accent)
+                Text("Job Details").font(PaperFont.bold(14, relativeTo: .subheadline)).foregroundStyle(Palette.accent)
                 Text(jobDetailsOpen ? String(localized: "Optional") : collapsedSummary)
                     .font(PaperFont.regular(14, relativeTo: .subheadline))
                     .foregroundStyle(Palette.paperSecondary)
@@ -274,10 +274,10 @@ struct EditorPage: View {
 
     private var phone: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Customer phone").font(.footnote).foregroundStyle(Palette.paperSecondary).accessibilityHidden(true)
+            Text("Customer Phone").font(.footnote).foregroundStyle(Palette.paperSecondary).accessibilityHidden(true)
             PhoneField(
                 text: $model.content.customerPhone, isEditing: $phoneIsEditing, prompt: "(515) 555-0100",
-                label: String(localized: "Customer phone"), format: model.formattedPhone
+                label: String(localized: "Customer Phone"), format: model.formattedPhone
             )
             .modifier(FieldBox(isFocused: phoneIsEditing))
         }
@@ -286,7 +286,7 @@ struct EditorPage: View {
 
     private var email: some View {
         VStack(alignment: .leading, spacing: 6) {
-            field("Customer email", prompt: "name@example.com", text: $model.content.customerEmail, .email)
+            field("Customer Email", prompt: "name@example.com", text: $model.content.customerEmail, .email)
                 .keyboardType(.emailAddress)
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
@@ -467,8 +467,9 @@ struct EditorPage: View {
                 .middle,
                 fill: reason != nil
                     ? Palette.overdueFill : isOpen || model.isNew(line.id) ? Palette.tint : nil,
-                outline: reason != nil ? Palette.danger : nil)
-                .animation(reduceMotion ? nil : .easeOut(duration: 0.8), value: model.isNew(line.id))
+                outline: reason != nil ? Palette.danger : nil
+            )
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.8), value: model.isNew(line.id))
         )
         .swipeActions(edge: .trailing) {
             Button("Delete", role: .destructive) { model.deleteLine(line.id, undoManager: undoManager) }
@@ -476,7 +477,8 @@ struct EditorPage: View {
         .id(line.id)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            [values.description, detail, amount, reason ?? unfinished ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+            [values.description, detail, amount, reason ?? unfinished ?? ""].filter { !$0.isEmpty }.joined(
+                separator: ", ")
         )
         .accessibilityHint("Opens the line to change it")
         .accessibilityAddTraits(.isButton)
@@ -490,7 +492,7 @@ struct EditorPage: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "plus").accessibilityHidden(true)
-                Text("Add line item")
+                Text("Add Line Item")
             }
             .font(.headline)
             .foregroundStyle(Palette.accent)

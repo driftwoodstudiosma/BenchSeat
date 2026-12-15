@@ -9,7 +9,7 @@ struct RootView: View {
             content.modelContainer(container)
         } else {
             // The full recovery screen (ERR-06, screen 03b) comes with sync in M9.
-            ContentUnavailableView("Couldn't open your documents", systemImage: "exclamationmark.triangle")
+            ContentUnavailableView("Couldn't Open Your Documents", systemImage: "exclamationmark.triangle")
         }
     }
 
@@ -51,7 +51,7 @@ struct RootView: View {
         .background { SharePresenter(app: app, item: app.shareItem) }
         .modifier(DocumentQuestions())
         .overlay(alignment: .bottom) { ToastHost() }
-        .alert("Couldn't save that change", isPresented: failedBinding, presenting: app.failedAction) { failed in
+        .alert("Couldn't Save That Change", isPresented: failedBinding, presenting: app.failedAction) { failed in
             Button("Try Again") { Task { await failed.retry() } }
             Button("Cancel", role: .cancel) {}
         }

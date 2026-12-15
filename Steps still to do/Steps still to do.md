@@ -216,6 +216,17 @@ For the owner, on a real phone (from the plan's M8 checklist):
 
 ---
 
+## Round 8 · Capitalization (December 14)
+
+The app's labels follow Apple's convention (Styling Guidelines 3.3). Code, tests and documents are done. Still open:
+
+- [ ] **Redraw the golden screens with title-style labels.** Most screens show one: Mark Paid, New Estimate, Add Line Item, View Sample Invoice, Replace with New Version, Company Name. All four folders. Until then section 3.3 wins over the pictures for capitalization only.
+- [ ] **Redraw screen 03b** (Couldn't Open Your Documents) with Try Again as the only button and a ••• menu in the navigation bar that holds Share Diagnostics (ERR-06, decided December 14). All four folders.
+- [ ] **Build the recovery screen that way in M9.** Today `RootView` shows a placeholder with no buttons; the full screen comes with sync.
+- [ ] **Owner to confirm the strings Claude was unsure about** (listed in the December 14 report): the choice lists on Invoices Due and Estimates Valid For stay sentence case like the values; Only on this device and Use iCloud (M9, not built) are left as written; Estimates Valid For capitalizes its last word; Price per Ft and Sq Ft capitalize the unit; This Line in the new line sheet; the full-sentence alert titles The logo couldn't be saved and That file can't be used as a logo stay sentence case.
+
+---
+
 ## Done
 
 Nothing yet.

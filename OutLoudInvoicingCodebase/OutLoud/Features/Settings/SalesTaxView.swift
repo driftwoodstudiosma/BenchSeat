@@ -18,7 +18,7 @@ struct SalesTaxView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Charge sales tax", isOn: binding(\.isEnabled))
+                Toggle("Charge Sales Tax", isOn: binding(\.isEnabled))
                     .tint(Palette.accent)
                     .accessibilityIdentifier("tax-switch")
             } footer: {
@@ -36,8 +36,8 @@ struct SalesTaxView: View {
                             .focused($focus, equals: .rate)
                             .accessibilityIdentifier("tax-rate")
                     }
-                    LabeledContent("Label on documents") {
-                        TextField("Label on documents", text: $label, prompt: Text("Sales tax"))
+                    LabeledContent("Label on Documents") {
+                        TextField("Label on Documents", text: $label, prompt: Text("Sales tax"))
                             .multilineTextAlignment(.trailing)
                             .focused($focus, equals: .label)
                             .submitLabel(.done)
@@ -64,7 +64,7 @@ struct SalesTaxView: View {
                         .accessibilityIdentifier("tax-default-\(category.rawValue)")
                     }
                 } header: {
-                    Text("Taxable by default")
+                    Text("Taxable by Default")
                 } footer: {
                     Text(
                         "New lines start taxable or not based on their category. You can change it on any line. You decide the rate and which lines are taxable. Tax rules vary by place and by kind of job."
@@ -73,7 +73,7 @@ struct SalesTaxView: View {
                 Section("Example") { example }
             }
         }
-        .settingsScreen(String(localized: "Sales tax"))
+        .settingsScreen(String(localized: "Sales Tax"))
         .scrollDismissesKeyboard(.interactively)
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {

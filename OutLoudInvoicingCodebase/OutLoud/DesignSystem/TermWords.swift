@@ -42,15 +42,15 @@ extension DocumentTerm {
 
     var newTitle: String {
         switch self {
-        case .estimate: String(localized: "New estimate")
-        case .quote: String(localized: "New quote")
+        case .estimate: String(localized: "New Estimate")
+        case .quote: String(localized: "New Quote")
         }
     }
 
     var invoiceFromTitle: String {
         switch self {
-        case .estimate: String(localized: "Invoice from an estimate")
-        case .quote: String(localized: "Invoice from a quote")
+        case .estimate: String(localized: "Invoice from an Estimate")
+        case .quote: String(localized: "Invoice from a Quote")
         }
     }
 
@@ -63,8 +63,8 @@ extension DocumentTerm {
 
     var chooseTitle: String {
         switch self {
-        case .estimate: String(localized: "Choose an estimate")
-        case .quote: String(localized: "Choose a quote")
+        case .estimate: String(localized: "Choose an Estimate")
+        case .quote: String(localized: "Choose a Quote")
         }
     }
 
@@ -97,22 +97,22 @@ extension DocumentTerm {
 
     var sampleTitle: String {
         switch self {
-        case .estimate: String(localized: "Sample estimate")
-        case .quote: String(localized: "Sample quote")
+        case .estimate: String(localized: "Sample Estimate")
+        case .quote: String(localized: "Sample Quote")
         }
     }
 
     var viewSample: String {
         switch self {
-        case .estimate: String(localized: "View sample estimate")
-        case .quote: String(localized: "View sample quote")
+        case .estimate: String(localized: "View Sample Estimate")
+        case .quote: String(localized: "View Sample Quote")
         }
     }
 
     var startFirst: String {
         switch self {
-        case .estimate: String(localized: "Start your first estimate")
-        case .quote: String(localized: "Start your first quote")
+        case .estimate: String(localized: "Start Your First Estimate")
+        case .quote: String(localized: "Start Your First Quote")
         }
     }
 }
@@ -128,7 +128,7 @@ extension DocumentKind {
     }
 
     func newTitle(_ term: DocumentTerm) -> String {
-        self == .invoice ? String(localized: "New invoice") : term.newTitle
+        self == .invoice ? String(localized: "New Invoice") : term.newTitle
     }
 }
 
