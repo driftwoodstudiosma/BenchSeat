@@ -40,12 +40,23 @@ struct DocumentListView: View {
         @Bindable var router = app.router
         let summary = summary
         List(selection: $router.selection) {
-            OwedHeader(
-                summary: summary, hasFinishedInvoices: !finishedInvoices.isEmpty, locale: app.locale,
-                showsOthers: $showsOtherCurrencies
-            ) {
-                showsOwedOnly.toggle()
-                if showsOwedOnly { storedFilter = ListFilter.invoices.rawValue }
+            // Settings sits in the page, not the bar, so it scrolls away with the header (LIST-13).
+            HStack(alignment: .top, spacing: 8) {
+                OwedHeader(
+                    summary: summary, hasFinishedInvoices: !finishedInvoices.isEmpty, locale: app.locale,
+                    showsOthers: $showsOtherCurrencies
+                ) {
+                    showsOwedOnly.toggle()
+                    if showsOwedOnly { storedFilter = ListFilter.invoices.rawValue }
+                }
+                Button("Settings", systemImage: "gearshape") { app.router.openSettings() }
+                    .labelStyle(.iconOnly)
+                    .font(.title3)
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(.rect)
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("settings-button")
             }
             .plainListRow()
 
@@ -70,10 +81,6 @@ struct DocumentListView: View {
         }
         .searchable(text: $query, prompt: "Search")
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Settings", systemImage: "gearshape") { app.router.openSettings() }
-                    .accessibilityIdentifier("settings-button")
-            }
             DefaultToolbarItem(kind: .search, placement: .bottomBar)
             ToolbarSpacer(.flexible, placement: .bottomBar)
             ToolbarItem(placement: .bottomBar) {

@@ -193,6 +193,7 @@ For the owner to settle:
 - [ ] **Screen 35 still draws the old About group** (golden screens are left as is); SET-04 is the rule.
 - [ ] **No golden screen shows the Estimates and Invoices empty states** added in testing remediation (LIST-11). Their wording is mine: "No estimates yet", "Estimates appear here once you finalize them.", "No invoices yet", "Invoices appear here once you finalize them."
 - [ ] **No golden screen shows the sample invoice**, and screen 35 still reads View sample estimate where the app now reads View sample document (SAMPLE-01). My wording: "Sample invoice", "View sample invoice", "Start your first invoice", "View sample document".
+- [ ] **The golden list screens still draw the gear in the navigation bar.** It now sits beside Owed to you and scrolls away (SET-05). Not yet looked at on iPad and iPhone Duo (M10).
 - [ ] **Screen 07 still draws the line Drafts get a number when you finalize them.** It was removed from the app in testing remediation (LIST-07).
 - [ ] **The Require Face ID sentence now sits under About** because the summary screen that held it is gone (PRIV-05). Say if it should go elsewhere or only on the website.
 - [x] **Settings is pushed, not a sheet.** Decided December 14: pushed, as on screen 35 (Requirements SET-05). Other sheets may become pushes later; that is a separate look.
