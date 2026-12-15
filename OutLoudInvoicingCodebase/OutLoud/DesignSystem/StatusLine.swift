@@ -80,17 +80,9 @@ extension StatusText {
             self.init(
                 word: String(localized: "Overdue"), detail: String(localized: "\(days) days"), tone: .overdue,
                 spoken: String(localized: "Overdue by \(days) days"))
-        case .paid(let date):
-            // Paid today reads Today, as on screen 09; any other day shows its date (LIST-04).
-            if let date, calendar.isDate(date, inSameDayAs: today) {
-                self.init(
-                    word: String(localized: "Paid"), detail: String(localized: "Today"), tone: .paid,
-                    spoken: String(localized: "Paid today"))
-            } else {
-                self.init(
-                    word: String(localized: "Paid"), detail: short(date), tone: .paid,
-                    spoken: String(localized: "Paid on \(long(date))"))
-            }
+        case .paid:
+            // Once paid, the date no longer helps at a glance; the invoice's own screen keeps it (LIST-04).
+            self.init(word: String(localized: "Paid"), detail: nil, tone: .paid, spoken: String(localized: "Paid"))
         case .void:
             self.init(
                 word: String(localized: "Void"), detail: short(voidedAt),

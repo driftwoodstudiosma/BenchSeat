@@ -48,7 +48,7 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(shows(app, "$640.00"))
         XCTAssertTrue(owedCount(app).hasLabel("1 unpaid invoice · 1 overdue"))
         XCTAssertTrue(
-            invoice.hasLabel("INV-0042, Rosa Kettering, Back stair repair, $820.00, Paid today"))
+            invoice.hasLabel("INV-0042, Rosa Kettering, Back stair repair, $820.00, Paid"))
         // LIST-09: the invoice the user just acted on is at the top.
         XCTAssertLessThan(invoice.frame.minY, row(app, "draft-José Ortega").frame.minY)
     }

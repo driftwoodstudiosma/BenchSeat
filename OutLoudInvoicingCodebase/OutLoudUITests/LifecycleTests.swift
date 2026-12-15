@@ -128,7 +128,7 @@ final class LifecycleTests: XCTestCase {
 
         row(app, "INV-0001").press(forDuration: 1.2)
         app.buttons["Mark paid"].tap()
-        XCTAssertTrue(row(app, "INV-0001").hasLabel("INV-0001, Rosa Kettering, $820.00, Paid today"))
+        XCTAssertTrue(row(app, "INV-0001").hasLabel("INV-0001, Rosa Kettering, $820.00, Paid"))
         XCTAssertTrue(element(app, "owed-total").hasLabel("Owed to you, $0.00"))
 
         // D: a paid invoice asks first, and its new version starts Unpaid.
