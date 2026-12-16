@@ -269,6 +269,10 @@ The code, tests and documents for the owner's editor decisions are done (Require
 - [x] **Fit check on the smallest iPhone** (iPhone SE 3rd generation, iOS 27.2, UI test `testLineSheetFitsAboveTheKeyboard`, December 16): it fits, with one catch for the owner. With the keyboard up, the label, live amount, Description and the keyboard bar sit above the keyboard. The Hours and Rate fields are behind the bar while the description is being typed; Next scrolls each one into view above the bar, so they are reached in order. With the keyboard hidden, everything shows and the bottom row has 52 pt targets. On the iPhone 17 everything is above the bar from the start. As on every iPhone, iOS raises the sheet to full height while the keyboard is up.
 - [x] **Owner to decide whether the SE needs a tighter line sheet** so Hours and Rate also show while the description is being typed (for example less space between the rows at small heights). Not changed without the owner's OK. Owner, December 16: leave it for now; the owner will test on the device and ask for changes if needed.
 - [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
+- [ ] **iPad editor layout and tests (found December 16).** The editor UI tests were run once on the iPad Pro 11-inch simulator (iOS 27.2); ci.sh still runs them on iPhone only. The owner judged the iPad editor does not look right; to be reviewed against the iPad golden screens (46, 46b) before more iPad testing. What the run showed:
+  - With the Documents list showing, the line panel opens over the page, which is dimmed, instead of beside it.
+  - Tapping the dimmed page closes the panel in most tests, but not after Job Details has been opened and filled in (`testWriteAnEstimateUpToPreview`, 2 of 2 runs); the cause is not found.
+  - The UI test helper now closes the panel by tapping the page when there is no sheet grabber; 20 of 21 editor tests pass on the iPad with it.
 
 ---
 
