@@ -1,6 +1,6 @@
 # Out Loud Invoicing: go live and go to market plan
 
-_Version 0.3 · December 15, 2026 · includes the owner's decisions of December 13 (section 13) and the Acknowledgements checks of December 15 (section 4). It gathers what the Requirements, Technical Design, Styling Guidelines, handoff note, owner's list, monetization plan and saved website copy already say about launch, and adds the marketing side, which none of them covers._
+_Version 0.4 · December 16, 2026 · includes the owner's decisions of December 13 and December 16 (section 13) and the Acknowledgements checks of December 15 (section 4). It gathers what the Requirements, Technical Design, Styling Guidelines, handoff note, owner's list, monetization plan and saved website copy already say about launch, and adds the marketing side, which none of them covers._
 
 ## Summary
 
@@ -54,6 +54,7 @@ Invoice Simple, Invoice2go and Joist are subscriptions that limit invoices on th
 - Plain words. No marketing words, no exclamation points, no "AI-powered", no sparkle symbols, no mention of Apple Intelligence.
 - Never promise that voice entry is always right. The honest claim is "you check every line".
 - Say "free". Never "free forever" (Monetization plan, section 4).
+- Say "no account to create". Never promise there will never be an account (Requirements 27.1, owner, December 16).
 - Pictures and videos use the sample job only: Brindle Falls Woodworks, Rosa Kettering, Back stair repair, $820.00. Never a real business or customer.
 
 ## 3. The path to launch
@@ -262,6 +263,12 @@ Only Apple's own numbers, reviews and support messages are available.
 4. The app may ask for an App Store rating with Apple's own prompt. Written into the requirements as PLAT-07.
 5. No staffed support inbox is planned. Where a name is needed it is "the support team", with no set reply time.
 6. A marketing budget may be set later; the amount is not decided.
+
+### Made by the owner on December 16, 2026
+
+1. No sign-in in 2.0; "no account to create" stays a lead message, worded as true today, not as a promise (Sign-in options page, https://claude.ai/artifact/9JWnq4bDAyY8SLjxQCM7xB).
+2. Android, if built, is a separate app with its own storage and pricing.
+3. Teams is on hold; marketing must not suggest team features (section 2 already says so).
 
 ### Still open
 

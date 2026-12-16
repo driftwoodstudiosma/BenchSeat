@@ -45,7 +45,7 @@ private struct PickerRows: View {
 
     struct Question: Identifiable {
         enum Reason {
-            case hasInvoice(id: UUID, number: String?)
+            case hasInvoice(id: UUID, number: String?, InvoiceAgainQuestion)
             case declined
             /// A draft is finalized and accepted on the way (screen 11c).
             case draft(customer: String)
@@ -163,7 +163,7 @@ private struct PickerRows: View {
             placed.document, term: term, today: app.now, calendar: app.calendar, locale: app.locale, query: query,
             reference: reference)
         return Button {
-            choose(snapshot, tap: placement.tap)
+            choose(snapshot, placed.document, tap: placement.tap)
         } label: {
             DocumentRowView(snapshot: snapshot, share: nil)
         }
@@ -174,7 +174,7 @@ private struct PickerRows: View {
             presenting: question
         ) { question in
             switch question.reason {
-            case .hasInvoice(let invoiceID, let number):
+            case .hasInvoice(let invoiceID, let number, _):
                 Button(number.map { String(localized: "Open \($0)") } ?? String(localized: "Open Draft")) {
                     app.router.open(invoiceID)
                 }
@@ -188,7 +188,7 @@ private struct PickerRows: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: { question in
-            if let detail = detail(question) { Text(detail) }
+            Text(detail(question))
         }
         .documentCardRow()
     }
@@ -197,7 +197,7 @@ private struct PickerRows: View {
         Binding(get: { question?.estimateID == estimateID }, set: { if !$0 { question = nil } })
     }
 
-    private func choose(_ snapshot: RowSnapshot, tap: PickerPlacement.Tap) {
+    private func choose(_ snapshot: RowSnapshot, _ estimate: Document, tap: PickerPlacement.Tap) {
         switch tap {
         case .finalizeAndAcceptFirst:
             let customer = snapshot.title
@@ -214,10 +214,13 @@ private struct PickerRows: View {
         case .reopenInvoiceDraft(let invoiceID):
             app.router.open(invoiceID)
         case .askAlreadyInvoiced(let invoiceID, let number):
-            guard let estimateNumber = snapshot.number else { return }
+            // The same invoice the placement chose: the newest live one (NEW-04).
+            guard let estimateNumber = snapshot.number, let invoice = estimate.existingInvoice else { return }
+            let about = InvoiceAgainQuestion(
+                ExistingInvoice(invoice), customerName: estimate.customerName, today: app.now, calendar: app.calendar)
             question = Question(
                 estimateID: snapshot.id, estimateNumber: estimateNumber,
-                reason: .hasInvoice(id: invoiceID, number: number))
+                reason: .hasInvoice(id: invoiceID, number: number, about))
         case .askDeclined:
             guard let estimateNumber = snapshot.number else { return }
             question = Question(estimateID: snapshot.id, estimateNumber: estimateNumber, reason: .declined)
@@ -232,12 +235,10 @@ private struct PickerRows: View {
 
     private func message(_ question: Question) -> String {
         switch question.reason {
-        case .hasInvoice(_, let number?):
-            String(localized: "\(question.estimateNumber) already has \(number). Start another invoice from it?")
-        case .hasInvoice(_, nil):
-            String(localized: "\(question.estimateNumber) already has an invoice draft. Start another invoice from it?")
+        case .hasInvoice(_, let number, _):
+            LifecycleWords.alreadyInvoicedTitle(question.estimateNumber, invoice: number)
         case .declined:
-            String(localized: "\(question.estimateNumber) was declined. Start an invoice anyway?")
+            LifecycleWords.declinedTitle(question.estimateNumber)
         case .draft:
             term == .quote
                 ? String(localized: "Finalize and accept this quote?")
@@ -245,9 +246,18 @@ private struct PickerRows: View {
         }
     }
 
-    private func detail(_ question: Question) -> String? {
-        guard case .draft(let customer) = question.reason else { return nil }
+    private func detail(_ question: Question) -> String {
         let number = question.estimateNumber
+        let customer: String
+        switch question.reason {
+        case .hasInvoice(_, let invoice, let about):
+            return LifecycleWords.alreadyInvoicedMessage(
+                about, invoice: invoice ?? "", today: app.now, calendar: app.calendar, locale: app.locale)
+        case .declined:
+            return LifecycleWords.declinedMessage(number)
+        case .draft(let name):
+            customer = name
+        }
         switch (term, customer.isEmpty) {
         case (.estimate, false):
             return String(

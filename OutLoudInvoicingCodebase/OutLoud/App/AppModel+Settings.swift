@@ -69,6 +69,21 @@ extension AppModel {
         return true
     }
 
+    /// Remove Logo, with Undo (PROF-05). The removed bytes live only in the toast's closure, so
+    /// no second copy is written and they go when the toast does.
+    func removeLogo() async {
+        guard let store else { return }
+        let previous = try? await store.logo(profileDefaults: profileDefaults)
+        await attempt { [self] store in
+            try await store.updateProfile(.logo(nil, isWide: false), now: now, profileDefaults: profileDefaults)
+            settingsChanged()
+            guard let previous = previous ?? nil else { return }
+            toast = Toast(message: String(localized: "Logo removed")) { [self] in
+                await update(.logo(previous.data, isWide: previous.isWide))
+            }
+        }
+    }
+
     // MARK: About (SET-04)
 
     /// Writes the diagnostics text and opens the share sheet with it. Nothing is sent unless the user sends it.

@@ -154,7 +154,7 @@ struct CompanyProfileView: View {
                 }
                 if image != nil {
                     Button("Remove Logo", systemImage: "trash", role: .destructive) {
-                        Task { await app.update(.logo(nil, isWide: false)) }
+                        Task { await app.removeLogo() }
                     }
                 }
             } label: {

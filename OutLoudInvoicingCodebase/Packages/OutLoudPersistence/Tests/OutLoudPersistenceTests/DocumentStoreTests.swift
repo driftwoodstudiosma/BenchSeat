@@ -249,6 +249,22 @@ struct TransitionTests {
         #expect(try h.document(id).state == .open && h.document(id).declinedAt == nil)
     }
 
+    @Test(
+        "LIFE-03: Undo after Mark Open Again restores Accepted or Declined with the original date and place",
+        arguments: [Transition.markAccepted, .markDeclined])
+    func undoReopen(answer: Transition) async throws {
+        let h = try Harness()
+        let id = try await h.seedFinalized(.estimate)
+        try await h.store.transition(id, answer, now: day(2026, 12, 9))
+        let receipt = try await h.store.transition(id, .reopen, now: day(2026, 12, 10))
+        #expect(try h.document(id).lastActivityAt == day(2026, 12, 10))
+        try await h.store.undo(receipt)
+        let estimate = try h.document(id)
+        #expect(estimate.state == (answer == .markAccepted ? .accepted : .declined))
+        #expect((answer == .markAccepted ? estimate.acceptedAt : estimate.declinedAt) == day(2026, 12, 9))
+        #expect(estimate.lastActivityAt == day(2026, 12, 9))
+    }
+
     @Test("Void is final: no later change or Undo replaces it, and its version draft is discarded")
     func voidIsFinal() async throws {
         let h = try Harness()
@@ -462,9 +478,18 @@ struct CopyTests {
         let first = try await h.store.convertToInvoice(
             estimateID: estimate, now: day(2026, 12, 9), calendar: chicago, profileDefaults: h.defaults
         ).invoiceID
-        #expect(try await h.store.existingInvoice(for: estimate) == ExistingInvoice(id: first, number: nil))
+        let asDraft = try #require(try await h.store.existingInvoice(for: estimate))
+        #expect(asDraft.id == first && asDraft.number == nil && asDraft.state == .draft)
         let number = try await h.finalize(first, on: day(2026, 12, 9))
-        #expect(try await h.store.existingInvoice(for: estimate) == ExistingInvoice(id: first, number: number))
+        let finalized = try #require(try await h.store.existingInvoice(for: estimate))
+        #expect(finalized.id == first && finalized.number == number && finalized.state == .unpaid)
+        // The question reads the stored total, in the invoice's own currency (NEW-06, SYNC-06).
+        let stored = try h.document(first)
+        #expect(finalized.total == Money(amount: stored.totalAmount, currency: stored.currency))
+        #expect(finalized.issueDate == stored.issueDate && finalized.dueDate == stored.dueDate)
+        try await h.store.transition(first, .markPaid, now: day(2026, 12, 9, hour: 15))
+        #expect(try await h.store.existingInvoice(for: estimate)?.paidAt == day(2026, 12, 9, hour: 15))
+        try await h.store.transition(first, .markUnpaid, now: day(2026, 12, 9, hour: 16))
 
         let second = try await h.store.convertToInvoice(
             estimateID: estimate, now: day(2026, 12, 10), calendar: chicago, profileDefaults: h.defaults
@@ -539,6 +564,26 @@ struct DeleteTests {
         try await h.store.restore(original, now: day(2026, 12, 11))
         #expect(try h.document(v2).state == .accepted && h.document(original).state == .replaced)
         #expect(try h.list(.estimates).map(\.id) == [v2])
+    }
+
+    @Test("LIFE-07, LIST-09: Undo right after deleting an estimate brings back its chain in its earlier place")
+    func undoDelete() async throws {
+        let h = try Harness()
+        let original = try await h.seedFinalized(.estimate, customer: "Dana Whitfield")
+        let v2 = try await h.store.newVersion(of: original, now: day(2026, 12, 9))
+        try await h.finalize(v2, on: day(2026, 12, 9))
+        let newer = try await h.seedFinalized(.estimate, on: day(2026, 12, 10))
+        let before = try h.list(.estimates).map(\.id)
+        #expect(before == [newer, v2])
+        let placed = try h.document(v2).lastActivityAt
+
+        try await h.store.softDelete(v2, now: day(2026, 12, 11))
+        try await h.store.restore(v2, now: day(2026, 12, 11), keepingPlace: true)
+
+        #expect(try h.document(v2).state == .open && h.document(original).state == .replaced)
+        #expect(try h.document(v2).lastActivityAt == placed)
+        #expect(try h.list(.estimates).map(\.id) == before)
+        #expect(try h.context().fetch(DocumentQueries.deleted()).isEmpty)
     }
 
     @Test("Finalized invoices are never deleted")

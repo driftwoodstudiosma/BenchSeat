@@ -20,9 +20,9 @@ struct FinalizeQuestion: Identifiable, Equatable {
 struct DocumentQuestion: Identifiable {
     enum Kind {
         case void(paidOn: Date?, versionDraft: String?)
-        case deleteEstimate
         case startFromDeclined
-        case startWithInvoice(invoiceID: UUID, invoiceNumber: String?)
+        case startWithInvoice(invoiceID: UUID, invoiceNumber: String?, InvoiceAgainQuestion)
+        case newVersion(NewVersionQuestion)
     }
     let id = UUID()
     var documentID: UUID
@@ -46,7 +46,9 @@ nonisolated struct DocumentFacts: Sendable {
     var number: DocumentNumber?
     var term: DocumentTerm
     var paidAt: Date?
-    var versionDraft: String?
+    var customerName: String
+    /// The id and number of the document's open version draft, if it has one.
+    var versionDraft: (id: UUID, number: String?)?
     var existingInvoice: ExistingInvoice?
 }
 
@@ -178,7 +180,10 @@ extension AppModel {
             DocumentFacts(
                 kind: document.kind, state: document.state, number: document.number,
                 term: document.issuedTerm ?? profile.documentTerm, paidAt: document.paidAt,
-                versionDraft: (document.versions ?? []).first { $0.state == .draft }?.number?.display,
+                customerName: document.customerName,
+                versionDraft: (document.versions ?? []).first { $0.state == .draft }.map {
+                    ($0.id, $0.number?.display)
+                },
                 existingInvoice: document.kind == .estimate ? invoice ?? nil : nil)
         }
     }
@@ -192,7 +197,11 @@ extension AppModel {
     func requestInvoice(from id: UUID) async {
         guard let facts = await facts(id) else { return }
         if let invoice = facts.existingInvoice {
-            ask(.startWithInvoice(invoiceID: invoice.id, invoiceNumber: invoice.number?.display), about: id, facts)
+            let question = InvoiceAgainQuestion(
+                invoice, customerName: facts.customerName, today: now, calendar: calendar)
+            ask(
+                .startWithInvoice(invoiceID: invoice.id, invoiceNumber: invoice.number?.display, question), about: id,
+                facts)
         } else if facts.state == .declined {
             ask(.startFromDeclined, about: id, facts)
         } else {
@@ -203,22 +212,33 @@ extension AppModel {
     func requestVoid(_ id: UUID) async {
         guard let facts = await facts(id) else { return }
         ask(
-            .void(paidOn: facts.state == .paid ? facts.paidAt : nil, versionDraft: facts.versionDraft), about: id, facts
-        )
+            .void(paidOn: facts.state == .paid ? facts.paidAt : nil, versionDraft: facts.versionDraft?.number),
+            about: id, facts)
     }
 
-    /// Replace with new version (LIFE-04, LIFE-05): no question; the draft's banner explains it.
+    /// Replace with new version (LIFE-04, LIFE-05): asks first whenever a new draft would be made,
+    /// since the button does not show that the original stays as it is until the new one is
+    /// finalized. A version draft that already exists opens with no question.
     func requestNewVersion(of id: UUID) async {
-        await startNewVersion(of: id)
+        guard let facts = await facts(id) else { return }
+        if let draft = facts.versionDraft {
+            router.open(draft.id)
+        } else if let number = facts.number,
+            let question = NewVersionQuestion(
+                kind: facts.kind, state: facts.state, number: number, customerName: facts.customerName)
+        {
+            ask(.newVersion(question), about: id, facts)
+        }
     }
 
-    /// A draft goes at once, with Undo (LIFE-07); a finished estimate is still asked about.
+    /// Every delete goes at once, with Undo (LIFE-07): a draft, and a finalized estimate with its
+    /// whole version chain. Only Delete Now and Void ask first.
     func requestDelete(_ id: UUID) async {
         guard let facts = await facts(id) else { return }
         if facts.state == .draft {
             await deleteDraft(id)
         } else {
-            ask(.deleteEstimate, about: id, facts)
+            await delete(id, message: String(localized: "\(facts.number?.display ?? "") deleted"))
         }
     }
 
@@ -230,7 +250,7 @@ extension AppModel {
             try await store.softDelete(id, now: now)
             router.open(original)
             toast = Toast(message: String(localized: "New version discarded")) { [self] in
-                await restore(id)
+                await undoDelete(id)
             }
         }
     }
@@ -246,16 +266,24 @@ extension AppModel {
         await apply(.void, to: id, message: nil)
     }
 
-    /// To Recently Deleted, and back to the list when the document was open (LIFE-07).
-    func delete(_ id: UUID) async {
+    /// To Recently Deleted, and back to the list when the document was open, with Undo (LIFE-07).
+    /// Undo puts the row back in its place and does not reopen it.
+    func delete(_ id: UUID, message: String) async {
         await attempt { [self] store in
             try await store.softDelete(id, now: now)
             if router.selection?.documentID == id { router.close() }
+            toast = Toast(message: message) { [self] in
+                await undoDelete(id)
+            }
         }
     }
 
     func restore(_ id: UUID) async {
         await attempt { [self] store in try await store.restore(id, now: now) }
+    }
+
+    private func undoDelete(_ id: UUID) async {
+        await attempt { [self] store in try await store.restore(id, now: now, keepingPlace: true) }
     }
 
     func deleteNow(_ id: UUID) async {
@@ -304,6 +332,14 @@ extension AppModel {
                 router.sheet = .chooseEstimate
             }
         }
+    }
+}
+
+extension InvoiceAgainQuestion {
+    init(_ invoice: ExistingInvoice, customerName: String, today: Date, calendar: Calendar) {
+        self.init(
+            invoiceState: invoice.state, issueDate: invoice.issueDate, dueDate: invoice.dueDate,
+            paidAt: invoice.paidAt, total: invoice.total, customerName: customerName, today: today, calendar: calendar)
     }
 }
 

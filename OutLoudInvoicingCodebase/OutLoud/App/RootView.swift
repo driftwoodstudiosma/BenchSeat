@@ -50,7 +50,7 @@ struct RootView: View {
         }
         .background { SharePresenter(app: app, item: app.shareItem) }
         .modifier(DocumentQuestions())
-        .overlay(alignment: .bottom) { ToastHost() }
+        .background { ToastLayer(app: app) }
         .alert("Couldn't Save That Change", isPresented: failedBinding, presenting: app.failedAction) { failed in
             Button("Try Again") { Task { await failed.retry() } }
             Button("Cancel", role: .cancel) {}

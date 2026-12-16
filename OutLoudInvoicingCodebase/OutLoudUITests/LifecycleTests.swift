@@ -24,6 +24,17 @@ final class LifecycleTests: XCTestCase {
         element(app, "row-\(number)")
     }
 
+    /// Scrolls the list until the row can be touched. Rows below the screen are not loaded yet.
+    @discardableResult private func reveal(_ app: XCUIApplication, _ number: String) -> XCUIElement {
+        let target = row(app, number)
+        var swipes = 0
+        while !(target.exists && target.isHittable), swipes < 6 {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        return target
+    }
+
     private func type(_ app: XCUIApplication, _ identifier: String, _ text: String) {
         let field = element(app, identifier)
         XCTAssertTrue(field.appears(), "\(identifier) is missing")
@@ -43,6 +54,19 @@ final class LifecycleTests: XCTestCase {
             .first { $0.identifier != identifier || identifier.isEmpty } ?? app.buttons[label]
         XCTAssertTrue(button.appears(), "\(label) is missing")
         button.tap()
+    }
+
+    /// Cancel on a question. Where iOS shows it as a popover there is no Cancel button, and a tap
+    /// outside it is the way out.
+    private func cancelQuestion(_ app: XCUIApplication) {
+        let cancel = app.buttons["Cancel"].firstMatch
+        let outside = app.otherElements["PopoverDismissRegion"]
+        if cancel.exists {
+            cancel.tap()
+        } else if outside.exists {
+            // Its middle is under the popover itself, so tap near its corner.
+            outside.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.2)).tap()
+        }
     }
 
     private func menu(_ app: XCUIApplication, _ action: String) {
@@ -128,11 +152,13 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(row(app, "INV-0001").hasLabel("INV-0001, Rosa Kettering, $820.00, Paid"))
         XCTAssertTrue(element(app, "owed-total").hasLabel("Owed to you, $0.00"))
 
-        // D: a paid invoice opens its new version with no question; the banner explains it, and
-        // the new version starts Unpaid.
+        // D: a paid invoice asks before its new version is made; the banner explains it, and the
+        // new version starts Unpaid.
         row(app, "INV-0001").tap()
         XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 12, 2026 · Was due Dec 27"))
         menu(app, "Replace with New Version")
+        XCTAssertTrue(shows(app, "Replace INV-0001 with a new version?"))
+        confirm(app, "Start New Version")
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
         XCTAssertTrue(
             element(app, "version-banner").hasLabel(
@@ -233,11 +259,90 @@ final class LifecycleTests: XCTestCase {
         finalize(app, expecting: "EST-0001")
     }
 
+    // LIFE-05: Replace with New Version asks first, with what the paid original keeps; Cancel
+    // makes nothing; a version draft that already exists opens with no question.
+    func testReplaceWithNewVersionAsksFirst() {
+        let app = launchApp(fixture: "documents")
+        reveal(app, "INV-0041").tap()
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(shows(app, "Replace INV-0041 with a new version?"))
+        XCTAssertTrue(
+            shows(
+                app,
+                "INV-0041 stays Paid until you finalize the new version. Then v2 is Unpaid and needs to be sent to Hollis Property again. The original stays under Previous Versions."
+            ))
+        cancelQuestion(app)
+        XCTAssertTrue(element(app, "issued-status").appears())
+        XCTAssertFalse(element(app, "version-banner").exists)
+        // The popover takes a moment to go; the More button answers again once it has.
+        let more = element(app, "more-menu")
+        XCTAssertTrue(
+            XCTWaiter().wait(
+                for: [XCTNSPredicateExpectation(predicate: NSPredicate(format: "hittable == true"), object: more)],
+                timeout: 5) == .completed)
+
+        // Cancel left no draft, so the question comes again; this time the draft is made.
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(shows(app, "Replace INV-0041 with a new version?"))
+        confirm(app, "Start New Version")
+        XCTAssertTrue(
+            element(app, "version-banner").hasLabel(
+                "New version of INV-0041. INV-0041 stays Paid until you finalize this one."))
+        back(app)
+        reveal(app, "INV-0041").tap()
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(element(app, "version-banner").appears())
+        XCTAssertFalse(app.staticTexts["Replace INV-0041 with a new version?"].exists)
+    }
+
+    // NEW-06: Start Invoice on an estimate that already has one says what a second would do.
+    func testStartInvoiceWhenAlreadyInvoiced() {
+        let app = launchApp(fixture: "documents")
+        reveal(app, "EST-0017").press(forDuration: 1.2)
+        app.buttons["Start Invoice"].tap()
+        XCTAssertTrue(shows(app, "EST-0017 already has INV-0042"))
+        XCTAssertTrue(
+            shows(
+                app,
+                "INV-0042 is Unpaid, $820.00. Another invoice would bill Rosa Kettering a second time for this job."))
+        XCTAssertTrue(app.buttons["Start Another Invoice"].exists)
+        app.buttons["Open INV-0042"].tap()
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Unpaid · Due Dec 18, 2026"))
+    }
+
+    // NEW-06, LIFE-10: the declined question says the estimate will be marked Accepted.
+    func testStartInvoiceFromADeclinedEstimate() {
+        let app = launchApp(fixture: "documents")
+        reveal(app, "EST-0016").press(forDuration: 1.2)
+        app.buttons["Start Invoice"].tap()
+        XCTAssertTrue(shows(app, "EST-0016 was declined. Start an invoice anyway?"))
+        XCTAssertTrue(shows(app, "When you finalize the invoice, EST-0016 is marked Accepted."))
+        cancelQuestion(app)
+        XCTAssertTrue(app.navigationBars["Documents"].appears())
+    }
+
+    // LIFE-03, LIST-09: Mark Open Again shows Undo, which puts back Declined with its date.
+    func testMarkOpenAgainThenUndo() {
+        let app = launchApp(fixture: "documents")
+        reveal(app, "EST-0016").tap()
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Declined · Nov 30, 2026"))
+        menu(app, "Mark Open Again")
+        XCTAssertTrue(shows(app, "EST-0016 marked open"))
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Declined · Nov 30, 2026"))
+    }
+
     // LIFE-05: Discard on the banner deletes the version draft, opens the original, and Undo brings it back.
     func testDiscardANewVersion() {
         let app = launchApp(fixture: "documents")
         row(app, "INV-0042").tap()
         menu(app, "Replace with New Version")
+        XCTAssertTrue(
+            shows(
+                app,
+                "You'll edit a copy, v2. INV-0042 stays as sent until you finalize v2, and you'll need to send v2 to Rosa Kettering. The original stays under Previous Versions."
+            ))
+        confirm(app, "Start New Version")
         XCTAssertTrue(
             element(app, "version-banner").hasLabel(
                 "New version of INV-0042. INV-0042 stays as it is until you finalize this one."))
@@ -307,13 +412,27 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(row(app, "draft-José Ortega").appears())
     }
 
+    // LIFE-07, LIST-09: a finalized estimate goes at once, with no question; Undo puts its row back.
+    func testDeleteAnEstimateWithUndo() {
+        let app = launchApp(fixture: "documents")
+        let label = "EST-0018, Dana Whitfield, Back deck rebuild, $4,310.00, Open, valid until December 31, 2026"
+        XCTAssertTrue(row(app, "EST-0018").hasLabel(label))
+        row(app, "EST-0018").press(forDuration: 1.2)
+        app.buttons["Delete Estimate"].tap()
+        XCTAssertTrue(shows(app, "EST-0018 deleted"))
+        XCTAssertFalse(app.staticTexts["Delete EST-0018?"].exists)
+        XCTAssertFalse(row(app, "EST-0018").exists)
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(row(app, "EST-0018").hasLabel(label))
+        XCTAssertFalse(app.navigationBars["Estimate"].exists)
+    }
+
     // LIFE-07, LIFE-08
     func testDeleteAnEstimateAndRestoreIt() {
         let app = launchApp(fixture: "documents")
         row(app, "EST-0018").press(forDuration: 1.2)
         app.buttons["Delete Estimate"].tap()
-        XCTAssertTrue(shows(app, "Delete EST-0018?"))
-        confirm(app, "Delete Estimate")
+        XCTAssertTrue(shows(app, "EST-0018 deleted"))
         XCTAssertFalse(row(app, "EST-0018").waitForExistence(timeout: 2))
 
         element(app, "settings-button").tap()

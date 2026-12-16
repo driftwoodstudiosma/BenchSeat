@@ -303,7 +303,11 @@ final class DocumentListTests: XCTestCase {
         XCTAssertFalse(estimate.waitForExistence(timeout: 2))
         invoiced.tap()
         tapMiddle(app, estimate)
-        XCTAssertTrue(shows(app, "EST-0017 already has INV-0042. Start another invoice from it?"))
+        XCTAssertTrue(shows(app, "EST-0017 already has INV-0042"))
+        XCTAssertTrue(
+            shows(
+                app,
+                "INV-0042 is Unpaid, $820.00. Another invoice would bill Rosa Kettering a second time for this job."))
         XCTAssertTrue(app.buttons["Open INV-0042"].exists)
         XCTAssertTrue(app.buttons["Start Another Invoice"].exists)
         app.buttons["Cancel"].firstMatch.tap()
@@ -416,6 +420,6 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Choose a Quote"].appears())
         app.buttons["picker-already-invoiced"].tap()
         tapMiddle(app, pickerRow(app, "EST-0017"))
-        XCTAssertTrue(shows(app, "EST-0017 already has INV-0042. Start another invoice from it?"))
+        XCTAssertTrue(shows(app, "EST-0017 already has INV-0042"))
     }
 }

@@ -4,21 +4,6 @@
     "" : {
 
     },
-    "%@ each" : {
-
-    },
-    "%@ per day" : {
-
-    },
-    "%@ per ft" : {
-
-    },
-    "%@ per hr" : {
-
-    },
-    "%@ per sq ft" : {
-
-    },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
@@ -52,31 +37,27 @@
     "%@ (your default)" : {
 
     },
-    "%@ already has %@. Start another invoice from it?" : {
+    "%@ already has %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ already has %2$@. Start another invoice from it?"
+            "value" : "%1$@ already has %2$@"
           }
         }
       }
     },
-    "%@ already has an invoice draft. Start another invoice from it?" : {
+    "%@ already has an invoice draft" : {
+
+    },
+    "%@ deleted" : {
+
+    },
+    "%@ each" : {
 
     },
     "%@ finalized and accepted" : {
 
-    },
-    "%@ for %@ · %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ for %2$@ · %3$@"
-          }
-        }
-      }
     },
     "%@ is already used. The next %@ can't be lower than %@." : {
       "localizations" : {
@@ -91,6 +72,26 @@
     "%@ is finalized" : {
 
     },
+    "%@ is Overdue, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is Overdue, %2$@."
+          }
+        }
+      }
+    },
+    "%@ is Paid, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is Paid, %2$@."
+          }
+        }
+      }
+    },
     "%@ is the number this estimate will get when you finalize it." : {
 
     },
@@ -100,10 +101,23 @@
     "%@ is the number this quote will get when you finalize it." : {
 
     },
+    "%@ is Unpaid, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is Unpaid, %2$@."
+          }
+        }
+      }
+    },
     "%@ marked accepted" : {
 
     },
     "%@ marked declined" : {
+
+    },
+    "%@ marked open" : {
 
     },
     "%@ marked paid" : {
@@ -115,6 +129,78 @@
     "%@ need a different prefix from invoices." : {
 
     },
+    "%@ per day" : {
+
+    },
+    "%@ per ft" : {
+
+    },
+    "%@ per hr" : {
+
+    },
+    "%@ per sq ft" : {
+
+    },
+    "%@ stays Accepted until you finalize the new version. Then %@ is Open and needs to be sent to %@ again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stays Accepted until you finalize the new version. Then %2$@ is Open and needs to be sent to %3$@ again."
+          }
+        }
+      }
+    },
+    "%@ stays Accepted until you finalize the new version. Then %@ is Open and needs to be sent to your customer again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stays Accepted until you finalize the new version. Then %2$@ is Open and needs to be sent to your customer again."
+          }
+        }
+      }
+    },
+    "%@ stays Declined until you finalize the new version. Then %@ is Open and needs to be sent to %@ again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stays Declined until you finalize the new version. Then %2$@ is Open and needs to be sent to %3$@ again."
+          }
+        }
+      }
+    },
+    "%@ stays Declined until you finalize the new version. Then %@ is Open and needs to be sent to your customer again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stays Declined until you finalize the new version. Then %2$@ is Open and needs to be sent to your customer again."
+          }
+        }
+      }
+    },
+    "%@ stays Paid until you finalize the new version. Then %@ is Unpaid and needs to be sent to %@ again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stays Paid until you finalize the new version. Then %2$@ is Unpaid and needs to be sent to %3$@ again."
+          }
+        }
+      }
+    },
+    "%@ stays Paid until you finalize the new version. Then %@ is Unpaid and needs to be sent to your customer again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ stays Paid until you finalize the new version. Then %2$@ is Unpaid and needs to be sent to your customer again."
+          }
+        }
+      }
+    },
     "%@ was declined. Start an invoice anyway?" : {
 
     },
@@ -124,6 +210,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ was marked paid on %2$@. Void it anyway?"
+          }
+        }
+      }
+    },
+    "%@ was paid on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was paid on %2$@."
           }
         }
       }
@@ -177,6 +273,29 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld days"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld Days" : {
+      "comment" : "Title-style button part: the terms inside Use 30 Days and Finalize.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Days"
                 }
               }
             }
@@ -258,6 +377,9 @@
 
     },
     "A prefix needs at least one letter or number." : {
+
+    },
+    "a quantity" : {
 
     },
     "a quote" : {
@@ -346,6 +468,12 @@
 
     },
     "an estimate" : {
+
+    },
+    "Another invoice would bill %@ a second time for this job." : {
+
+    },
+    "Another invoice would bill your customer a second time for this job." : {
 
     },
     "Another Line" : {
@@ -483,9 +611,6 @@
     "Delete" : {
 
     },
-    "Delete %@?" : {
-
-    },
     "Delete Draft" : {
       "comment" : "Title-style menu item."
     },
@@ -525,9 +650,6 @@
     "Discard" : {
       "comment" : "Title-style button."
     },
-    "Discard this line?" : {
-
-    },
     "Documents" : {
       "comment" : "Title-style screen title. Title of the first screen, the list of estimates and invoices."
     },
@@ -566,6 +688,9 @@
     },
     "Due on receipt" : {
 
+    },
+    "Due on Receipt" : {
+      "comment" : "Title-style button. The value itself is Due on receipt."
     },
     "Duplicate" : {
       "comment" : "Title-style button."
@@ -657,6 +782,9 @@
     "Expired on %@" : {
 
     },
+    "feet" : {
+
+    },
     "Feet" : {
 
     },
@@ -729,6 +857,9 @@
     "Hide Keyboard" : {
       "comment" : "Title-style button."
     },
+    "hours" : {
+
+    },
     "Hours" : {
 
     },
@@ -774,7 +905,7 @@
     "It is removed from all your devices. This can't be undone." : {
 
     },
-    "It moves to Recently Deleted, where it is kept for 30 days." : {
+    "It isn't finalized yet. Open it to keep working, or start a separate invoice." : {
 
     },
     "It stays in your records with its number, marked Void, and no longer counts as owed. This can't be undone." : {
@@ -849,6 +980,9 @@
     "Lines" : {
 
     },
+    "Logo removed" : {
+
+    },
     "Logo, address, ID numbers, payment" : {
 
     },
@@ -894,6 +1028,12 @@
     "Names new documents and drafts. Finished documents keep the word and number they were finalized with." : {
 
     },
+    "Needs %@" : {
+
+    },
+    "Needs %@ and a price" : {
+
+    },
     "Needs a description" : {
 
     },
@@ -904,6 +1044,9 @@
 
     },
     "Needs a description, %@ and a price" : {
+
+    },
+    "Needs a price" : {
 
     },
     "New" : {
@@ -1013,6 +1156,9 @@
     },
     "No end date" : {
 
+    },
+    "No End Date" : {
+      "comment" : "Title-style button. The value itself is No end date."
     },
     "No estimates without invoices" : {
 
@@ -1251,6 +1397,9 @@
     "Remove Tax" : {
       "comment" : "Title-style button."
     },
+    "Replace %@ with a new version?" : {
+
+    },
     "Replace with New Version" : {
       "comment" : "Title-style menu item."
     },
@@ -1259,6 +1408,29 @@
     },
     "Reset to %@" : {
       "comment" : "Title-style button. Calendar footer, when the default has no end date."
+    },
+    "Reset to %lld Days" : {
+      "comment" : "Title-style button. Calendar footer.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reset to %lld Day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Reset to %lld Days"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Restore" : {
       "comment" : "Title-style button."
@@ -1290,7 +1462,7 @@
     "Search" : {
 
     },
-    "Search currencies" : {
+    "Search Currencies" : {
 
     },
     "Search estimates" : {
@@ -1350,10 +1522,16 @@
     "Square" : {
 
     },
+    "square feet" : {
+
+    },
     "Start Another Invoice" : {
       "comment" : "Title-style button."
     },
     "Start Invoice" : {
+      "comment" : "Title-style button."
+    },
+    "Start New Version" : {
       "comment" : "Title-style button."
     },
     "Start with a quote, or create an invoice for work you've already done." : {
@@ -1443,6 +1621,9 @@
 
     },
     "The new invoice copies the customer, job details, lines and notes. The quote stays as it is." : {
+
+    },
+    "The original stays under Previous Versions." : {
 
     },
     "This amount is too large" : {
@@ -1589,6 +1770,9 @@
     "Website" : {
 
     },
+    "When you finalize the invoice, %@ is marked Accepted." : {
+
+    },
     "Wide" : {
 
     },
@@ -1600,6 +1784,26 @@
     },
     "You can change the due date while editing an invoice." : {
 
+    },
+    "You'll edit a copy, %@. %@ stays as sent until you finalize %@, and you'll need to send %@ to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You'll edit a copy, %1$@. %2$@ stays as sent until you finalize %3$@, and you'll need to send %4$@ to %5$@."
+          }
+        }
+      }
+    },
+    "You'll edit a copy, %@. %@ stays as sent until you finalize %@, and you'll need to send %@ to your customer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You'll edit a copy, %1$@. %2$@ stays as sent until you finalize %3$@, and you'll need to send %4$@ to your customer."
+          }
+        }
+      }
     },
     "Your %lld finished estimates keep %@ numbers and their PDFs." : {
       "localizations" : {
@@ -1638,67 +1842,6 @@
     },
     "Zoom %lld percent" : {
 
-    },
-    "Describe the Job" : {
-      "comment" : "Title-style button."
-    },
-    "Job Name" : {
-      "comment" : "Title-style field label."
-    },
-    "Customer Email" : {
-      "comment" : "Title-style field label."
-    },
-    "Due on Receipt" : {
-      "comment" : "Title-style button. The value itself is Due on receipt."
-    },
-    "No End Date" : {
-      "comment" : "Title-style button. The value itself is No end date."
-    },
-    "%lld Days" : {
-      "comment" : "Title-style button part: the terms inside Use 30 Days and Finalize.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld Days"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Reset to %lld Days" : {
-      "comment" : "Title-style button. Calendar footer.",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Reset to %lld Day"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Reset to %lld Days"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "version" : "1.0"

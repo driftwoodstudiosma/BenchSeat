@@ -8,7 +8,7 @@ Dec 14, 2026 · @Chris
 
 Out Loud Invoicing does not collect your information. We, Driftwood Studios, never see your documents, your customers or what you say to the app.
 
-- **No account.** You never sign up or sign in.
+- **No account.** You don't sign up or sign in.
 - **No tracking.** The app has no analytics, no advertising and no third-party code that reports on you.
 - **Your documents stay yours.** They are kept on your device and, if you choose, in your own private iCloud, which we cannot read.
 - **Your voice stays on your device.** Describe the job turns your words into line items on the device itself. Audio is never saved or sent anywhere.

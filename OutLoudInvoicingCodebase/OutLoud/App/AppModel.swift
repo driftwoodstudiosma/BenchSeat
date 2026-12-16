@@ -143,16 +143,9 @@ final class AppModel {
         try? await store.finishEditing(id, now: now)
     }
 
-    /// Delete Draft: at once, to Recently Deleted, back to the list, with Undo (LIFE-07). Undo
-    /// puts the draft back in the list and does not reopen it.
+    /// Delete Draft: at once, to Recently Deleted, back to the list, with Undo (LIFE-07).
     func deleteDraft(_ id: UUID) async {
-        await attempt { [self] store in
-            try await store.softDelete(id, now: now)
-            if router.selection?.documentID == id { router.close() }
-            toast = Toast(message: String(localized: "Draft deleted")) { [self] in
-                await restore(id)
-            }
-        }
+        await delete(id, message: String(localized: "Draft deleted"))
     }
 
     func customerSuggestions(matching text: String, excluding id: UUID) async -> [CustomerSuggestion] {

@@ -31,8 +31,11 @@ struct ProfileEditingTests {
         try await h.store.updateProfile(.logo(Data("png".utf8), isWide: true), now: today, profileDefaults: h.defaults)
         #expect(try h.profile().logoData == Data("png".utf8))
         #expect(try h.profile().logoShapeRaw == "wide")
+        // Remove Logo keeps these for its Undo.
+        #expect(try await h.store.logo(profileDefaults: h.defaults) == StoredLogo(data: Data("png".utf8), isWide: true))
         try await h.store.updateProfile(.logo(nil, isWide: false), now: today, profileDefaults: h.defaults)
         #expect(try h.profile().logoData == nil)
+        #expect(try await h.store.logo(profileDefaults: h.defaults) == nil)
     }
 
     @Test("Scenario F, TAX-01, TAX-05: the rate reaches drafts' stored amounts and never a finished invoice")

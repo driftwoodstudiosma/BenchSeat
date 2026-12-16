@@ -1,6 +1,6 @@
 # Out Loud Invoicing: monetization plan
 
-_Version 0.2 · December 13, 2026 · includes the owner's decisions of December 13. 2.0 stays free (PLAT-06) and pricing stays deferred (Requirements 27.1)._
+_Version 0.3 · December 16, 2026 · includes the owner's decisions of December 13 and December 16 (team seats, sign-in, Android, Teams on hold). 2.0 stays free (PLAT-06) and pricing stays deferred (Requirements 27.1)._
 
 ## Summary
 
@@ -85,6 +85,10 @@ The app stays one complete app. If a price is added, it is a price for the whole
 
 No choice is needed now. The tester answers in section 4 are meant to settle it.
 
+### Team seats, if way 2 is chosen
+
+Apple's Group Purchases (multiseat subscriptions, iOS 27.3 and later for the full API; announced for the App Store this winter) let one person buy several seats of a subscription and invite others, who are never billed. With Apple-hosted invitations the App Store runs the invitations and each member gets their own purchase record, so no server and no sign-in are needed. Pricing can be per seat or up to five volume tiers, for example one plan that costs a boss about $12 a month for five seats. Limits: subscriptions only (not a paid download or one-time unlock), members need an Apple Account in the same storefront and an Apple device, and a seat only unlocks the app: each person keeps their own documents. Seats on Android would be a separate purchase in Google Play. A shared team workspace is a separate decision and is on hold (section 6).
+
 ### Price, for illustration
 
 | Form | Example price | After Apple's 15% |
@@ -115,7 +119,7 @@ Noted so they are not lost. None is planned.
 | --- | --- | --- |
 | A Pro tier (a free app with a paid level above it) | Deferred; possible, not guaranteed | Would only make sense once there are features beyond the complete app to put in it. |
 | Taking card payments | Deferred; not likely | The biggest earner in this market, but needs a payment provider, accounts, servers and compliance work. |
-| Teams and multiple users | Deferred; not likely | Needs accounts and a server. |
+| Teams and multiple users | On hold (December 16) | Crew seats need no server (section 5). A shared list can be iPhone-only through iCloud sharing with no server, or iPhone and Android on a server with sign-in. Routes and the recommended order: Requirements 27.1 and the Teams options page (https://claude.ai/artifact/CbJaNxXADhjMhNJC2VhtAt). |
 
 Advertising and selling data are not on this list. PLAT-06 rules out advertising in 2.0, and both conflict with the app's privacy position.
 
@@ -138,6 +142,12 @@ Advertising and selling data are not on this list. PLAT-06 rules out advertising
 3. The app stays one complete app. A Pro tier is not planned; it is a deferred item.
 4. Card payments and teams are deferred items, not likely.
 
+### Made by the owner on December 16, 2026
+
+1. No sign-in in 2.0. A later feature that needs a server may add optional Sign in with Apple for that feature only (Requirements 27.1).
+2. If Android is built, it is a separate app with its own Play Store pricing; purchases do not carry across stores.
+3. Teams is on hold. If pricing is a subscription, crew seats through Group Purchases are the first, server-free step (section 5).
+
 ### Still open, none needed before launch
 
 1. Whether to add pricing at all, and when.
@@ -157,4 +167,5 @@ Advertising and selling data are not on this list. PLAT-06 rules out advertising
 - Invoice2go pricing: https://www.capterra.com/p/81858/Invoice2go/pricing/ and https://www.merchantmaverick.com/reviews/invoice2go-review
 - Joist pricing: https://www.softwareadvice.com/accounting/joist-profile/
 - App Store Small Business Program: https://developer.apple.com/app-store/small-business-program/
+- Group Purchases (multiseat subscriptions): https://developer.apple.com/documentation/storekit/supporting-multiseat-purchases-in-your-app
 - Recognising earlier customers with StoreKit: https://developer.apple.com/documentation/storekit/supporting-business-model-changes-by-using-the-app-transaction and https://developer.apple.com/videos/play/wwdc2025/241/

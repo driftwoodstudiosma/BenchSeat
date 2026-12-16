@@ -224,16 +224,13 @@ extension DocumentQuestion {
             let date = DateWords.short(paidOn, today: today, calendar: calendar, locale: locale)
             return String(localized: "\(number) was marked paid on \(date). Void it anyway?")
         case .void: return String(localized: "Void \(number)?")
-        case .deleteEstimate: return String(localized: "Delete \(number)?")
-        case .startFromDeclined: return String(localized: "\(number) was declined. Start an invoice anyway?")
-        case .startWithInvoice(_, let invoice?):
-            return String(localized: "\(number) already has \(invoice). Start another invoice from it?")
-        case .startWithInvoice:
-            return String(localized: "\(number) already has an invoice draft. Start another invoice from it?")
+        case .startFromDeclined: return LifecycleWords.declinedTitle(number)
+        case .startWithInvoice(_, let invoice, _): return LifecycleWords.alreadyInvoicedTitle(number, invoice: invoice)
+        case .newVersion(let question): return LifecycleWords.newVersionTitle(question)
         }
     }
 
-    var message: String? {
+    func message(calendar: Calendar, locale: Locale, today: Date) -> String {
         switch kind {
         case .void(let paidOn, let draft):
             var text =
@@ -245,9 +242,107 @@ extension DocumentQuestion {
                 : String(localized: "It stays in your records with its number, marked Void. This can't be undone.")
             if let draft { text += " " + String(localized: "The draft \(draft) will be discarded.") }
             return text
-        case .deleteEstimate:
-            return String(localized: "It moves to Recently Deleted, where it is kept for 30 days.")
-        case .startFromDeclined, .startWithInvoice: return nil
+        case .startFromDeclined: return LifecycleWords.declinedMessage(number)
+        case .startWithInvoice(_, let invoice, let question):
+            return LifecycleWords.alreadyInvoicedMessage(
+                question, invoice: invoice ?? "", today: today, calendar: calendar, locale: locale)
+        case .newVersion(let question): return LifecycleWords.newVersionMessage(question)
         }
+    }
+}
+
+/// The questions Start Invoice and Replace with New Version ask (NEW-06, LIFE-05). The document
+/// menu and Choose an Estimate both read these, so the two never drift apart. Every question
+/// says what will happen, and its buttons name the result (Styling Guidelines 8.1).
+extension LifecycleWords {
+    static func declinedTitle(_ number: String) -> String {
+        String(localized: "\(number) was declined. Start an invoice anyway?")
+    }
+
+    /// LIFE-10, said before it happens.
+    static func declinedMessage(_ number: String) -> String {
+        String(localized: "When you finalize the invoice, \(number) is marked Accepted.")
+    }
+
+    /// `invoice` is nil while the estimate's invoice is still a draft.
+    static func alreadyInvoicedTitle(_ estimate: String, invoice: String?) -> String {
+        invoice.map { String(localized: "\(estimate) already has \($0)") }
+            ?? String(localized: "\(estimate) already has an invoice draft")
+    }
+
+    static func alreadyInvoicedMessage(
+        _ question: InvoiceAgainQuestion, invoice: String, today: Date, calendar: Calendar, locale: Locale
+    ) -> String {
+        func amount(_ money: Money) -> String {
+            money.amount.formatted(.currency(code: money.currency.identifier).locale(locale))
+        }
+        let status: String
+        switch question.invoice {
+        case .draft:
+            return String(localized: "It isn't finalized yet. Open it to keep working, or start a separate invoice.")
+        case .unpaid(let total): status = String(localized: "\(invoice) is Unpaid, \(amount(total)).")
+        case .overdue(let total): status = String(localized: "\(invoice) is Overdue, \(amount(total)).")
+        case .paid(let date?, _):
+            let day = DateWords.short(date, today: today, calendar: calendar, locale: locale)
+            status = String(localized: "\(invoice) was paid on \(day).")
+        case .paid(nil, let total): status = String(localized: "\(invoice) is Paid, \(amount(total)).")
+        }
+        let twice =
+            question.customer.map {
+                String(localized: "Another invoice would bill \($0) a second time for this job.")
+            } ?? String(localized: "Another invoice would bill your customer a second time for this job.")
+        return "\(status) \(twice)"
+    }
+
+    static func newVersionTitle(_ question: NewVersionQuestion) -> String {
+        String(localized: "Replace \(question.number) with a new version?")
+    }
+
+    static func newVersionMessage(_ question: NewVersionQuestion) -> String {
+        let (number, next) = (question.number, question.nextVersion)
+        let first: String
+        switch (question.original, question.customer) {
+        case (.paid, let customer?):
+            first = String(
+                localized:
+                    "\(number) stays Paid until you finalize the new version. Then \(next) is Unpaid and needs to be sent to \(customer) again."
+            )
+        case (.paid, nil):
+            first = String(
+                localized:
+                    "\(number) stays Paid until you finalize the new version. Then \(next) is Unpaid and needs to be sent to your customer again."
+            )
+        case (.accepted, let customer?):
+            first = String(
+                localized:
+                    "\(number) stays Accepted until you finalize the new version. Then \(next) is Open and needs to be sent to \(customer) again."
+            )
+        case (.accepted, nil):
+            first = String(
+                localized:
+                    "\(number) stays Accepted until you finalize the new version. Then \(next) is Open and needs to be sent to your customer again."
+            )
+        case (.declined, let customer?):
+            first = String(
+                localized:
+                    "\(number) stays Declined until you finalize the new version. Then \(next) is Open and needs to be sent to \(customer) again."
+            )
+        case (.declined, nil):
+            first = String(
+                localized:
+                    "\(number) stays Declined until you finalize the new version. Then \(next) is Open and needs to be sent to your customer again."
+            )
+        case (.sent, let customer?):
+            first = String(
+                localized:
+                    "You'll edit a copy, \(next). \(number) stays as sent until you finalize \(next), and you'll need to send \(next) to \(customer)."
+            )
+        case (.sent, nil):
+            first = String(
+                localized:
+                    "You'll edit a copy, \(next). \(number) stays as sent until you finalize \(next), and you'll need to send \(next) to your customer."
+            )
+        }
+        return "\(first) " + String(localized: "The original stays under Previous Versions.")
     }
 }

@@ -282,6 +282,43 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(reads(app, "settings-template", "Statement"))
     }
 
+    // PROF-05: Remove Logo shows Undo, which puts back the same logo in the same shape.
+    func testRemoveLogoThenUndo() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-profile")
+        XCTAssertTrue(app.navigationBars["Company"].appears())
+        let logo = element(app, "profile-logo")
+        XCTAssertTrue(logo.appears())
+        let width = logo.frame.width
+        element(app, "profile-logo-menu").tap()
+        app.buttons["Remove Logo"].tap()
+        XCTAssertTrue(shows(app, "Logo removed"))
+        XCTAssertFalse(logo.exists)
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(logo.appears())
+        XCTAssertEqual(logo.frame.width, width, accuracy: 1)
+        XCTAssertTrue(app.buttons["Change Logo"].exists)
+    }
+
+    // PROF-05, SET-05: the toast shows over the company sheet opened from a document, and its
+    // Undo can be tapped there; the sheet's own controls still take touches while it shows.
+    func testRemoveLogoThenUndoInTheCompanySheet() {
+        let app = launchApp(fixture: "documents")
+        element(app, "row-draft-José Ortega").tap()
+        element(app, "company-header").tap()
+        XCTAssertTrue(app.navigationBars["Company"].appears())
+        let logo = element(app, "profile-logo")
+        XCTAssertTrue(logo.appears())
+        element(app, "profile-logo-menu").tap()
+        app.buttons["Remove Logo"].tap()
+        XCTAssertTrue(shows(app, "Logo removed"))
+        XCTAssertTrue(app.buttons["Add Logo"].isHittable)
+        XCTAssertTrue(app.buttons["Undo"].isHittable)
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(logo.appears())
+        XCTAssertTrue(app.navigationBars["Company"].exists)
+    }
+
     // PROF-02, PROF-05, EDIT-06, SEND-10
     func testCompanyProfileFromTheEditorAndAtFinalize() {
         let app = launchApp(fixture: "documents")

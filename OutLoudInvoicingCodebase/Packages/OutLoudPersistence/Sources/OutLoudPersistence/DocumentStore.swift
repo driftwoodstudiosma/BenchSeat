@@ -60,10 +60,28 @@ public struct ConversionResult: Equatable, Sendable {
     public var undo: DraftConversionUndo?
 }
 
+/// The invoice an estimate already has, as plain values for the question Start Invoice asks (NEW-06).
 public struct ExistingInvoice: Equatable, Sendable {
     public var id: UUID
     /// nil while the invoice is still a draft.
     public var number: DocumentNumber?
+    public var state: DocumentState
+    public var issueDate: Date?
+    public var dueDate: Date?
+    public var paidAt: Date?
+    /// The stored total in the invoice's own currency (MONEY-03, SYNC-06), never worked out from its lines.
+    public var total: Money
+
+    /// Read on the invoice's own context.
+    public init(_ invoice: Document) {
+        id = invoice.id
+        number = invoice.number
+        state = invoice.state
+        issueDate = invoice.issueDate
+        dueDate = invoice.dueDate
+        paidAt = invoice.paidAt
+        total = Money(amount: invoice.totalAmount, currency: invoice.currency)
+    }
 }
 
 /// All multi-step writes. Each operation saves completely or rolls back and throws, so a failed
@@ -327,7 +345,7 @@ public actor DocumentStore {
     /// The most recent invoice made from this estimate, in any of its versions, that is neither
     /// void nor deleted (NEW-04). Version drafts of an invoice are not separate invoices.
     public func existingInvoice(for estimateID: UUID) throws -> ExistingInvoice? {
-        try require(estimateID).existingInvoice.map { ExistingInvoice(id: $0.id, number: $0.number) }
+        try require(estimateID).existingInvoice.map(ExistingInvoice.init)
     }
 
     /// A fresh draft of the same type: today's date, the default end date, no number, no version,
@@ -423,8 +441,10 @@ public actor DocumentStore {
         }
     }
 
-    /// Brings a document back with every version that was deleted with it (LIFE-08).
-    public func restore(_ id: UUID, now: Date) throws {
+    /// Brings a document back with every version that was deleted with it (LIFE-08). Restore in
+    /// Recently Deleted moves it to the top of the list; Undo right after a delete keeps its
+    /// earlier place, since deleting never changed it (LIST-09).
+    public func restore(_ id: UUID, now: Date, keepingPlace: Bool = false) throws {
         try transaction {
             let document = try require(id)
             guard document.state == .deleted else { throw StoreError.notAllowed(.restore, document.state) }
@@ -434,7 +454,7 @@ public actor DocumentStore {
                 member.stateBeforeDeletion = nil
                 member.deletedAt = nil
                 member.modifiedAt = now
-                member.lastActivityAt = now
+                if !keepingPlace { member.lastActivityAt = now }
             }
         }
     }

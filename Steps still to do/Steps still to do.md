@@ -243,7 +243,7 @@ Sections 3, 5, 6 and 7 of the handoff are built, with tests and documents. Still
 - [ ] **Draw 07b Documents - draft deleted** with the Draft deleted · Undo message.
 - [ ] **Run the Styling Guidelines 2.8 review** on those screens once drawn.
 - [ ] **Rebuild the Word copies** of the Requirements, Styling Guidelines, Technical Design, go live plan and milestones plan (tools/docx needs pandoc and python-docx, not installed).
-- [ ] **Owner: deleting a finalized estimate** (Requirements still undefined, 25).
+- [x] **Owner: deleting a finalized estimate** (Requirements still undefined, 25). Decided December 16: delete at once with Undo (Round 13).
 
 ## Round 11 · Invoice from an estimate, option F (December 15)
 
@@ -273,6 +273,18 @@ The code, tests and documents for the owner's editor decisions are done (Require
   - With the Documents list showing, the line panel opens over the page, which is dimmed, instead of beside it.
   - Tapping the dimmed page closes the panel in most tests, but not after Job Details has been opened and filled in (`testWriteAnEstimateUpToPreview`, 2 of 2 runs); the cause is not found.
   - The UI test helper now closes the panel by tapping the page when there is no sheet grabber; 20 of 21 editor tests pass on the iPad with it.
+
+## Round 13 · Undo or ask first (December 16)
+
+The six changes, their tests and the documents are done (Requirements 1.55, Styling Guidelines 0.42). Still open:
+
+- [ ] **Redraw 31d.** It shows the old question ("You'll get an editable copy, INV-0041 v2…" with Replace with new version). The question is back, with the paid message from LIFE-05 and the buttons Start New Version and Cancel. Round 10's redraw (the v2 draft with its banner) still stands: draw the question and the draft as 31d and 31e, or as the owner prefers, every device and mode.
+- [ ] **Redraw 11b** with the new title "EST-0017 already has INV-0042" and the message line "INV-0042 is Unpaid, $820.00. Another invoice would bill Rosa Kettering a second time for this job." (fold this into Round 11's redraw of 11b).
+- [ ] **Draw the toasts** if the owner wants them on the canvas: EST-0018 marked open · Undo, EST-0018 deleted · Undo, Logo removed · Undo.
+- [x] **Owner: Remove Logo inside the company profile sheet.** Decided December 16: the one toast moves to its own window above the app, so it shows over sheets (`ToastLayer`, UI test `testRemoveLogoThenUndoInTheCompanySheet`).
+- [ ] **Run the Styling Guidelines 2.8 review** on 11b and 31d once drawn.
+- [ ] **ci.sh may not run the Services tests (found December 16).** In the December 16 run its Services step printed "Supported platforms for the buildables in the current scheme is empty", said Testing started and moved on after about 8 seconds, with no test results. Check the Services step's command and confirm the snapshot and PDF tests really run.
+- [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
 
 ---
 

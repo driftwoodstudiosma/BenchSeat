@@ -82,7 +82,9 @@ struct DocumentMenu: View {
                 }
             }
             if can(.reopen) {
-                Button("Mark Open Again", systemImage: "arrow.uturn.backward") { act(.reopen, nil) }
+                Button("Mark Open Again", systemImage: "arrow.uturn.backward") {
+                    act(.reopen, String(localized: "\(number) marked open"))
+                }
             }
         }
     }
@@ -127,7 +129,7 @@ struct DocumentQuestions: ViewModifier {
                 buttons(for: question)
                 Button("Cancel", role: .cancel) {}
             } message: { question in
-                if let message = question.message { Text(message) }
+                Text(question.message(calendar: app.calendar, locale: app.locale, today: app.now))
             }
             .confirmationDialog(
                 "Couldn't Prepare the PDF",
@@ -146,15 +148,15 @@ struct DocumentQuestions: ViewModifier {
         switch question.kind {
         case .void:
             Button("Void Invoice", role: .destructive) { Task { await app.void(id) } }
-        case .deleteEstimate:
-            Button(LifecycleWords.delete(question.term), role: .destructive) { Task { await app.delete(id) } }
         case .startFromDeclined:
             Button("Start Invoice") { Task { await app.startInvoice(from: id) } }
-        case .startWithInvoice(let invoiceID, let number):
+        case .startWithInvoice(let invoiceID, let number, _):
             Button(number.map { String(localized: "Open \($0)") } ?? String(localized: "Open Draft")) {
                 app.router.open(invoiceID)
             }
             Button("Start Another Invoice") { Task { await app.startInvoice(from: id) } }
+        case .newVersion:
+            Button("Start New Version") { Task { await app.startNewVersion(of: id) } }
         }
     }
 }

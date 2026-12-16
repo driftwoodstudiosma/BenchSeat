@@ -5,6 +5,8 @@ import SwiftUI
 struct ToastHost: View {
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Where the message is, in its window, so only that spot takes touches; .zero when none shows.
+    var onFrame: (CGRect) -> Void = { _ in }
 
     var body: some View {
         ZStack {
@@ -25,6 +27,12 @@ struct ToastHost: View {
                 .padding(.horizontal, 20)
                 .frame(minHeight: 52)
                 .background(Palette.ink, in: .capsule)
+                .onGeometryChange(for: CGRect.self) {
+                    $0.frame(in: .global)
+                } action: {
+                    onFrame($0)
+                }
+                .onDisappear { onFrame(.zero) }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 76)
                 .transition(reduceMotion ? .identity : .opacity)

@@ -65,6 +65,8 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Inconsistencies 3 to 5 | https://claude.ai/artifact/CJAXkgPtnRR4mVm2GjdAdA | 3 A (switch stays at the end of Documents) and it syncs, 4 A (Replaced in gray), 5 A (Reissue with a new number); screen 39c |
 | Remaining 17 undefined requirements | https://claude.ai/artifact/AVRg5EAzpZqtomro1nFxLS | A for all 17; screens 05e, 08b, 14c, 14d, 19c, 20e, 28b, 36, 46b |
 | Top five undefined requirements | https://claude.ai/artifact/XTmWnEoLVMwFgaghwQGz8i | 1 B, 2 B, 3 B, 4 A, 5 A, 6 B (footer: Printed under your contact details.); screens 02, 11, 11b, 12c, 25g, 36, 38, 40, 40b |
+| Sign-in options | https://claude.ai/artifact/9JWnq4bDAyY8SLjxQCM7xB | No sign-in in 2.0 (all four recommendations); Android separate if built |
+| Teams options | https://claude.ai/artifact/CbJaNxXADhjMhNJC2VhtAt | Teams on hold; four routes kept for later |
 | Editor fixes | https://claude.ai/artifact/Px3S9n6Rj5x3yQaU8vLR6m | Owner approved all, December 16; item 17 dropped (Done stays on the Finalized sheet and the company profile sheet). Requirements 1.54, Technical Design 1.52, Styling Guidelines 0.41 |
 
 ---
@@ -280,8 +282,8 @@ Decided on the canvas "Out Loud Invoicing: eight open questions". Do not reopen 
 - **Duplicate and Replace with New Version (2): no change.** Menus, labels and order stay as they are (NEW-07, LIFE-04).
 - **View Sample Document (3): removed from Settings › About.** The sample is reached only from the empty states (SAMPLE-01, SET-04).
 - **Acknowledgements (4): kept.** Five checks before submission are in the go live plan, section 4, and in M13.
-- **Replace with New Version (5): no question.** The version draft opens with a tint banner above the page (New version of INV-0041. INV-0041 stays Paid until you finalize this one.) ending with Discard, which deletes the draft with New version discarded and Undo (LIFE-05, screen 31d).
-- **Delete Draft (6): at once, with Undo.** Draft deleted with Undo; Undo puts the draft back in the list without reopening it. Questions stay for Delete Now and Void. Deleting a finalized estimate keeps its question until the owner decides (Requirements still undefined, 25).
+- **Replace with New Version (5): no question.** Reversed on December 16: it now asks first (see "Undo or ask first" below). The version draft opens with a tint banner above the page (New version of INV-0041. INV-0041 stays Paid until you finalize this one.) ending with Discard, which deletes the draft with New version discarded and Undo (LIFE-05, screen 31d).
+- **Delete Draft (6): at once, with Undo.** Draft deleted with Undo; Undo puts the draft back in the list without reopening it. Questions stay for Delete Now and Void. Deleting a finalized estimate kept its question until December 16, when the owner chose Undo for it too (Requirements still undefined, 25; see "Undo or ask first" below).
 - **Empty cards (7): one miniature page on every card** (LIST-11).
 - **Finalize with a missing name (8):** one question with two buttons, in a sheet (SEND-10, separate handoff). Asked on December 15 why a sheet and not the standard dialog, the owner chose to keep the sheet for now.
 
@@ -304,6 +306,25 @@ Decided on the canvas "Out Loud Invoicing: editor fixes": the owner approved sug
 - The new-line tint is drawn inside the row and starts its 2 s hold and 0.8 s fade once the sheet is gone; it was cut off because the list swapped the row background without animating.
 - Customer name 16 pt bold with a Contacts button in the field; Job Details shows its filled fields with a capsule, or Add Job Details, and opens into one pale box.
 - The detail line for a line with no quantity, Labor · $85.00 per hr, was Claude Code's proposal; the owner confirmed it on December 16. The owner also chose to leave the PDF customer name at 10.5 pt and the line sheet on the iPhone SE as they are for now, and may ask for changes after testing.
+
+### Undo or ask first (December 16, Requirements 1.55, Styling Guidelines 0.42)
+
+Decided in the owner's review "Undo or ask first" (artifact https://claude.ai/artifact/79sy5mJwf17qFaTcedEt7F, with the inventory of every action, draft dialogs and market research). All six recommendations accepted as written.
+
+- **The rule, for every new action too.** Each action that changes something gets one of four treatments: Undo (on screen and fully reversible: act at once, toast with Undo), Explain (reversible, but it makes another document or changes a status later: a standard confirmation whose message says what happens), Warn (no way back: destructive button and "This can't be undone.", only Void Invoice, Delete Now and Reissue with a New Number) or Nothing (the next screen or the control is the way back). Every question's message says what happens, and its buttons name the result, never Yes, OK or Continue. Styling Guidelines 8.1 and Requirements section 9.2 hold the rule and the full list.
+- **Replace with New Version asks first** (LIFE-05), reversing December 15: the button doesn't show that the original stays as it is until the new version is finalized, or that it has to be sent again. Start New Version and Cancel; an existing version draft opens with no question.
+- **Start Another Invoice** and the declined-estimate question gain a message: the existing invoice's status and stored amount, and that a declined estimate is marked Accepted when the invoice is finalized (NEW-04, NEW-06). The wording lives once in `LifecycleWords`, shared by the document menu and Choose an Estimate.
+- **Undo added** to Mark Open Again (LIFE-03), Delete Estimate on a finalized estimate (LIFE-07, closes undefined item 25) and Remove Logo (PROF-05). Undo right after a delete keeps the row's earlier place (LIST-09).
+- The toast was covered by sheets, so Remove Logo in the company profile sheet opened from a document (SET-05) had no reachable Undo. The owner chose Claude Code's recommendation: still one toast, now in its own window just above the app (`ToastLayer`), taking touches only on the toast. It shows over every sheet, so later Undo actions inside sheets need nothing extra.
+
+### Sign-in, Android and Teams (December 16, Requirements 1.56)
+
+Decided on the pages "Sign-in options" (https://claude.ai/artifact/9JWnq4bDAyY8SLjxQCM7xB) and "Teams options" (https://claude.ai/artifact/CbJaNxXADhjMhNJC2VhtAt). No code changes.
+
+- **No sign-in in 2.0**, as built. Sync, backup and any future price all work through the person's Apple Account and iCloud. Apple's guideline 5.1.1(v) favors no login for an app with no account-based features, and "no account to create" is a lead message in the Go Live plan. Public wording says what is true today and never promises there will never be an account; the privacy policy draft now reads "You don't sign up or sign in."
+- **If a later feature needs a server** (a cross-platform team workspace, card payments, customer links), sign-in is optional, Sign in with Apple first, and only for that feature (Requirements 27.1).
+- **Android**, if built: a separate app with its own storage, Google's backup and Play Store pricing; documents move by export and import only.
+- **Teams: on hold.** Routes in order if resumed: crew seats through Apple Group Purchases (no server; needs a subscription price), Send to the Boss by document file, a shared iPhone and iPad workspace through iCloud sharing, and only for a real market of Android crews a server with sign-in. Storage cost was checked and is small; the real costs of a server are security, uptime, support and a privacy-label change for the whole app.
 
 ## 4. How the owner likes to work
 
@@ -461,6 +482,7 @@ Check these before changing any shared part:
 
 - App icon and logo mark.
 - Monetization and payments, including partial payments.
+- Teams (on hold December 16) and Android (separate app if built); see Requirements 27.1.
 - A Mark paid button on list rows.
 - Spanish (after 2.0).
 - Old canvas boards above "Every screen" are history; don't update them.

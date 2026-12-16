@@ -69,6 +69,12 @@ public enum NextNumberOutcome: Equatable, Sendable {
     case raisedToLowest(Int, highestUsed: Int)
 }
 
+/// The logo as stored, kept so Remove Logo can be undone (PROF-05).
+public struct StoredLogo: Equatable, Sendable {
+    public var data: Data
+    public var isWide: Bool
+}
+
 /// How many estimates a switch of word touches (TERM-03).
 public struct EstimateCounts: Equatable, Sendable {
     public var drafts: Int
@@ -76,6 +82,12 @@ public struct EstimateCounts: Equatable, Sendable {
 }
 
 extension DocumentStore {
+    /// nil when there is no logo.
+    public func logo(profileDefaults: ProfileStore.Defaults) throws -> StoredLogo? {
+        let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
+        return profile.logoData.map { StoredLogo(data: $0, isWide: profile.logoShapeRaw == "wide") }
+    }
+
     public func updateProfile(_ change: ProfileChange, now: Date, profileDefaults: ProfileStore.Defaults) throws {
         try transaction {
             let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)

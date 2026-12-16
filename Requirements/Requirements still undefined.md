@@ -51,7 +51,7 @@ These five were settled first, because they affect data or what the customer rec
 | 22 | Accessibility (A11Y-02) | What VoiceOver says while listening is not defined; reading every word aloud would talk over the user. | **Decided:** each new line announced once at low priority, no live words, and a summary when listening stops (A11Y-02). |
 | 23 | Language (section 17) | Right-to-left languages are neither supported nor ruled out. | **Decided:** not supported in 2.0; layouts use leading and trailing (L10N-03). |
 | 24 | Errors (section 22) | No message for a share that cannot be prepared, for example a temporary file that fails to write. | **Decided:** Couldn't prepare the PDF with Try again and Cancel; nothing changes (ERR-05, screen 28b). |
-| 25 | Lifecycle (LIFE-07) | Deleting a finalized estimate: keep the question or delete with Undo? Drafts now go at once with Undo (December 15); a finalized estimate still asks Delete EST-0018? first. | **Open:** waiting for the owner. The app keeps the question until then. |
+| 25 | Lifecycle (LIFE-07) | Deleting a finalized estimate: keep the question or delete with Undo? Drafts now go at once with Undo (December 15); a finalized estimate still asks Delete EST-0018? first. | **Decided December 16: delete at once with Undo.** Delete Estimate goes straight to Recently Deleted with its version chain and shows EST-0018 deleted · Undo; only Delete Now and Void still ask (LIFE-07, Requirements 1.55). |
 
 ## Inconsistencies to fix
 
