@@ -160,12 +160,6 @@ struct SettingsView: View {
                     .accessibilityIdentifier("settings-version")
             } header: {
                 Text("About")
-            } footer: {
-                // The app has no lock of its own (PRIV-05).
-                Text(
-                    "To keep others out of Out Loud Invoicing, touch and hold its icon on the Home Screen and choose Require Face ID."
-                )
-                .accessibilityIdentifier("settings-lock-note")
             }
         }
         .settingsForm()

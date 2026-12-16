@@ -396,7 +396,8 @@ final class SettingsTests: XCTestCase {
             XCTAssertTrue(showsText(app, containing: title), "\(title) is not shown")
         }
         XCTAssertFalse(showsText(app, containing: "Privacy policy"))
-        XCTAssertTrue(showsText(app, containing: "choose Require Face ID."))
+        // PRIV-05: no note about Require Face ID under About (owner, December 16).
+        XCTAssertFalse(showsText(app, containing: "Require Face ID"))
         // SAMPLE-01: the sample is reached from the empty states only.
         XCTAssertFalse(element(app, "settings-sample").exists)
         XCTAssertFalse(showsText(app, containing: "View Sample Document"))

@@ -282,6 +282,7 @@ The six changes, their tests and the documents are done (Requirements 1.55, Styl
 - [ ] **Redraw 11b** with the new title "EST-0017 already has INV-0042" and the message line "INV-0042 is Unpaid, $820.00. Another invoice would bill Rosa Kettering a second time for this job." (fold this into Round 11's redraw of 11b).
 - [ ] **Draw the toasts** if the owner wants them on the canvas: EST-0018 marked open · Undo, EST-0018 deleted · Undo, Logo removed · Undo.
 - [x] **Owner: Remove Logo inside the company profile sheet.** Decided December 16: the one toast moves to its own window above the app, so it shows over sheets (`ToastLayer`, UI test `testRemoveLogoThenUndoInTheCompanySheet`).
+- [ ] **Redraw 35 Settings - full scroll** (and the folded form) without the Require Face ID footer under About (PRIV-05, December 16), along with Round 10's redraw of 35.
 - [ ] **Run the Styling Guidelines 2.8 review** on 11b and 31d once drawn.
 - [ ] **ci.sh may not run the Services tests (found December 16).** In the December 16 run its Services step printed "Supported platforms for the buildables in the current scheme is empty", said Testing started and moved on after about 8 seconds, with no test results. Check the Services step's command and confirm the snapshot and PDF tests really run.
 - [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
