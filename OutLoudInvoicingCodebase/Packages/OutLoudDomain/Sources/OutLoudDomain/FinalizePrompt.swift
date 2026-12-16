@@ -41,6 +41,8 @@ public struct FinalizePrompt: Equatable, Sendable {
         case addCustomer
         /// The company profile, then the editor at the customer name; nothing is finalized.
         case addBusinessAndCustomer
+        /// Back to the editor with the first unfinished line open; nothing is finalized.
+        case fixUnfinishedLines
     }
 
     public struct Input: Equatable, Sendable {
@@ -56,10 +58,13 @@ public struct FinalizePrompt: Equatable, Sendable {
         /// The state of the version this draft replaces; nil when it is not a new version.
         public var replacing: DocumentState?
         public var total: Decimal
+        /// Lines with no description, price or quantity (VAL-04).
+        public var unfinishedLineCount: Int
 
         public init(
             customerName: String, remindMissingCustomer: Bool, businessIsMissing: Bool, endDatePickedByUser: Bool,
-            endDate: Date?, defaultEndDate: Date?, issueDate: Date, replacing: DocumentState?, total: Decimal
+            endDate: Date?, defaultEndDate: Date?, issueDate: Date, replacing: DocumentState?, total: Decimal,
+            unfinishedLineCount: Int = 0
         ) {
             self.customerName = customerName
             self.remindMissingCustomer = remindMissingCustomer
@@ -70,12 +75,17 @@ public struct FinalizePrompt: Equatable, Sendable {
             self.issueDate = issueDate
             self.replacing = replacing
             self.total = total
+            self.unfinishedLineCount = unfinishedLineCount
         }
     }
 
     /// Set on a new version: the message then says what it replaces (LIFE-05).
     public var replacing: DocumentState?
-    /// Asked first, on its own, with `nameActions`; the rest waits for its Finalize.
+    /// Asked first of all, on its own, with `unfinishedActions`; 0 skips it.
+    public var unfinishedLineCount: Int
+    /// The unfinished-lines question's two buttons, Finalize first; empty when every line is finished.
+    public var unfinishedActions: [Action]
+    /// Asked next, on its own, with `nameActions`; the rest waits for its Finalize.
     public var missing: MissingNames
     public var notes: [Note]
     /// The missing-name question's two buttons, Finalize first; empty when nothing is missing.
@@ -85,6 +95,8 @@ public struct FinalizePrompt: Equatable, Sendable {
 
     public init(_ input: Input, calendar: Calendar) {
         replacing = input.replacing
+        unfinishedLineCount = max(0, input.unfinishedLineCount)
+        unfinishedActions = unfinishedLineCount > 0 ? [.finalize, .fixUnfinishedLines] : []
         missing = MissingNames(
             customerName: input.customerName, businessIsMissing: input.businessIsMissing,
             remindMissingCustomer: input.remindMissingCustomer)
@@ -105,10 +117,14 @@ public struct FinalizePrompt: Equatable, Sendable {
             datePassed = true
             notes.append(.pastEndDate(picked: picked, fallback: input.defaultEndDate))
         }
-        if input.total == 0 { notes.append(.zeroTotal) }
+        // Unfinished lines are often why the total is 0, and the first question already said so.
+        if input.total == 0, unfinishedLineCount == 0 { notes.append(.zeroTotal) }
         self.notes = notes
         actions = datePassed ? [.useDefaultDateAndFinalize, .keepDateAndFinalize] : [.finalize]
     }
+
+    /// The missing-name question still has to be answered after the unfinished-lines question's Finalize.
+    public var asksAboutNames: Bool { missing != .none }
 
     /// The passed-date question still has to be answered after the missing-name question's Finalize.
     public var asksAboutDate: Bool { actions.contains(.keepDateAndFinalize) }

@@ -76,7 +76,10 @@ extension AppModel {
                 businessIsMissing: businessName.isEmpty && profile.logoData == nil,
                 endDatePickedByUser: document.endDatePickedByUser, endDate: document.endDate,
                 defaultEndDate: fallback, issueDate: plan.issueDate, replacing: original?.state,
-                total: plan.totals.total.amount)
+                total: plan.totals.total.amount,
+                unfinishedLineCount: LineValidator.documentIssues(
+                    document.lineValues, currency: document.currency, taxRate: plan.taxRate
+                ).unfinishedLines.count)
             return (
                 FinalizePrompt(input, calendar: calendar), document.kind, profile.documentTerm, terms,
                 original?.number?.display
@@ -125,8 +128,8 @@ extension AppModel {
     }
 
     /// Finalize in a draft's row menu, and the share button on a draft's row: both open Preview
-    /// and assign nothing (SEND-01). A draft that cannot be finalized yet opens in the editor,
-    /// which shows what to fix.
+    /// and assign nothing (SEND-01). Only a draft with no lines or a blocking problem opens in
+    /// the editor instead, which shows what to fix (SEND-13); unfinished lines do not stop it.
     func previewOrEdit(_ id: UUID) async {
         if await provisionalNumber(for: id) != nil {
             // The editor has to be on screen before Preview can be pushed over it.

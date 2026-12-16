@@ -71,6 +71,9 @@ final class Router {
     /// The draft whose editor should put the cursor in the customer name (SEND-10). The editor
     /// takes it, and clears it, once it is on screen.
     var customerNameFocus: UUID?
+    /// Show in Preview's strip and Fix Them First (SEND-01, SEND-10): the editor opens this
+    /// draft's first unfinished line.
+    var unfinishedLineFocus: UUID?
     /// Add Them First (SEND-10): the customer name waits until the company profile closes.
     private var customerNameAfterSheet: UUID?
     /// Settings and the screens inside it, pushed in the list's column (screen 35). Empty is
@@ -109,6 +112,11 @@ final class Router {
     func askForCustomerName(of id: UUID) {
         pushed = nil
         customerNameFocus = id
+    }
+
+    func showUnfinishedLines(of id: UUID) {
+        pushed = nil
+        unfinishedLineFocus = id
     }
 
     /// Add Business Name and Add Them First (SEND-10): the company profile over the preview.

@@ -57,7 +57,7 @@ public struct DraftContent: Hashable, Sendable {
     public var hasMeaningfulContent: Bool {
         let fields = [customerName, jobName, address, customerPhone, customerEmail, notes]
         return fields.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            || lines.contains { !$0.values.hasNoContent }
+            || lines.contains { !$0.values.isCompletelyEmpty }
     }
 }
 

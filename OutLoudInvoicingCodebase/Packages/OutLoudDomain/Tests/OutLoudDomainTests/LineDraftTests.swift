@@ -101,8 +101,8 @@ struct LineDraftTests {
     @Test("A form with nothing typed needs no discard question")
     func noContent() {
         var draft = LineDraft(LineValues(category: .materials, unit: .squareFeet), currency: .usd, locale: us)
-        #expect(draft.hasNoContent)
+        #expect(draft.isCompletelyEmpty)
         draft.priceText = "4"
-        #expect(!draft.hasNoContent)
+        #expect(!draft.isCompletelyEmpty)
     }
 }

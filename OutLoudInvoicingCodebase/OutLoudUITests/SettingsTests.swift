@@ -93,8 +93,7 @@ final class SettingsTests: XCTestCase {
         app.buttons["Flat"].tap()
         type(app, "line-description", "Lumber")
         type(app, "line-price", "500")
-        element(app, "keyboard-done").tap()
-        app.buttons["Add Line"].tap()
+        closeLineSheet(app)
     }
 
     private func setRate(_ app: XCUIApplication, _ rate: String) {
@@ -122,8 +121,7 @@ final class SettingsTests: XCTestCase {
         type(app, "line-description", "Cabinet install")
         type(app, "line-quantity", "3.5")
         type(app, "line-price", "80")
-        element(app, "keyboard-done").tap()
-        app.buttons["Add + Another"].tap()
+        app.buttons["Another Line"].firstMatch.tap()
         addMaterials(app)
         XCTAssertTrue(shows(app, "Subtotal, $780.00"))
         XCTAssertTrue(shows(app, "Sales tax (6.625%) on $500.00, $33.13"))
@@ -333,8 +331,7 @@ final class SettingsTests: XCTestCase {
         app.buttons["Flat"].tap()
         type(app, "line-description", "Call-out")
         type(app, "line-price", "90")
-        element(app, "keyboard-done").tap()
-        app.buttons["Add Line"].tap()
+        closeLineSheet(app)
 
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()

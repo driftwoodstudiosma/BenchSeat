@@ -101,6 +101,14 @@ extension FinalizeQuestion {
     var number: String { plan.number.display }
     var title: String { String(localized: "Finalize \(number)?") }
 
+    /// The unfinished-lines question (SEND-10), asked before the missing-name question.
+    var unfinishedTitle: String {
+        let count = prompt.unfinishedLineCount
+        return count == 1
+            ? String(localized: "Finalize \(number) with 1 unfinished line?")
+            : String(localized: "Finalize \(number) with \(count) unfinished lines?")
+    }
+
     /// The missing-name question (SEND-10): it names only what is missing.
     var nameTitle: String {
         switch prompt.missing {
@@ -140,6 +148,7 @@ extension FinalizeQuestion {
         case .addBusinessName: String(localized: "Add Business Name")
         case .addCustomer: String(localized: "Add Customer")
         case .addBusinessAndCustomer: String(localized: "Add Them First")
+        case .fixUnfinishedLines: String(localized: "Fix Them First")
         }
     }
 

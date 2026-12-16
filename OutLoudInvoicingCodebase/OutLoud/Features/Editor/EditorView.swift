@@ -16,6 +16,7 @@ struct EditorView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.undoManager) private var undoManager
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var model: EditorModel
     let profile: CompanyProfile?
 
@@ -46,31 +47,47 @@ struct EditorView: View {
                         model: model, profile: profile, term: term, laborWord: laborWord, margin: margin,
                         jobDetailsOpen: $jobDetailsOpen, showsCalendar: $showsCalendar, showsContacts: $showsContacts,
                         focus: $focus)
+                    // Room under the last line, so any line can sit above the open sheet (LINE-01).
+                    // A row, because a List's content margins give it nothing more to scroll.
+                    if compactLineSheet.wrappedValue {
+                        Color.clear
+                            .frame(height: geometry.size.height * 0.5)
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                            .accessibilityHidden(true)
+                    }
                 }
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .scrollDismissesKeyboard(.interactively)
                 .environment(\.defaultMinListRowHeight, 1)
-                // Room under the last line, so any line can sit above the open sheet (LINE-01).
-                .contentMargins(
-                    .bottom, compactLineSheet.wrappedValue ? geometry.size.height * 0.5 : 0, for: .scrollContent
-                )
                 .onChange(of: model.scrollTarget) { _, target in
                     guard let target else { return }
-                    withAnimation {
-                        switch target {
-                        case .line(let id): proxy.scrollTo(id, anchor: .center)
-                        // To the top, so the suggestions under the field stay above the keyboard.
-                        case .field(let field): proxy.scrollTo(field, anchor: .top)
+                    model.scrollTarget = nil
+                    Task {
+                        // After the room under the list for the sheet is in place, or there is
+                        // nothing to scroll into.
+                        try? await Task.sleep(for: .milliseconds(350))
+                        withAnimation {
+                            switch target {
+                            // Above the sheet while it is up, so the row can be watched as it fills (EDIT-09).
+                            // A List places .top reliably; a point anchor such as 25% it does not.
+                            case .line(let id):
+                                proxy.scrollTo(id, anchor: compactLineSheet.wrappedValue ? .top : .center)
+                            // To the top, so the suggestions under the field stay above the keyboard.
+                            case .field(let field): proxy.scrollTo(field, anchor: .top)
+                            }
                         }
                     }
-                    model.scrollTarget = nil
                 }
                 .toolbar {
+                    // The page's own fields; the line sheet has its own bar, with no Done (LINE-02).
                     ToolbarItemGroup(placement: .keyboard) {
-                        Spacer()
-                        Button("Done") { Keyboard.dismiss() }.fontWeight(.semibold).accessibilityIdentifier(
-                            "keyboard-done")
+                        if focus != nil {
+                            Spacer()
+                            Button("Done") { Keyboard.dismiss() }.fontWeight(.semibold).accessibilityIdentifier(
+                                "keyboard-done")
+                        }
                     }
                 }
             }
@@ -81,7 +98,11 @@ struct EditorView: View {
         }
         // Before the title and toolbar, which belong to the document pane and not to the line panel.
         .inspector(isPresented: regularLineSheet) {
-            LineSheet(model: model, laborWord: laborWord)
+            // SwiftUI builds an inspector's content even while it is closed, and on iPhone it never
+            // opens: a hidden second sheet would redraw with every keystroke in the real one.
+            if sizeClass == .regular {
+                LineSheet(model: model, laborWord: laborWord)
+            }
         }
         .navigationTitle(model.isStored ? model.kind.title(term) : model.kind.newTitle(term))
         .navigationBarTitleDisplayMode(.inline)
@@ -94,15 +115,22 @@ struct EditorView: View {
                 }
             }
         }
-        .sheet(isPresented: compactLineSheet) {
+        // onDismiss runs once the sheet has finished sliding away: the tint's clock starts then (EDIT-10).
+        .sheet(isPresented: compactLineSheet, onDismiss: lineSheetClosed) {
             LineSheet(model: model, laborWord: laborWord)
                 .presentationDetents([Self.lineSheetDetent, .large])
                 .presentationBackgroundInteraction(.enabled(upThrough: Self.lineSheetDetent))
                 .presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: newLineSheet) {
-            NewLineSheet(model: model, term: term, laborWord: laborWord)
+        .onChange(of: regularLineSheet.wrappedValue) { _, open in
+            // The inspector has no onDismiss; its close animation is about this long.
+            if !open {
+                Task {
+                    try? await Task.sleep(for: .milliseconds(350)); lineSheetClosed()
+                }
+            }
         }
+        .sensoryFeedback(.impact(weight: .light), trigger: model.addedLine) { _, added in added != nil }
         .background { BackButtonTitle(title: String(localized: "Edit")) }
         .background {
             ContactPicker(isPresented: $showsContacts) { name, phone, email in
@@ -124,6 +152,15 @@ struct EditorView: View {
                 // The preview has to finish sliding away before the field can take the cursor.
                 try? await Task.sleep(for: .milliseconds(500))
                 focus = .customer
+            }
+        }
+        .onChange(of: app.router.unfinishedLineFocus, initial: true) { _, id in
+            guard id == model.id else { return }
+            app.router.unfinishedLineFocus = nil
+            Task {
+                // The preview has to finish sliding away before the sheet can rise.
+                try? await Task.sleep(for: .milliseconds(500))
+                model.openFirstUnfinishedLine()
             }
         }
         .onChange(of: profile?.taxSettingsData) {
@@ -178,8 +215,18 @@ struct EditorView: View {
             set: { if !$0, sizeClass == .regular { model.closeLine() } })
     }
 
-    private var newLineSheet: Binding<Bool> {
-        Binding(get: { model.newLineDraft != nil }, set: { if !$0 { model.cancelNewLine() } })
+    /// Scrolls the added line into view, starts its tint's clock and says what was added (A11Y-02).
+    private func lineSheetClosed() {
+        guard model.lineDraft == nil else { return }
+        if let added = model.addedLine {
+            let amount = added.amount.hasAmount ? model.money(added.amount.amount(in: model.currency).amount) : ""
+            let words =
+                amount.isEmpty
+                ? String(localized: "Line \(added.number) added")
+                : String(localized: "Line \(added.number) added, \(amount)")
+            AccessibilityNotification.Announcement(words).post()
+        }
+        model.sheetDidClose(reduceMotion: reduceMotion)
     }
 }
 

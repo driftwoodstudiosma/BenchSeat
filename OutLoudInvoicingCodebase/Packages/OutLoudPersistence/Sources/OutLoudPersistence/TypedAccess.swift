@@ -101,7 +101,7 @@ extension Document {
     public var hasMeaningfulContent: Bool {
         let fields = [customerName, jobName, address, customerPhone, customerEmail, notes]
         return fields.contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
-            || lineValues.contains { !$0.hasNoContent }
+            || lineValues.contains { !$0.isCompletelyEmpty }
     }
 
     public var statusInput: StatusInput {

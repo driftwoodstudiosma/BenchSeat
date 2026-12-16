@@ -27,7 +27,23 @@ struct SnapshotTests {
         ("statement-invoice", Samples.invoice(), .statement),
         ("statement-quote-tax", Samples.estimate(term: .quote), .statement),
         ("statement-on-receipt", Samples.invoice(due: .onReceipt), .statement),
+        ("classic-unfinished", SnapshotTests.unfinished, .classic),
+        ("compact-unfinished", SnapshotTests.unfinished, .compact),
     ]
+
+    /// PDF-04: no price, no quantity, neither, no description, and a typed 0.
+    static var unfinished: LayoutInput {
+        Samples.invoice(
+            lines: [
+                LineValues(description: "Rebuild 3 treads", unit: .hours, quantity: 6, price: 85),
+                LineValues(description: "Sand and refinish", unit: .hours, quantity: 2, price: nil),
+                LineValues(description: "Haul away old treads", unit: .hours, quantity: nil, price: 85),
+                LineValues(description: "Touch-up paint", category: .materials, unit: .each),
+                LineValues(
+                    description: "", category: .materials, unit: .each, quantity: 4, price: Decimal(string: "62.50")),
+                LineValues(description: "Site cleanup", category: .other, unit: .flat, price: 0),
+            ])
+    }
 
     static var minimal: LayoutInput {
         Samples.invoice(

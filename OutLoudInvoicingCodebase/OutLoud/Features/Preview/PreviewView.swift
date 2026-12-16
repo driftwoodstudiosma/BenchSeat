@@ -14,10 +14,10 @@ struct PreviewView: View {
     @State private var pdf: Data?
     @State private var provisional: String?
     @State private var question: FinalizeQuestion?
-    /// Asked before `question` when a business name or customer is missing (SEND-10).
-    @State private var nameQuestion: FinalizeQuestion?
+    /// Asked before `question`: unfinished lines, then a missing business name or customer (SEND-10).
+    @State private var ask: Ask?
     /// Its answer, acted on once the sheet has closed; a swipe down leaves it nil.
-    @State private var nameAnswer: NameAnswer?
+    @State private var askAnswer: AskAnswer?
     @State private var failed: FinalizePrompt.Action?
     @State private var isFinalizing = false
 
@@ -30,6 +30,14 @@ struct PreviewView: View {
     private var term: DocumentTerm { profile?.documentTerm ?? .estimate }
     private var kind: DocumentKind { found.first?.kind ?? .estimate }
 
+    /// Lines with no description, price or quantity, for the strip (SEND-01). Read from the
+    /// stored lines, which are few; no file is touched.
+    private var unfinishedCount: Int {
+        guard let document = found.first else { return 0 }
+        return LineValidator.documentIssues(document.lineValues, currency: document.currency, taxRate: nil)
+            .unfinishedLines.count
+    }
+
     /// Changes whenever the page would: an edit here or from another device, or a setting it prints.
     private var stamp: String {
         "\(found.first?.modifiedAt.timeIntervalSinceReferenceDate ?? 0)|\(profile?.editedAt.timeIntervalSinceReferenceDate ?? 0)"
@@ -38,6 +46,7 @@ struct PreviewView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 4) {
+                if unfinishedCount > 0 { unfinishedStrip }
                 HStack {
                     Text(pageLine)
                     Spacer()
@@ -80,8 +89,8 @@ struct PreviewView: View {
             // What is on screen is what gets finalized: a draft that changed under an open
             // confirmation closes it, and nothing is finalized (SEND-01).
             question = nil
-            nameQuestion = nil
-            nameAnswer = nil
+            ask = nil
+            askAnswer = nil
             pdf = await app.pagePDF(for: id)
             provisional = await app.provisionalNumber(for: id)
         }
@@ -95,6 +104,31 @@ struct PreviewView: View {
         } message: { _ in
             Text("Your draft is safe and no number was used.")
         }
+    }
+
+    /// In the app's chrome, never on the page or the PDF (SEND-01).
+    private var unfinishedStrip: some View {
+        HStack(spacing: 12) {
+            Text(
+                unfinishedCount == 1
+                    ? String(localized: "1 line is unfinished")
+                    : String(localized: "\(unfinishedCount) lines are unfinished")
+            )
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Palette.due)
+            .accessibilityIdentifier("unfinished-strip")
+            Spacer(minLength: 8)
+            Button("Show") { app.router.showUnfinishedLines(of: id) }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.accent)
+                .buttonStyle(.borderless)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("unfinished-show")
+        }
+        .padding(.horizontal, 14)
+        .background(Palette.dueFill, in: .rect(cornerRadius: 12))
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
     }
 
     /// Classic · Letter: the template and paper this page is drawn with.
@@ -113,7 +147,11 @@ struct PreviewView: View {
         Button {
             Task {
                 guard let asked = await app.finalizeQuestion(for: id) else { return }
-                if asked.prompt.missing == .none { question = asked } else { nameQuestion = asked }
+                if asked.prompt.unfinishedLineCount > 0 {
+                    ask = Ask(question: asked, step: .unfinishedLines)
+                } else {
+                    proceed(after: nil, asked)
+                }
             }
         } label: {
             Label("Finalize", systemImage: "lock")
@@ -135,10 +173,10 @@ struct PreviewView: View {
         } message: { question in
             Text(question.message(today: app.now, calendar: app.calendar, locale: app.locale))
         }
-        .sheet(item: $nameQuestion, onDismiss: nameQuestionClosed) { asked in
-            MissingNameSheet(question: asked) { action in
-                nameAnswer = NameAnswer(question: asked, action: action)
-                nameQuestion = nil
+        .sheet(item: $ask, onDismiss: askClosed) { asked in
+            FinalizeAskSheet(question: asked.question, step: asked.step) { action in
+                askAnswer = AskAnswer(ask: asked, action: action)
+                ask = nil
             }
         }
         .padding(.horizontal, 16)
@@ -147,21 +185,36 @@ struct PreviewView: View {
         .overlay(alignment: .top) { Divider() }
     }
 
-    /// After the sheet is gone, so the date question or the company profile can follow it.
-    private func nameQuestionClosed() {
-        guard let answer = nameAnswer else { return }
-        nameAnswer = nil
+    /// After the sheet is gone, so the next question or the company profile can follow it.
+    private func askClosed() {
+        guard let answer = askAnswer else { return }
+        askAnswer = nil
+        let question = answer.ask.question
         switch answer.action {
+        case .fixUnfinishedLines: app.router.showUnfinishedLines(of: id)
         case .addBusinessName: app.router.askForBusinessName()
         case .addCustomer: app.router.askForCustomerName(of: id)
         case .addBusinessAndCustomer: app.router.askForBusinessName(thenCustomerOf: id)
-        default:
-            // The passed date is asked next; the document is finalized only after that answer.
-            if answer.question.prompt.asksAboutDate {
-                question = answer.question
-            } else {
-                run(.finalize, for: answer.question)
+        default: proceed(after: answer.ask.step, question)
+        }
+    }
+
+    /// Each question's Finalize leads to the next one that applies; the last one finalizes.
+    /// Two sets of choice buttons never show at once (SEND-10).
+    private func proceed(after step: FinalizeAskSheet.Step?, _ asked: FinalizeQuestion) {
+        if step == nil || step == .unfinishedLines, asked.prompt.asksAboutNames {
+            // A sheet that has just closed needs a moment before the next one can rise.
+            Task {
+                if step != nil { try? await Task.sleep(for: .milliseconds(100)) }
+                ask = Ask(question: asked, step: .names)
             }
+        } else if asked.prompt.asksAboutDate {
+            question = asked
+        } else if step != nil {
+            // The confirmation was this sheet: Finalize finalizes.
+            run(.finalize, for: asked)
+        } else {
+            question = asked
         }
     }
 
@@ -192,8 +245,14 @@ struct PreviewView: View {
     }
 }
 
-private struct NameAnswer {
+private struct Ask: Identifiable {
     var question: FinalizeQuestion
+    var step: FinalizeAskSheet.Step
+    var id: String { "\(question.id)-\(step)" }
+}
+
+private struct AskAnswer {
+    var ask: Ask
     var action: FinalizePrompt.Action
 }
 

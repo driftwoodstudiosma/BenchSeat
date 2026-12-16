@@ -54,12 +54,36 @@ struct ValidationTests {
         #expect(LineValidator.documentIssues(sampleJob, currency: usd, taxRate: nil).isEmpty)
     }
 
-    @Test("Problem lines are reported by position and the first one is named")
-    func positions() {
-        let lines = [line(qty: "6", price: "85"), line(qty: "0", price: "85"), line(qty: "1", price: nil)]
+    @Test("VAL-01: unfinished lines never block; they are listed by position")
+    func unfinishedNeverBlocks() {
+        let lines = [
+            line(qty: "6", price: "85"), line(qty: "0", price: "85"), line(qty: "1", price: nil),
+            line("", .materials, .flat, qty: nil, price: "60"),
+        ]
         let issues = LineValidator.documentIssues(lines, currency: usd, taxRate: nil)
-        #expect(issues.lines == [1: [.quantityNotPositive], 2: [.missingPrice]])
-        #expect(issues.firstProblemLine == 1)
+        #expect(issues.isEmpty)
+        #expect(issues.lines.isEmpty && issues.firstProblemLine == nil)
+        #expect(issues.unfinishedLines == [1, 2, 3])
+    }
+
+    @Test("VAL-02: only an amount too large blocks, and the first such line is named")
+    func blockingPositions() {
+        let big = line("Steel", .materials, .each, qty: "999999", price: "99999")
+        let lines = [line(qty: "6", price: "85"), line(qty: "1", price: nil), big]
+        let issues = LineValidator.documentIssues(lines, currency: usd, taxRate: nil)
+        #expect(issues.lines == [2: [.amountTooLarge]])
+        #expect(issues.firstProblemLine == 2 && !issues.isEmpty)
+        #expect(issues.unfinishedLines == [1])
+    }
+
+    @Test(
+        "Which issues block",
+        arguments: [
+            (ValidationIssue.missingDescription, false), (.missingPrice, false), (.quantityNotPositive, false),
+            (.invalidPrice, true), (.amountTooLarge, true),
+        ])
+    func blocks(issue: ValidationIssue, blocks: Bool) {
+        #expect(issue.blocks == blocks)
     }
 
     @Test("A total over the limit is reported even when every line is under it")

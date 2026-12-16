@@ -94,15 +94,18 @@ struct FinalizeTests {
         #expect(try h.document(quote).issuedTerm == .quote)
     }
 
-    @Test("A document that cannot be previewed is not finalized and uses no number")
+    @Test(
+        "A document that cannot be previewed is not finalized and uses no number; an unfinished line does not stop it (VAL-01)"
+    )
     func validationFailure() async throws {
         let h = try Harness()
         let empty = try h.seedDraft(.invoice, lines: [])
-        let bad = try h.seedDraft(.invoice, lines: [line("Labor", qty: "0", price: "85")])
+        let tooLarge = try h.seedDraft(.invoice, lines: [line("Labor", qty: "999999", price: "99999")])
         await #expect(throws: StoreError.self) { try await h.finalize(empty) }
-        await #expect(throws: StoreError.self) { try await h.finalize(bad) }
-        #expect(try h.document(bad).state == .draft && h.document(bad).number == nil)
-        #expect(try await h.finalize(h.seedDraft(.invoice)).display == "INV-0001")
+        await #expect(throws: StoreError.self) { try await h.finalize(tooLarge) }
+        #expect(try h.document(tooLarge).state == .draft && h.document(tooLarge).number == nil)
+        let unfinished = try h.seedDraft(.invoice, lines: [line("Labor", qty: "0", price: "85")])
+        #expect(try await h.finalize(unfinished).display == "INV-0001")
     }
 
     @Test("A page drawn with a number that has since been taken is refused, and nothing changes")

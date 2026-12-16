@@ -254,6 +254,22 @@ The picker, its tests and the documents are done. Still open:
 - [x] **UI tests for the two cases the fixtures couldn't reach:** new fixtures `invoiced`, `invoicedQuotes` and `emptyQuotes`; tests for "No estimates without invoices" and the Quote wording of both empty states (December 15). Both buttons now share the card's width.
 - [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
 
+
+## Round 12 · Editor fixes (December 16)
+
+The code, tests and documents for the owner's editor decisions are done (Requirements 1.54, Technical Design 1.52, Styling Guidelines 0.41). Still open:
+
+- [ ] **Draw the editor screens again**, light and dark, and the iPad and iPhone Duo versions where they exist (Golden Screens README):
+  - Name size, Contacts button and Job Details row: 12, 12b, 12c, 13, 14, 14b, 14c, 14d, 14e, 14f, 44, 46.
+  - New line flow: 15, 15b, 16, 16b, 16c (retired as drawn; they become the line sheet on a new row), 17, 17b.
+  - Unfinished lines: 18 (red becomes ochre), 21, 24 and 24c (the strip), and a new 25i, Finalize EST-0019 with 1 unfinished line? with Finalize and Fix Them First.
+- [ ] **Run the Styling Guidelines 2.8 review** on those screens once drawn.
+- [x] **Owner to confirm the detail line for a missing quantity:** Labor · $85.00 per hr (per day, each, per ft, per sq ft). Claude Code's proposal; the canvas did not draw this case. Confirmed by the owner, December 16.
+- [x] **Owner to decide whether the PDF's customer name grows.** It prints at 10.5 pt bold, the same size as a line, while the editor page now shows 16 pt against 15 pt lines. Changing it is a PDF-03 change and needs the owner's OK. Owner, December 16: leave it as is for now; the owner may ask for a change later.
+- [x] **Fit check on the smallest iPhone** (iPhone SE 3rd generation, iOS 27.2, UI test `testLineSheetFitsAboveTheKeyboard`, December 16): it fits, with one catch for the owner. With the keyboard up, the label, live amount, Description and the keyboard bar sit above the keyboard. The Hours and Rate fields are behind the bar while the description is being typed; Next scrolls each one into view above the bar, so they are reached in order. With the keyboard hidden, everything shows and the bottom row has 52 pt targets. On the iPhone 17 everything is above the bar from the start. As on every iPhone, iOS raises the sheet to full height while the keyboard is up.
+- [x] **Owner to decide whether the SE needs a tighter line sheet** so Hours and Rate also show while the description is being typed (for example less space between the rows at small heights). Not changed without the owner's OK. Owner, December 16: leave it for now; the owner will test on the device and ask for changes if needed.
+- [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
+
 ---
 
 ## Done

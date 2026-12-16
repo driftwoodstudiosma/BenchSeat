@@ -82,7 +82,19 @@ extension LineUnit {
 }
 
 extension LineUnit {
-    /// What an unfinished line still needs, said on the page before Preview (VAL-04).
+    /// A rate with no quantity yet: $85.00 per hr, $62.50 each (EDIT-07).
+    func perUnit(_ price: String) -> String {
+        switch self {
+        case .hours: String(localized: "\(price) per hr")
+        case .days: String(localized: "\(price) per day")
+        case .each: String(localized: "\(price) each")
+        case .feet: String(localized: "\(price) per ft")
+        case .squareFeet: String(localized: "\(price) per sq ft")
+        case .flat: price
+        }
+    }
+
+    /// What an unfinished line still needs, said on the page (VAL-04).
     var quantityNeeded: String {
         switch self {
         case .hours: String(localized: "hours")
@@ -95,17 +107,23 @@ extension LineUnit {
 }
 
 extension EditorModel {
-    /// Needs hours, Needs a price, or Needs hours and a price: the quiet ochre note on a line
-    /// that cannot be previewed yet (VAL-04). nil when the line has neither gap.
+    /// Needs a description, Needs hours, Needs a price, or any of them joined: the quiet ochre note
+    /// on an unfinished line, before and after Preview (VAL-04). nil when the line has no gap.
     func unfinishedNote(_ values: LineValues) -> String? {
         let issues = LineValidator.issues(for: values, currency: currency)
+        let description = issues.contains(.missingDescription)
         let quantity = issues.contains(.quantityNotPositive)
         let price = issues.contains(.missingPrice)
-        switch (quantity, price) {
-        case (true, true): return String(localized: "Needs \(values.unit.quantityNeeded) and a price")
-        case (true, false): return String(localized: "Needs \(values.unit.quantityNeeded)")
-        case (false, true): return String(localized: "Needs a price")
-        case (false, false): return nil
+        let hours = values.unit.quantityNeeded
+        switch (description, quantity, price) {
+        case (true, true, true): return String(localized: "Needs a description, \(hours) and a price")
+        case (true, true, false): return String(localized: "Needs a description and \(hours)")
+        case (true, false, true): return String(localized: "Needs a description and a price")
+        case (true, false, false): return String(localized: "Needs a description")
+        case (false, true, true): return String(localized: "Needs \(hours) and a price")
+        case (false, true, false): return String(localized: "Needs \(hours)")
+        case (false, false, true): return String(localized: "Needs a price")
+        case (false, false, false): return nil
         }
     }
 }
@@ -123,7 +141,7 @@ extension ValidationIssue {
 }
 
 extension Decimal {
-    /// A quick amount on the keypad bar: +¼, +½, +1 (EDIT-15).
+    /// A quick amount on the keypad bar: +¼, +½, +1 (LINE-03).
     var quickAmountTitle: String {
         if self == Decimal(string: "0.25") { return "+¼" }
         if self == Decimal(string: "0.5") { return "+½" }
@@ -138,12 +156,21 @@ extension Decimal {
 }
 
 extension EditorModel {
-    /// Labor · 6 hr × $85.00, or Materials · Flat rate (EDIT-07).
+    /// Labor · 6 hr × $85.00, or Materials · Flat rate (EDIT-07). An unfinished line keeps what it
+    /// has: Labor · 2 hr, Labor · $85.00 per hr, or Labor alone (PDF-04).
     func detailLine(_ values: LineValues, laborWord: LaborWord) -> String {
         let category = values.category.title(laborWord)
-        guard values.unit.usesQuantity else { return "\(category) · \(values.unit.shortLabel)" }
-        let quantity = QuantityFormatter.string(values.quantity ?? 0, locale: locale)
-        return "\(category) · \(quantity) \(values.unit.shortLabel) × \(money(values.price ?? 0))"
+        let unit = values.unit
+        switch values.detailParts {
+        case .flat: return "\(category) · \(unit.shortLabel)"
+        case .quantityAndRate(let quantity, let price):
+            return
+                "\(category) · \(QuantityFormatter.string(quantity, locale: locale)) \(unit.shortLabel) × \(money(price))"
+        case .quantityOnly(let quantity):
+            return "\(category) · \(QuantityFormatter.string(quantity, locale: locale)) \(unit.shortLabel)"
+        case .rateOnly(let price): return "\(category) · \(unit.perUnit(money(price)))"
+        case .categoryOnly: return category
+        }
     }
 
     /// The tax row, worded as the PDF words it (PDF-03): the base is named only when some lines are not taxed.
@@ -155,23 +182,6 @@ extension EditorModel {
 
     func totalLabel(_ term: DocumentTerm) -> String {
         kind == .invoice ? String(localized: "Invoice total") : term.totalLabel
-    }
-
-    func newTotalLabel(_ term: DocumentTerm) -> String {
-        switch (kind, term) {
-        case (.invoice, _): String(localized: "New invoice total")
-        case (.estimate, .estimate): String(localized: "New estimate total")
-        case (.estimate, .quote): String(localized: "New quote total")
-        }
-    }
-
-    /// Estimate for Rosa Kettering · 3 lines · the total sits beside it (EDIT-15).
-    func summaryLine(_ term: DocumentTerm) -> String {
-        let name = content.customerName.trimmingCharacters(in: .whitespacesAndNewlines)
-        let title = kind.title(term)
-        let count = content.lines.count
-        let lines = count == 1 ? String(localized: "1 line") : String(localized: "\(count) lines")
-        return name.isEmpty ? "\(title) · \(lines)" : String(localized: "\(title) for \(name) · \(lines)")
     }
 
     func longDate(_ date: Date) -> String {

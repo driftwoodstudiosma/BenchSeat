@@ -31,14 +31,26 @@ struct EditorPage: View {
         Group {
             row(.top) { header.padding(.top, Self.padding) }
             row { customer }.id(PageField.customer)
-            row { jobDetailsToggle }
             if jobDetailsOpen {
+                // One box, so the optional fields read as one group (EDIT-04).
                 row {
-                    field("Job Name", text: $model.content.jobName, .jobName).textInputAutocapitalization(.sentences)
+                    VStack(alignment: .leading, spacing: 0) {
+                        jobDetailsToggle.padding(.bottom, 4)
+                        field("Job Name", text: $model.content.jobName, .jobName).textInputAutocapitalization(
+                            .sentences)
+                        address
+                        phone
+                        email
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.top, 4)
+                    .background(Palette.background, in: .rect(cornerRadius: 12))
+                    .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.paperRule, lineWidth: 0.5) }
+                    .padding(.vertical, 6)
                 }
-                row { address }.id(PageField.address)
-                row { phone }
-                row { email }
+                .id(PageField.address)
+            } else {
+                row { jobDetailsToggle }
             }
             row { endDate }
             row { tableHeader }
@@ -50,7 +62,7 @@ struct EditorPage: View {
                 }
                 .onMove { model.moveLines(from: $0, to: $1) }
             }
-            row { addLine }
+            row(closesLine: false) { addLine }
             row { totalRows(totals) }
             if let offer = model.currentTaxOffer { row { taxOffer(offer.note, offer.action) } }
             row(.bottom) { notes.padding(.bottom, Self.padding) }
@@ -65,9 +77,19 @@ struct EditorPage: View {
 
     // MARK: Paper
 
-    private func row(_ edge: Edge = .middle, @ViewBuilder content: () -> some View) -> some View {
+    /// `closesLine`: a tap on this part of the page closes the line sheet and keeps the line
+    /// (LINE-08). Simultaneous, so the field or button tapped still gets the tap. Off for Add
+    /// Line Item, which opens the sheet itself.
+    private func row(
+        _ edge: Edge = .middle, closesLine: Bool = true, @ViewBuilder content: () -> some View
+    ) -> some View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(.rect)
+            .simultaneousGesture(
+                TapGesture().onEnded { if closesLine, model.openLineID != nil { model.closeLine() } },
+                isEnabled: closesLine && model.openLineID != nil
+            )
             .listRowBackground(paper(edge))
             .padding(.top, edge == .top ? 8 : 0)
             .padding(.bottom, edge == .bottom ? 12 : 0)
@@ -175,58 +197,64 @@ struct EditorPage: View {
             Text(model.kind == .invoice ? "Billed to" : "Prepared for")
                 .font(PaperFont.bold(12, relativeTo: .caption))
                 .foregroundStyle(Palette.paperInk)
-            TextField(
-                "Customer name", text: $model.content.customerName,
-                prompt: Text("Customer name").foregroundStyle(Palette.paperSecondary.opacity(0.55))
-            )
-            .font(PaperFont.bold(20, relativeTo: .title3))
-            .foregroundStyle(Palette.paperInk)
-            .textContentType(.name)
-            .textInputAutocapitalization(.words)
-            .autocorrectionDisabled()
-            .submitLabel(.done)
-            .focused(focus, equals: .customer)
-            .frame(minHeight: 44)
-            .accessibilityIdentifier("customer-name")
+            HStack(spacing: 4) {
+                // 16 pt: a step above the lines (15 pt), as the PDF prints it at line size (EDIT-03).
+                TextField(
+                    "Customer name", text: $model.content.customerName,
+                    prompt: Text("Customer name").foregroundStyle(Palette.paperSecondary.opacity(0.55))
+                )
+                .font(PaperFont.bold(16, relativeTo: .headline))
+                .foregroundStyle(Palette.paperInk)
+                .textContentType(.name)
+                .textInputAutocapitalization(.words)
+                .autocorrectionDisabled()
+                .submitLabel(.done)
+                .focused(focus, equals: .customer)
+                .frame(minHeight: 44)
+                .accessibilityIdentifier("customer-name")
+                if focus.wrappedValue == .customer {
+                    Button {
+                        showsContacts = true
+                    } label: {
+                        Image(systemName: "person.crop.circle")
+                            .font(.title3)
+                            .foregroundStyle(Palette.accent)
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Choose from Contacts")
+                    .accessibilityIdentifier("choose-contact")
+                }
+            }
             if focus.wrappedValue == .customer {
                 Rectangle().fill(Palette.accent).frame(height: 2)
-                customerSuggestions.padding(.top, 8)
+                if !model.customerSuggestions.isEmpty { customerSuggestions.padding(.top, 8) }
             }
         }
         .padding(.bottom, 6)
     }
 
-    /// Only while the name is being typed, so it takes no space on the page otherwise.
+    /// Past customers only, up to three, one line each, while the name is being typed (EDIT-03).
     private var customerSuggestions: some View {
         VStack(spacing: 0) {
-            Button {
-                showsContacts = true
-            } label: {
-                Label("Choose from Contacts", systemImage: "person.crop.circle")
-                    .font(.headline)
-                    .foregroundStyle(Palette.accent)
-                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .contentShape(.rect)
-            }
-            ForEach(model.customerSuggestions, id: \.self) { suggestion in
-                hairline
+            ForEach(Array(model.customerSuggestions.prefix(3).enumerated()), id: \.element) { index, suggestion in
+                if index > 0 { hairline }
                 Button {
                     model.fillCustomer(name: suggestion.name, phone: suggestion.phone, email: suggestion.email)
                     focus.wrappedValue = nil
                 } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(suggestion.name).font(.headline).foregroundStyle(Palette.paperInk)
-                        let detail = [suggestion.jobName, suggestion.number ?? ""].filter { !$0.isEmpty }
-                        if !detail.isEmpty {
-                            Text(detail.joined(separator: " · "))
-                                .font(.subheadline)
-                                .foregroundStyle(Palette.paperSecondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .contentShape(.rect)
+                    let detail = [suggestion.jobName, suggestion.number ?? ""].filter { !$0.isEmpty }
+                    let name = Text(suggestion.name).fontWeight(.semibold).foregroundStyle(Palette.paperInk)
+                    let rest = Text(detail.isEmpty ? "" : "  " + detail.joined(separator: " · "))
+                        .foregroundStyle(Palette.paperSecondary)
+                    Text("\(name)\(rest)")
+                        .font(.subheadline)
+                        .lineLimit(1)
+                        .truncationMode(.tail)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.horizontal, 14)
+                        .contentShape(.rect)
                 }
             }
         }
@@ -236,30 +264,69 @@ struct EditorPage: View {
 
     // MARK: Job details (EDIT-04, EDIT-05)
 
+    /// The whole row is one button (EDIT-04). Closed, it shows what is filled in, in page ink;
+    /// empty, only Add Job Details; open, the box's header with Hide.
     private var jobDetailsToggle: some View {
-        Button {
+        let summary = jobDetailsLines
+        return Button {
             jobDetailsOpen.toggle()
             if !jobDetailsOpen { focus.wrappedValue = nil }
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Image(systemName: jobDetailsOpen ? "chevron.down" : "chevron.forward")
-                    .font(.footnote.weight(.bold))
-                    .foregroundStyle(Palette.accent)
-                    .frame(width: 14)
-                    .accessibilityHidden(true)
-                Text("Job Details").font(PaperFont.bold(14, relativeTo: .subheadline)).foregroundStyle(Palette.accent)
-                Text(jobDetailsOpen ? String(localized: "Optional") : collapsedSummary)
-                    .font(PaperFont.regular(14, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.paperSecondary)
-                    .lineLimit(1)
-                Spacer(minLength: 0)
+            HStack(alignment: .center, spacing: 10) {
+                if jobDetailsOpen {
+                    Text("Job details · optional")
+                        .font(PaperFont.bold(13, relativeTo: .footnote))
+                        .foregroundStyle(Palette.paperSecondary)
+                    Spacer(minLength: 8)
+                    capsule(String(localized: "Hide"), symbol: "chevron.up")
+                } else if summary.isEmpty {
+                    capsule(String(localized: "Add Job Details"), symbol: "chevron.down")
+                    Spacer(minLength: 0)
+                } else {
+                    VStack(alignment: .leading, spacing: 2) {
+                        ForEach(summary, id: \.self) { line in
+                            Text(line)
+                                .font(PaperFont.regular(14, relativeTo: .subheadline))
+                                .foregroundStyle(Palette.paperInk)
+                                .lineLimit(1)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    capsule(String(localized: "Job Details"), symbol: "chevron.down")
+                }
             }
             .frame(minHeight: 44)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Job Details"))
+        .accessibilityValue(Text(jobDetailsOpen ? "Expanded" : "Collapsed"))
+        .accessibilityHint(Text(summary.joined(separator: ", ")))
+        .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("job-details")
-        .accessibilityValue(jobDetailsOpen ? "Expanded" : "Collapsed")
+    }
+
+    private func capsule(_ title: String, symbol: String) -> some View {
+        HStack(spacing: 4) {
+            Text(title)
+            Image(systemName: symbol).font(.caption.weight(.bold))
+        }
+        .font(.subheadline.weight(.semibold))
+        .foregroundStyle(Palette.accent)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .background(Palette.tint, in: .capsule)
+        .fixedSize()
+    }
+
+    /// Job name on the first line, then the address, or the phone and email when there is none.
+    private var jobDetailsLines: [String] {
+        let trimmed = { (text: String) in text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        let contact = [model.content.customerPhone, model.content.customerEmail].map(trimmed).filter { !$0.isEmpty }
+        let address = trimmed(model.content.address).replacingOccurrences(of: "\n", with: ", ")
+        let second = address.isEmpty ? contact.joined(separator: " · ") : address
+        return [trimmed(model.content.jobName), second].filter { !$0.isEmpty }
     }
 
     private var address: some View {
@@ -298,11 +365,6 @@ struct EditorPage: View {
         .padding(.bottom, 12)
     }
 
-    /// The filled-in fields on one line, or what the row holds while it is empty (screen 12).
-    private var collapsedSummary: String {
-        model.jobSummary.isEmpty ? String(localized: "Job name, address, phone, email") : model.jobSummary
-    }
-
     private func field(
         _ label: String, prompt: String = "", text: Binding<String>, _ field: PageField
     ) -> some View {
@@ -315,7 +377,7 @@ struct EditorPage: View {
                 .foregroundStyle(Palette.paperInk)
                 .focused(focus, equals: field)
                 .submitLabel(.done)
-                .modifier(FieldBox(isFocused: focus.wrappedValue == field))
+                .modifier(FieldBox(isFocused: focus.wrappedValue == field, focusOnTap: { focus.wrappedValue = field }))
                 .accessibilityIdentifier("field-\(field)")
         }
         .padding(.bottom, 12)
@@ -415,12 +477,15 @@ struct EditorPage: View {
 
     private func lineRow(_ line: DraftLine, number: Int, issues: [ValidationIssue]?) -> some View {
         let values = line.values
-        let amount = model.money(values.amount(in: model.currency).amount)
+        // No price, or no quantity where one is needed: a blank, counted as 0 (PDF-04).
+        let amount = values.hasAmount ? model.money(values.amount(in: model.currency).amount) : ""
         let detail = model.detailLine(values, laborWord: laborWord)
+        // Red only for what blocks Preview (VAL-02); anything unfinished gets the ochre note (VAL-04).
         let reason = issues?.first?.message(for: values.unit)
-        // Before Preview an unfinished line is only noted; once Preview has been tried, red wins.
-        let unfinished = reason == nil ? model.unfinishedNote(values) : nil
-        let isOpen = model.openLineID == line.id
+        // Not on a new row while it is still being filled in: it would open with a warning.
+        let beingAdded = model.openLineIsNew && model.openLineID == line.id
+        let unfinished = reason == nil && !beingAdded ? model.unfinishedNote(values) : nil
+        let tinted = model.openLineID == line.id || model.isNew(line.id)
         return Button {
             focus.wrappedValue = nil
             model.openLine(line.id)
@@ -459,18 +524,25 @@ struct EditorPage: View {
                 .padding(.vertical, 11)
                 hairline
             }
+            // Inside the row, not the row's background, which List does not animate: the tint
+            // holds, then fades (EDIT-10). The open line uses the same blue.
+            .background(alignment: .center) {
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(Palette.tint)
+                    .padding(.horizontal, -10)
+                    .padding(.vertical, 1)
+                    .opacity(tinted && reason == nil ? 1 : 0)
+                    .animation(
+                        reduceMotion ? nil : .easeOut(duration: NewLineTint.fade), value: tinted && reason == nil)
+            }
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .listRowBackground(
             paper(
-                .middle,
-                fill: reason != nil
-                    ? Palette.overdueFill : isOpen || model.isNew(line.id) ? Palette.tint : nil,
-                outline: reason != nil ? Palette.danger : nil
-            )
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.8), value: model.isNew(line.id))
+                .middle, fill: reason != nil ? Palette.overdueFill : nil, outline: reason != nil ? Palette.danger : nil)
         )
+        // A note never changes how a row behaves: it always drags and swipes (EDIT-08).
         .swipeActions(edge: .trailing) {
             Button("Delete", role: .destructive) { model.deleteLine(line.id, undoManager: undoManager) }
         }
@@ -480,6 +552,7 @@ struct EditorPage: View {
             [values.description, detail, amount, reason ?? unfinished ?? ""].filter { !$0.isEmpty }.joined(
                 separator: ", ")
         )
+        .accessibilityValue(model.isNew(line.id) ? Text("Just added") : Text(""))
         .accessibilityHint("Opens the line to change it")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("line-\(number)")
@@ -488,7 +561,7 @@ struct EditorPage: View {
     private var addLine: some View {
         Button {
             focus.wrappedValue = nil
-            model.beginNewLine()
+            model.startNewLine()
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "plus").accessibilityHidden(true)

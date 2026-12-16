@@ -13,7 +13,7 @@ struct TitleStyleTests {
             ("Start Invoice from Estimate", true), ("Replace with New Version", true), ("Describe the Job", true),
             ("Estimate or Quote", true), ("Mark Open Again", true), ("Remind If No Customer", true),
             ("Estimates Valid For", true), ("Couldn't Prepare the PDF", true), ("+%lld Currencies", true),
-            ("Use %@ and Finalize", true), ("Reset to %@", true), ("Add + Another", true),
+            ("Use %@ and Finalize", true), ("Reset to %@", true), ("+ Another Line", true),
             ("Choose from Contacts", true),
             ("Mark paid", false), ("Start Invoice From Estimate", false), ("the Lines", false),
             ("Estimates valid for", false), ("Describe The Job", false),

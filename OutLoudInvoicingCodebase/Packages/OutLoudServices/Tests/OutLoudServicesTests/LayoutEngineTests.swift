@@ -418,4 +418,23 @@ struct LayoutEngineTests {
         }
         #expect(model.blocks(.lineAmount(3)).count == 1)
     }
+
+    @Test("PDF-04: unfinished lines print blanks, count as 0, and keep what they have")
+    func unfinishedLines() {
+        let input = SnapshotTests.unfinished
+        let classic = Samples.pages(input)
+        #expect(classic.text(.lineAmount(1)).joined().isEmpty)
+        #expect(classic.text(.lineAmount(2)).joined().isEmpty)
+        #expect(classic.text(.lineAmount(3)).joined().isEmpty)
+        #expect(classic.text(.lineAmount(5)) == ["$0.00"])
+        #expect(classic.text(.lineQuantity(2)).joined().isEmpty)
+        #expect(classic.text(.lineRate(1)).joined().isEmpty)
+        // No description: the category word prints in its place.
+        #expect(classic.text(.lineDescription(4)) == ["Materials"])
+        #expect(input.totals.total.amount == 760)
+        let compact = Samples.pages(input, .compact)
+        #expect(compact.text(.lineDetail(1)) == ["Labor, 2 hr"])
+        #expect(compact.text(.lineDetail(2)) == ["Labor, $85.00 per hr"])
+        #expect(compact.text(.lineDetail(3)) == ["Materials"])
+    }
 }

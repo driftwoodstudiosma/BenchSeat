@@ -23,6 +23,21 @@
         }
       }
     },
+    "%@ each": {
+      "comment": "A line's rate with no quantity yet (PDF-04): $62.50 each."
+    },
+    "%@ per day": {
+      "comment": "A line's rate with no quantity yet (PDF-04): $85.00 per day."
+    },
+    "%@ per ft": {
+      "comment": "A line's rate with no quantity yet (PDF-04): $4.00 per ft."
+    },
+    "%@ per hr": {
+      "comment": "A line's rate with no quantity yet (PDF-04): $85.00 per hr."
+    },
+    "%@ per sq ft": {
+      "comment": "A line's rate with no quantity yet (PDF-04): $4.00 per sq ft."
+    },
     "Amount": {},
     "Amount due": {},
     "Billed to": {},

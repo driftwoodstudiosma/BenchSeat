@@ -142,25 +142,39 @@ private struct PageBuilder {
         return input.showsCurrencyCode ? "\(figure) \(input.totals.total.currency.identifier)" : figure
     }
 
+    // An unfinished line leaves its missing figures blank and counts as 0 (PDF-04).
     func quantityText(_ line: LineValues) -> String {
-        guard line.unit.usesQuantity else { return "" }
-        return "\(QuantityFormatter.string(line.quantity ?? 0, locale: input.locale)) \(Labels.unit(line.unit))"
+        guard line.unit.usesQuantity, let quantity = line.quantity, quantity > 0 else { return "" }
+        return "\(QuantityFormatter.string(quantity, locale: input.locale)) \(Labels.unit(line.unit))"
     }
 
     func rateText(_ line: LineValues) -> String {
         guard line.unit.usesQuantity else { return Labels.flatRate }
-        return input.money(Money(amount: line.price ?? 0, currency: input.totals.total.currency))
+        guard let price = line.price else { return "" }
+        return input.money(Money(amount: price, currency: input.totals.total.currency))
     }
 
     func amountText(_ line: LineValues) -> String {
-        input.money(line.amount(in: input.totals.total.currency))
+        line.hasAmount ? input.money(line.amount(in: input.totals.total.currency)) : ""
     }
 
-    /// Compact's line under the description: Materials, 4 ea × $62.50 (EDIT-07, with a comma).
+    /// A line with no description prints its category word in its place (PDF-04).
+    func descriptionText(_ line: LineValues) -> String {
+        let text = clean(line.description)
+        return text.isEmpty ? Labels.category(line.category, laborWord: input.company.laborWord) : text
+    }
+
+    /// Compact's line under the description: Materials, 4 ea × $62.50 (EDIT-07, with a comma),
+    /// or what is left of it on an unfinished line: Labor, 2 hr · Labor, $85.00 per hr · Labor.
     func detailText(_ line: LineValues) -> String {
         let category = Labels.category(line.category, laborWord: input.company.laborWord)
-        guard line.unit.usesQuantity else { return "\(category), \(Labels.flatRate)" }
-        return "\(category), \(quantityText(line)) × \(rateText(line))"
+        switch line.detailParts {
+        case .flat: return "\(category), \(Labels.flatRate)"
+        case .quantityAndRate: return "\(category), \(quantityText(line)) × \(rateText(line))"
+        case .quantityOnly: return "\(category), \(quantityText(line))"
+        case .rateOnly: return "\(category), \(Labels.perUnit(rateText(line), line.unit))"
+        case .categoryOnly: return category
+        }
     }
 
     // MARK: Build
@@ -447,8 +461,7 @@ private struct PageBuilder {
 
     mutating func row(_ index: Int, _ values: LineValues) {
         let padding: CGFloat = template.lineTable == .columns ? 9 : 7
-        // An empty description still takes one line, so its amount has a row to sit in.
-        let description = clean(values.description).isEmpty ? " " : clean(values.description)
+        let description = descriptionText(values)
         let detail = template.lineTable == .detailLine ? detailText(values) : ""
         let detailStyle = TextStyle(size: style.detailSize, color: style.secondary)
         let detailHeight = detail.isEmpty ? 0 : height(detail, detailStyle, columns.description) + 2

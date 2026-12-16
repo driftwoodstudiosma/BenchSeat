@@ -9,6 +9,8 @@ enum LineField: Hashable {
 struct FieldBox: ViewModifier {
     var isFocused: Bool
     var hasProblem = false
+    /// The text field only takes taps on its text; the whole box is the target (A11Y-03).
+    var focusOnTap: (() -> Void)?
 
     func body(content: Content) -> some View {
         content
@@ -22,15 +24,18 @@ struct FieldBox: ViewModifier {
                         hasProblem ? Palette.danger : isFocused ? Palette.accent : Palette.separator,
                         lineWidth: hasProblem || isFocused ? 2 : 1)
             }
+            .contentShape(.rect(cornerRadius: 12))
+            // Simultaneous, so a tap in the text still places the cursor.
+            .simultaneousGesture(TapGesture().onEnded { focusOnTap?() }, isEnabled: focusOnTap != nil)
     }
 }
 
-/// The fields both line sheets share, so they follow the same Charge by rules (TD-11).
+/// The line sheet's fields, which follow the Charge By rules (TD-11).
 struct LineFields: View {
     @Binding var draft: LineDraft
     let model: EditorModel
     let laborWord: LaborWord
-    /// The problems to mark and explain. Empty until Preview or Add line has asked for them.
+    /// Blocking problems to mark and explain, once Preview has asked for them (VAL-02).
     var issues: [ValidationIssue] = []
     var focus: FocusState<LineField?>.Binding
 
@@ -53,7 +58,8 @@ struct LineFields: View {
                     .focused(focus, equals: .description)
                     .modifier(
                         FieldBox(
-                            isFocused: focus.wrappedValue == .description, hasProblem: problem(.description) != nil)
+                            isFocused: focus.wrappedValue == .description, hasProblem: problem(.description) != nil,
+                            focusOnTap: { focus.wrappedValue = .description })
                     )
                     .accessibilityIdentifier("line-description")
             }
@@ -83,18 +89,6 @@ struct LineFields: View {
         }
         .font(.body)
         .foregroundStyle(Palette.ink)
-        .toolbar {
-            ToolbarItemGroup(placement: .keyboard) {
-                if focus.wrappedValue == .quantity {
-                    ForEach(draft.unit.quickAmounts, id: \.self) { amount in
-                        Button(amount.quickAmountTitle) { draft.addToQuantity(amount, locale: model.locale) }
-                            .accessibilityLabel(amount.quickAmountSpoken)
-                    }
-                }
-                Spacer()
-                Button("Done") { Keyboard.dismiss() }.fontWeight(.semibold).accessibilityIdentifier("keyboard-done")
-            }
-        }
     }
 
     @ViewBuilder private var numbers: some View {
@@ -107,7 +101,9 @@ struct LineFields: View {
                         .monospacedDigit()
                         .focused(focus, equals: .quantity)
                         .modifier(
-                            FieldBox(isFocused: focus.wrappedValue == .quantity, hasProblem: quantityProblem != nil)
+                            FieldBox(
+                                isFocused: focus.wrappedValue == .quantity, hasProblem: quantityProblem != nil,
+                                focusOnTap: { focus.wrappedValue = .quantity })
                         )
                         .accessibilityIdentifier("line-quantity")
                 }
@@ -124,7 +120,13 @@ struct LineFields: View {
                     .keyboardType(model.currency.minorUnits == 0 ? .numberPad : .decimalPad)
                     .monospacedDigit()
                     .focused(focus, equals: .price)
-                    .modifier(FieldBox(isFocused: focus.wrappedValue == .price, hasProblem: problem(.price) != nil))
+                    // Return on a hardware keyboard, from the last field (ADAPT-04).
+                    .onSubmit { model.anotherLine() }
+                    .modifier(
+                        FieldBox(
+                            isFocused: focus.wrappedValue == .price, hasProblem: problem(.price) != nil,
+                            focusOnTap: { focus.wrappedValue = .price })
+                    )
                     .accessibilityIdentifier("line-price")
             }
         }
@@ -163,5 +165,70 @@ struct LineFields: View {
             set: {
                 if LineDraft.accepts(price: $0, currency: model.currency, locale: model.locale) { draft.priceText = $0 }
             })
+    }
+}
+
+/// The bar over the keyboard while a line field has focus (LINE-02). It is the sheet's own
+/// inset, not a keyboard toolbar: iOS leaves that off when focus is set as the sheet rises. No
+/// Done: Next walks the fields, and the last offers + Another Line and Hide Keyboard.
+struct LineKeyboardBar: View {
+    @Binding var draft: LineDraft
+    let model: EditorModel
+    var focus: FocusState<LineField?>.Binding
+
+    var body: some View {
+        HStack(spacing: 18) {
+            if focus.wrappedValue == .quantity {
+                ForEach(draft.unit.quickAmounts, id: \.self) { amount in
+                    Button(amount.quickAmountTitle) { draft.addToQuantity(amount, locale: model.locale) }
+                        .accessibilityLabel(amount.quickAmountSpoken)
+                }
+            }
+            Spacer(minLength: 0)
+            if let next = nextField {
+                Button("Next") { focus.wrappedValue = next }
+                    .fontWeight(.semibold)
+                    .accessibilityIdentifier("keyboard-next")
+            } else {
+                Button {
+                    model.anotherLine()
+                } label: {
+                    Text("+ Another Line").accessibilityLabel("Another Line")
+                }
+                .fontWeight(.semibold)
+                .accessibilityIdentifier("keyboard-another-line")
+                Button("Hide Keyboard", systemImage: "keyboard.chevron.compact.down") { Keyboard.dismiss() }
+                    .labelStyle(.iconOnly)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .accessibilityIdentifier("keyboard-hide")
+            }
+        }
+        .font(.body)
+        .foregroundStyle(Palette.accent)
+        .buttonStyle(KeyboardBarButtonStyle())
+        .frame(minHeight: 44)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 2)
+        .background(Palette.card)
+        .overlay(alignment: .top) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
+    }
+
+    /// Description, then the quantity where the unit has one, then the price (LINE-02).
+    private var nextField: LineField? {
+        switch focus.wrappedValue {
+        case .description: draft.unit.usesQuantity ? .quantity : .price
+        case .quantity: .price
+        case .price, nil: nil
+        }
+    }
+}
+
+// The bar's words are short; each still needs a 44 by 44 target (A11Y-03).
+private struct KeyboardBarButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(.rect)
+            .opacity(configuration.isPressed ? 0.5 : 1)
     }
 }

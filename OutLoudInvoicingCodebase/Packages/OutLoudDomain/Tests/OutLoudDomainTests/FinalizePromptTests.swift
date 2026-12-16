@@ -10,12 +10,39 @@ struct FinalizePromptTests {
     private func input(
         customer: String = "Rosa Kettering", remind: Bool = true, businessMissing: Bool = false,
         picked: Date? = nil, issue: Date = day(2026, 12, 8), replacing: DocumentState? = nil,
-        total: Decimal = 820
+        total: Decimal = 820, unfinished: Int = 0
     ) -> FinalizePrompt.Input {
         FinalizePrompt.Input(
             customerName: customer, remindMissingCustomer: remind, businessIsMissing: businessMissing,
             endDatePickedByUser: picked != nil, endDate: picked ?? day(2027, 1, 7),
-            defaultEndDate: day(2027, 1, 7), issueDate: issue, replacing: replacing, total: total)
+            defaultEndDate: day(2027, 1, 7), issueDate: issue, replacing: replacing, total: total,
+            unfinishedLineCount: unfinished)
+    }
+
+    @Test(
+        "SEND-10: unfinished lines are asked about first, with every name and date case",
+        arguments: [
+            (1, MissingNames.none, false), (2, .customer, false), (1, .business, true), (3, .both, true),
+            (0, .customer, true),
+        ])
+    func unfinishedFirst(count: Int, missing: MissingNames, datePassed: Bool) {
+        let customer = missing == .customer || missing == .both ? "" : "Rosa Kettering"
+        let business = missing == .business || missing == .both
+        let prompt = FinalizePrompt(
+            input(
+                customer: customer, businessMissing: business, picked: datePassed ? day(2026, 12, 1) : nil,
+                unfinished: count),
+            calendar: calendar)
+        #expect(prompt.unfinishedLineCount == count)
+        #expect(prompt.unfinishedActions == (count > 0 ? [.finalize, .fixUnfinishedLines] : []))
+        #expect(prompt.missing == missing && prompt.asksAboutNames == (missing != .none))
+        #expect(prompt.asksAboutDate == datePassed)
+    }
+
+    @Test("SEND-10: after the unfinished-lines question there is no zero-total note")
+    func noZeroNoteAfterUnfinished() {
+        #expect(FinalizePrompt(input(total: 0, unfinished: 1), calendar: calendar).notes.isEmpty)
+        #expect(FinalizePrompt(input(total: 0), calendar: calendar).notes == [.zeroTotal])
     }
 
     @Test("SEND-02: a complete draft gets the plain question")

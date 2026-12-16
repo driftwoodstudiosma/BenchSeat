@@ -65,6 +65,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Inconsistencies 3 to 5 | https://claude.ai/artifact/CJAXkgPtnRR4mVm2GjdAdA | 3 A (switch stays at the end of Documents) and it syncs, 4 A (Replaced in gray), 5 A (Reissue with a new number); screen 39c |
 | Remaining 17 undefined requirements | https://claude.ai/artifact/AVRg5EAzpZqtomro1nFxLS | A for all 17; screens 05e, 08b, 14c, 14d, 19c, 20e, 28b, 36, 46b |
 | Top five undefined requirements | https://claude.ai/artifact/XTmWnEoLVMwFgaghwQGz8i | 1 B, 2 B, 3 B, 4 A, 5 A, 6 B (footer: Printed under your contact details.); screens 02, 11, 11b, 12c, 25g, 36, 38, 40, 40b |
+| Editor fixes | https://claude.ai/artifact/Px3S9n6Rj5x3yQaU8vLR6m | Owner approved all, December 16; item 17 dropped (Done stays on the Finalized sheet and the company profile sheet). Requirements 1.54, Technical Design 1.52, Styling Guidelines 0.41 |
 
 ---
 
@@ -106,11 +107,11 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **Versions replace revisions.** "Rev 2" became v2, and the first version has no label (it's called the Original). "Revise" became New version. "Superseded" became Replaced, as in "Replaced · by v2 on Dec 9", where v2 is tappable and returns to the current version. A finalized new version of a paid invoice starts Unpaid, and of an accepted or declined estimate starts Open. The code names follow: `version`, `newVersion`, a `replaced` state.
 - **Line categories are Labor, Materials and Other.** Labor is the default again (December 13). A Labor or Time row in Settings › Documents lets a business call it Time; it switches at once, syncs, and is never a setup step or prompted anywhere (TERM-10 to TERM-15, screens 35j and 14f). It is a display word only: one stored category, and finished PDFs keep the word they were finalized with. Other is for fees, rentals, trip charges and disposal, charged Each or Flat and starting on Flat.
 - **Line items:**
-  - Add + another keeps the category and charge-by.
+  - + Another Line keeps the category and charge-by.
   - Units are written hr, days, ea, ft and sq ft, with no singular forms, and "day(s)" where no number is shown.
   - Deleting a line shows a "Line deleted · Undo" message.
   - Amounts are capped at 999,999,999.99.
-  - The line sheet has Delete, Duplicate and Done.
+  - One line sheet for new and existing lines (December 16): Delete, Duplicate and + Another Line along the bottom; no Done, Cancel or Add Line.
 - **Add line item** is a full-width pale blue button (option B).
 - **Describe the job:**
   - **Rewritten on December 13 (Requirements 1.24, section 12; Technical Design 1.24).** The standalone Describe the job requirements and design, and the ten decisions the owner made, are merged into the main documents; `Requirements/Describe the job merge record.md` shows where each item went. The three standalone Claude Docs and the problems page are superseded.
@@ -130,7 +131,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
   - "Site address" is now just Address.
   - Address suggestions show the owner's own earlier addresses first, then Apple's MapKit results. The field works offline as plain text. No third parties are involved.
   - Customer names from earlier documents are suggested, filling the phone and email but never the address.
-  - Choose from Contacts uses the system picker, needs no permission, and sits as the first suggestion row (screen 12b).
+  - Choose from Contacts uses the system picker, needs no permission, and is a trailing button in the name field while it is being typed in (December 16; screen 12b to be redrawn).
   - Phone numbers are formatted as typed, and a malformed email gets a hint.
 - **PDF file names** are the number, the version label and the customer: `INV-0042 v2 Rosa Kettering.pdf`. There's no document type, the number alone is used when there's no customer, and accented letters are kept.
 - **The documents list uses separate cards** with a 6 pt gap instead of a grouped list with dividers. It still shows at least 5 rows.
@@ -293,6 +294,16 @@ Decided on the canvas "Out Loud Invoicing: invoice from an estimate".
 - Two empty states on the white card: No estimates without invoices (with the Already Invoiced button below) and No estimates yet, each with New Estimate and New Blank Invoice.
 - No new estimate status: the grouping comes from linked invoices (`PickerPlacement`). Start Invoice on the estimate (NEW-06) is still how to start a second invoice while one is a draft.
 - A DisclosureGroup indented the document cards, so the button sits over a native `Section(isExpanded:)`.
+
+### Editor fixes (December 16, Requirements 1.54, Technical Design 1.52, Styling Guidelines 0.41)
+
+Decided on the canvas "Out Loud Invoicing: editor fixes": the owner approved suggestions 1 to 16; 17 (the Done buttons on the Finalized sheet and company profile sheet) is dropped.
+
+- One line sheet over the page for new and existing lines. Add Line Item adds an empty row and opens the sheet on it; the line is kept when the sheet closes, another row is tapped or + Another Line is tapped; an untouched row goes. The keyboard bar has Next, then + Another Line and Hide Keyboard; quick amounts only in the quantity field.
+- Unfinished lines (no description, quantity or price) never block Preview or Finalize. Ochre note on the page, an ochre strip on Preview with Show, one question at Finalize (Finalize EST-0019 with 1 unfinished line? with Finalize and Fix Them First), blanks on the PDF. Red only for an amount too large.
+- The new-line tint is drawn inside the row and starts its 2 s hold and 0.8 s fade once the sheet is gone; it was cut off because the list swapped the row background without animating.
+- Customer name 16 pt bold with a Contacts button in the field; Job Details shows its filled fields with a capsule, or Add Job Details, and opens into one pale box.
+- The detail line for a line with no quantity, Labor · $85.00 per hr, was Claude Code's proposal; the owner confirmed it on December 16. The owner also chose to leave the PDF customer name at 10.5 pt and the line sheet on the iPhone SE as they are for now, and may ask for changes after testing.
 
 ## 4. How the owner likes to work
 

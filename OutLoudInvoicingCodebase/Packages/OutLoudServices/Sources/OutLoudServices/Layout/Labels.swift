@@ -74,6 +74,18 @@ enum Labels {
         }
     }
 
+    /// A rate with no quantity yet: $85.00 per hr (PDF-04).
+    static func perUnit(_ price: String, _ unit: LineUnit) -> String {
+        switch unit {
+        case .hours: String(localized: "\(price) per hr", bundle: .module)
+        case .days: String(localized: "\(price) per day", bundle: .module)
+        case .each: String(localized: "\(price) each", bundle: .module)
+        case .feet: String(localized: "\(price) per ft", bundle: .module)
+        case .squareFeet: String(localized: "\(price) per sq ft", bundle: .module)
+        case .flat: price
+        }
+    }
+
     static func category(_ category: LineCategory, laborWord: LaborWord) -> String {
         switch category {
         case .labor: laborWord == .time ? word("Time") : word("Labor")

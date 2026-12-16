@@ -33,13 +33,18 @@ final class EditorModel {
     private(set) var isStored: Bool
     private(set) var openLineID: UUID?
     var lineDraft: LineDraft?
-    var newLineDraft: LineDraft?
-    /// Add line was tapped on a form with no description (EDIT-15).
-    var newLineNeedsDescription = false
-    /// Lines just added are tinted, then fade a few seconds after the page is back in view (EDIT-10).
+    /// Set while the open line is a new row: on the page, but not in `content` until it has
+    /// something in it (EDIT-09, LINE-08).
+    private(set) var newLineID: UUID?
+    /// Where the new row sits, and is inserted when it is committed.
+    private var newLineIndex = 0
+    /// What Add Line Item starts from: the last line added in this session (LINE-07).
+    private var lastAddedTemplate: LineValues?
+    /// Lines just added are tinted, then fade once the page is back in view (EDIT-10).
     private(set) var sessionNewLineIDs: Set<UUID> = []
     private var newLineFade: Task<Void, Never>?
-    static let newLineTintSeconds = 3
+    /// The new line the sheet last closed on, for the scroll, haptic and announcement (EDIT-10).
+    private(set) var addedLine: AddedLine?
     /// Set by Preview on a document with problem lines; cleared when it previews (VAL-02).
     private(set) var showsProblems = false
     /// What the page should bring into view: a line above the sheet, or a field with its suggestions.
@@ -107,11 +112,16 @@ final class EditorModel {
 
     // MARK: Lines and totals
 
-    /// The lines as the page shows them: the line in the sheet reads live from its draft (LINE-05).
+    /// The lines as the page shows them: the line in the sheet reads live from its draft, and a
+    /// new row shows in its place before it is committed (LINE-05, EDIT-09).
     var lines: [DraftLine] {
-        guard let openLineID, let lineDraft else { return content.lines }
+        var all = content.lines
+        if let newLineID {
+            all.insert(DraftLine(id: newLineID, values: LineValues()), at: min(newLineIndex, all.count))
+        }
+        guard let openLineID, let lineDraft else { return all }
         let live = lineDraft.values(currency: currency, locale: locale)
-        return content.lines.map { $0.id == openLineID ? DraftLine(id: $0.id, values: live) : $0 }
+        return all.map { $0.id == openLineID ? DraftLine(id: $0.id, values: live) : $0 }
     }
 
     /// A version draft keeps its original's rate; every other draft follows the setting (TAX-01, LIFE-04).
@@ -130,8 +140,10 @@ final class EditorModel {
     func isNew(_ lineID: UUID) -> Bool { sessionNewLineIDs.contains(lineID) }
 
     var openLineNumber: Int? {
-        content.lines.firstIndex { $0.id == openLineID }.map { $0 + 1 }
+        lines.firstIndex { $0.id == openLineID }.map { $0 + 1 }
     }
+
+    var openLineIsNew: Bool { openLineID != nil && openLineID == newLineID }
 
     // MARK: The line sheet (LINE-01 to LINE-13)
 
@@ -144,37 +156,88 @@ final class EditorModel {
         scrollTarget = .line(lineID)
     }
 
-    /// Done, swiping the sheet down, or tapping another line: the draft is written into the line once.
+    /// Swiping the sheet down, tapping the page, tapping another line or + Another Line: the
+    /// draft is written into the line once (EDIT-13). A new row with nothing in it is dropped.
     func commitDraft() {
-        guard let openLineID, let lineDraft,
-            let index = content.lines.firstIndex(where: { $0.id == openLineID })
-        else { return }
+        guard let openLineID, let lineDraft else { return }
         let values = lineDraft.values(currency: currency, locale: locale)
-        guard content.lines[index].values != values else { return }
+        if openLineID == newLineID {
+            newLineID = nil
+            guard !values.isCompletelyEmpty else { return }
+            content.lines.insert(DraftLine(id: openLineID, values: values), at: min(newLineIndex, content.lines.count))
+            sessionNewLineIDs.insert(openLineID)
+            lastAddedTemplate = values.nextLineTemplate
+            saveNow()
+            return
+        }
+        guard let index = content.lines.firstIndex(where: { $0.id == openLineID }),
+            content.lines[index].values != values
+        else { return }
         content.lines[index].values = values
         saveNow()
     }
 
     func closeLine() {
+        let closing = openLineID
+        addedLine = nil
         commitDraft()
         openLineID = nil
         lineDraft = nil
-        fadeNewLines()
-    }
-
-    /// Starts the fade once no sheet covers the page, so the user sees the tint before it goes.
-    /// A later addition restarts the clock for every line still tinted.
-    private func fadeNewLines() {
-        guard !sessionNewLineIDs.isEmpty, newLineDraft == nil, lineDraft == nil else { return }
-        newLineFade?.cancel()
-        newLineFade = Task {
-            try? await Task.sleep(for: .seconds(Self.newLineTintSeconds))
-            if !Task.isCancelled { sessionNewLineIDs.removeAll() }
+        if let closing, sessionNewLineIDs.contains(closing),
+            let index = content.lines.firstIndex(where: { $0.id == closing })
+        {
+            addedLine = AddedLine(id: closing, number: index + 1, amount: content.lines[index].values)
         }
     }
 
+    /// Add Line Item: an empty row at the end of the page, open in the sheet (EDIT-09). It starts
+    /// from the last line added in this session, or the first category by the hour (LINE-04).
+    func startNewLine() {
+        closeLine()
+        addedLine = nil
+        let template =
+            lastAddedTemplate
+            ?? LineValues(category: .labor, unit: .hours, isTaxable: taxSettings.taxableByDefault.contains(.labor))
+        openNewRow(template, at: content.lines.count)
+    }
+
+    /// + Another Line: keeps this line, then a new row right below it with the same category,
+    /// charge-by and Taxable; the sheet stays open (LINE-07).
+    func anotherLine() {
+        guard let openLineID, let lineDraft else { return }
+        let template = lineDraft.values(currency: currency, locale: locale).nextLineTemplate
+        let position = lines.firstIndex { $0.id == openLineID } ?? content.lines.count
+        commitDraft()
+        let kept = content.lines.contains { $0.id == openLineID }
+        openNewRow(template, at: kept ? position + 1 : position)
+    }
+
+    private func openNewRow(_ template: LineValues, at index: Int) {
+        let id = UUID()
+        newLineIndex = index
+        newLineID = id
+        lineDraft = LineDraft(template, currency: currency, locale: locale)
+        openLineID = id
+        scrollTarget = .line(id)
+    }
+
+    /// Once the sheet has finished closing, so the user sees the tint before it goes. A later
+    /// addition restarts the clock for every line still tinted (EDIT-10).
+    func sheetDidClose(reduceMotion: Bool) {
+        guard !sessionNewLineIDs.isEmpty, lineDraft == nil else { return }
+        if let addedLine { scrollTarget = .line(addedLine.id) }
+        newLineFade?.cancel()
+        newLineFade = Task {
+            try? await Task.sleep(for: .seconds(NewLineTint.clearDelay(reduceMotion: reduceMotion)))
+            if !Task.isCancelled, lineDraft == nil { sessionNewLineIDs.removeAll() }
+        }
+    }
+
+    /// On a new row with nothing in it there is nothing to delete; with something in it, the
+    /// row is kept first so Undo can bring it back (LINE-09).
     func deleteLine(_ lineID: UUID, undoManager: UndoManager?) {
         closeLine()
+        addedLine = nil
         guard let index = content.lines.firstIndex(where: { $0.id == lineID }) else { return }
         let line = content.lines.remove(at: index)
         saveNow()
@@ -193,14 +256,30 @@ final class EditorModel {
         saveNow()
     }
 
+    /// The offsets are the page's rows, which include a new row not yet in `content`; the
+    /// order is worked out on the page's rows, then applied to the lines that remain.
     func moveLines(from source: IndexSet, to destination: Int) {
-        commitDraft()
-        content.lines.move(fromOffsets: source, toOffset: destination)
+        var order = lines.map(\.id)
+        order.move(fromOffsets: source, toOffset: destination)
+        // An untouched new row stays a new row, open in the sheet, in its new place.
+        if let id = newLineID, canDuplicateOpenLine == false {
+            newLineIndex = order.firstIndex(of: id) ?? newLineIndex
+        } else {
+            commitDraft()
+        }
+        let byID = Dictionary(uniqueKeysWithValues: content.lines.map { ($0.id, $0) })
+        content.lines = order.compactMap { byID[$0] }
         saveNow()
+    }
+
+    /// Duplicate needs something to copy: an untouched new row has nothing.
+    var canDuplicateOpenLine: Bool {
+        !(openLineIsNew && (lineDraft?.isCompletelyEmpty ?? true))
     }
 
     /// A copy directly below, tinted as new and opened in the sheet (LINE-13).
     func duplicateOpenLine() {
+        guard canDuplicateOpenLine else { return }
         commitDraft()
         guard let index = content.lines.firstIndex(where: { $0.id == openLineID }) else { return }
         let copy = DraftLine(values: content.lines[index].values)
@@ -218,66 +297,31 @@ final class EditorModel {
             set: { [self] in if self[keyPath: draft] != nil { self[keyPath: draft] = $0 } })
     }
 
-    // MARK: The new line sheet (EDIT-09, EDIT-15, LINE-07)
-
-    func beginNewLine() {
-        closeLine()
-        newLineNeedsDescription = false
-        // LINE-04: a new line starts on the first category, charged by the hour.
-        let blank = LineValues(
-            category: .labor, unit: .hours, isTaxable: taxSettings.taxableByDefault.contains(.labor))
-        newLineDraft = LineDraft(blank, currency: currency, locale: locale)
-    }
-
-    /// Add line and Add + another. False when the form has no description yet.
-    @discardableResult
-    func addNewLine(keepOpen: Bool) -> Bool {
-        guard let draft = newLineDraft else { return false }
-        let values = draft.values(currency: currency, locale: locale)
-        guard !values.description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            newLineNeedsDescription = true
-            return false
-        }
-        let line = DraftLine(values: values)
-        content.lines.append(line)
-        sessionNewLineIDs.insert(line.id)
-        newLineNeedsDescription = false
-        newLineDraft = keepOpen ? LineDraft(values.nextLineTemplate, currency: currency, locale: locale) : nil
-        if !keepOpen { scrollTarget = .line(line.id) }
-        saveNow()
-        fadeNewLines()
-        return true
-    }
-
-    func cancelNewLine() {
-        newLineDraft = nil
-        newLineNeedsDescription = false
-        fadeNewLines()
-    }
-
-    /// The total the document would have with the form's line added (EDIT-15).
-    var totalWithNewLine: Totals {
-        var values = content.lines.map(\.values)
-        if let newLineDraft { values.append(newLineDraft.values(currency: currency, locale: locale)) }
-        return Totals.compute(values, currency: currency, taxRate: taxRate)
-    }
-
     // MARK: Validation (VAL-01, VAL-02)
 
-    /// Problem lines by id, read live so a mark goes as soon as its line is fixed.
+    /// Lines with a blocking problem by id, read live so a mark goes as soon as its line is fixed.
+    /// Unfinished lines are never here: they get the ochre note (VAL-04).
     var problems: [UUID: [ValidationIssue]] {
         guard showsProblems else { return [:] }
         var found: [UUID: [ValidationIssue]] = [:]
         for line in lines {
-            let issues = LineValidator.issues(for: line.values, currency: currency)
+            let issues = LineValidator.issues(for: line.values, currency: currency).filter(\.blocks)
             if !issues.isEmpty { found[line.id] = issues }
         }
         return found
     }
 
+    /// Back from Preview's Show or Fix Them First: the first unfinished line opens (SEND-01, SEND-10).
+    func openFirstUnfinishedLine() {
+        let issues = LineValidator.documentIssues(content.lines.map(\.values), currency: currency, taxRate: taxRate)
+        guard let first = issues.unfinishedLines.first else { return }
+        openLine(content.lines[first].id)
+    }
+
     var totalIsTooLarge: Bool { showsProblems && totals.total.exceedsMaximum }
 
-    /// Opens the preview, or marks what stops it and opens the first problem line.
+    /// Opens the preview, or marks what stops it (an amount or total too large) and opens the
+    /// first such line. Unfinished lines never stop it (VAL-01).
     func preview() async {
         closeLine()
         let issues = LineValidator.documentIssues(content.lines.map(\.values), currency: currency, taxRate: taxRate)
@@ -432,12 +476,11 @@ final class EditorModel {
         let found = addressCompleter.suggestions.filter { !known.contains($0.address.lowercased()) }
         return Array((own + found).prefix(4))
     }
+}
 
-    /// The collapsed Job details row: the filled-in fields on one line (EDIT-04).
-    var jobSummary: String {
-        [content.jobName, content.address, content.customerPhone, content.customerEmail]
-            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
-            .filter { !$0.isEmpty }
-            .joined(separator: " · ")
-    }
+/// A line the sheet has just closed on: where it is and what it adds, for VoiceOver (A11Y-02).
+struct AddedLine: Equatable {
+    var id: UUID
+    var number: Int
+    var amount: LineValues
 }

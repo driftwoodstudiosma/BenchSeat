@@ -67,8 +67,8 @@ struct LineTests {
         let added = line("Tile", .materials, .squareFeet, qty: "120", price: "4.25", taxable: true)
         let next = added.nextLineTemplate
         #expect(next.category == .materials && next.unit == .squareFeet && next.isTaxable)
-        #expect(next.hasNoContent)
-        #expect(!added.hasNoContent)
+        #expect(next.isCompletelyEmpty)
+        #expect(!added.isCompletelyEmpty)
     }
 
     @Test("The keypad bar offers quarter hours and half days")
@@ -106,5 +106,44 @@ struct PaperSizeTests {
         #expect(PaperSize.forRegion(of: Locale(identifier: "en_GB")) == .a4)
         #expect(PaperSize.forRegion(of: Locale(identifier: "de_DE")) == .a4)
         #expect(PaperSize.allCases.map(\.rawValue) == ["letter", "a4"])
+    }
+
+    @Test("VAL-01: only a line with no description, quantity or price is completely empty")
+    func completelyEmpty() {
+        #expect(LineValues().isCompletelyEmpty)
+        #expect(LineValues(description: "  ", category: .materials, unit: .squareFeet).isCompletelyEmpty)
+        #expect(!LineValues(description: "Treads").isCompletelyEmpty)
+        #expect(!LineValues(quantity: 2).isCompletelyEmpty)
+        #expect(!LineValues(price: 0).isCompletelyEmpty)
+    }
+
+    @Test("PDF-04: a line prints an amount only with a price and, where the unit uses one, a quantity")
+    func hasAmount() {
+        #expect(LineValues(unit: .hours, quantity: 6, price: 85).hasAmount)
+        #expect(LineValues(unit: .hours, quantity: 6, price: 0).hasAmount)
+        #expect(!LineValues(unit: .hours, quantity: 6, price: nil).hasAmount)
+        #expect(!LineValues(unit: .hours, quantity: nil, price: 85).hasAmount)
+        #expect(!LineValues(unit: .hours, quantity: 0, price: 85).hasAmount)
+        #expect(LineValues(category: .other, unit: .flat, quantity: nil, price: 60).hasAmount)
+        #expect(!LineValues(category: .other, unit: .flat, quantity: nil, price: nil).hasAmount)
+    }
+
+    @Test("EDIT-07: the detail keeps what the line has")
+    func detailParts() {
+        #expect(LineValues(unit: .hours, quantity: 6, price: 85).detailParts == .quantityAndRate(6, 85))
+        #expect(LineValues(unit: .hours, quantity: 2, price: nil).detailParts == .quantityOnly(2))
+        #expect(LineValues(unit: .hours, quantity: nil, price: 85).detailParts == .rateOnly(85))
+        #expect(LineValues(unit: .hours, quantity: 0, price: 85).detailParts == .rateOnly(85))
+        #expect(LineValues(unit: .hours).detailParts == .categoryOnly)
+        #expect(LineValues(category: .other, unit: .flat, price: nil).detailParts == .flat)
+    }
+
+    @Test("Unfinished lines count as 0 in the totals")
+    func unfinishedTotals() {
+        let lines = [
+            LineValues(unit: .hours, quantity: 6, price: 85), LineValues(unit: .hours, quantity: 2, price: nil),
+            LineValues(unit: .hours, quantity: nil, price: 85),
+        ]
+        #expect(Totals.compute(lines, currency: .usd, taxRate: nil).total.amount == 510)
     }
 }

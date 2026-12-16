@@ -1,7 +1,8 @@
 import Foundation
 
 /// A line while it is in a sheet: the number fields hold the text as typed, so "2." or a pasted
-/// "$1,500.00" stays on screen, and the stored line is written once, on Done (EDIT-13, LINE-10).
+/// "$1,500.00" stays on screen, and the stored line is written once, when the sheet closes, the user switches rows or taps
+/// + Another Line (EDIT-13, LINE-10).
 public struct LineDraft: Hashable, Sendable {
     public var description: String
     public var category: LineCategory
@@ -27,7 +28,7 @@ public struct LineDraft: Hashable, Sendable {
             isTaxable: isTaxable)
     }
 
-    /// The keypad bar's +¼, +½ and +1: an empty field counts as 0 (EDIT-15).
+    /// The keypad bar's +¼, +½ and +1: an empty field counts as 0 (LINE-03).
     public mutating func addToQuantity(_ amount: Decimal, locale: Locale) {
         let current = DecimalInput.parse(quantityText, locale: locale) ?? 0
         quantityText = DecimalInput.format(current + amount, locale: locale)
@@ -42,8 +43,8 @@ public struct LineDraft: Hashable, Sendable {
         isTaxable = taxableByDefault.contains(newCategory)
     }
 
-    /// True when nothing has been typed, so Cancel needs no question (LINE-08).
-    public var hasNoContent: Bool {
+    /// Nothing typed: the new row goes when the sheet closes, with no question (LINE-08).
+    public var isCompletelyEmpty: Bool {
         description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && quantityText.isEmpty
             && priceText.isEmpty
     }

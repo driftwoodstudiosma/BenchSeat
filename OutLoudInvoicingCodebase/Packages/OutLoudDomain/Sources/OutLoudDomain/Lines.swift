@@ -79,15 +79,45 @@ public struct LineValues: Hashable, Codable, Sendable {
         unit = unit.adjusted(for: newCategory)
     }
 
-    /// The form Add + another leaves behind: same category, charge-by and Taxable, nothing else (LINE-07).
+    /// The row + Another Line starts: same category, charge-by and Taxable, nothing else (LINE-07).
     public var nextLineTemplate: LineValues {
         LineValues(category: category, unit: unit, isTaxable: isTaxable)
     }
 
-    /// True when nothing has been entered, so a cancelled new line needs no discard question (LINE-08).
-    public var hasNoContent: Bool {
+    /// No description, quantity or price: a new row like this is dropped, never saved (LINE-08,
+    /// VAL-01). A category or charge-by alone is not content.
+    public var isCompletelyEmpty: Bool {
         description.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && quantity == nil && price == nil
     }
+
+    /// Whether the amount column prints a figure. A line with no price, or with no quantity
+    /// where its unit uses one, prints a blank and counts as 0 (PDF-04). A typed 0 is a price.
+    public var hasAmount: Bool {
+        guard price != nil else { return false }
+        return !unit.usesQuantity || (quantity ?? 0) > 0
+    }
+
+    /// What the line's detail can say, so the page, Preview and the PDF agree (EDIT-07, ENG-03).
+    public var detailParts: LineDetailParts {
+        guard unit.usesQuantity else { return .flat }
+        let hasQuantity = (quantity ?? 0) > 0
+        switch (hasQuantity, price) {
+        case (true, let price?): return .quantityAndRate(quantity ?? 0, price)
+        case (true, nil): return .quantityOnly(quantity ?? 0)
+        case (false, let price?): return .rateOnly(price)
+        case (false, nil): return .categoryOnly
+        }
+    }
+}
+
+/// The detail under a line's description: Labor · 6 hr × $85.00, or what is left of it when
+/// the quantity or price is missing (Labor · 2 hr, Labor · $85.00 per hr, Labor).
+public enum LineDetailParts: Equatable, Sendable {
+    case flat
+    case quantityAndRate(Decimal, Decimal)
+    case quantityOnly(Decimal)
+    case rateOnly(Decimal)
+    case categoryOnly
 }
 
 /// Quantities as they read on the page and the PDF: decimals in the locale's style, trailing

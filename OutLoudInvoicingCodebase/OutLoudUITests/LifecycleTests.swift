@@ -76,14 +76,12 @@ final class LifecycleTests: XCTestCase {
         type(app, "line-description", "Cabinet install")
         type(app, "line-quantity", "3.5")
         type(app, "line-price", "80")
-        element(app, "keyboard-done").tap()
-        app.buttons["Add + Another"].tap()
+        app.buttons["Another Line"].firstMatch.tap()
         app.buttons["Materials"].tap()
         app.buttons["Flat"].tap()
         type(app, "line-description", "Lumber")
         type(app, "line-price", "500")
-        element(app, "keyboard-done").tap()
-        app.buttons["Add Line"].tap()
+        closeLineSheet(app)
 
         // A: one confirmation reaches the Finalized sheet; Done leaves the share card.
         finalize(app, expecting: "EST-0001")
@@ -115,8 +113,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(hours.appears())
         hours.tap()
         hours.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 4) + "4")
-        element(app, "keyboard-done").tap()
-        element(app, "line-done").tap()
+        closeLineSheet(app)
         XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $820.00"))
 
         finalize(app, expecting: "INV-0001")
@@ -211,8 +208,7 @@ final class LifecycleTests: XCTestCase {
         app.buttons["Flat"].tap()
         type(app, "line-description", "Call-out")
         type(app, "line-price", "90")
-        element(app, "keyboard-done").tap()
-        app.buttons["Add Line"].tap()
+        closeLineSheet(app)
         element(app, "preview-button").tap()
 
         let question = element(app, "name-question")
