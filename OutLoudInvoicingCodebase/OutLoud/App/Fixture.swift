@@ -18,6 +18,15 @@
         case currencies
         /// Screen 05f: the same list after the user switched to Quote.
         case quotes
+        /// Screen 11e: Rosa Kettering's estimate and its invoice only, so every estimate is invoiced.
+        case invoiced
+        /// The same, after the user switched to Quote.
+        case invoicedQuotes
+        /// No documents, with Quote chosen.
+        case emptyQuotes
+
+        /// Only the estimates that already have an invoice.
+        private var allInvoiced: Bool { self == .invoiced || self == .invoicedQuotes }
 
         static var requested: Fixture? {
             UserDefaults.standard.string(forKey: "fixture").flatMap(Fixture.init(rawValue:))
@@ -76,8 +85,8 @@
             profile.website = "brindlefalls.example"
             profile.idNumber1 = "104-2231"
             profile.paymentInstructions = "Zelle to (515) 555-0163, or checks payable to Brindle Falls Woodworks."
-            if self == .quotes { profile.documentTerm = .quote }
-            guard self != .empty else {
+            if [.quotes, .invoicedQuotes, .emptyQuotes].contains(self) { profile.documentTerm = .quote }
+            guard self != .empty, self != .emptyQuotes else {
                 try? context.save()
                 return
             }
@@ -126,9 +135,11 @@
                 return document
             }
 
-            _ = add(
-                .estimate, nil, "José Ortega", "Bathroom tile", "2950", state: .draft, issued: nil, end: nil,
-                activity: day(12, 12))
+            if !allInvoiced {
+                _ = add(
+                    .estimate, nil, "José Ortega", "Bathroom tile", "2950", state: .draft, issued: nil, end: nil,
+                    activity: day(12, 12))
+            }
             let rosaEstimate = add(
                 .estimate, 17, "Rosa Kettering", "Back stair repair", "820", state: .accepted,
                 issued: day(11, 8), end: day(12, 8), activity: day(11, 8), lines: Fixture.stairLines
@@ -143,6 +154,14 @@
                 $0.address = "803 Sorrel Ct, Brindle Falls"
                 $0.sourceEstimate = rosaEstimate
                 $0.sourceEstimateNumberDisplay = "EST-0017"
+            }
+            guard !allInvoiced else {
+                profile.highestEstimateNumberUsed = 17
+                profile.nextEstimateNumber = 18
+                profile.highestInvoiceNumberUsed = 42
+                profile.nextInvoiceNumber = 43
+                try? context.save()
+                return
             }
             _ = add(
                 .estimate, 18, "Dana Whitfield", "Back deck rebuild", "4310", state: .open,

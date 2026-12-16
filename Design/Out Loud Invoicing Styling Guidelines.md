@@ -455,8 +455,8 @@ An empty state explains the current view in one line and offers the next action 
 | No estimates (Estimates filter) | No estimates yet · "Estimates appear here." On the same white card as first launch, with one miniature page. | New Estimate, View Sample Estimate |
 | No invoices (Invoices filter) | No invoices yet · "Invoices appear here." On the same white card, with one miniature page. | New Invoice, View Sample Invoice |
 | Search finds nothing | No documents match "Parker deck" · "Try the customer's name or street address." | None |
-| Choose an Estimate, every estimate invoiced (screen 11e) | No estimates without invoices · "Estimates you haven't invoiced appear here." On the white card, with one miniature page; the Already Invoiced button sits below the card. | New Estimate (filled), New Blank Invoice (secondary) |
-| Choose an Estimate, no estimates (screen 11f) | No estimates yet · "Make an estimate first, or start an invoice from scratch." On the white card, with one miniature page. No Already Invoiced button. | New Estimate (filled), New Blank Invoice (secondary) |
+| Choose an Estimate, every estimate invoiced (screen 11e) | No estimates without invoices · "Estimates you haven't invoiced appear here." On the white card, with one miniature page; the Already Invoiced button sits below the card. | New Estimate (filled), New Blank Invoice (secondary); both the card's full width |
+| Choose an Estimate, no estimates (screen 11f) | No estimates yet · "Make an estimate first, or start an invoice from scratch." On the white card, with one miniature page. No Already Invoiced button. | New Estimate (filled), New Blank Invoice (secondary); both the card's full width |
 | New document, no lines | No line items yet | Add Line Item, Describe the Job |
 
 ### 9.1 The sample job

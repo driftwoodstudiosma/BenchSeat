@@ -251,7 +251,7 @@ The picker, its tests and the documents are done. Still open:
 
 - [ ] **Draw 11 and 11b again, and new 11d, 11e and 11f**, every device and mode (Golden Screens README). Check Tom Alvarez and Priya Nair are not real businesses, and pick an invoice number for Priya Nair other than INV-0039, which is Pat Lindqvist's.
 - [ ] **Run the Styling Guidelines 2.8 review** on screens 11 to 11f once drawn.
-- [ ] **UI tests for the two cases the fixtures can't reach:** "No estimates without invoices" (every estimate invoiced) and the Quote wording of both empty states. Domain tests cover the placement; the words are checked only by reading the code.
+- [x] **UI tests for the two cases the fixtures couldn't reach:** new fixtures `invoiced`, `invoicedQuotes` and `emptyQuotes`; tests for "No estimates without invoices" and the Quote wording of both empty states (December 15). Both buttons now share the card's width.
 - [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
 
 ---

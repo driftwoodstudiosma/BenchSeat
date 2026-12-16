@@ -298,9 +298,14 @@ private struct PickerEmptyCard: View {
                 Button(term.newTitle) { app.router.startNew(.estimate) }
                     .buttonStyle(PrimaryButtonStyle())
                     .accessibilityIdentifier("picker-new-estimate")
-                Button("New Blank Invoice") { app.router.startNew(.invoice) }
-                    .buttonStyle(OutlinedButtonStyle())
-                    .accessibilityIdentifier("picker-new-blank-invoice")
+                // The same width as the filled button above it, so the two read as a pair.
+                Button {
+                    app.router.startNew(.invoice)
+                } label: {
+                    Text("New Blank Invoice").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(OutlinedButtonStyle())
+                .accessibilityIdentifier("picker-new-blank-invoice")
             }
             .padding(.top, 8)
         }

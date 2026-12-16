@@ -358,8 +358,48 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(shows(app, "Make an estimate first, or start an invoice from scratch."))
         XCTAssertTrue(app.buttons["picker-new-estimate"].hasLabel("New Estimate"))
         XCTAssertFalse(app.buttons["picker-already-invoiced"].exists)
+        XCTAssertEqual(
+            app.buttons["picker-new-estimate"].frame.width, app.buttons["picker-new-blank-invoice"].frame.width,
+            accuracy: 1)
         app.buttons["picker-new-blank-invoice"].tap()
         XCTAssertTrue(app.navigationBars["New Invoice"].appears())
+    }
+
+    // NEW-04, LIST-11: with every estimate invoiced, the picker says so above Already Invoiced.
+    func testEstimatePickerWithEveryEstimateInvoiced() {
+        let app = launchApp(fixture: "invoiced")
+        openPicker(app)
+        XCTAssertTrue(shows(app, "No estimates without invoices"))
+        XCTAssertTrue(shows(app, "Estimates you haven't invoiced appear here."))
+        let newEstimate = app.buttons["picker-new-estimate"]
+        let blankInvoice = app.buttons["picker-new-blank-invoice"]
+        XCTAssertTrue(newEstimate.hasLabel("New Estimate"))
+        XCTAssertTrue(blankInvoice.hasLabel("New Blank Invoice"))
+        XCTAssertEqual(newEstimate.frame.width, blankInvoice.frame.width, accuracy: 1)
+        let invoiced = app.buttons["picker-already-invoiced"]
+        XCTAssertTrue(invoiced.hasLabel("Already Invoiced, 1"))
+        XCTAssertGreaterThan(invoiced.frame.minY, blankInvoice.frame.maxY)
+        invoiced.tap()
+        XCTAssertTrue(pickerRow(app, "EST-0017").appears())
+        app.buttons["picker-new-estimate"].tap()
+        XCTAssertTrue(app.navigationBars["New Estimate"].appears())
+    }
+
+    // NEW-04, TERM-07: the picker's empty states take the user's word.
+    func testEstimatePickerEmptyStatesInQuoteWording() {
+        let app = launchApp(fixture: "invoicedQuotes")
+        openPicker(app, title: "Choose a Quote")
+        XCTAssertTrue(shows(app, "No quotes without invoices"))
+        XCTAssertTrue(shows(app, "Quotes you haven't invoiced appear here."))
+        XCTAssertTrue(app.buttons["picker-new-estimate"].hasLabel("New Quote"))
+        app.terminate()
+
+        let empty = launchApp(fixture: "emptyQuotes")
+        openPicker(empty, title: "Choose a Quote")
+        XCTAssertTrue(shows(empty, "No quotes yet"))
+        XCTAssertTrue(shows(empty, "Make a quote first, or start an invoice from scratch."))
+        XCTAssertTrue(empty.buttons["picker-new-estimate"].hasLabel("New Quote"))
+        XCTAssertFalse(empty.buttons["picker-already-invoiced"].exists)
     }
 
     // TERM-06: after switching to Quote, the list and the New sheet use the word.
