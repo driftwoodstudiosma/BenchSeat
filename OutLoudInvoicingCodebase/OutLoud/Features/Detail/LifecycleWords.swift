@@ -274,51 +274,51 @@ extension LifecycleWords {
         String(localized: "Replace \(question.number) with a new version?")
     }
 
+    /// One job: what will change. The banner says where the person is and the finalize note says
+    /// where the original goes, so neither is repeated here (Styling Guidelines 8.1).
     static func newVersionMessage(_ question: NewVersionQuestion) -> String {
         let (number, next) = (question.number, question.nextVersion)
-        let first: String
-        switch (question.original, question.customer) {
+        return switch (question.original, question.customer) {
         case (.paid, let customer?):
-            first = String(
+            String(
                 localized:
-                    "\(number) stays Paid until you finalize the new version. Then \(next) is Unpaid and needs to be sent to \(customer) again."
+                    "When you finalize \(next), it's Unpaid and needs to be sent to \(customer) again. \(number) stays Paid until then."
             )
         case (.paid, nil):
-            first = String(
+            String(
                 localized:
-                    "\(number) stays Paid until you finalize the new version. Then \(next) is Unpaid and needs to be sent to your customer again."
+                    "When you finalize \(next), it's Unpaid and needs to be sent to your customer again. \(number) stays Paid until then."
             )
         case (.accepted, let customer?):
-            first = String(
+            String(
                 localized:
-                    "\(number) stays Accepted until you finalize the new version. Then \(next) is Open and needs to be sent to \(customer) again."
+                    "When you finalize \(next), it's Open and needs to be sent to \(customer) again. \(number) stays Accepted until then."
             )
         case (.accepted, nil):
-            first = String(
+            String(
                 localized:
-                    "\(number) stays Accepted until you finalize the new version. Then \(next) is Open and needs to be sent to your customer again."
+                    "When you finalize \(next), it's Open and needs to be sent to your customer again. \(number) stays Accepted until then."
             )
         case (.declined, let customer?):
-            first = String(
+            String(
                 localized:
-                    "\(number) stays Declined until you finalize the new version. Then \(next) is Open and needs to be sent to \(customer) again."
+                    "When you finalize \(next), it's Open and needs to be sent to \(customer) again. \(number) stays Declined until then."
             )
         case (.declined, nil):
-            first = String(
+            String(
                 localized:
-                    "\(number) stays Declined until you finalize the new version. Then \(next) is Open and needs to be sent to your customer again."
+                    "When you finalize \(next), it's Open and needs to be sent to your customer again. \(number) stays Declined until then."
             )
         case (.sent, let customer?):
-            first = String(
+            String(
                 localized:
-                    "You'll edit a copy, \(next). \(number) stays as sent until you finalize \(next), and you'll need to send \(next) to \(customer)."
+                    "You'll edit a copy, \(next), and need to send it to \(customer) once it's finalized. \(number) stays as it is until then."
             )
         case (.sent, nil):
-            first = String(
+            String(
                 localized:
-                    "You'll edit a copy, \(next). \(number) stays as sent until you finalize \(next), and you'll need to send \(next) to your customer."
+                    "You'll edit a copy, \(next), and need to send it to your customer once it's finalized. \(number) stays as it is until then."
             )
         }
-        return "\(first) " + String(localized: "The original stays under Previous Versions.")
     }
 }

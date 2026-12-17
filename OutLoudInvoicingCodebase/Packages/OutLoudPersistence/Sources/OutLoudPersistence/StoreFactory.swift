@@ -50,4 +50,18 @@ public enum StoreError: Error, Equatable {
     case planOutOfDate
     case notADuplicateNumber
     case undoNoLongerPossible
+    /// A version draft whose original can no longer have a new version (LIFE-08).
+    case cannotRestore(RestoreRefusal)
+}
+
+/// Why a discarded version draft stays in Recently Deleted. Each names the original's number.
+public enum RestoreRefusal: Equatable, Sendable {
+    /// The original has another version draft open.
+    case originalHasNewVersion(String)
+    case originalVoided(String)
+    /// A later version of the original was finalized meanwhile.
+    case originalReplaced(String)
+    /// The original is in Recently Deleted too: it comes back first.
+    case originalDeleted(String)
+    case originalUnavailable(String)
 }

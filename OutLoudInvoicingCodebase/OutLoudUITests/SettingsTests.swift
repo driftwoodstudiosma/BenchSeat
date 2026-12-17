@@ -89,7 +89,19 @@ final class SettingsTests: XCTestCase {
     }
 
     private func addMaterials(_ app: XCUIApplication) {
-        app.buttons["Materials"].tap()
+        // A tap while the line sheet is still rising can be lost, and Labor offers Flat too, so
+        // the line would quietly stay Labor: tap until Materials is the selected segment.
+        let materials = app.buttons["Materials"].firstMatch
+        XCTAssertTrue(materials.waitForExistence(timeout: 5))
+        var taps = 0
+        while !materials.isSelected, taps < 3 {
+            materials.tap()
+            taps += 1
+            let selected = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "isSelected == true"), object: materials)
+            _ = XCTWaiter().wait(for: [selected], timeout: 1)
+        }
+        XCTAssertTrue(materials.isSelected, "Materials is not selected")
         app.buttons["Flat"].tap()
         type(app, "line-description", "Lumber")
         type(app, "line-price", "500")

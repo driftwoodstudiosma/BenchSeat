@@ -9,7 +9,7 @@ public struct NewVersionQuestion: Equatable, Sendable {
         /// An accepted or declined estimate: it keeps its status until the new version is
         /// finalized, then that is Open.
         case accepted, declined
-        /// Unpaid, overdue, open or expired: it stays as sent.
+        /// Unpaid, overdue, open or expired: it stays as it is.
         case sent
     }
 

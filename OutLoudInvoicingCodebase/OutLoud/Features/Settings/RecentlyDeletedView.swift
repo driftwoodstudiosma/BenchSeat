@@ -9,6 +9,13 @@ struct RecentlyDeletedView: View {
     @Query private var profiles: [CompanyProfile]
     @Query(DocumentQueries.deleted()) private var deleted: [Document]
     @State private var deleting: RowSnapshot?
+    @State private var refused: Refused?
+
+    private struct Refused: Identifiable {
+        let id = UUID()
+        let title: String
+        let message: String
+    }
 
     private var term: DocumentTerm { profiles.first?.documentTerm ?? .estimate }
 
@@ -58,10 +65,38 @@ struct RecentlyDeletedView: View {
         } message: { _ in
             Text("It is removed from all your devices. This can't be undone.")
         }
+        .alert(refused?.title ?? "", isPresented: Binding(get: { refused != nil }, set: { if !$0 { refused = nil } })) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(refused?.message ?? "")
+        }
     }
 
     private func restore(_ snapshot: RowSnapshot) {
-        Task { await app.restore(snapshot.id) }
+        Task {
+            guard let refusal = await app.restore(snapshot.id) else { return }
+            refused = Refused(
+                title: String(localized: "\(snapshot.typeLine) can't be restored"),
+                message: Self.message(refusal))
+        }
+    }
+
+    /// Says why, and what would let it come back (LIFE-08).
+    static func message(_ refusal: RestoreRefusal) -> String {
+        switch refusal {
+        case .originalHasNewVersion(let number):
+            String(
+                localized:
+                    "\(number) already has a new version in progress. Keep working on that one, or delete this one.")
+        case .originalVoided(let number):
+            String(localized: "\(number) was voided, so it can't have a new version.")
+        case .originalReplaced(let number):
+            String(localized: "\(number) was replaced by a newer version, so this one can't be finished.")
+        case .originalDeleted(let number):
+            String(localized: "\(number) is in Recently Deleted too. Restore \(number) first.")
+        case .originalUnavailable(let number):
+            String(localized: "\(number) can't have a new version any more.")
+        }
     }
 
     /// The row as it looked in the list, with the days it has left in place of its date.

@@ -298,7 +298,7 @@ Print, Print Draft, the DRAFT mark and Command-P are built and tested (Requireme
 - [ ] **34b**: an earlier version's More menu now has Print and Duplicate.
 - [x] A printed DRAFT page: not needed; the DRAFT mark was removed with Print Draft.
 - [ ] The print panel is an iOS system screen: never drawn.
-- [ ] **Owner, optional:** the banner on an earlier version still reads "It can be shared or duplicated but not changed." Printing is allowed too; say whether the sentence should name it.
+- [x] **Owner, optional:** the earlier-version note now names printing: "It can be shared, printed or duplicated, but not changed." (owner, December 16; Round 18).
 - [ ] **Check on a real iPad and an AirPrint printer**: the popover points at the top bar's trailing buttons, also when Print was chosen from a row's menu, as the share sheet does today; and a Letter page prints full scale (SEND-07).
 
 ## Round 15 · Finalize flow (December 16)
@@ -329,6 +329,13 @@ Draft rows have no share icon, its room kept, and Finalize from a draft row goes
 - [ ] **Every list screen with a draft row**: remove the draft's share icon and keep its space: 05, 05b, 05c, 05d, 05f, 06, 07, 09 and their dark versions (check 43), the iPad 46 and the iPhone Duo list screens, and the matching canvas boards (HANDOFF's board mapping). 10 and 10b show the list under the New sheet; check them too.
 - [x] Owner: the editor glimpse. On iPhone, Finalize from a draft row shows the editor for about 0.1 s inside the slide before Preview covers it. The owner accepted it on December 16; no more work.
 - [ ] **Check on iPad and iPhone Duo**: Preview appears in the document column with the editor beneath it. Untried beyond the iPhone 17 simulator.
+
+## Round 18 · New version messages (December 16)
+
+The Replace with New Version confirmation is trimmed and the earlier-version note names printing, with tests (Requirements 1.68, Styling Guidelines 0.50; page https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8). Golden screens for the owner to redraw; don't redraw them unless asked.
+
+- [ ] **31d: redraw** in both modes: the message reads "When you finalize v2, it's Unpaid and needs to be sent to Rosa Kettering again. INV-0041 stays Paid until then."
+- [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
 ---
 

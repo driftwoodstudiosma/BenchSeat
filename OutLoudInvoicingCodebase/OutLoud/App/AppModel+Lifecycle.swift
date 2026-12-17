@@ -271,7 +271,8 @@ extension AppModel {
         }
     }
 
-    func restore(_ id: UUID) async {
+    /// nil when it came back; otherwise why it stays in Recently Deleted (LIFE-08).
+    @discardableResult func restore(_ id: UUID) async -> RestoreRefusal? {
         await restore(id, keepingPlace: false)
     }
 
@@ -282,15 +283,20 @@ extension AppModel {
     /// Already restored or deleted for good (Undo after Restore or Delete Now, or the other column
     /// on iPad) is nothing to do, not a failed save to retry (ERR-01). A restored draft's stored
     /// amounts follow the tax setting, which may have changed while it was deleted (TAX-01).
-    private func restore(_ id: UUID, keepingPlace: Bool) async {
+    @discardableResult private func restore(_ id: UUID, keepingPlace: Bool) async -> RestoreRefusal? {
+        var refused: RestoreRefusal?
         await attempt { [self] store in
             do {
                 try await store.restore(id, now: now, keepingPlace: keepingPlace)
             } catch StoreError.documentNotFound, StoreError.notAllowed(.restore, _) {
                 return
+            } catch StoreError.cannotRestore(let refusal) {
+                refused = refusal
+                return
             }
             try await store.refreshDraftAmounts(profileDefaults: profileDefaults)
         }
+        return refused
     }
 
     /// Gone already, or restored meanwhile, is left as it is: the store never deletes a live document.

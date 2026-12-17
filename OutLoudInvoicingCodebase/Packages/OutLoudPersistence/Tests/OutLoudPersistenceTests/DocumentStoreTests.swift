@@ -612,6 +612,73 @@ struct DeleteTests {
         #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0020")
     }
 
+    @Test("LIFE-08: a discarded version draft is its own row; Delete Now on the estimate leaves it")
+    func discardedDraftIsItsOwnRow() async throws {
+        let h = try Harness()
+        let original = try await h.seedFinalized(.estimate, customer: "Rosa Kettering")
+        let draft = try await h.store.newVersion(of: original, now: day(2026, 12, 9))
+        try await h.store.softDelete(draft, now: day(2026, 12, 9))
+        try await h.store.softDelete(original, now: day(2026, 12, 10))
+
+        let deleted = try h.context().fetch(DocumentQueries.deleted())
+        #expect(Set(DocumentQueries.recentlyDeletedHeads(deleted).map(\.id)) == [original, draft])
+        await #expect(throws: StoreError.cannotRestore(.originalDeleted("EST-0001"))) {
+            try await h.store.restore(draft, now: day(2026, 12, 11))
+        }
+        try await h.store.deleteNow(original)
+        #expect(try !h.exists(original) && h.exists(draft))
+        #expect(try h.context().fetch(DocumentQueries.deleted()).map(\.id) == [draft])
+    }
+
+    @Test("LIFE-08: restoring the estimate brings back only what was deleted with it")
+    func restoreLeavesTheEarlierDiscard() async throws {
+        let h = try Harness()
+        let original = try await h.seedFinalized(.estimate, customer: "Rosa Kettering")
+        let draft = try await h.store.newVersion(of: original, now: day(2026, 12, 9))
+        try await h.store.softDelete(draft, now: day(2026, 12, 9))
+        try await h.store.softDelete(original, now: day(2026, 12, 10))
+        try await h.store.restore(original, now: day(2026, 12, 11))
+        #expect(try h.document(original).state == .open && h.document(draft).state == .deleted)
+        // With its original back, the draft can come back too.
+        try await h.store.restore(draft, now: day(2026, 12, 11))
+        #expect(try h.document(draft).state == .draft)
+    }
+
+    @Test("LIFE-04, LIFE-08: a discarded version draft never comes back as a second one")
+    func refusedWhenAnotherDraftIsOpen() async throws {
+        let h = try Harness()
+        let original = try await h.seedFinalized(.estimate, customer: "Rosa Kettering")
+        let discarded = try await h.store.newVersion(of: original, now: day(2026, 12, 9))
+        try await h.store.softDelete(discarded, now: day(2026, 12, 9))
+        let current = try await h.store.newVersion(of: original, now: day(2026, 12, 10))
+        #expect(current != discarded)
+        await #expect(throws: StoreError.cannotRestore(.originalHasNewVersion("EST-0001"))) {
+            try await h.store.restore(discarded, now: day(2026, 12, 11))
+        }
+        #expect(try h.document(discarded).state == .deleted)
+    }
+
+    @Test("LIFE-04, LIFE-08: nor as a draft of a void invoice, or of a version already replaced")
+    func refusedWhenVoidOrReplaced() async throws {
+        let h = try Harness()
+        let invoice = try await h.seedFinalized(.invoice, customer: "Rosa Kettering")
+        let draft = try await h.store.newVersion(of: invoice, now: day(2026, 12, 9))
+        try await h.store.softDelete(draft, now: day(2026, 12, 9))
+        try await h.store.transition(invoice, .void, now: day(2026, 12, 10))
+        await #expect(throws: StoreError.cannotRestore(.originalVoided("INV-0001"))) {
+            try await h.store.restore(draft, now: day(2026, 12, 11))
+        }
+
+        let estimate = try await h.seedFinalized(.estimate, customer: "Dana Whitfield")
+        let discarded = try await h.store.newVersion(of: estimate, now: day(2026, 12, 9))
+        try await h.store.softDelete(discarded, now: day(2026, 12, 9))
+        let v2 = try await h.store.newVersion(of: estimate, now: day(2026, 12, 10))
+        try await h.finalize(v2, on: day(2026, 12, 10))
+        await #expect(throws: StoreError.cannotRestore(.originalReplaced("EST-0001"))) {
+            try await h.store.restore(discarded, now: day(2026, 12, 11))
+        }
+    }
+
     @Test("Delete Now removes a deleted document and its lines immediately")
     func deleteNow() async throws {
         let h = try Harness()

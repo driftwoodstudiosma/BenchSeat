@@ -72,6 +72,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Finalize flow | https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr | Finalized sheet removed; card without a button; no pop-up (1 ok, 2 A, 3 ok) |
 | Back to top bubble | https://claude.ai/artifact/Pg9QyoLHd8mgq96ZA5ybMz | B, native floating button, rules as listed (owner, December 16) |
 | Draft rows: share icon | https://claude.ai/artifact/4p7Z7wdfWi1UxZ3hWo2mqU | A, space kept, smooth path to Preview; Print Draft already removed (1.63) |
+| Replace with New Version: every message | https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8 | A; confirmation trimmed; one phrase; earlier-version note adds printed (owner, December 16) |
 
 ---
 
@@ -316,7 +317,7 @@ Decided on the canvas "Out Loud Invoicing: editor fixes": the owner approved sug
 Decided in the owner's review "Undo or ask first" (artifact https://claude.ai/artifact/79sy5mJwf17qFaTcedEt7F, with the inventory of every action, draft dialogs and market research). All six recommendations accepted as written.
 
 - **The rule, for every new action too.** Each action that changes something gets one of four treatments: Undo (on screen and fully reversible: act at once, toast with Undo), Explain (reversible, but it makes another document or changes a status later: a standard confirmation whose message says what happens), Warn (no way back: destructive button and "This can't be undone.", only Void Invoice, Delete Now and Reissue with a New Number) or Nothing (the next screen or the control is the way back). Every question's message says what happens, and its buttons name the result, never Yes, OK or Continue. Styling Guidelines 8.1 and Requirements section 9.2 hold the rule and the full list.
-- **Replace with New Version asks first** (LIFE-05), reversing December 15: the button doesn't show that the original stays as it is until the new version is finalized, or that it has to be sent again. Start New Version and Cancel; an existing version draft opens with no question.
+- **Replace with New Version asks first** (LIFE-05), reversing December 15: the button doesn't show that the original stays as it is until the new version is finalized, or that it has to be sent again. Start New Version and Cancel; an existing version draft opens with no question. Its message was trimmed later on December 16 (Requirements 1.68): "When you finalize v2, it's Unpaid and needs to be sent to Rosa Kettering again. INV-0041 stays Paid until then." It no longer mentions Previous Versions; the finalize note does.
 - **Start Another Invoice** and the declined-estimate question gain a message: the existing invoice's status and stored amount, and that a declined estimate is marked Accepted when the invoice is finalized (NEW-04, NEW-06). The wording lives once in `LifecycleWords`, shared by the document menu and Choose an Estimate.
 - **Undo added** to Mark Open Again (LIFE-03), Delete Estimate on a finalized estimate (LIFE-07, closes undefined item 25) and Remove Logo (PROF-05). Undo right after a delete keeps the row's earlier place (LIST-09).
 - The toast was covered by sheets, so Remove Logo in the company profile sheet opened from a document (SET-05) had no reachable Undo. The owner chose Claude Code's recommendation: still one toast, now in its own window just above the app (`ToastLayer`), taking touches only on the toast. It shows over every sheet, so later Undo actions inside sheets need nothing extra.
@@ -342,6 +343,15 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
+
+### New version messages (December 16, Requirements 1.68, Styling Guidelines 0.50)
+
+Decided on the page "Replace with New Version: every message" (https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8), all five recommendations accepted.
+
+- **Each message has one job.** The confirmation says what will change (status reset, send again); the banner says where you are; the finalize note says what happens now, and is the one place that says the original goes to Previous Versions.
+- **One phrase:** "stays as it is"; "stays as sent" is retired. Banner and finalize note are unchanged.
+- **The earlier-version note names printing**, since replaced versions offer Print.
+- Screens 31d and 34b are out of date until redrawn (Steps still to do, Round 18).
 
 ### Draft rows (December 16, Requirements 1.64, Styling Guidelines 0.48)
 

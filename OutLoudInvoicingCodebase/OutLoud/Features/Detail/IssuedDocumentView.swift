@@ -68,7 +68,7 @@ struct IssuedDocumentView: View {
                 .accessibilityIdentifier("issued-amount")
             statusLine(document, snapshot)
             if snapshot.state == .replaced {
-                Text("This is an earlier version. It can be shared or duplicated but not changed.")
+                Text("This is an earlier version. It can be shared, printed or duplicated, but not changed.")
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondary)
                     .padding(.top, 6)

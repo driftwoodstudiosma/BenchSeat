@@ -185,7 +185,8 @@ final class LifecycleTests: XCTestCase {
                 "INV-0001 v2, Rosa Kettering, Current version, $820.00, Unpaid, due December 27, 2026"))
         XCTAssertTrue(row(app, "INV-0001").hasLabel("INV-0001, Rosa Kettering, Original, $820.00, Replaced Dec 12"))
         row(app, "INV-0001").tap()
-        XCTAssertTrue(shows(app, "This is an earlier version. It can be shared or duplicated but not changed."))
+        XCTAssertTrue(
+            shows(app, "This is an earlier version. It can be shared, printed or duplicated, but not changed."))
         element(app, "more-menu").tap()
         XCTAssertTrue(app.buttons["Duplicate"].appears())
         XCTAssertFalse(app.buttons["Replace with New Version"].exists)
@@ -286,6 +287,28 @@ final class LifecycleTests: XCTestCase {
         }
     }
 
+    // LIFE-05: the confirmation says what will change, and nothing about Previous Versions.
+    func testNewVersionQuestionForEstimates() {
+        let app = launchApp(fixture: "documents")
+        reveal(app, "EST-0017").tap()
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(
+            shows(
+                app,
+                "When you finalize v2, it's Open and needs to be sent to Rosa Kettering again. EST-0017 stays Accepted until then."
+            ))
+        cancelQuestion(app)
+        back(app)
+        reveal(app, "EST-0016").tap()
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(
+            shows(
+                app,
+                "When you finalize v2, it's Open and needs to be sent to Lena Park again. EST-0016 stays Declined until then."
+            ))
+        XCTAssertFalse(showsText(app, containing: "Previous Versions"))
+    }
+
     // TERM-05: after switching to Quote, a new version of an estimate is titled Estimate.
     func testVersionDraftKeepsItsWord() {
         let app = launchApp(fixture: "quotes")
@@ -306,7 +329,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(
             shows(
                 app,
-                "INV-0041 stays Paid until you finalize the new version. Then v2 is Unpaid and needs to be sent to Hollis Property again. The original stays under Previous Versions."
+                "When you finalize v2, it's Unpaid and needs to be sent to Hollis Property again. INV-0041 stays Paid until then."
             ))
         cancelQuestion(app)
         XCTAssertTrue(element(app, "issued-status").appears())
@@ -377,7 +400,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(
             shows(
                 app,
-                "You'll edit a copy, v2. INV-0042 stays as sent until you finalize v2, and you'll need to send v2 to Rosa Kettering. The original stays under Previous Versions."
+                "You'll edit a copy, v2, and need to send it to Rosa Kettering once it's finalized. INV-0042 stays as it is until then."
             ))
         confirm(app, "Start New Version")
         XCTAssertTrue(
@@ -492,6 +515,38 @@ final class LifecycleTests: XCTestCase {
     }
 
     // LIFE-07, LIFE-08
+    // LIFE-04, LIFE-08: a discarded new version can't come back while another one is open, and
+    // Recently Deleted says why.
+    func testRestoreRefusedWhileAnotherVersionIsOpen() {
+        let app = launchApp(fixture: "documents")
+        row(app, "INV-0042").tap()
+        menu(app, "Replace with New Version")
+        confirm(app, "Start New Version")
+        element(app, "version-discard").tap()
+        XCTAssertTrue(element(app, "issued-status").appears())
+        menu(app, "Replace with New Version")
+        confirm(app, "Start New Version")
+        XCTAssertTrue(element(app, "version-banner").appears())
+        back(app)
+        XCTAssertTrue(app.navigationBars["Documents"].appears())
+
+        element(app, "settings-button").tap()
+        let recentlyDeleted = element(app, "recently-deleted")
+        XCTAssertTrue(recentlyDeleted.appears())
+        app.swipeUp()
+        recentlyDeleted.tap()
+        let deleted = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'row-'"))
+            .firstMatch
+        XCTAssertTrue(deleted.appears())
+        deleted.press(forDuration: 1.2)
+        app.buttons["Restore"].tap()
+        XCTAssertTrue(shows(app, "INV-0042 v2 can't be restored"))
+        XCTAssertTrue(
+            shows(app, "INV-0042 already has a new version in progress. Keep working on that one, or delete this one."))
+        app.buttons["OK"].tap()
+        XCTAssertTrue(deleted.exists)
+    }
+
     func testDeleteAnEstimateAndRestoreIt() {
         let app = launchApp(fixture: "documents")
         row(app, "EST-0018").press(forDuration: 1.2)

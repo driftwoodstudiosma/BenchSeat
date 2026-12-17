@@ -84,10 +84,12 @@ public enum DocumentQueries {
         return documents.filter { $0.isPrimaryMatch(for: query) } + documents.filter { !$0.isPrimaryMatch(for: query) }
     }
 
-    /// Recently Deleted shows a version chain as one item: its newest member (LIFE-07).
+    /// Recently Deleted shows each deletion as one item (LIFE-07, LIFE-08): a chain deleted
+    /// together shows its newest member. A version draft discarded earlier was its own deletion,
+    /// so it never hides its original, and the original never hides it.
     public static func recentlyDeletedHeads(_ deleted: [Document]) -> [Document] {
         deleted.filter { document in
-            !(document.versions ?? []).contains { $0.state == .deleted }
+            !(document.versions ?? []).contains { $0.state == .deleted && $0.deletedAt == document.deletedAt }
         }
     }
 }

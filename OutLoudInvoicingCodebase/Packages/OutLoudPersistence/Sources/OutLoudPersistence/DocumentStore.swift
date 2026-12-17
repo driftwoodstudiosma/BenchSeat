@@ -448,7 +448,15 @@ public actor DocumentStore {
         try transaction {
             let document = try require(id)
             guard document.state == .deleted else { throw StoreError.notAllowed(.restore, document.state) }
-            for member in chain(of: document) where member.state == .deleted {
+            let group = deletedTogether(with: document)
+            for member in group where member.stateBeforeDeletion == .draft {
+                if let original = member.previousVersion, !group.contains(original) {
+                    if let refusal = Self.refusal(restoring: member, of: original) {
+                        throw StoreError.cannotRestore(refusal)
+                    }
+                }
+            }
+            for member in group {
                 member.state = try StateMachine.apply(
                     .restore, kind: member.kind, state: .deleted, stateBeforeDeletion: member.stateBeforeDeletion)
                 member.stateBeforeDeletion = nil
@@ -459,12 +467,12 @@ public actor DocumentStore {
         }
     }
 
-    /// Delete Now in Recently Deleted: removes a deleted document and its deleted versions for good.
+    /// Delete Now in Recently Deleted: removes one row for good, the versions deleted with it and no others.
     public func deleteNow(_ id: UUID) throws {
         try transaction {
             let document = try require(id)
             guard document.state == .deleted else { throw StoreError.notAllowed(.delete, document.state) }
-            for member in chain(of: document) where member.state == .deleted { modelContext.delete(member) }
+            for member in deletedTogether(with: document) { modelContext.delete(member) }
         }
     }
 
@@ -523,6 +531,31 @@ public actor DocumentStore {
     }
 
     private func chain(of document: Document) -> [Document] { document.versionChain }
+
+    /// The versions deleted in the same action as this one: one row in Recently Deleted. A
+    /// version draft discarded on another day is a separate row, restored and deleted on its own.
+    private func deletedTogether(with document: Document) -> [Document] {
+        chain(of: document).filter { $0.state == .deleted && $0.deletedAt == document.deletedAt }
+    }
+
+    /// A version draft comes back only while its original could still have one (LIFE-04): never a
+    /// second draft, and never a draft that could not be finalized.
+    static func refusal(restoring draft: Document, of original: Document) -> RestoreRefusal? {
+        let number = original.number?.display ?? ""
+        switch original.state {
+        case .deleted: return .originalDeleted(number)
+        case .void: return .originalVoided(number)
+        case .replaced: return .originalReplaced(number)
+        default: break
+        }
+        if (original.versions ?? []).contains(where: { $0 !== draft && $0.state == .draft }) {
+            return .originalHasNewVersion(number)
+        }
+        guard StateMachine.canApply(.newVersion, kind: original.kind, state: original.state) else {
+            return .originalUnavailable(number)
+        }
+        return nil
+    }
 
     private func markDeleted(_ document: Document, now: Date) {
         guard document.state != .deleted else { return }
