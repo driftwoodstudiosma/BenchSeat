@@ -78,6 +78,29 @@ extension PaperSize {
 }
 
 enum SettingsWords {
+    /// What the full page from Company is (PROF-07). The Template screens do not say (PDF-01).
+    static func companyPreviewNote(_ preview: CompanyPreview) -> String {
+        if preview.isSample { return String(localized: "A sample invoice, drawn with the details on Company.") }
+        let input = preview.source.input
+        switch (input.kind, input.term) {
+        case (.invoice, _):
+            return String(
+                localized:
+                    "Your latest invoice, drawn with the details on Company. Finished documents keep their original look."
+            )
+        case (.estimate, .estimate):
+            return String(
+                localized:
+                    "Your latest estimate, drawn with the details on Company. Finished documents keep their original look."
+            )
+        case (.estimate, .quote):
+            return String(
+                localized:
+                    "Your latest quote, drawn with the details on Company. Finished documents keep their original look."
+            )
+        }
+    }
+
     static func days(_ days: Int) -> String {
         days == 1 ? String(localized: "1 day") : String(localized: "\(days) days")
     }

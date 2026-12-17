@@ -7,7 +7,18 @@ public struct TemplateSpec: Hashable, Sendable, Identifiable {
         case blocks
         /// Everything on one row.
         case singleRow
+
+        /// The column at the right for the title, number and dates. The company block has the rest.
+        var documentWidth: CGFloat {
+            switch self {
+            case .blocks: 170
+            case .singleRow: 210
+            }
+        }
     }
+
+    /// The space between the company block and the document column.
+    static let headerGap: CGFloat = 16
 
     public enum LineTable: Sendable {
         /// Description, Qty, Rate, Amount.

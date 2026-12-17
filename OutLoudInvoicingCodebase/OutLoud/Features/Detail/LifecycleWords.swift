@@ -15,6 +15,20 @@ enum LifecycleWords {
         term == .quote ? String(localized: "Delete Quote") : String(localized: "Delete Estimate")
     }
 
+    /// The copy is a fresh draft, so on an estimate it is the user's word now, not the one the
+    /// original was issued with (NEW-07, TERM-05).
+    static func duplicate(_ kind: DocumentKind, _ term: DocumentTerm) -> String {
+        pick(
+            kind, term,
+            estimate: String(localized: "Duplicate as New Estimate"),
+            quote: String(localized: "Duplicate as New Quote"),
+            invoice: String(localized: "Duplicate as New Invoice"))
+    }
+
+    static func duplicated(from number: String?) -> String {
+        number.map { String(localized: "New draft copied from \($0)") } ?? String(localized: "Draft copied")
+    }
+
     static func previewNote(_ number: String, _ kind: DocumentKind, _ term: DocumentTerm) -> String {
         pick(
             kind, term,

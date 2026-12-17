@@ -72,6 +72,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Finalize flow | https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr | Finalized sheet removed; card without a button; no pop-up (1 ok, 2 A, 3 ok) |
 | Back to top bubble | https://claude.ai/artifact/Pg9QyoLHd8mgq96ZA5ybMz | B, native floating button, rules as listed (owner, December 16) |
 | Draft rows: share icon | https://claude.ai/artifact/4p7Z7wdfWi1UxZ3hWo2mqU | A, space kept, smooth path to Preview; Print Draft already removed (1.63) |
+| M8 questions | https://claude.ai/artifact/FSc1aSD9KbknEz7Hn9VPNA | 1 B, 2 **C only, no rewording**, 3 D, 4 B, 5 B, 6 **C**, 7 B (owner, December 17). Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51 |
 | Replace with New Version: every message | https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8 | A; confirmation trimmed; one phrase; earlier-version note adds printed (owner, December 16) |
 
 ---
@@ -210,7 +211,7 @@ The owner asked whether estimate statuses are worth it. The real value is knowin
 The owner picked A for all 17. Notable points:
 - **Owed to you (LIST-06):** tapping narrows to unpaid and overdue invoices under Showing 2 unpaid · Show all (05e). Not remembered; no fifth filter.
 - **Search (LIST-08):** also lines and notes; a line-only match shows Line: … in the status line (08b, query "screws" finds Rosa's INV-0042 and EST-0017). New Document.primarySearchText sorts primary matches first.
-- **Duplicate (NEW-07):** fresh dates, same currency, no version or link, Copied from · Undo.
+- **Duplicate (NEW-07):** fresh dates, same currency, no version or link, New draft copied from · Undo. The menu names the result (December 17).
 - **Editor ••• menu (EDIT-02):** Delete draft only, same as Preview (14c). This differed from the list's original suggestion.
 - **Tax on new versions (LIFE-04):** the one exception to "drafts use current tax settings": a version keeps the original's rate, with Use 7% / Remove tax / Add sales tax under the totals, never printed (14d). New Document.taxFromOriginal. The 14d sample is INV-0040 v2 (Ray Okafor): Water heater, 50 gal $800.00 taxable + install $627.00, tax $53.00 at 6.625%, total $1,480.00, matching the list amount.
 - **Tax exempt (TAX-03), partial payments (27.1), app lock (PRIV-05, iOS Require Face ID), right-to-left (L10N-03):** not in 2.0, recorded as decisions.
@@ -343,6 +344,20 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
+
+### M8 questions (December 17, Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51)
+
+Decided on the page "M8 questions: preview, tax ID wording, settings entry, duplicate, download" (https://claude.ai/artifact/FSc1aSD9KbknEz7Hn9VPNA). The mockups were drawn before the answers: where they differ, the Requirements win.
+
+1. **Preview from Company (1B).** The top of Company is the header as it prints, live; a tap opens the full page (PROF-07). It is a crop of the real page, so it can't drift from the PDF.
+2. **Tax ID wording (2C only).** A note when an ID number is shaped like a Social Security number (PROF-02). **The rewording was declined:** ID Numbers, its footer, the contact footer, the Settings line and the setup note stay as they were.
+3. **Settings button (3D).** The gear stays. The logo and business name are Settings' first row (SET-05). A logo in the corner would read as a signed-in account, which the app doesn't have.
+4. **Pinch to zoom (4B).** The words are gone; double-tap zooms (SEND-12). A one-time tip is kept in reserve for TestFlight.
+5. **Duplicate (5B).** Duplicate as New Invoice, and "New draft copied from INV-0042". No question, paid or not (NEW-07). This replaces the December 15 "no change".
+6. **The editor's More menu (6C).** Preview and Delete Draft; no Duplicate there (EDIT-02).
+7. **Download (7B).** Save to Files beside Print, in the menus only (SEND-15).
+
+Chosen while building, for the owner to confirm: the two estimate and sample lines under the Company page, and double-tap going to twice actual size where the page already fits at actual size (iPad).
 
 ### New version messages (December 16, Requirements 1.68, Styling Guidelines 0.50)
 

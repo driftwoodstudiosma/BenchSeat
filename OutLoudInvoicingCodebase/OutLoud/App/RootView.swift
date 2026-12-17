@@ -54,6 +54,7 @@ struct RootView: View {
         }
         .background { SharePresenter(app: app, item: app.shareItem) }
         .background { PrintPresenter(app: app, item: app.printItem) }
+        .modifier(SavePresenter())
         .modifier(DocumentQuestions())
         .background { ToastLayer(app: app) }
         .alert("Couldn't Save That Change", isPresented: failedBinding, presenting: app.failedAction) { failed in

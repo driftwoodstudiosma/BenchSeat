@@ -11,9 +11,17 @@ nonisolated struct PrintItem: Identifiable, Sendable {
     var jobName: String
 }
 
+/// A PDF handed to the system's save screen (SEND-15).
+nonisolated struct SaveItem: Identifiable, Sendable {
+    let id = UUID()
+    var documentID: UUID
+    var data: Data
+    var name: String
+}
+
 /// A PDF that could not be prepared (ERR-05), and what it was for, so Try Again repeats it.
 struct PDFFailure: Identifiable {
-    enum Action { case share, print }
+    enum Action { case share, print, save }
 
     let id = UUID()
     var documentID: UUID
@@ -29,11 +37,7 @@ extension AppModel {
     /// The same PDF Share sends, PAID or VOID included. Nothing is recorded (SEND-06). A draft
     /// never prints (SEND-07).
     func printDocument(_ id: UUID) async {
-        guard let store else { return }
-        let isDraft = try? await store.read(id, profileDefaults: profileDefaults) { document, _ in
-            document.state == .draft
-        }
-        guard isDraft == false else { return }
+        guard let store, await isDraft(id) == false else { return }
         let item = try? await store.read(id, profileDefaults: profileDefaults) { document, _ -> PrintItem? in
             guard let data = ShownPDF.finished(document) else { return nil }
             try SharePreparer.failIfAsked()
@@ -42,6 +46,11 @@ extension AppModel {
                 jobName: FileNamer.printJobName(number: document.number?.display, customer: document.customerName))
         }
         hand(item ?? nil, id, .print)
+    }
+
+    /// nil when the document cannot be read.
+    private func isDraft(_ id: UUID) async -> Bool? {
+        try? await store?.read(id, profileDefaults: profileDefaults) { document, _ in document.state == .draft }
     }
 
     private func hand(_ item: PrintItem?, _ id: UUID, _ action: PDFFailure.Action) {
@@ -53,10 +62,31 @@ extension AppModel {
         printItem = nil
     }
 
+    // MARK: Save to Files (SEND-15, ERR-05)
+
+    /// The bytes Share and Print send, named as the shared file. Nothing is recorded (SEND-06),
+    /// and a draft is never saved.
+    func saveToFiles(_ id: UUID) async {
+        guard let store, await isDraft(id) == false else { return }
+        let item = try? await store.read(id, profileDefaults: profileDefaults) { document, _ -> SaveItem? in
+            guard let data = ShownPDF.finished(document) else { return nil }
+            try SharePreparer.failIfAsked()
+            return SaveItem(
+                documentID: id, data: data,
+                name: FileNamer.pdfName(number: document.number?.display, customer: document.customerName))
+        }
+        if let item = item ?? nil {
+            saveItem = item
+        } else {
+            pdfFailure = PDFFailure(documentID: id, action: .save)
+        }
+    }
+
     func retry(_ failure: PDFFailure) async {
         switch failure.action {
         case .share: await share(failure.documentID)
         case .print: await printDocument(failure.documentID)
+        case .save: await saveToFiles(failure.documentID)
         }
     }
 }

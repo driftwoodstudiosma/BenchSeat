@@ -25,10 +25,16 @@ struct DocumentMenu: View {
     var body: some View {
         if snapshot.state == .replaced {
             printButton
+            saveButton
             duplicate
         } else {
             if place == .row { rowLead }
-            if place == .screen { Section { printButton } }
+            if place == .screen {
+                Section {
+                    printButton
+                    saveButton
+                }
+            }
             status
             Section {
                 if can(.newVersion) {
@@ -54,6 +60,7 @@ struct DocumentMenu: View {
         } else {
             Button("Share", systemImage: "square.and.arrow.up") { Task { await app.share(id) } }
             printButton
+            saveButton
         }
         if can(.markPaid) {
             Button("Mark Paid", systemImage: "checkmark") {
@@ -101,12 +108,16 @@ struct DocumentMenu: View {
         }
     }
 
+    /// The same PDF, through the system's own save screen (SEND-15).
+    @ViewBuilder private var saveButton: some View {
+        if snapshot.state.isFinalized {
+            Button("Save to Files", systemImage: "folder") { Task { await app.saveToFiles(id) } }
+        }
+    }
+
     private var duplicate: some View {
-        Button("Duplicate", systemImage: "square.on.square") {
-            let message =
-                snapshot.number.map { String(localized: "Copied from \($0)") }
-                ?? String(localized: "Copied from draft")
-            Task { await app.duplicate(id, message: message) }
+        Button(LifecycleWords.duplicate(snapshot.kind, snapshot.copyTerm), systemImage: "square.on.square") {
+            Task { await app.duplicate(id, message: LifecycleWords.duplicated(from: snapshot.number)) }
         }
     }
 

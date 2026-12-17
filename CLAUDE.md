@@ -45,7 +45,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - SwiftData models must stay CloudKit-compatible (technical design section 5.2): defaults or optionals on every property, no unique constraints, optional relationships with inverses. Any model change needs a new schema version and a migration stage. After the production CloudKit schema is deployed, only additive changes are allowed.
 - iCloud sync follows Apple's guidance (SYNC-01, SYNC-05, TD-07): on by default, one choice at first launch (Use iCloud or Only on this device), changeable in Settings without restarting the app. Both modes use the same store file; never create a second store, never require a restart, never show an alert just because iCloud is unavailable.
 - One navigation owner: the `Router` (TD-10). Do not mix navigation styles.
-- The editor page is native SwiftUI and is not the PDF layout; only Preview and the PDF are drawn from `PageModel`. The two must show the same content, labels and totals (TD-08, ENG-03).
+- The editor page is native SwiftUI and is not the PDF layout; only Preview, the PDF and the letterhead on Company (PROF-07) are drawn from `PageModel`. The two must show the same content, labels and totals (TD-08, ENG-03).
 - In sync, finalizing wins like void: a finalized document never returns to a draft and its stored amounts and PDF stand (SYNC-06). List rows and Owed to you read the stored amounts, never the lines.
 - Write tests with Swift Testing for every Domain change. Comments explain why, never what; no tutorial-style comments.
 - No analytics, tracking or third-party SDKs. Never log customer data in clear text.

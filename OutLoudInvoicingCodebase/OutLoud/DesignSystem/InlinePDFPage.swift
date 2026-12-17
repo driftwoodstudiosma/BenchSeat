@@ -3,7 +3,7 @@ import SwiftUI
 
 /// A PDF laid into a scrolling screen at its full height, so what sits above it (a summary, a
 /// note) scrolls away with the page as one sheet of content. The pages themselves are drawn by
-/// `PDFPageView`, so fitting, actual size and pinch to zoom are the same everywhere (SEND-12).
+/// `PDFPageView`, so fitting, actual size and zoom are the same everywhere (SEND-12).
 struct InlinePDFPage: View {
     let data: Data
     @State private var pageSizes: [CGSize] = []

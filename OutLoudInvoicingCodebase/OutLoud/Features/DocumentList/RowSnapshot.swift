@@ -21,6 +21,8 @@ struct RowSnapshot: Identifiable, Equatable {
     var displayStatus: DisplayStatus
     /// The word a finished estimate was issued with, or the user's word now on a draft.
     var term: DocumentTerm
+    /// The user's word now, which a copy takes whatever the original was issued with (NEW-07).
+    var copyTerm: DocumentTerm
     /// A finished document that replaced an earlier version (LIFE-09).
     var hasEarlierVersions: Bool
     /// Changes whenever the page miniature would.
@@ -42,6 +44,7 @@ struct RowSnapshot: Identifiable, Equatable {
         // A finished estimate, and its version draft, keep the word it was issued with (TERM-05).
         let word = document.fixedTerm ?? term
         self.term = word
+        copyTerm = term
         hasEarlierVersions = document.version > 1 && document.state.isFinalized
         let customer = document.customerName.trimmingCharacters(in: .whitespacesAndNewlines)
         hasCustomer = !customer.isEmpty

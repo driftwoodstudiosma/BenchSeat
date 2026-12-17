@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What Shift-Command-P does in the editor (ADAPT-04), published by it; a draft never prints,
-/// so it offers no Command-P. A finished document publishes nothing: a focused value on its screen sends an
+/// so it offers no Command-P or Command-S. A finished document publishes nothing: a focused value on its screen sends an
 /// earlier version opened over it back to the current one, so the Router says when one is in front.
 struct DocumentCommands: Equatable {
     /// The screen and document the commands belong to. The closures are made again on every
@@ -9,11 +9,12 @@ struct DocumentCommands: Equatable {
     /// scene's commands and with them the navigation in front.
     var key: String
     var print: (@MainActor () -> Void)? = nil
+    var save: (@MainActor () -> Void)? = nil
     var preview: (@MainActor () -> Void)? = nil
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.key == rhs.key && (lhs.print == nil) == (rhs.print == nil)
-            && (lhs.preview == nil) == (rhs.preview == nil)
+            && (lhs.save == nil) == (rhs.save == nil) && (lhs.preview == nil) == (rhs.preview == nil)
     }
 }
 
@@ -29,7 +30,7 @@ struct PrintCommands: Commands {
     private var commands: DocumentCommands? {
         if let published { return published }
         let router = app.router
-        guard app.canPrint, router.sheet == nil else { return nil }
+        guard router.sheet == nil else { return nil }
         let id: UUID
         if let earlier = router.earlierVersion {
             id = earlier
@@ -38,10 +39,18 @@ struct PrintCommands: Commands {
         } else {
             return nil
         }
-        return DocumentCommands(key: "document-\(id)", print: { [app] in Task { await app.printDocument(id) } })
+        var commands = DocumentCommands(key: "document-\(id)")
+        if app.canPrint { commands.print = { [app] in Task { await app.printDocument(id) } } }
+        commands.save = { [app] in Task { await app.saveToFiles(id) } }
+        return commands
     }
 
     var body: some Commands {
+        CommandGroup(replacing: .saveItem) {
+            Button("Save to Files") { commands?.save?() }
+                .keyboardShortcut("s")
+                .disabled(commands?.save == nil)
+        }
         CommandGroup(replacing: .printItem) {
             Button("Print") { commands?.print?() }
                 .keyboardShortcut("p")

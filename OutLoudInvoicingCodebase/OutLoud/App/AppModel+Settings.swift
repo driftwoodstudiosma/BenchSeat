@@ -42,17 +42,49 @@ extension AppModel {
     /// the latest finished estimate, else the sample job, always laid out afresh on the
     /// paper size in Settings. A stored PDF is never shown here.
     func templateSource(_ templateID: String, paper: PaperSize, sample: SampleJob) async -> RenderSource {
-        let fallback = sample.renderSource(templateID: templateID, paper: paper, locale: locale, calendar: calendar)
-        guard let store, let id = try? await store.templatePreviewSource() else { return fallback }
+        await latestFinished(templateID, paper: paper)
+            ?? sample.renderSource(templateID: templateID, paper: paper, locale: locale, calendar: calendar)
+    }
+
+    /// nil when nothing has been finalized, which means the sample job.
+    private func latestFinished(_ templateID: String, paper: PaperSize) async -> RenderSource? {
+        guard let store, let id = try? await store.templatePreviewSource() else { return nil }
         let (now, calendar, locale) = (now, calendar, locale)
-        let source = try? await store.read(id, profileDefaults: profileDefaults) { document, profile in
+        return try? await store.read(id, profileDefaults: profileDefaults) { document, profile in
             var source = RenderSource(
                 document: document, profile: profile, provisional: false, now: now, calendar: calendar, locale: locale)
             source.template = .named(templateID)
             source.input.paper = paper
             return source
         }
-        return source ?? fallback
+    }
+
+    // MARK: Preview from Company (PROF-07)
+
+    /// The full page Company opens: the Template screens' document with the business details as they
+    /// are now. A fresh drawing; the stored PDF is never read or changed.
+    func companyPreview(_ details: CompanyDetails, term: DocumentTerm, currency: CurrencyCode) async
+        -> CompanyPreview
+    {
+        if let latest = await latestFinished(details.templateID, paper: details.paper) {
+            return CompanyPreview(source: details.applied(to: latest), isSample: false)
+        }
+        return CompanyPreview(
+            source: details.applied(to: sampleInvoice(details, term: term, currency: currency)), isSample: true)
+    }
+
+    /// The header alone, for the top of Company. It reads no document: the company block does not
+    /// depend on which one is under it.
+    func letterhead(_ details: CompanyDetails) async -> Letterhead {
+        let source = details.applied(to: sampleInvoice(details, term: .estimate, currency: .usd))
+        return await Task.detached { DocumentRenderer().letterhead(source) }.value
+    }
+
+    private func sampleInvoice(_ details: CompanyDetails, term: DocumentTerm, currency: CurrencyCode)
+        -> RenderSource
+    {
+        SampleJob(kind: .invoice, term: term, currency: currency, calendar: calendar)
+            .renderSource(templateID: details.templateID, paper: details.paper, locale: locale, calendar: calendar)
     }
 
     // MARK: Logo (PROF-04, ERR-04)
@@ -121,4 +153,36 @@ extension AppModel {
             return "\(base) · Core test"
         #endif
     }
+}
+
+/// What Company puts on a page, as plain values, so its previews redraw only when one of them changes.
+nonisolated struct CompanyDetails: Equatable, Sendable {
+    var company: CompanySnapshot
+    var logo: LogoImage?
+    var templateID: String
+    var paper: PaperSize
+
+    func applied(to source: RenderSource) -> RenderSource {
+        var source = source
+        // The word for labor is not on Company; a finished document keeps its own (TERM-14).
+        let laborWord = source.input.company.laborWord
+        source.input.company = company
+        source.input.company.laborWord = laborWord
+        source.input.logo = logo
+        return source
+    }
+}
+
+extension CompanyDetails {
+    init(_ profile: CompanyProfile) {
+        self.init(
+            company: profile.snapshot,
+            logo: profile.logoData.map { LogoImage(data: $0, isWide: profile.logoShapeRaw == "wide") },
+            templateID: profile.templateID, paper: profile.paperSize)
+    }
+}
+
+struct CompanyPreview {
+    var source: RenderSource
+    var isSample: Bool
 }

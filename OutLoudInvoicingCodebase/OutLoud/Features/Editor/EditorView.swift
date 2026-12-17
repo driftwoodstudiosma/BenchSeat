@@ -116,7 +116,14 @@ struct EditorView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Button("Delete Draft", systemImage: "trash", role: .destructive) { deleteDraft() }
+                    // The bottom bar steps aside while a field has the cursor; this stays (EDIT-02).
+                    Section {
+                        Button("Preview", systemImage: "eye") { Task { await model.preview() } }
+                            .disabled(model.content.lines.isEmpty)
+                    }
+                    Section {
+                        Button("Delete Draft", systemImage: "trash", role: .destructive) { deleteDraft() }
+                    }
                 } label: {
                     Label("More", systemImage: "ellipsis")
                 }

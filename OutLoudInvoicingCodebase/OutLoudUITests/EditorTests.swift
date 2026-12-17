@@ -479,4 +479,103 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(element(app, "row-draft-José Ortega").appears())
         XCTAssertTrue(app.navigationBars["Documents"].exists)
     }
+
+    // EDIT-02: Preview, then Delete Draft in a section of its own, and nothing else.
+    func testPreviewFromTheMoreMenu() {
+        let app = launchApp(fixture: "documents")
+        openDraft(app, "José Ortega")
+        app.navigationBars["Estimate"].buttons["More"].tap()
+        let preview = menuPreview(app)
+        XCTAssertTrue(app.buttons["Delete Draft"].appears())
+        XCTAssertLessThan(preview.frame.maxY, app.buttons["Delete Draft"].frame.minY)
+        for other in ["Finalize", "Duplicate as New Estimate", "Print", "Save to Files", "Share"] {
+            XCTAssertFalse(app.buttons[other].exists, "\(other) is offered")
+        }
+        preview.tap()
+        XCTAssertTrue(app.navigationBars["Preview"].appears())
+        element(app, "preview-more").tap()
+        XCTAssertTrue(app.buttons["Delete Draft"].appears())
+        XCTAssertFalse(app.buttons["Save to Files"].exists)
+    }
+
+    // VAL-01, VAL-02: the menu's Preview does what the button does, with no line and with one too large.
+    func testPreviewFromTheMoreMenuFollowsTheButton() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        app.navigationBars["New Estimate"].buttons["More"].tap()
+        XCTAssertFalse(menuPreview(app).isEnabled)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
+        XCTAssertTrue(app.buttons["Delete Draft"].waitForNonExistence(timeout: 5))
+
+        element(app, "add-line").tap()
+        type(app, "line-description", "Call-out")
+        type(app, "line-quantity", "999999")
+        type(app, "line-price", "99999")
+        closeLineSheet(app)
+        app.navigationBars.firstMatch.buttons["More"].tap()
+        menuPreview(app).tap()
+        XCTAssertTrue(element(app, "line-amount").appears(), "The line too large was not opened")
+        XCTAssertFalse(app.navigationBars["Preview"].exists)
+    }
+
+    private func menuPreview(_ app: XCUIApplication) -> XCUIElement {
+        let matches = app.buttons.matching(
+            NSPredicate(format: "label == %@ AND identifier != %@", "Preview", "preview-button"))
+        XCTAssertTrue(matches.firstMatch.appears())
+        return matches.firstMatch
+    }
+
+    // SEND-12: no words about zooming; a double-tap goes to actual size and back to fit.
+    func testDoubleTapZoomsThePreview() {
+        let app = launchApp(fixture: "documents")
+        openDraft(app, "José Ortega")
+        element(app, "preview-button").tap()
+        let page = element(app, "preview-page")
+        XCTAssertTrue(page.appears())
+        XCTAssertFalse(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Pinch to zoom")).firstMatch
+                .exists)
+        let fit = page.value as? String
+        XCTAssertNotEqual(fit, "100%")
+        let line = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.45))
+        line.doubleTap()
+        XCTAssertTrue(hasValue(page, "100%"), "It reads \(page.value ?? "nothing")")
+        line.doubleTap()
+        XCTAssertTrue(hasValue(page, fit ?? ""), "It reads \(page.value ?? "nothing")")
+        page.pinch(withScale: 12, velocity: 8)
+        let percent = Int((page.value as? String ?? "").filter(\.isNumber)) ?? 0
+        XCTAssertGreaterThan(percent, 100)
+        XCTAssertLessThanOrEqual(percent, 400)
+    }
+
+    // SEND-12: on its side the page fits at actual size and is taller than the screen: a drag on it
+    // moves the screen, and a double-tap goes to twice actual size and back.
+    func testPreviewOnItsSideScrollsAndZooms() {
+        XCUIDevice.shared.orientation = .landscapeLeft
+        // A failed check stops the test without running a defer, and would leave the next one sideways.
+        addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+        let app = launchApp(fixture: "documents")
+        openDraft(app, "José Ortega")
+        element(app, "preview-button").tap()
+        let page = element(app, "preview-page")
+        XCTAssertTrue(hasValue(page, "100%"), "It reads \(page.value ?? "nothing")")
+        // A swipe while Preview is still sliding in is lost.
+        XCTAssertTrue(element(app, "preview-button").waitForNonExistence(timeout: 5))
+        let paper = app.staticTexts["Classic · Letter"]
+        let top = paper.frame.minY
+        // On so short a screen a swipe of the whole app starts on the Finalize bar, not the page.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.7)).press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35)))
+        XCTAssertTrue(!paper.exists || paper.frame.minY < top, "Dragging the page did not move the screen")
+        let middle = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        middle.doubleTap()
+        XCTAssertTrue(hasValue(page, "200%"), "It reads \(page.value ?? "nothing")")
+        middle.doubleTap()
+        XCTAssertTrue(hasValue(page, "100%"), "It reads \(page.value ?? "nothing")")
+    }
+
+    private func hasValue(_ element: XCUIElement, _ value: String) -> Bool {
+        let reads = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
+        return XCTWaiter().wait(for: [reads], timeout: 5) == .completed
+    }
 }

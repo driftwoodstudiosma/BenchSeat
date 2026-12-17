@@ -25,7 +25,7 @@ enum DetailStep: Hashable {
 enum SettingsRoute: Hashable {
     /// Settings itself; the screens inside it follow on the same path.
     case root
-    case profile, template
+    case profile, companyPreview, template
     case templatePreview(String)
     case estimateOrQuote, laborOrTime, invoicesDue, estimatesValidFor
     case customDays(DocumentKind)
@@ -79,6 +79,18 @@ final class Router {
     /// Settings and the screens inside it, pushed in the list's column (screen 35). Empty is
     /// the document list.
     var settingsPath: [SettingsRoute] = []
+
+    /// Screens pushed inside the company profile when it is a sheet over a document (SET-05).
+    var companySheetPath: [SettingsRoute] = []
+
+    /// The full page from the letterhead on Company, over whichever Company is in front (PROF-07).
+    func openCompanyPreview() {
+        if sheet == .companyProfile {
+            companySheetPath = [.companyPreview]
+        } else if settingsPath.last == .profile {
+            settingsPath.append(.companyPreview)
+        }
+    }
 
     func openSettings() {
         settingsPath = [.root]
@@ -136,6 +148,7 @@ final class Router {
 
     /// Called when any sheet closes, by Done or a swipe down.
     func sheetClosed() {
+        companySheetPath = []
         guard let id = customerNameAfterSheet else { return }
         customerNameAfterSheet = nil
         askForCustomerName(of: id)

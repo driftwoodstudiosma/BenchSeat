@@ -44,7 +44,9 @@ final class PrintTests: XCTestCase {
         element(app, "more-menu").tap()
         let print = button(app, "Print")
         XCTAssertTrue(print.appears())
-        XCTAssertLessThan(print.frame.minY, button(app, "Replace with New Version").frame.minY)
+        let save = button(app, "Save to Files")
+        XCTAssertLessThan(print.frame.minY, save.frame.minY)
+        XCTAssertLessThan(save.frame.minY, button(app, "Replace with New Version").frame.minY)
         print.tap()
         XCTAssertTrue(panelShows(app))
         cancelPanel(app)
@@ -59,7 +61,8 @@ final class PrintTests: XCTestCase {
         let share = button(app, "Share")
         XCTAssertTrue(share.appears())
         XCTAssertLessThan(share.frame.minY, button(app, "Print").frame.minY)
-        XCTAssertLessThan(button(app, "Print").frame.minY, button(app, "Mark Paid").frame.minY)
+        XCTAssertLessThan(button(app, "Print").frame.minY, button(app, "Save to Files").frame.minY)
+        XCTAssertLessThan(button(app, "Save to Files").frame.minY, button(app, "Mark Paid").frame.minY)
         button(app, "Print").tap()
         XCTAssertTrue(panelShows(app))
         cancelPanel(app)
@@ -78,6 +81,8 @@ final class PrintTests: XCTestCase {
         draft.press(forDuration: 1.2)
         XCTAssertTrue(button(app, "Finalize").appears())
         XCTAssertFalse(button(app, "Print").exists)
+        XCTAssertFalse(button(app, "Save to Files").exists)
+        XCTAssertTrue(button(app, "Duplicate as New Estimate").exists)
         button(app, "Finalize").tap()
         XCTAssertTrue(app.navigationBars["Preview"].appears())
 
@@ -94,6 +99,8 @@ final class PrintTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Estimate"].appears())
         app.typeKey("p", modifierFlags: .command)
         XCTAssertFalse(panelShows(app, timeout: 2))
+        app.typeKey("s", modifierFlags: .command)
+        XCTAssertFalse(saveScreenShows(app, timeout: 2))
         XCTAssertTrue(app.navigationBars["Estimate"].exists)
         app.navigationBars["Estimate"].buttons["More"].tap()
         XCTAssertTrue(button(app, "Delete Draft").appears())
@@ -105,6 +112,9 @@ final class PrintTests: XCTestCase {
         app.buttons["Invoices"].tap()
         app.buttons["View Sample Invoice"].tap()
         XCTAssertTrue(app.navigationBars["Sample Invoice"].appears())
+        XCTAssertFalse(button(app, "Save to Files").exists)
+        app.typeKey("s", modifierFlags: .command)
+        XCTAssertFalse(saveScreenShows(app, timeout: 2))
         XCTAssertFalse(button(app, "Print").exists || button(app, "Print Draft").exists)
     }
 
@@ -180,5 +190,51 @@ final class PrintTests: XCTestCase {
         XCTAssertTrue(element(app, "issued-status").appears())
         app.typeKey("p", modifierFlags: .command)
         XCTAssertTrue(panelShows(app))
+    }
+
+    /// The system's save screen, by the file it is about to save.
+    private func saveScreenShows(
+        _ app: XCUIApplication, _ name: String = "INV-0042 Rosa Kettering", timeout: TimeInterval = 15
+    ) -> Bool {
+        app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "\(name).pdf", name)
+        ).firstMatch.appears(timeout) && app.buttons["Save"].firstMatch.appears(timeout)
+    }
+
+    // SEND-15: the system's save screen with the shared file's name, from both menus and Command-S;
+    // it asks nothing and leaves no message.
+    func testSaveToFiles() {
+        let app = launchApp(fixture: "documents")
+        row(app, "INV-0042").press(forDuration: 1.2)
+        XCTAssertTrue(button(app, "Save to Files").appears())
+        button(app, "Save to Files").tap()
+        XCTAssertTrue(saveScreenShows(app))
+        button(app, "Cancel").tap()
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+
+        row(app, "INV-0042").tap()
+        element(app, "more-menu").tap()
+        button(app, "Save to Files").tap()
+        XCTAssertTrue(saveScreenShows(app))
+        button(app, "Cancel").tap()
+        XCTAssertTrue(app.buttons["Save"].waitForNonExistence(timeout: 5))
+        XCTAssertFalse(element(app, "toast").exists)
+        XCTAssertFalse(button(app, "Try Again").exists)
+
+        app.typeKey("s", modifierFlags: .command)
+        XCTAssertTrue(saveScreenShows(app))
+    }
+
+    // SEND-15, ERR-05: the same question as Share, and Try Again opens the save screen.
+    func testSaveThatCannotBePreparedThenTryAgain() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixture", "documents", "-failFirstShare"]
+        app.launch()
+        row(app, "INV-0042").tap()
+        element(app, "more-menu").tap()
+        button(app, "Save to Files").tap()
+        XCTAssertTrue(shows(app, "Couldn't Prepare the PDF"))
+        button(app, "Try Again").tap()
+        XCTAssertTrue(saveScreenShows(app))
     }
 }

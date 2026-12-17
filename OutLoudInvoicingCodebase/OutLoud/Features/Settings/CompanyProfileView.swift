@@ -30,10 +30,11 @@ struct CompanyProfileView: View {
     var body: some View {
         Form {
             Section {
-                logo
-                    .frame(maxWidth: .infinity)
+                letterhead
                     .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    // Far enough in that the group's round corners don't cut the paper or its shadow.
+                    .listRowInsets(EdgeInsets(top: 14, leading: 8, bottom: 0, trailing: 8))
+                    .listRowSeparator(.hidden)
             }
             Section {
                 field("Company Name", \.name, id: "profile-name", content: .organizationName, capitalization: .words)
@@ -61,7 +62,15 @@ struct CompanyProfileView: View {
             } header: {
                 Text("ID Numbers")
             } footer: {
-                Text("Printed under your contact details. Tap a label to change it.")
+                VStack(alignment: .leading, spacing: 6) {
+                    if [fields.idNumber1, fields.idNumber2].contains(where: SocialSecurityNumber.hasItsShape) {
+                        Text("This looks like a Social Security number. It prints on every document.")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Palette.due)
+                            .accessibilityIdentifier("ssn-note")
+                    }
+                    Text("Printed under your contact details. Tap a label to change it.")
+                }
             }
             Section {
                 TextField(
@@ -151,41 +160,58 @@ struct CompanyProfileView: View {
         cropping = CropSource(image: image)
     }
 
-    // MARK: Logo (PROF-05)
+    // MARK: Letterhead and logo (PROF-05, PROF-07)
 
-    @ViewBuilder private var logo: some View {
-        let image = profile.logoData.flatMap(UIImage.init(data:))
-        VStack(spacing: 10) {
-            if let image {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: profile.logoShapeRaw == "wide" ? 216 : 72, height: 72)
-                    .background(Palette.paper)
-                    .clipShape(.rect(cornerRadius: 10))
-                    .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(Palette.separator, lineWidth: 1))
-                    .accessibilityLabel("Your logo")
-                    .accessibilityIdentifier("profile-logo")
-            }
-            Menu {
-                Section(image == nil ? "" : String(localized: "Choose New Logo")) {
-                    Button("Photos", systemImage: "photo.on.rectangle") { choosingPhoto = true }
-                    Button("Files", systemImage: "folder") { choosingFile = true }
+    private var letterhead: some View {
+        VStack(spacing: 4) {
+            CompanyLetterhead(profile: profile) {
+                Task {
+                    // What was just typed is on the page that opens.
+                    await scheduler.flush()
+                    app.router.openCompanyPreview()
                 }
-                if image != nil {
-                    Button("Remove Logo", systemImage: "trash", role: .destructive) {
-                        Task { await app.removeLogo() }
-                    }
-                }
-            } label: {
-                Text(image == nil ? "Add Logo" : "Change Logo")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Palette.accent)
-                    .frame(minHeight: 44)
             }
-            .accessibilityIdentifier("profile-logo-menu")
+            .equatable()
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    caption
+                    Spacer(minLength: 0)
+                    logoMenu
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    caption.fixedSize(horizontal: false, vertical: true)
+                    logoMenu
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
-        .padding(.top, 4)
+    }
+
+    private var caption: some View {
+        Text("As it prints. Tap for the full page.")
+            .font(.footnote)
+            .foregroundStyle(Palette.secondary)
+    }
+
+    private var logoMenu: some View {
+        let hasLogo = profile.logoData != nil
+        return Menu {
+            Section(hasLogo ? String(localized: "Choose New Logo") : "") {
+                Button("Photos", systemImage: "photo.on.rectangle") { choosingPhoto = true }
+                Button("Files", systemImage: "folder") { choosingFile = true }
+            }
+            if hasLogo {
+                Button("Remove Logo", systemImage: "trash", role: .destructive) {
+                    Task { await app.removeLogo() }
+                }
+            }
+        } label: {
+            Text(hasLogo ? "Change Logo" : "Add Logo")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44)
+        }
+        .accessibilityIdentifier("profile-logo-menu")
     }
 
     // MARK: Rows

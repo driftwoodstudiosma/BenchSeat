@@ -188,7 +188,8 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(
             shows(app, "This is an earlier version. It can be shared, printed or duplicated, but not changed."))
         element(app, "more-menu").tap()
-        XCTAssertTrue(app.buttons["Duplicate"].appears())
+        XCTAssertTrue(app.buttons["Duplicate as New Invoice"].appears())
+        XCTAssertTrue(app.buttons["Save to Files"].exists)
         XCTAssertFalse(app.buttons["Replace with New Version"].exists)
         XCTAssertFalse(app.buttons["Void Invoice"].exists)
     }
@@ -215,12 +216,16 @@ final class LifecycleTests: XCTestCase {
 
         // Final, and never deleted.
         element(app, "more-menu").tap()
-        XCTAssertTrue(app.buttons["Duplicate"].appears())
+        // The menu's and the screen's own button read the same (NEW-07).
+        let duplicates = app.buttons.matching(NSPredicate(format: "label == %@", "Duplicate as New Invoice"))
+        XCTAssertTrue(app.buttons["Save to Files"].appears())
+        XCTAssertTrue(duplicates.allElementsBoundByIndex.contains { $0.identifier != "duplicate-button" })
         XCTAssertFalse(app.buttons["Void Invoice"].exists)
         XCTAssertFalse(app.buttons["Mark Paid"].exists)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Delete")).firstMatch.exists)
-        app.buttons["Duplicate"].tap()
+        duplicates.allElementsBoundByIndex.first { $0.identifier != "duplicate-button" }?.tap()
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
+        XCTAssertTrue(shows(app, "New draft copied from INV-0039"))
 
         // Undo returns to the invoice it was copied from, not the list (NEW-07).
         app.buttons["Undo"].tap()

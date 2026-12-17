@@ -507,4 +507,32 @@ final class DocumentListTests: XCTestCase {
         tapMiddle(app, pickerRow(app, "EST-0017"))
         XCTAssertTrue(shows(app, "EST-0017 already has INV-0042"))
     }
+
+    // NEW-07: the menu names what it makes, in the user's word now, and the message says where from.
+    func testDuplicateNamesItsResult() {
+        func menu(_ app: XCUIApplication, _ row: String) {
+            let target = app.descendants(matching: .any).matching(identifier: row).firstMatch
+            XCTAssertTrue(target.appears())
+            target.press(forDuration: 1.2)
+        }
+        func says(_ app: XCUIApplication, _ text: String) -> Bool {
+            app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch.appears()
+        }
+        var app = launchApp(fixture: "documents")
+        menu(app, "row-draft-José Ortega")
+        app.buttons["Duplicate as New Estimate"].tap()
+        XCTAssertTrue(says(app, "Draft copied"))
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        menu(app, "row-INV-0042")
+        app.buttons["Duplicate as New Invoice"].tap()
+        XCTAssertTrue(says(app, "New draft copied from INV-0042"))
+        XCTAssertTrue(app.navigationBars["Invoice"].exists)
+        app.terminate()
+
+        app = launchApp(fixture: "quotes")
+        menu(app, "row-EST-0018")
+        XCTAssertTrue(app.buttons["Duplicate as New Quote"].appears())
+        XCTAssertFalse(app.buttons["Duplicate as New Estimate"].exists)
+    }
 }

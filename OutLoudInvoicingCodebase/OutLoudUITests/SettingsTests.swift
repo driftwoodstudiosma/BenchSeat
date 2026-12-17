@@ -16,6 +16,10 @@ final class SettingsTests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch.appears()
     }
 
+    private func showsNow(_ app: XCUIApplication, _ label: String) -> Bool {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch.exists
+    }
+
     private func showsText(_ app: XCUIApplication, containing text: String) -> Bool {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", text)).firstMatch.appears()
     }
@@ -25,6 +29,14 @@ final class SettingsTests: XCTestCase {
         let predicate = NSPredicate(
             format: "identifier == %@ AND (label CONTAINS %@ OR value CONTAINS %@)", identifier, text, text)
         return app.descendants(matching: .any).matching(predicate).firstMatch.appears()
+    }
+
+    /// Waits for an element to no longer mention this.
+    private func stopsReading(_ app: XCUIApplication, _ identifier: String, _ text: String) -> Bool {
+        let target = element(app, identifier)
+        let gone = XCTNSPredicateExpectation(
+            predicate: NSPredicate(format: "NOT (label CONTAINS %@)", text), object: target)
+        return target.appears() && XCTWaiter().wait(for: [gone], timeout: 10) == .completed
     }
 
     private func type(_ app: XCUIApplication, _ identifier: String, _ text: String, replacing: Bool = false) {
@@ -324,6 +336,7 @@ final class SettingsTests: XCTestCase {
         element(app, "template-statement").tap()
         XCTAssertTrue(app.navigationBars["Statement"].appears())
         XCTAssertTrue(element(app, "template-page").appears())
+        XCTAssertFalse(showsNow(app, "Pinch to zoom"))
         back(app)
         XCTAssertTrue(element(app, "template-classic").isSelected)
         element(app, "template-statement").tap()
@@ -333,41 +346,124 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(reads(app, "settings-template", "Statement"))
     }
 
-    // PROF-05: Remove Logo shows Undo, which puts back the same logo in the same shape.
+    // PROF-05: Remove Logo shows Undo, which puts back the same logo.
     func testRemoveLogoThenUndo() {
         let app = launchApp(fixture: "documents")
         openSettings(app, "settings-profile")
         XCTAssertTrue(app.navigationBars["Company"].appears())
-        let logo = element(app, "profile-logo")
-        XCTAssertTrue(logo.appears())
-        let width = logo.frame.width
+        XCTAssertTrue(reads(app, "company-letterhead", "Your logo, Brindle Falls Woodworks"))
         element(app, "profile-logo-menu").tap()
         app.buttons["Remove Logo"].tap()
         XCTAssertTrue(shows(app, "Logo removed"))
-        XCTAssertFalse(logo.exists)
+        // Nothing slow before Undo: the message stays about five seconds.
+        XCTAssertTrue(app.buttons["Add Logo"].exists)
         app.buttons["Undo"].tap()
-        XCTAssertTrue(logo.appears())
-        XCTAssertEqual(logo.frame.width, width, accuracy: 1)
+        XCTAssertTrue(reads(app, "company-letterhead", "Your logo"))
         XCTAssertTrue(app.buttons["Change Logo"].exists)
     }
 
     // PROF-05, SET-05: the toast shows over the company sheet opened from a document, and its
     // Undo can be tapped there; the sheet's own controls still take touches while it shows.
+    // PROF-07: the sheet has the letterhead and its full page too.
     func testRemoveLogoThenUndoInTheCompanySheet() {
         let app = launchApp(fixture: "documents")
         element(app, "row-draft-José Ortega").tap()
         element(app, "company-header").tap()
         XCTAssertTrue(app.navigationBars["Company"].appears())
-        let logo = element(app, "profile-logo")
-        XCTAssertTrue(logo.appears())
+        XCTAssertTrue(reads(app, "company-letterhead", "Your logo"))
         element(app, "profile-logo-menu").tap()
         app.buttons["Remove Logo"].tap()
         XCTAssertTrue(shows(app, "Logo removed"))
         XCTAssertTrue(app.buttons["Add Logo"].isHittable)
         XCTAssertTrue(app.buttons["Undo"].isHittable)
         app.buttons["Undo"].tap()
-        XCTAssertTrue(logo.appears())
+        XCTAssertTrue(reads(app, "company-letterhead", "Your logo"))
         XCTAssertTrue(app.navigationBars["Company"].exists)
+
+        element(app, "company-letterhead").tap()
+        XCTAssertTrue(element(app, "company-page").appears())
+        app.navigationBars["Preview"].buttons.firstMatch.tap()
+        XCTAssertTrue(element(app, "company-letterhead").appears())
+        closeProfile(app)
+        XCTAssertTrue(reads(app, "company-header", "Brindle Falls Woodworks"))
+    }
+
+    // PROF-07: typing shows on the letterhead after the save pause, with no tap, and the full
+    // page is the latest invoice with nothing to do on it but go back.
+    func testLetterheadAndFullPage() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-profile")
+        XCTAssertTrue(reads(app, "company-letterhead", "Lic. 104-2231"))
+        XCTAssertFalse(element(app, "company-letterhead").label.contains("Tax ID"))
+        XCTAssertTrue(shows(app, "As it prints. Tap for the full page."))
+        type(app, "profile-phone", "(515) 555-0147", replacing: true)
+        XCTAssertTrue(reads(app, "company-letterhead", "(515) 555-0147"))
+
+        element(app, "company-letterhead").tap()
+        XCTAssertTrue(app.navigationBars["Preview"].appears())
+        XCTAssertTrue(
+            element(app, "company-page-note").hasLabel(
+                "Your latest invoice, drawn with the details on Company. Finished documents keep their original look."))
+        XCTAssertEqual(app.navigationBars["Preview"].buttons.count, 1)
+        for action in ["More", "Finalize", "Share", "Print"] {
+            XCTAssertFalse(app.buttons[action].exists, "\(action) is offered")
+        }
+        back(app)
+        XCTAssertTrue(app.navigationBars["Company"].appears())
+    }
+
+    // PROF-07: with nothing finalized the full page is the sample job under the user's own header.
+    func testFullPageFromCompanyWithNoDocuments() {
+        let app = launchApp(fixture: "empty")
+        openSettings(app, "settings-profile")
+        element(app, "company-letterhead").tap()
+        XCTAssertTrue(
+            element(app, "company-page-note").hasLabel("A sample invoice, drawn with the details on Company."))
+    }
+
+    // PROF-02: a number shaped like a Social Security number is pointed out in either row, and
+    // nothing else about the group changes.
+    func testSocialSecurityNote() {
+        let app = launchApp(fixture: "empty")
+        openSettings(app, "settings-profile")
+        reveal(app, "profile-id-2-number")
+        app.swipeUp()
+        XCTAssertTrue(shows(app, "Printed under your contact details. Tap a label to change it."))
+        let note = element(app, "ssn-note")
+        XCTAssertFalse(note.exists)
+        type(app, "profile-id-2-number", "000-00-0000")
+        XCTAssertTrue(note.hasLabel("This looks like a Social Security number. It prints on every document."))
+        XCTAssertTrue(shows(app, "Printed under your contact details. Tap a label to change it."))
+        type(app, "profile-id-2-label", "EIN", replacing: true)
+        XCTAssertTrue(note.exists)
+        type(app, "profile-id-2-number", "12-3456789", replacing: true)
+        XCTAssertTrue(note.waitForNonExistence(timeout: 5))
+        type(app, "profile-id-1-number", "000000000", replacing: true)
+        XCTAssertTrue(note.appears())
+    }
+
+    // SET-05: the first row is the business, in its three states, and the gear is as it was.
+    func testIdentityRowLeadsSettings() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app)
+        let row = element(app, "settings-profile")
+        XCTAssertTrue(reads(app, "settings-profile", "Your logo"))
+        XCTAssertTrue(reads(app, "settings-profile", "Brindle Falls Woodworks"))
+        XCTAssertTrue(reads(app, "settings-profile", "Logo, address, ID numbers, payment"))
+        XCTAssertLessThan(row.frame.maxY, element(app, "settings-template").frame.minY)
+
+        row.tap()
+        element(app, "profile-logo-menu").tap()
+        app.buttons["Remove Logo"].tap()
+        XCTAssertTrue(app.buttons["Add Logo"].appears())
+        back(app)
+        XCTAssertTrue(stopsReading(app, "settings-profile", "Your logo"))
+        XCTAssertTrue(reads(app, "settings-profile", "Brindle Falls Woodworks"))
+
+        row.tap()
+        type(app, "profile-name", "", replacing: true)
+        back(app)
+        XCTAssertTrue(reads(app, "settings-profile", "Add Your Business Name"))
     }
 
     // PROF-02, PROF-05, EDIT-06, SEND-10
@@ -378,11 +474,10 @@ final class SettingsTests: XCTestCase {
         element(app, "company-header").tap()
         XCTAssertTrue(app.navigationBars["Company"].appears())
 
-        XCTAssertTrue(element(app, "profile-logo").exists)
         element(app, "profile-logo-menu").tap()
         app.buttons["Remove Logo"].tap()
         XCTAssertTrue(app.buttons["Add Logo"].appears())
-        XCTAssertFalse(element(app, "profile-logo").exists)
+        XCTAssertTrue(stopsReading(app, "company-letterhead", "Your logo"))
 
         type(app, "profile-name", "", replacing: true)
         closeProfile(app)

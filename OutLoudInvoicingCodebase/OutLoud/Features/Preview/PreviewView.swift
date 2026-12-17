@@ -48,15 +48,12 @@ struct PreviewView: View {
         ScrollView {
             VStack(spacing: 4) {
                 if unfinishedCount > 0 { unfinishedStrip }
-                HStack {
-                    Text(pageLine)
-                    Spacer()
-                    Text("Pinch to zoom")
-                }
-                .font(.subheadline)
-                .foregroundStyle(Palette.secondary)
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
+                Text(pageLine)
+                    .font(.subheadline)
+                    .foregroundStyle(Palette.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.top, 8)
                 if let pdf {
                     InlinePDFPage(data: pdf).accessibilityIdentifier("preview-page")
                 }

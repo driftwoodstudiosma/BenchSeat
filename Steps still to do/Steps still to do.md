@@ -337,6 +337,23 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 - [ ] **31d: redraw** in both modes: the message reads "When you finalize v2, it's Unpaid and needs to be sent to Rosa Kettering again. INV-0041 stays Paid until then."
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
+## Round 19 · M8 questions (December 17)
+
+All seven answers are built, with tests (Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51; page https://claude.ai/artifact/FSc1aSD9KbknEz7Hn9VPNA). Golden screens for the owner to redraw; don't redraw them unless asked. Until then the requirements win.
+
+- [ ] **36 (Company)**: the letterhead at the top with its caption and Change Logo. **New 36b**: the full page opened from it.
+- [ ] **36 or a new lettered screen**: the Social Security note under ID Numbers, with 000-00-0000.
+- [ ] **35 (Settings)** and its folded iPhone Duo form: the business as the first row, Template in the group after it.
+- [ ] **04, 24, 24b, 24c and 35c**: remove Pinch to zoom.
+- [ ] **06, 06b, 27c, 29, 31b and 34b**: Duplicate as New Invoice or New Estimate, and Save to Files after Print.
+- [ ] **14c (the editor's More menu)**: Preview, then Delete Draft in its own section.
+- [ ] The Save to Files screen is an iOS system screen: never drawn.
+- [ ] **Owner: confirm the wording under the Company page** for the cases the decision didn't word: the latest estimate or quote, and the sample.
+- [ ] **Owner: confirm double-tap on iPad**: where the page already fits at actual size, it goes to twice actual size.
+- [ ] **TestFlight:** watch whether people zoom. If they don't, bring back the one-time tip (option 4C).
+- [ ] **Check on a real iPad and iPhone Duo**: the Company letterhead and full page, and the Save to Files screen. Seen on the iPad Air 11-inch simulator (December 17); iPhone Duo is untried.
+- [ ] **Listen with VoiceOver on a device**: the letterhead button, and Zoom In and Zoom Out on a page.
+
 ---
 
 ## Done

@@ -33,7 +33,9 @@ final class AppModel {
     var shareItem: ShareItem?
     /// The PDF the print panel is showing (SEND-07).
     var printItem: PrintItem?
-    /// A PDF that could not be prepared for Share or Print (ERR-05).
+    /// The PDF the system's save screen is showing (SEND-15).
+    var saveItem: SaveItem?
+    /// A PDF that could not be prepared for Share, Print or Save to Files (ERR-05).
     var pdfFailure: PDFFailure?
     /// Counts the changes to settings in this run. A draft's miniature is drawn from the
     /// settings (template, paper, logo, tax), so it is part of what its row waits on.

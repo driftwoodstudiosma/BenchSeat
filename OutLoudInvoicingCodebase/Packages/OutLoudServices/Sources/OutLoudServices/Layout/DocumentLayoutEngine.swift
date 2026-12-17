@@ -211,9 +211,9 @@ private struct PageBuilder {
     }
 
     mutating func blocksHeader() {
-        let documentWidth: CGFloat = 170
+        let documentWidth = template.header.documentWidth
         let (textX, logoBottom) = logo()
-        let companyWidth = right - documentWidth - 16 - textX
+        let companyWidth = right - documentWidth - TemplateSpec.headerGap - textX
 
         var companyY = y
         let name = clean(input.company.name)
@@ -263,9 +263,9 @@ private struct PageBuilder {
     }
 
     mutating func singleRowHeader() {
-        let documentWidth: CGFloat = 210
+        let documentWidth = template.header.documentWidth
         let (textX, logoBottom) = logo()
-        let companyWidth = right - documentWidth - 16 - textX
+        let companyWidth = right - documentWidth - TemplateSpec.headerGap - textX
         let nameStyle = TextStyle(isBold: true, size: style.companyNameSize, color: style.ink)
 
         var companyY = y

@@ -530,10 +530,31 @@
     "Company Profile" : {
       "comment" : "Title-style settings row."
     },
-    "Copied from %@" : {
+    "Draft copied" : {
 
     },
-    "Copied from draft" : {
+    "New draft copied from %@" : {
+
+    },
+    "This looks like a Social Security number. It prints on every document." : {
+
+    },
+    "Your latest invoice, drawn with the details on Company. Finished documents keep their original look." : {
+
+    },
+    "Your latest estimate, drawn with the details on Company. Finished documents keep their original look." : {
+
+    },
+    "Your latest quote, drawn with the details on Company. Finished documents keep their original look." : {
+
+    },
+    "A sample invoice, drawn with the details on Company." : {
+
+    },
+    "As it prints. Tap for the full page." : {
+
+    },
+    "Opens the full page" : {
 
     },
     "Copy a quote's lines into a new invoice." : {
@@ -678,6 +699,12 @@
       "comment" : "Title-style button. The value itself is Due on receipt."
     },
     "Duplicate" : {
+      "comment" : "Title-style button."
+    },
+    "Duplicate as New Estimate" : {
+      "comment" : "Title-style button."
+    },
+    "Duplicate as New Quote" : {
       "comment" : "Title-style button."
     },
     "Duplicate as New Invoice" : {
@@ -1271,9 +1298,6 @@
     "Photos" : {
 
     },
-    "Pinch to zoom" : {
-
-    },
     "Prefix" : {
 
     },
@@ -1297,6 +1321,15 @@
     },
     "Print" : {
       "comment" : "Title-style menu item and button."
+    },
+    "Save to Files" : {
+      "comment" : "Title-style button."
+    },
+    "Zoom In" : {
+      "comment" : "Title-style VoiceOver action."
+    },
+    "Zoom Out" : {
+      "comment" : "Title-style VoiceOver action."
     },
     "Printed on every invoice, not on %@." : {
 

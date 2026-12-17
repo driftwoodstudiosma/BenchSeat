@@ -70,10 +70,6 @@ struct TemplatePreviewView: View {
     var body: some View {
         let name = SettingsWords.templateName(templateID)
         VStack(spacing: 0) {
-            Text("Pinch to zoom")
-                .font(.footnote)
-                .foregroundStyle(Palette.secondary)
-                .padding(.top, 8)
             if let pdf {
                 PDFPageView(data: pdf).accessibilityIdentifier("template-page")
             } else {

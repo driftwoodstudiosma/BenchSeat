@@ -17,6 +17,7 @@ struct SettingsDestination: View {
         switch route {
         case .root: SettingsView(profile: profile)
         case .profile: CompanyProfileView(profile: profile)
+        case .companyPreview: CompanyPreviewView(profile: profile)
         case .template: TemplatePickerView(profile: profile)
         case .templatePreview(let id): TemplatePreviewView(templateID: id, profile: profile)
         case .estimateOrQuote: EstimateOrQuoteView(profile: profile)
@@ -37,11 +38,13 @@ struct SettingsDestination: View {
 /// The company profile on its own, over the editor or the preview (EDIT-06, SEND-10): Done
 /// returns to the document, which a push from the list could not do.
 struct CompanyProfileSheet: View {
+    @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     @Query private var profiles: [CompanyProfile]
 
     var body: some View {
-        NavigationStack {
+        @Bindable var router = app.router
+        NavigationStack(path: $router.companySheetPath) {
             Group {
                 if let profile = profiles.first { CompanyProfileView(profile: profile) }
             }
@@ -50,6 +53,7 @@ struct CompanyProfileSheet: View {
                     Button("Done") { dismiss() }
                 }
             }
+            .navigationDestination(for: SettingsRoute.self) { SettingsDestination(route: $0) }
         }
     }
 }
@@ -73,24 +77,11 @@ struct SettingsView: View {
         let tax = profile.taxSettings
         let heads = DocumentQueries.recentlyDeletedHeads(deleted)
         return Form {
-            Section("Company") {
-                NavigationLink(value: SettingsRoute.profile) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "doc.text")
-                            .foregroundStyle(Palette.accent)
-                            .frame(width: 32, height: 32)
-                            .background(Palette.tint, in: .rect(cornerRadius: 7))
-                            .accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(profile.name.isEmpty ? String(localized: "Company Profile") : profile.name)
-                                .foregroundStyle(Palette.ink)
-                            Text("Logo, address, ID numbers, payment")
-                                .font(.footnote)
-                                .foregroundStyle(Palette.secondary)
-                        }
-                    }
-                }
-                .accessibilityIdentifier("settings-profile")
+            Section {
+                NavigationLink(value: SettingsRoute.profile) { IdentityRow(profile: profile) }
+                    .accessibilityIdentifier("settings-profile")
+            }
+            Section {
                 row("Template", SettingsWords.templateName(profile.templateID), .template, id: "settings-template")
             }
             Section {
@@ -183,6 +174,44 @@ struct SettingsView: View {
             }
         }
         .accessibilityIdentifier(id)
+    }
+}
+
+/// Whose app this is, first in Settings (SET-05): the logo and the business name, as the iPhone's
+/// own Settings opens with the person.
+private struct IdentityRow: View {
+    let profile: CompanyProfile
+
+    var body: some View {
+        let logo = profile.logoData.flatMap(UIImage.init(data:))
+        HStack(spacing: 14) {
+            if let logo {
+                Image(uiImage: logo)
+                    .resizable()
+                    .scaledToFit()
+                    .padding(5)
+                    .frame(width: 56, height: 56)
+                    // Paper in dark mode too: a transparent logo is drawn for white (PLAT-05).
+                    .background(Palette.paper, in: .rect(cornerRadius: 12))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.separator, lineWidth: 1))
+                    .accessibilityLabel("Your logo")
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title(hasLogo: logo != nil))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(profile.name.isEmpty && logo == nil ? Palette.accent : Palette.ink)
+                Text("Logo, address, ID numbers, payment")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.secondary)
+            }
+        }
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func title(hasLogo: Bool) -> String {
+        if !profile.name.isEmpty { return profile.name }
+        return hasLogo ? String(localized: "Company Profile") : String(localized: "Add Your Business Name")
     }
 }
 
