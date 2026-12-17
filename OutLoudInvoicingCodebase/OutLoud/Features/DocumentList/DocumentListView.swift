@@ -19,6 +19,9 @@ struct DocumentListView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private static let topRow = "list-top"
     @State private var scroller = ListScroller()
+    @State private var bubble = TopBubbleTracker()
+    @State private var isOnScreen = false
+    @FocusState private var searchFocused: Bool
 
     private static var anyInvoice: FetchDescriptor<Document> {
         var descriptor = DocumentQueries.list(filter: .invoices)
@@ -45,31 +48,23 @@ struct DocumentListView: View {
         ScrollViewReader { proxy in
             list(summary, selection: $router.selection)
                 .toolbar {
-                    // Top while the header is folded into the bar, Settings while it is not: one signal
-                    // (LIST-13, SET-05), so the gear never follows the user down the list.
+                    // Settings only while the header is open, so the gear never follows the user down
+                    // the list (SET-05). Top is the bubble over the list (LIST-13); the bar's leading
+                    // side stays empty.
                     if !headerIsOffScreen {
                         ToolbarItem(placement: .topBarTrailing) {
                             Button("Settings", systemImage: "gearshape") { app.router.openSettings() }
                                 .accessibilityIdentifier("settings-button")
                         }
                     }
-                    if headerIsOffScreen {
-                        ToolbarItem(placement: .topBarLeading) {
-                            Button {
-                                scrollToTop(proxy)
-                            } label: {
-                                // A bar button shows a Label as its symbol alone; this keeps the word.
-                                HStack(spacing: 4) {
-                                    Image(systemName: "arrow.up")
-                                    Text("Top")
-                                }
-                                .fontWeight(.semibold)
-                            }
-                            .tint(Palette.accent)
-                            .accessibilityLabel("Scroll to top")
-                            .accessibilityInputLabels(["Top", "Scroll to top"])
-                            .accessibilityIdentifier("list-top-button")
-                        }
+                }
+                .overlay(alignment: .bottom) {
+                    TopBubbleButton(
+                        tracker: bubble,
+                        listOnScreen: isOnScreen && app.router.sheet == nil,
+                        keyboardUp: searchFocused
+                    ) {
+                        scrollToTop(proxy)
                     }
                 }
         }
@@ -119,11 +114,22 @@ struct DocumentListView: View {
         .navigationTitle("Documents")
         .navigationSubtitle(headerIsOffScreen ? foldedSummary(summary) : "")
         .onScrollGeometryChange(for: Bool.self) { geometry in
-            geometry.contentOffset.y + geometry.contentInsets.top > 96
+            geometry.contentOffset.y + geometry.contentInsets.top > TopBubble.foldedOffset
         } action: { _, isOff in
             headerIsOffScreen = isOff
         }
+        .onScrollGeometryChange(for: Double.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top
+        } action: { _, offset in
+            bubble.scrolled(to: offset)
+        }
+        .onScrollPhaseChange { _, phase in
+            bubble.phaseChanged(isResting: phase == .idle)
+        }
+        .onAppear { isOnScreen = true }
+        .onDisappear { isOnScreen = false }
         .searchable(text: $query, prompt: "Search")
+        .searchFocused($searchFocused)
         .toolbar {
             DefaultToolbarItem(kind: .search, placement: .bottomBar)
             ToolbarSpacer(.flexible, placement: .bottomBar)

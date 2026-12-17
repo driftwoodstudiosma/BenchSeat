@@ -70,6 +70,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Editor fixes | https://claude.ai/artifact/Px3S9n6Rj5x3yQaU8vLR6m | Owner approved all, December 16; item 17 dropped (Done stays on the Finalized sheet and the company profile sheet). Requirements 1.54, Technical Design 1.52, Styling Guidelines 0.41 |
 | Print options | https://claude.ai/artifact/7ztkuyAMxhGRzNDwwdcaJX | B in the menus; Print on the Finalized sheet (gone with the sheet later that day); Print Draft in Preview with DRAFT mark; Command-P |
 | Finalize flow | https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr | Finalized sheet removed; card without a button; no pop-up (1 ok, 2 A, 3 ok) |
+| Back to top bubble | https://claude.ai/artifact/Pg9QyoLHd8mgq96ZA5ybMz | B, native floating button, rules as listed (owner, December 16) |
 
 ---
 
@@ -265,8 +266,8 @@ Golden screens not yet redrawn for these are listed in Golden Screens/README.md 
 - The Drafts list no longer says drafts get a number when finalized.
 - A sample invoice of the same sample job; Settings reads View sample document and opens it without a start button.
 - The Letter and A4 pictures on Paper size choose the size.
-- The Settings gear sits in the navigation bar while the list is at its top, and gives way to the Top button once the list is scrolled (SET-05). Beside Owed to you was tried and sat too low.
-- **Top button (LIST-13):** while the Documents list is scrolled, a Top button at the left of the navigation bar scrolls back to the top. Chosen by the owner over a button beside Search, a floating button, an arrow beside the title, a one-time tip, and the status bar tap alone. Screen 05b is waiting to be redrawn with it (boards `S05bListScrolled`, `DarkS05bListScrolled`); until then the requirement wins over the picture.
+- The Settings gear sits in the navigation bar while the list is at its top and goes once the list is scrolled (SET-05); since December 16 nothing takes its place in the bar. Beside Owed to you was tried and sat too low.
+- **Top button (LIST-13):** replaced December 16 by the Top bubble (see "Back to top bubble" below). Originally a Top button at the left of the navigation bar, chosen by the owner over a button beside Search, a floating button, an arrow beside the title, a one-time tip, and the status bar tap alone. Screen 05b is waiting to be redrawn with it (boards `S05bListScrolled`, `DarkS05bListScrolled`); until then the requirement wins over the picture.
 
 ### Capitalization (December 14, Requirements 1.50, Technical Design 1.48, Styling Guidelines 0.37)
 
@@ -341,6 +342,14 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
 
+### Back to top bubble (December 16, Requirements 1.61, Styling Guidelines 0.45)
+
+Decided on the page "Back to top bubble" (https://claude.ai/artifact/Pg9QyoLHd8mgq96ZA5ybMz), all three recommendations accepted (1 B, 2 A, 3 ok).
+
+- **Why:** the bar's Top was out of thumb reach and sat there whether or not anyone wanted it. The owner saw a back-to-top bubble in Spotify's episode lists that shows only when you scroll back up.
+- **What changed:** Top left the navigation bar. A small native glass bubble (arrow.up and Top in action blue) sits centered above Search and New. The gear rule is unchanged, so the bar's leading side is empty while scrolled.
+- **Rules in brief:** it shows after about 40 points of scrolling back up past the header, and goes on scrolling down, at the top, on a tap or after about 3 seconds of rest. It fades and never slides. The Undo message wins the spot, and it hides under the keyboard and other screens. With VoiceOver it shows whenever the header is folded. The rules live in `TopBubble` (OutLoudDomain), with unit tests.
+
 ### Sign-in, Android and Teams (December 16, Requirements 1.56)
 
 Decided on the pages "Sign-in options" (https://claude.ai/artifact/9JWnq4bDAyY8SLjxQCM7xB) and "Teams options" (https://claude.ai/artifact/CbJaNxXADhjMhNJC2VhtAt). No code changes.
@@ -399,7 +408,7 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 03 | S03ListEmpty | 25 | S15FinalizeConfirm |
 | 04 | S04SampleEstimate | 25b (retired December 16) | S15bFinalizedSheet |
 | 05 | GoldenThumbList | 25c (to redraw, no button on the card) | S15cShareCard |
-| 05b | S05bListScrolled | 25d | S15dConfirmNoCustomer |
+| 05b (to redraw: Top bubble, no bar Top) | S05bListScrolled | 25d | S15dConfirmNoCustomer |
 | 05c | GoldenThumbList2Currencies | 25e | S15eConfirmDatePassed |
 | 05d | GoldenThumbList2CurrenciesOpen | 25f | S15fConfirmRevisionPaid |
 | 06 | S05ListRowMenu | 26 | S16ShareSheet |

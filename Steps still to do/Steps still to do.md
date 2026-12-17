@@ -193,9 +193,9 @@ For the owner to settle:
 - [ ] **Screen 35 still draws the old About group** (golden screens are left as is); SET-04 is the rule.
 - [ ] **No golden screen shows the Estimates and Invoices empty states** added in testing remediation (LIST-11). Their wording is mine: "No estimates yet", "Estimates appear here.", "No invoices yet", "Invoices appear here."
 - [ ] **No golden screen shows the sample invoice**, and screen 35 still reads View sample estimate where the app now reads View sample document (SAMPLE-01). My wording: "Sample invoice", "View sample invoice", "Start your first invoice", "View sample document".
-- [ ] **Redraw screen 05b with the Top button** (LIST-13), iPhone light and dark, and the iPad and iPhone Duo scrolled lists. Boards `S05bListScrolled` and `DarkS05bListScrolled`. For the owner, on the design canvas.
-- [ ] **Top button while the list is still moving** has no UI test: the test tool waits for the list to settle before it taps. Checked by hand in the simulator after the December 14 fix.
-- [ ] **Top button: check by hand** that a status bar tap still scrolls the list to the top on a phone (the simulator and UI tests cannot tap the status bar), and try it with VoiceOver, Voice Control ("Top") and Reduce Motion. After Top, the large Documents title stays small until the list is pulled down; say if that should be fixed.
+- [x] Redraw screen 05b with the Top button: superseded by the Top bubble (Round 16). Was: (LIST-13), iPhone light and dark, and the iPad and iPhone Duo scrolled lists. Boards `S05bListScrolled` and `DarkS05bListScrolled`. For the owner, on the design canvas.
+- [ ] **Top bubble while the list is still moving** has no UI test: the test tool waits for the list to settle before it taps. Checked by hand in the simulator after the December 14 fix.
+- [ ] **Top bubble: check by hand** that a status bar tap still scrolls the list to the top on a phone (the simulator and UI tests cannot tap the status bar), and try it with VoiceOver, Voice Control ("Top") and Reduce Motion. After Top, the large Documents title stays small until the list is pulled down; say if that should be fixed.
 - [ ] **The Word copies were not rebuilt** after the December 14 changes: `tools/docx/` needs pandoc and python-docx, which are not installed on this Mac.
 - [ ] **Draw an editor line with the ochre Needs hours and a price note** (VAL-04, decided December 14). No golden screen shows it; screen 18 shows only the red state after Preview.
 - [ ] **Redraw screen 03 with View sample invoice** (LIST-11, decided December 14), with its dark, iPad and iPhone Duo copies.
@@ -311,6 +311,16 @@ The Finalized sheet is removed and the card has no button, with tests (Requireme
 - [ ] **iPad and iPhone Duo**: the card at the top of the document's pane; remove any centered Finalized card. No picture in those folders is named for it today.
 - [ ] **Listen with VoiceOver on a device**: focus starts on the card after finalizing. A UI test cannot check this.
 - [ ] **The outlined Share's VoiceOver label.** A11Y-02 says it reads Share Invoice INV-0042; the app's button reads only Share. Found while removing the card's button, not part of this change.
+
+## Round 16 · Back to top bubble (December 16)
+
+The bar's Top button is replaced by the Top bubble, with unit and UI tests (Requirements 1.61, Technical Design 1.57, Styling Guidelines 0.45; page https://claude.ai/artifact/Pg9QyoLHd8mgq96ZA5ybMz). Golden screens for the owner to redraw; don't redraw them unless asked:
+
+- [ ] **05b (scrolled list)**, light and dark: remove Top from the bar. Boards `S05bListScrolled` and `DarkS05bListScrolled`.
+- [ ] **New: the scrolled list with the Top bubble** above Search and New, light and dark.
+- [ ] **iPad and iPhone Duo list screens** (46 and any scrolled list): the bubble at the bottom of the list column, nothing in the bar.
+- [ ] **Check by hand on a device:** VoiceOver (the bubble whenever the header is folded, read as Scroll to top, after the rows), Voice Control ("Top"), Reduce Motion (no fade), and that the glass reads clearly over a busy row. The VoiceOver rule is covered by unit tests only.
+- [ ] **iPad and iPhone Duo:** the bubble sits above the list column's bottom bar and never in the document column. Built from the safe area, but untried beyond the iPhone 17 simulator.
 
 ---
 

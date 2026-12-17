@@ -168,8 +168,21 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(shows(app, "No documents match \"zzz\""))
     }
 
-    // LIST-13
-    func testTopButtonReturnsToTheTopOfTheList() {
+    /// Down the list past the header, in one swipe.
+    private func scrollDown(_ app: XCUIApplication) {
+        app.swipeUp(velocity: .default)
+    }
+
+    /// Back up a little, slowly, the way someone starts to look for the top.
+    private func scrollBackUp(_ app: XCUIApplication) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+        let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+    }
+
+    // LIST-13: no bubble going down or at the top; scrolling back up brings it above Search and
+    // New; a tap takes the list to its top and changes nothing else.
+    func testTopBubbleReturnsToTheTopOfTheList() {
         let app = launchApp(fixture: "documents")
         let top = app.buttons["list-top-button"]
         let gear = app.buttons["settings-button"]
@@ -179,10 +192,16 @@ final class DocumentListTests: XCTestCase {
         app.buttons["Invoices"].tap()
         XCTAssertTrue(row(app, "INV-0042").appears())
         app.buttons["All"].tap()
-        app.swipeUp()
-        XCTAssertTrue(top.appears())
-        XCTAssertEqual(top.label, "Scroll to top")
+        scrollDown(app)
         XCTAssertTrue(gear.waitForNonExistence(timeout: 5))
+        XCTAssertFalse(top.exists)
+
+        scrollBackUp(app)
+        XCTAssertTrue(top.appears(2))
+        XCTAssertTrue(top.isHittable)
+        XCTAssertEqual(top.label, "Scroll to top")
+        XCTAssertGreaterThan(top.frame.minY, app.frame.height * 0.7)
+        XCTAssertLessThan(top.frame.maxY, app.searchFields.firstMatch.frame.minY)
 
         top.tap()
         XCTAssertTrue(top.waitForNonExistence(timeout: 5))
@@ -190,6 +209,52 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["owed-total"].isHittable)
         // Only the scroll changed.
         XCTAssertTrue(app.buttons["All"].isSelected)
+        XCTAssertFalse(top.exists)
+    }
+
+    // LIST-13: scrolling down again, or resting about 3 seconds, sends the bubble away.
+    func testTopBubbleGoesOnScrollDownAndRest() {
+        let app = launchApp(fixture: "documents")
+        let top = app.buttons["list-top-button"]
+        XCTAssertTrue(app.buttons["settings-button"].appears())
+        scrollDown(app)
+        scrollBackUp(app)
+        XCTAssertTrue(top.appears(2))
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
+        start.press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)),
+            withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(top.waitForNonExistence(timeout: 2))
+
+        scrollBackUp(app)
+        XCTAssertTrue(top.appears(2))
+        XCTAssertTrue(top.waitForNonExistence(timeout: 5))
+    }
+
+    // LIST-13: while an Undo message shows, the bubble does not.
+    func testTopBubbleGivesWayToTheUndoMessage() {
+        let app = launchApp(fixture: "documents")
+        let invoice = row(app, "INV-0042")
+        XCTAssertTrue(invoice.appears())
+        invoice.press(forDuration: 1.2)
+        app.buttons["Mark Paid"].tap()
+        XCTAssertTrue(app.buttons["Undo"].appears(4))
+        scrollDown(app)
+        scrollBackUp(app)
+        XCTAssertTrue(app.buttons["Undo"].exists)
+        XCTAssertFalse(app.buttons["list-top-button"].exists)
+    }
+
+    // LIST-13: the bubble is the Documents list's own; Settings, pushed over it, has none.
+    func testTopBubbleOnlyOnTheList() {
+        let app = launchApp(fixture: "documents")
+        let top = app.buttons["list-top-button"]
+        XCTAssertTrue(app.buttons["settings-button"].appears())
+        app.buttons["settings-button"].tap()
+        XCTAssertTrue(app.navigationBars["Settings"].appears())
+        app.swipeUp()
+        scrollBackUp(app)
+        XCTAssertFalse(top.waitForExistence(timeout: 1))
     }
 
     // LIST-11

@@ -18,8 +18,7 @@ final class ListScroller {
         return true
     }
 
-    /// The bar changes as the Top button leaves, which can end the animated scroll a little
-    /// short. Called once the animation has had time to run, this covers what is left, unless
+    /// The large title opening under the scroll can end the animated scroll a little short. Called once the animation has had time to run, this covers what is left, unless
     /// the user has taken hold of the list in the meantime.
     func settleAtTop() {
         guard let scrollView, !scrollView.isTracking, !scrollView.isDragging else { return }
