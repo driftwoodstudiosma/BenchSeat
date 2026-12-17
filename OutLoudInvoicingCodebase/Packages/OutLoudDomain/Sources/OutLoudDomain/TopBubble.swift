@@ -6,8 +6,9 @@ import Foundation
 public struct TopBubble: Equatable, Sendable {
     /// Past this the Owed to you header has folded into the bar.
     public static let foldedOffset = 96.0
-    /// Upward movement in one direction that brings the bubble.
-    public static let revealDistance = 40.0
+    /// Upward movement that brings the bubble: enough to tell a person starting back up from a
+    /// finger that wavers on the way down (owner, December 16: "when you begin to scroll back up").
+    public static let revealDistance = 16.0
     /// Downward movement that sends it away; anything less is a wobble of the finger.
     public static let hideDistance = 8.0
     /// How long the list may rest before the bubble goes.
@@ -23,7 +24,9 @@ public struct TopBubble: Equatable, Sendable {
 
     public init() {}
 
-    public mutating func scrolled(to offset: Double) {
+    /// `end` is the offset of the list's last screenful. Past it the list is bouncing back from
+    /// its end on its own, which is not someone scrolling up, so that movement does not count.
+    public mutating func scrolled(to offset: Double, end: Double = .infinity) {
         defer { lastOffset = offset }
         isFolded = offset > Self.foldedOffset
         guard isFolded else {
@@ -33,8 +36,8 @@ public struct TopBubble: Equatable, Sendable {
             downward = 0
             return
         }
-        guard let lastOffset else { return }
-        let delta = offset - lastOffset
+        guard let lastOffset, offset < end else { return }
+        let delta = offset - min(lastOffset, end)
         if delta < 0 {
             upward -= delta
             downward = 0

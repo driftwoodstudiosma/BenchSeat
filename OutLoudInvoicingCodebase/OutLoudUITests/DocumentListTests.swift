@@ -212,6 +212,28 @@ final class DocumentListTests: XCTestCase {
         XCTAssertFalse(top.exists)
     }
 
+    // LIST-13: partway down, short of the end, starting back up brings the bubble; reaching the
+    // end and bouncing back on its own does not.
+    func testTopBubbleMidListAndNotOnTheBounce() {
+        let app = launchApp(fixture: "documents")
+        let top = app.buttons["list-top-button"]
+        XCTAssertTrue(app.buttons["settings-button"].appears())
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75)).press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)),
+            withVelocity: .slow, thenHoldForDuration: 0.3)
+        XCTAssertFalse(top.exists)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)).press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)),
+            withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(top.appears(2))
+
+        // Wait it out, then run into the end of the list.
+        XCTAssertTrue(top.waitForNonExistence(timeout: 5))
+        app.swipeUp(velocity: .fast)
+        app.swipeUp(velocity: .fast)
+        XCTAssertFalse(top.waitForExistence(timeout: 1.5))
+    }
+
     // LIST-13: scrolling down again, or resting about 3 seconds, sends the bubble away.
     func testTopBubbleGoesOnScrollDownAndRest() {
         let app = launchApp(fixture: "documents")

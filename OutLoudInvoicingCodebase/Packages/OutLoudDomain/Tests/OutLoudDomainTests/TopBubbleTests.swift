@@ -4,9 +4,9 @@ import Testing
 
 @Suite("Top bubble (LIST-13)")
 struct TopBubbleTests {
-    private func moved(_ offsets: [Double]) -> TopBubble {
+    private func moved(_ offsets: [Double], end: Double = .infinity) -> TopBubble {
         var bubble = TopBubble()
-        for offset in offsets { bubble.scrolled(to: offset) }
+        for offset in offsets { bubble.scrolled(to: offset, end: end) }
         return bubble
     }
 
@@ -19,15 +19,23 @@ struct TopBubbleTests {
         #expect(!shown(moved([0, 200, 600, 1200])))
     }
 
-    @Test("About 40 points up, past the header, brings it")
+    @Test("Starting back up, about 16 points, past the header, brings it, wherever the list is")
     func up() {
-        #expect(!shown(moved([0, 600, 570])))
-        #expect(shown(moved([0, 600, 580, 560])))
+        #expect(!shown(moved([0, 600, 590])))
+        #expect(shown(moved([0, 600, 592, 584])))
+        #expect(shown(moved([0, 300, 284], end: 2000)))
     }
 
     @Test("A small wobble down while going up does not count as scrolling down")
     func wobble() {
-        #expect(shown(moved([0, 600, 575, 578, 550])))
+        #expect(shown(moved([0, 600, 590, 593, 580])))
+    }
+
+    @Test("The bounce back from the end of the list is not scrolling up")
+    func bounce() {
+        #expect(!shown(moved([0, 600, 900, 960, 930, 900], end: 900)))
+        // From the end, the person's own move back up still counts.
+        #expect(shown(moved([0, 600, 900, 960, 900, 880], end: 900)))
     }
 
     @Test("Up within the header's reach shows nothing")

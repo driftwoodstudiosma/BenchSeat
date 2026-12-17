@@ -118,10 +118,13 @@ struct DocumentListView: View {
         } action: { _, isOff in
             headerIsOffScreen = isOff
         }
-        .onScrollGeometryChange(for: Double.self) { geometry in
-            geometry.contentOffset.y + geometry.contentInsets.top
-        } action: { _, offset in
-            bubble.scrolled(to: offset)
+        .onScrollGeometryChange(for: ListPosition.self) { geometry in
+            let top = geometry.contentInsets.top
+            return ListPosition(
+                offset: geometry.contentOffset.y + top,
+                end: geometry.contentSize.height + top + geometry.contentInsets.bottom - geometry.containerSize.height)
+        } action: { _, position in
+            bubble.scrolled(to: position.offset, end: position.end)
         }
         .onScrollPhaseChange { _, phase in
             bubble.phaseChanged(isResting: phase == .idle)
@@ -180,6 +183,12 @@ struct DocumentListView: View {
         guard let main = summary.main, main.overdueCount > 0 else { return String(localized: "Owed to you \(total)") }
         return String(localized: "Owed to you \(total) · \(main.overdueCount) overdue")
     }
+}
+
+/// Where the list is, in points from its top, and where its last screenful starts (LIST-13).
+private struct ListPosition: Equatable {
+    var offset: Double
+    var end: Double
 }
 
 /// The rows for one filter and search. A separate view so the query is rebuilt when either changes.

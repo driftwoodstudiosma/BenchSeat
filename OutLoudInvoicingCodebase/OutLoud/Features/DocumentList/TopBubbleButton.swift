@@ -10,8 +10,8 @@ final class TopBubbleTracker {
     @ObservationIgnored private var rules = TopBubble()
     @ObservationIgnored private var restTimer: Task<Void, Never>?
 
-    func scrolled(to offset: Double) {
-        rules.scrolled(to: offset)
+    func scrolled(to offset: Double, end: Double) {
+        rules.scrolled(to: offset, end: end)
         publish()
     }
 

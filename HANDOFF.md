@@ -357,7 +357,7 @@ Decided on the page "Back to top bubble" (https://claude.ai/artifact/Pg9QyoLHd8m
 
 - **Why:** the bar's Top was out of thumb reach and sat there whether or not anyone wanted it. The owner saw a back-to-top bubble in Spotify's episode lists that shows only when you scroll back up.
 - **What changed:** Top left the navigation bar. A small native glass bubble (arrow.up and Top in action blue) sits centered above Search and New. The gear rule is unchanged, so the bar's leading side is empty while scrolled.
-- **Rules in brief:** it shows after about 40 points of scrolling back up past the header, and goes on scrolling down, at the top, on a tap or after about 3 seconds of rest. It fades and never slides. The Undo message wins the spot, and it hides under the keyboard and other screens. With VoiceOver it shows whenever the header is folded. The rules live in `TopBubble` (OutLoudDomain), with unit tests.
+- **Rules in brief:** it shows as soon as the person begins scrolling back up past the header (about 16 points, lowered from 40 after the owner tried it; the bounce at the end of the list doesn't count), and goes on scrolling down, at the top, on a tap or after about 3 seconds of rest. It fades and never slides. The Undo message wins the spot, and it hides under the keyboard and other screens. With VoiceOver it shows whenever the header is folded. The rules live in `TopBubble` (OutLoudDomain), with unit tests.
 
 ### Sign-in, Android and Teams (December 16, Requirements 1.56)
 
