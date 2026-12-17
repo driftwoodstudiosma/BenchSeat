@@ -3,10 +3,15 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var app
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         if let container = app.container {
             content.modelContainer(container)
+                // An app kept open for days still removes what is past 30 days (LIFE-08).
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await app.purgeExpired() } }
+                }
         } else {
             // The full recovery screen (ERR-06, screen 03b) comes with sync in M9.
             ContentUnavailableView("Couldn't Open Your Documents", systemImage: "exclamationmark.triangle")

@@ -100,18 +100,9 @@ private struct PageBuilder {
     /// the ID numbers. Empty items are dropped (PROF-02, PDF-03).
     var companyItems: [[String]] {
         let company = input.company
-        let address = clean(company.address).split(whereSeparator: \.isNewline).map { clean(String($0)) }
-            .filter { !$0.isEmpty }.joined(separator: ", ")
-        var website = clean(company.website)
-        for scheme in ["https://", "http://"] where website.lowercased().hasPrefix(scheme) {
-            website = String(website.dropFirst(scheme.count))
-        }
-        while website.hasSuffix("/") { website.removeLast() }
-        let ids = [(company.idLabel1, company.idNumber1), (company.idLabel2, company.idNumber2)]
-            .filter { !clean($0.1).isEmpty }
-            .map { [clean($0.0), clean($0.1)].filter { !$0.isEmpty }.joined(separator: " ") }
-        return [[address], [clean(company.phone), clean(company.email), website], ids]
-            .map { $0.filter { !$0.isEmpty } }.filter { !$0.isEmpty }
+        return CompanyHeader.items(
+            address: company.address, phone: company.phone, email: company.email, website: company.website,
+            ids: [(company.idLabel1, company.idNumber1), (company.idLabel2, company.idNumber2)])
     }
 
     /// Joins items with vertical bars, starting a new line between items when one will not

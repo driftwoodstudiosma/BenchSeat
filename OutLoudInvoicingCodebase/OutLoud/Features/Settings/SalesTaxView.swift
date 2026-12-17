@@ -9,11 +9,15 @@ struct SalesTaxView: View {
     let profile: CompanyProfile
     @State private var rateText = ""
     @State private var label = ""
+    /// The settings last sent to the store, until the profile shows them. Every change starts from
+    /// this, so one made right after another (the switch off, then the field it hid committing) never
+    /// builds on the older value and undoes the first (TAX-01, TAX-02).
+    @State private var pending: TaxSettings?
     @FocusState private var focus: Field?
 
     private enum Field { case rate, label }
 
-    private var settings: TaxSettings { profile.taxSettings }
+    private var settings: TaxSettings { pending ?? profile.taxSettings }
 
     var body: some View {
         Form {
@@ -93,6 +97,9 @@ struct SalesTaxView: View {
             if kept != new { rateText = kept }
         }
         .onDisappear(perform: commitText)
+        .onChange(of: profile.taxSettings) { _, live in
+            if live == pending { pending = nil }
+        }
     }
 
     /// Digits and one decimal separator, at most 2 digits before it and 3 after (TAX-02).
@@ -151,6 +158,7 @@ struct SalesTaxView: View {
 
     private func save(_ new: TaxSettings) {
         guard new != settings else { return }
+        pending = new
         Task { await app.update(.tax(new)) }
     }
 

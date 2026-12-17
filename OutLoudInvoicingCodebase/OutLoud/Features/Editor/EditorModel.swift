@@ -20,6 +20,8 @@ final class EditorModel {
     let sourceEstimate: String?
     /// Set on a version draft: the finished version it replaces (LIFE-05).
     let original: VersionOriginal?
+    /// A version draft's word, which a switch in Settings doesn't change (TERM-05).
+    let fixedTerm: DocumentTerm?
     private(set) var taxFromOriginal: DraftTax?
     private let defaultTerms: DraftTerms
 
@@ -70,6 +72,7 @@ final class EditorModel {
         currency = draft.currency
         sourceEstimate = draft.sourceEstimate
         original = draft.original
+        fixedTerm = draft.fixedTerm
         taxFromOriginal = draft.taxFromOriginal
         defaultTerms = draft.defaultTerms
         content = draft.content

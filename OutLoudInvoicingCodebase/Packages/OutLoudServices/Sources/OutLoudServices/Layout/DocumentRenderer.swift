@@ -41,7 +41,7 @@ extension RenderSource {
 
         input = LayoutInput(
             kind: document.kind,
-            term: plan?.issuedTerm ?? document.issuedTerm ?? profile.documentTerm,
+            term: plan?.issuedTerm ?? document.fixedTerm ?? profile.documentTerm,
             number: plan?.number ?? document.number,
             provisional: provisional,
             issueDate: issueDate,

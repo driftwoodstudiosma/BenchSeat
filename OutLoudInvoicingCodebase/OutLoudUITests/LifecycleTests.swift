@@ -286,6 +286,16 @@ final class LifecycleTests: XCTestCase {
         }
     }
 
+    // TERM-05: after switching to Quote, a new version of an estimate is titled Estimate.
+    func testVersionDraftKeepsItsWord() {
+        let app = launchApp(fixture: "quotes")
+        row(app, "EST-0018").tap()
+        menu(app, "Replace with New Version")
+        if app.buttons["Start New Version"].waitForExistence(timeout: 2) { confirm(app, "Start New Version") }
+        XCTAssertTrue(app.navigationBars["Estimate"].appears())
+        XCTAssertFalse(app.navigationBars["Quote"].exists)
+    }
+
     // LIFE-05: Replace with New Version asks first, with what the paid original keeps; Cancel
     // makes nothing; a version draft that already exists opens with no question.
     func testReplaceWithNewVersionAsksFirst() {

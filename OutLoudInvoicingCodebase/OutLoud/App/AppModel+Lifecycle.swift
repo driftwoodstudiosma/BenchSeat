@@ -272,15 +272,36 @@ extension AppModel {
     }
 
     func restore(_ id: UUID) async {
-        await attempt { [self] store in try await store.restore(id, now: now) }
+        await restore(id, keepingPlace: false)
     }
 
     private func undoDelete(_ id: UUID) async {
-        await attempt { [self] store in try await store.restore(id, now: now, keepingPlace: true) }
+        await restore(id, keepingPlace: true)
     }
 
+    /// Already restored or deleted for good (Undo after Restore or Delete Now, or the other column
+    /// on iPad) is nothing to do, not a failed save to retry (ERR-01). A restored draft's stored
+    /// amounts follow the tax setting, which may have changed while it was deleted (TAX-01).
+    private func restore(_ id: UUID, keepingPlace: Bool) async {
+        await attempt { [self] store in
+            do {
+                try await store.restore(id, now: now, keepingPlace: keepingPlace)
+            } catch StoreError.documentNotFound, StoreError.notAllowed(.restore, _) {
+                return
+            }
+            try await store.refreshDraftAmounts(profileDefaults: profileDefaults)
+        }
+    }
+
+    /// Gone already, or restored meanwhile, is left as it is: the store never deletes a live document.
     func deleteNow(_ id: UUID) async {
-        await attempt { store in try await store.deleteNow(id) }
+        await attempt { store in
+            do {
+                try await store.deleteNow(id)
+            } catch StoreError.documentNotFound, StoreError.notAllowed(.delete, _) {
+                return
+            }
+        }
     }
 
     /// Thirty days after deletion a document is removed for good (LIFE-08).
@@ -303,10 +324,16 @@ extension AppModel {
 
     /// The number a draft estimate would be finalized with. nil when it cannot be finalized yet.
     func provisionalNumber(for id: UUID) async -> String? {
+        await provisional(for: id)?.number
+    }
+
+    /// The number finalize would give, and the word it would print: a version draft's is its
+    /// original's (TERM-05).
+    func provisional(for id: UUID) async -> (number: String, term: DocumentTerm?)? {
         guard let store else { return nil }
         let plan = try? await store.finalizePlan(
             for: id, now: now, calendar: calendar, profileDefaults: profileDefaults)
-        return plan?.number.display
+        return plan.map { ($0.number.display, $0.issuedTerm) }
     }
 
     func startInvoice(finalizingDraft estimateID: UUID) async {

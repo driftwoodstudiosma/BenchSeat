@@ -12,6 +12,8 @@ struct CompanyProfileView: View {
     @Environment(\.scenePhase) private var scenePhase
     let profile: CompanyProfile
     @State private var fields = ProfileFields()
+    /// The profile as this screen last loaded or saved it; what differs from it is what was typed here.
+    @State private var baseline = ProfileFields()
     @State private var loaded = false
     @State private var scheduler = SaveScheduler {}
     @State private var photo: PhotosPickerItem?
@@ -82,7 +84,16 @@ struct CompanyProfileView: View {
             guard !loaded else { return }
             loaded = true
             fields = ProfileFields(profile)
+            baseline = fields
             scheduler = SaveScheduler { await save() }
+        }
+        // Another screen (the sheet on iPad) or device changed the profile: show its values in the
+        // fields not being edited here, so they are neither stale nor written back.
+        .onChange(of: profile.editedAt) { _, _ in
+            guard loaded else { return }
+            let live = ProfileFields(profile)
+            fields = fields.refreshed(from: live, since: baseline)
+            baseline = live
         }
         .onChange(of: fields) { _, _ in
             if loaded { scheduler.schedule() }
@@ -107,13 +118,22 @@ struct CompanyProfileView: View {
         .alert("That file can't be used as a logo", isPresented: $importFailed) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Save your logo as a PNG or JPEG and choose it again. Your current logo was kept.")
+            // With no logo yet there is nothing to keep, so the message doesn't claim one (ERR-04).
+            Text(
+                profile.logoData == nil
+                    ? String(localized: "Save your logo as a PNG or JPEG and choose it again.")
+                    : String(
+                        localized: "Save your logo as a PNG or JPEG and choose it again. Your current logo was kept."))
         }
     }
 
     private func save() async {
-        guard fields != ProfileFields(profile) else { return }
-        await app.update(.fields(fields))
+        let live = ProfileFields(profile)
+        let merged = live.merging(fields, since: baseline)
+        baseline = fields
+        // Only spaces or an empty label differ: saving would change nothing but the edit time.
+        guard merged.normalized != live else { return }
+        await app.update(.fields(merged))
     }
 
     /// A file from Files is outside the app's container until access is asked for.

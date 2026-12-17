@@ -85,6 +85,8 @@ public struct DraftSnapshot: Equatable, Sendable {
     public var content: DraftContent
     /// The finished version a version draft replaces when it is finalized (LIFE-05).
     public var original: VersionOriginal? = nil
+    /// A version draft's word, its original's (TERM-05); nil follows Settings.
+    public var fixedTerm: DocumentTerm? = nil
 }
 
 /// What the banner on a version draft names (LIFE-05).
@@ -156,7 +158,7 @@ extension DocumentStore {
             defaultTerms: profile.defaultTerms(for: document.kind), isStored: true, content: document.draftContent,
             original: document.previousVersion.flatMap { original in
                 original.number.map { VersionOriginal(id: original.id, number: $0.display, state: original.state) }
-            })
+            }, fixedTerm: document.fixedTerm)
     }
 
     /// A new document that exists only in the editor until something meaningful is saved (NEW-03).

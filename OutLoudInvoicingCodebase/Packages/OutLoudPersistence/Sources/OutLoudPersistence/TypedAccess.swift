@@ -21,6 +21,10 @@ extension Document {
     }
 
     /// The word a finished estimate was issued under (TERM-05). nil on drafts, which follow the setting.
+    /// The word this document is fixed to: its own once finished, its original's while it is a
+    /// version draft (TERM-05). nil for an ordinary draft, which follows Settings.
+    public var fixedTerm: DocumentTerm? { issuedTerm ?? previousVersion?.issuedTerm }
+
     public var issuedTerm: DocumentTerm? {
         get { issuedTermRaw.flatMap(DocumentTerm.init(rawValue:)) }
         set { issuedTermRaw = newValue?.rawValue }

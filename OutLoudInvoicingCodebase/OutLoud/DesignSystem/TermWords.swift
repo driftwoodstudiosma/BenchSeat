@@ -40,6 +40,22 @@ extension DocumentTerm {
         }
     }
 
+    /// Recently Deleted's explanation (LIFE-08).
+    var recentlyDeletedIntro: String {
+        switch self {
+        case .estimate:
+            String(
+                localized:
+                    "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided."
+            )
+        case .quote:
+            String(
+                localized:
+                    "Deleted drafts and quotes stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided."
+            )
+        }
+    }
+
     var newTitle: String {
         switch self {
         case .estimate: String(localized: "New Estimate")

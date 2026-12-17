@@ -13,6 +13,7 @@ struct PreviewView: View {
 
     @State private var pdf: Data?
     @State private var provisional: String?
+    @State private var provisionalTerm: DocumentTerm?
     @State private var question: FinalizeQuestion?
     /// Asked before `question`: unfinished lines, then a missing business name or customer (SEND-10).
     @State private var ask: Ask?
@@ -27,7 +28,7 @@ struct PreviewView: View {
     }
 
     private var profile: CompanyProfile? { profiles.first }
-    private var term: DocumentTerm { profile?.documentTerm ?? .estimate }
+    private var term: DocumentTerm { provisionalTerm ?? profile?.documentTerm ?? .estimate }
     private var kind: DocumentKind { found.first?.kind ?? .estimate }
 
     /// Lines with no description, price or quantity, for the strip (SEND-01). Read from the
@@ -82,7 +83,9 @@ struct PreviewView: View {
             ask = nil
             askAnswer = nil
             pdf = await app.pagePDF(for: id)
-            provisional = await app.provisionalNumber(for: id)
+            let next = await app.provisional(for: id)
+            provisional = next?.number
+            provisionalTerm = next?.term
         }
         .onChange(of: found.first?.state) { _, state in
             // Finalized or deleted on another device: there is no draft left to preview.

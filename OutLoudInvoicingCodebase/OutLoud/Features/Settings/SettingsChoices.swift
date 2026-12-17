@@ -74,9 +74,22 @@ struct EstimateOrQuoteView: View {
     private func message(_ question: Question) -> String {
         let (drafts, finished) = (question.counts.drafts, question.counts.finished)
         let number = nextNumber(question.term)
-        let prefix = profile.estimatePrefix
         let first: String
-        let second: String?
+        // About the finished estimates as they are: their own word and prefix, which a switch
+        // never changes (TERM-03, TERM-07), and a plainer sentence when they don't share one.
+        let second: String? =
+            switch (finished, question.counts.finishedTerm, question.counts.finishedPrefix) {
+            case (0, _, _): nil
+            case (1, .quote, let prefix?):
+                String(localized: "Your finished quote keeps its \(prefix) number and its PDF.")
+            case (1, _, let prefix?):
+                String(localized: "Your finished estimate keeps its \(prefix) number and its PDF.")
+            case (_, .estimate, let prefix?):
+                String(localized: "Your \(finished) finished estimates keep \(prefix) numbers and their PDFs.")
+            case (_, .quote, let prefix?):
+                String(localized: "Your \(finished) finished quotes keep \(prefix) numbers and their PDFs.")
+            default: String(localized: "Your \(finished) finished documents keep their numbers and their PDFs.")
+            }
         switch question.term {
         case .quote:
             first =
@@ -85,12 +98,6 @@ struct EstimateOrQuoteView: View {
                 case 1: String(localized: "New quotes and your draft will say Quote, numbered from \(number).")
                 default:
                     String(localized: "New quotes and your \(drafts) drafts will say Quote, numbered from \(number).")
-                }
-            second =
-                switch finished {
-                case 0: nil
-                case 1: String(localized: "Your finished estimate keeps its \(prefix) number and its PDF.")
-                default: String(localized: "Your \(finished) finished estimates keep \(prefix) numbers and their PDFs.")
                 }
         case .estimate:
             first =
@@ -101,12 +108,6 @@ struct EstimateOrQuoteView: View {
                     String(
                         localized: "New estimates and your \(drafts) drafts will say Estimate, numbered from \(number)."
                     )
-                }
-            second =
-                switch finished {
-                case 0: nil
-                case 1: String(localized: "Your finished quote keeps its \(prefix) number and its PDF.")
-                default: String(localized: "Your \(finished) finished quotes keep \(prefix) numbers and their PDFs.")
                 }
         }
         return [first, second].compactMap(\.self).joined(separator: " ")

@@ -31,7 +31,8 @@ struct LogoCropView: View {
                     .padding(.top, 12)
                 Spacer(minLength: 0)
                 GeometryReader { proxy in
-                    let width = min(proxy.size.width, 420)
+                    // Fits the height too: in landscape the height is the short side (ADAPT-05).
+                    let width = min(proxy.size.width, 420, proxy.size.height * shape.aspect)
                     let frame = CGSize(width: width, height: width / shape.aspect)
                     cropFrame(frame)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -58,7 +59,9 @@ struct LogoCropView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
+                    // Not while Use is saving: closing would hide a failure and still save the logo.
                     Button("Cancel") { dismiss() }
+                        .disabled(saving)
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Use") {

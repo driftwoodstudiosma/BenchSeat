@@ -39,8 +39,8 @@ struct RowSnapshot: Identifiable, Equatable {
         number = document.number?.display
         thumbnailKey =
             "\(document.id)|\(document.modifiedAt.timeIntervalSinceReferenceDate)|\(document.state == .draft)"
-        // A finished estimate keeps the word it was issued with (TERM-05).
-        let word = document.state == .draft ? term : document.issuedTerm ?? term
+        // A finished estimate, and its version draft, keep the word it was issued with (TERM-05).
+        let word = document.fixedTerm ?? term
         self.term = word
         hasEarlierVersions = document.version > 1 && document.state.isFinalized
         let customer = document.customerName.trimmingCharacters(in: .whitespacesAndNewlines)

@@ -184,10 +184,14 @@ struct EditorPage: View {
         .accessibilityIdentifier("company-header")
     }
 
+    /// The same items, in the same order, as the PDF's company block (TD-08, PDF-03).
     private var companyLine: String {
         guard let profile else { return "" }
-        let license = profile.idNumber1.isEmpty ? "" : "\(profile.idLabel1) \(profile.idNumber1)"
-        return [profile.address, license].filter { !$0.isEmpty }.joined(separator: " · ")
+        return CompanyHeader.items(
+            address: profile.address, phone: profile.phone, email: profile.email, website: profile.website,
+            ids: [(profile.idLabel1, profile.idNumber1), (profile.idLabel2, profile.idNumber2)]
+        )
+        .map { $0.joined(separator: " | ") }.joined(separator: "\n")
     }
 
     // MARK: Customer (EDIT-03)

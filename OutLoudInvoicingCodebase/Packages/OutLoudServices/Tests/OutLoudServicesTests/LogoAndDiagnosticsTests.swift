@@ -1,5 +1,6 @@
 import Foundation
 import OutLoudDomain
+import PDFKit
 import Testing
 import UIKit
 
@@ -77,6 +78,35 @@ struct LogoAndDiagnosticsTests {
         let image = try LogoProcessor.load(data)
         #expect(image.width == 1000)
         #expect(image.height == 333)
+    }
+
+    @Test("PROF-04: a PDF page saved turned opens the way a viewer shows it")
+    func turnedPDF() throws {
+        let page = CGRect(x: 0, y: 0, width: 300, height: 100)
+        let flat = UIGraphicsPDFRenderer(bounds: page).pdfData { context in
+            context.beginPage()
+            UIColor.black.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 60, height: 100))
+        }
+        let document = try #require(PDFDocument(data: flat))
+        document.page(at: 0)?.rotation = 90
+        let data = try #require(document.dataRepresentation())
+        let image = try LogoProcessor.load(data)
+        #expect(image.width == 333)
+        #expect(image.height == 1000)
+        // The black band on the page's left runs along the top once turned clockwise.
+        let pixels = try #require(image.dataProvider?.data as Data?)
+        let row = image.bytesPerRow
+        let alphaFirst = image.alphaInfo == .premultipliedFirst || image.alphaInfo == .first
+        // Ink: opaque and black. The page around the band is transparent.
+        func dark(_ x: Int, _ y: Int) -> Bool {
+            let start = y * row + x * 4
+            let alpha = pixels[start + (alphaFirst ? 0 : 3)]
+            let i = start + (alphaFirst ? 1 : 0)
+            return alpha > 200 && pixels[i] < 60 && pixels[i + 1] < 60 && pixels[i + 2] < 60
+        }
+        #expect(dark(166, 20))
+        #expect(!dark(166, 900))
     }
 
     @Test("ERR-04: SVG and damaged files are refused")

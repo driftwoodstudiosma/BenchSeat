@@ -632,6 +632,9 @@
     "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided." : {
 
     },
+    "Deleted drafts and quotes stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided." : {
+
+    },
     "Deletes in %lld days" : {
 
     },
@@ -1435,6 +1438,9 @@
     "Save" : {
 
     },
+    "Save your logo as a PNG or JPEG and choose it again." : {
+
+    },
     "Save your logo as a PNG or JPEG and choose it again. Your current logo was kept." : {
 
     },
@@ -1774,6 +1780,9 @@
           }
         }
       }
+    },
+    "Your %lld finished documents keep their numbers and their PDFs." : {
+
     },
     "Your %lld finished estimates keep %@ numbers and their PDFs." : {
       "localizations" : {

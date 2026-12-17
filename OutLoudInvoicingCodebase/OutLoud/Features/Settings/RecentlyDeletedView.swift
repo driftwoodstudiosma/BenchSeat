@@ -15,13 +15,11 @@ struct RecentlyDeletedView: View {
     var body: some View {
         let heads = DocumentQueries.recentlyDeletedHeads(deleted)
         List {
-            Text(
-                "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided."
-            )
-            .font(.subheadline)
-            .foregroundStyle(Palette.secondary)
-            .padding(.vertical, 12)
-            .plainListRow()
+            Text(term.recentlyDeletedIntro)
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondary)
+                .padding(.vertical, 12)
+                .plainListRow()
             ForEach(heads) { document in
                 let snapshot = snapshot(document)
                 DocumentRowView(snapshot: snapshot, trailing: .none)
@@ -49,6 +47,8 @@ struct RecentlyDeletedView: View {
         .background(Palette.background)
         .navigationTitle("Recently Deleted")
         .navigationBarTitleDisplayMode(.inline)
+        // Nothing past 30 days is listed, however long the app has been open (LIFE-08).
+        .task { await app.purgeExpired() }
         .confirmationDialog(
             "Delete now?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
             titleVisibility: .visible, presenting: deleting

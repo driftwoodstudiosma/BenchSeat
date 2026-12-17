@@ -25,7 +25,7 @@ struct EditorView: View {
     @State private var showsContacts = false
     @FocusState private var focus: PageField?
 
-    private var term: DocumentTerm { profile?.documentTerm ?? .estimate }
+    private var term: DocumentTerm { model.fixedTerm ?? profile?.documentTerm ?? .estimate }
     private var laborWord: LaborWord { profile?.laborWord ?? .labor }
     private var paperWidth: CGFloat { (profile?.paperSize ?? .letter).pointSize.width }
 

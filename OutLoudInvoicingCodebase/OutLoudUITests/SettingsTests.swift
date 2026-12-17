@@ -162,6 +162,44 @@ final class SettingsTests: XCTestCase {
         XCTAssertFalse(showsText(app, containing: "Sales tax"))
     }
 
+    // EDIT-06, TD-08: the editor's company header shows the contact line the PDF prints.
+    func testEditorHeaderShowsTheContactLine() {
+        let app = launchApp(fixture: "documents")
+        element(app, "row-draft-José Ortega").tap()
+        XCTAssertTrue(reads(app, "company-header", "555-0163"))
+    }
+
+    // LIFE-08, TERM-07: Recently Deleted's explanation uses the user's word.
+    func testRecentlyDeletedSaysQuotes() {
+        let app = launchApp(fixture: "quotes")
+        openSettings(app, "recently-deleted")
+        XCTAssertTrue(showsText(app, containing: "Deleted drafts and quotes stay here"))
+    }
+
+    // TAX-01, TAX-02: turning tax off while a rate is still being typed leaves it off.
+    func testTaxOffWhileTypingTheRate() {
+        let app = launchApp(fixture: "empty")
+        openSettings(app, "settings-tax")
+        element(app, "tax-switch").switches.firstMatch.tap()
+        type(app, "tax-rate", "7")
+        element(app, "tax-switch").switches.firstMatch.tap()
+        XCTAssertFalse(element(app, "tax-rate").waitForExistence(timeout: 1))
+        back(app)
+        XCTAssertTrue(reads(app, "settings-tax", "Off"))
+    }
+
+    // TERM-03: switching back describes the finished estimates by their own word and prefix.
+    func testSwitchingBackNamesFinishedEstimatesAsTheyAre() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-term")
+        element(app, "choice-Quotes").tap()
+        XCTAssertTrue(showsText(app, containing: "finished estimates keep EST numbers"))
+        app.buttons["Call Them Quotes"].tap()
+        element(app, "choice-Estimates").tap()
+        XCTAssertTrue(showsText(app, containing: "finished estimates keep EST numbers"))
+        XCTAssertFalse(showsText(app, containing: "finished quotes"))
+    }
+
     // NUM-03, NUM-04, NUM-06 (scenario G, the part in Settings)
     func testNumbering() {
         let app = launchApp(fixture: "documents")

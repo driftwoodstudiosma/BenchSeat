@@ -25,6 +25,36 @@ struct ProfileEditingTests {
         #expect(profile.editedAt == today)
     }
 
+    @Test("SET-01: a screen that loaded earlier writes back only what was typed on it")
+    func mergingKeepsOthersChanges() {
+        var baseline = ProfileFields()
+        baseline.name = "Brindle Falls Woodworks"
+        baseline.phone = "555-0142"
+        var typed = baseline
+        typed.phone = "555-0199"
+        var live = baseline
+        live.name = "Brindle Falls Woodworks LLC"
+        let merged = live.merging(typed, since: baseline)
+        #expect(merged.name == "Brindle Falls Woodworks LLC")
+        #expect(merged.phone == "555-0199")
+    }
+
+    @Test("SET-01: a refresh keeps typed fields and trailing spaces, and takes others' changes")
+    func refreshKeepsTyping() {
+        var baseline = ProfileFields()
+        baseline.name = "Brindle"
+        var mine = baseline
+        mine.name = "Brindle "
+        baseline = mine
+        var live = ProfileFields().normalized
+        live.name = "Brindle"
+        live.email = "rosa@brindlefalls.example"
+        let refreshed = mine.refreshed(from: live, since: baseline)
+        #expect(refreshed.name == "Brindle ")
+        #expect(refreshed.email == "rosa@brindlefalls.example")
+        #expect(mine.merging(refreshed, since: mine).normalized == live)
+    }
+
     @Test("PROF-05: a logo is stored with its shape and removed with nil")
     func logo() async throws {
         let h = try Harness()
@@ -136,7 +166,23 @@ struct ProfileEditingTests {
         _ = try h.seedDraft(.invoice)
         _ = try await h.seedFinalized(.estimate)
         _ = try await h.seedFinalized(.invoice)
-        #expect(try await h.store.estimateCounts() == EstimateCounts(drafts: 1, finished: 1))
+        #expect(
+            try await h.store.estimateCounts()
+                == EstimateCounts(drafts: 1, finished: 1, finishedTerm: .estimate, finishedPrefix: "EST"))
+    }
+
+    @Test("TERM-03: finished estimates under two words or prefixes have no single word; version drafts aren't counted")
+    func estimateCountsMixed() async throws {
+        let h = try Harness()
+        let first = try await h.seedFinalized(.estimate)
+        _ = try await h.store.newVersion(of: first, now: today)
+        try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
+        _ = try await h.seedFinalized(.estimate)
+        let counts = try await h.store.estimateCounts()
+        #expect(counts.drafts == 0)
+        #expect(counts.finished == 2)
+        #expect(counts.finishedTerm == nil)
+        #expect(counts.finishedPrefix == nil)
     }
 
     @Test("PDF-01: template previews use the latest finished invoice, then estimate, never a draft")

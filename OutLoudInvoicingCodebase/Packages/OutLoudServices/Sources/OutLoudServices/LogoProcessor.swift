@@ -88,10 +88,22 @@ public enum LogoProcessor {
         else { throw Failure.unreadable }
         let box = page.getBoxRect(.cropBox)
         guard box.width > 0, box.height > 0 else { throw Failure.unreadable }
-        let scale = maxPixels / max(box.width, box.height)
-        let size = CGSize(width: (box.width * scale).rounded(), height: (box.height * scale).rounded())
+        // A page saved turned (its /Rotate) is drawn the way a PDF viewer shows it (PROF-04).
+        let angle = ((Int(page.rotationAngle) % 360) + 360) % 360
+        let (w, h) = (box.width, box.height)
+        let turn: CGAffineTransform =
+            switch angle {
+            case 90: CGAffineTransform(a: 0, b: -1, c: 1, d: 0, tx: 0, ty: w)
+            case 180: CGAffineTransform(a: -1, b: 0, c: 0, d: -1, tx: w, ty: h)
+            case 270: CGAffineTransform(a: 0, b: 1, c: -1, d: 0, tx: h, ty: 0)
+            default: .identity
+            }
+        let shown = angle == 90 || angle == 270 ? CGSize(width: h, height: w) : CGSize(width: w, height: h)
+        let scale = maxPixels / max(shown.width, shown.height)
+        let size = CGSize(width: (shown.width * scale).rounded(), height: (shown.height * scale).rounded())
         guard let context = bitmap(size) else { throw Failure.unreadable }
         context.scaleBy(x: scale, y: scale)
+        context.concatenate(turn)
         context.translateBy(x: -box.minX, y: -box.minY)
         context.drawPDFPage(page)
         guard let image = context.makeImage() else { throw Failure.unreadable }

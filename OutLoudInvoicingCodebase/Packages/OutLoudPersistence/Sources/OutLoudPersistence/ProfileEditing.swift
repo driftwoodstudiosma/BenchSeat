@@ -30,19 +30,60 @@ public struct ProfileFields: Hashable, Sendable {
         paymentInstructions = profile.paymentInstructions
     }
 
+    private static var all: [WritableKeyPath<ProfileFields, String>] {
+        [
+            \.name, \.address, \.phone, \.email, \.website, \.idLabel1, \.idNumber1, \.idLabel2, \.idNumber2,
+            \.paymentInstructions,
+        ]
+    }
+
+    /// These values with only the fields the user changed since `baseline` taken from `edits`. A
+    /// screen that loaded earlier then writes back what was typed there, never its stale copy of the
+    /// rest, which another screen or device may have changed since (SET-01, PROF-01).
+    public func merging(_ edits: ProfileFields, since baseline: ProfileFields) -> ProfileFields {
+        var merged = self
+        for field in Self.all where edits[keyPath: field] != baseline[keyPath: field] {
+            merged[keyPath: field] = edits[keyPath: field]
+        }
+        return merged
+    }
+
+    /// After another screen or device changed the profile: fields typed here since `baseline` stay,
+    /// and so do fields that differ from `live` only by the spaces saving trims, so a pause in
+    /// typing never eats a space; the rest take `live`.
+    public func refreshed(from live: ProfileFields, since baseline: ProfileFields) -> ProfileFields {
+        var result = live
+        let mine = normalized
+        for field in Self.all
+        where self[keyPath: field] != baseline[keyPath: field] || mine[keyPath: field] == live[keyPath: field] {
+            result[keyPath: field] = self[keyPath: field]
+        }
+        return result
+    }
+
+    /// The values as they are saved: trimmed, and with the default labels.
+    public var normalized: ProfileFields {
+        func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        var result = ProfileFields()
+        for field in Self.all { result[keyPath: field] = trimmed(self[keyPath: field]) }
+        if result.idLabel1.isEmpty { result.idLabel1 = "Lic." }
+        if result.idLabel2.isEmpty { result.idLabel2 = "Tax ID" }
+        return result
+    }
+
     /// Labels fall back to their defaults: a row without a label would print a bare number.
     func write(to profile: CompanyProfile) {
-        func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
-        profile.name = trimmed(name)
-        profile.address = trimmed(address)
-        profile.phone = trimmed(phone)
-        profile.email = trimmed(email)
-        profile.website = trimmed(website)
-        profile.idLabel1 = trimmed(idLabel1).isEmpty ? "Lic." : trimmed(idLabel1)
-        profile.idNumber1 = trimmed(idNumber1)
-        profile.idLabel2 = trimmed(idLabel2).isEmpty ? "Tax ID" : trimmed(idLabel2)
-        profile.idNumber2 = trimmed(idNumber2)
-        profile.paymentInstructions = trimmed(paymentInstructions)
+        let saved = normalized
+        profile.name = saved.name
+        profile.address = saved.address
+        profile.phone = saved.phone
+        profile.email = saved.email
+        profile.website = saved.website
+        profile.idLabel1 = saved.idLabel1
+        profile.idNumber1 = saved.idNumber1
+        profile.idLabel2 = saved.idLabel2
+        profile.idNumber2 = saved.idNumber2
+        profile.paymentInstructions = saved.paymentInstructions
     }
 }
 
@@ -77,8 +118,19 @@ public struct StoredLogo: Equatable, Sendable {
 
 /// How many estimates a switch of word touches (TERM-03).
 public struct EstimateCounts: Equatable, Sendable {
+    /// Drafts that follow the word, so not version drafts, which keep their original's (TERM-05).
     public var drafts: Int
     public var finished: Int
+    /// The word and prefix every finished estimate carries; nil when they differ.
+    public var finishedTerm: DocumentTerm?
+    public var finishedPrefix: String?
+
+    public init(drafts: Int, finished: Int, finishedTerm: DocumentTerm? = nil, finishedPrefix: String? = nil) {
+        self.drafts = drafts
+        self.finished = finished
+        self.finishedTerm = finishedTerm
+        self.finishedPrefix = finishedPrefix
+    }
 }
 
 extension DocumentStore {
@@ -157,8 +209,14 @@ extension DocumentStore {
 
     public func estimateCounts() throws -> EstimateCounts {
         let estimates = try modelContext.fetch(DocumentQueries.list(filter: .all)).filter { $0.kind == .estimate }
-        let drafts = estimates.count { $0.state == .draft }
-        return EstimateCounts(drafts: drafts, finished: estimates.count - drafts)
+        let drafts = estimates.filter { $0.state == .draft }
+        let finished = estimates.filter { $0.state != .draft }
+        let terms = Set(finished.map { $0.issuedTerm ?? .estimate })
+        let prefixes = Set(finished.compactMap { $0.number?.prefix })
+        return EstimateCounts(
+            drafts: drafts.count { $0.previousVersion == nil }, finished: finished.count,
+            finishedTerm: terms.count == 1 ? terms.first : nil,
+            finishedPrefix: prefixes.count == 1 ? prefixes.first : nil)
     }
 
     /// The document the Template screens draw (PDF-01): the latest finished invoice that is
