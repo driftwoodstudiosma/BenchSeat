@@ -305,15 +305,18 @@ private struct StartCard: View {
                 VStack(spacing: 12) { startButtons }
             }
             .padding(.top, 8)
-            // Only the Estimates card shows the sample estimate; every other card shows the invoice.
-            let showsInvoice = scope != .estimates
-            Button(showsInvoice ? String(localized: "View Sample Invoice") : term.viewSample) {
-                app.router.sheet = .sample(showsInvoice ? .invoice : .estimate)
+            // The Estimates card shows the sample estimate, first launch and Invoices the invoice.
+            // Drafts has none: someone with no drafts has already begun (owner, December 16).
+            if scope != .drafts {
+                let showsInvoice = scope != .estimates
+                Button(showsInvoice ? String(localized: "View Sample Invoice") : term.viewSample) {
+                    app.router.sheet = .sample(showsInvoice ? .invoice : .estimate)
+                }
+                .fontWeight(.semibold)
+                .buttonStyle(.borderless)
+                .foregroundStyle(Palette.accent)
+                .frame(minHeight: 44)
             }
-            .fontWeight(.semibold)
-            .buttonStyle(.borderless)
-            .foregroundStyle(Palette.accent)
-            .frame(minHeight: 44)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 32)

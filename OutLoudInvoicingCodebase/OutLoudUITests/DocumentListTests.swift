@@ -280,9 +280,7 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(shows(app, "No drafts"))
         XCTAssertTrue(app.buttons["New Estimate"].exists && app.buttons["New Invoice"].exists)
         XCTAssertFalse(app.buttons["View Sample Estimate"].exists)
-        app.buttons["View Sample Invoice"].tap()
-        XCTAssertTrue(app.navigationBars["Sample Invoice"].appears())
-        app.buttons["Done"].tap()
+        XCTAssertFalse(app.buttons["View Sample Invoice"].exists)
 
         app.buttons["Invoices"].tap()
         app.buttons["empty-new-invoice"].tap()
