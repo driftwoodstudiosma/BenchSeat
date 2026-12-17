@@ -169,6 +169,9 @@ struct EditorView: View {
         .onChange(of: app.router.unfinishedLineFocus, initial: true) { _, id in
             guard id == model.id else { return }
             app.router.unfinishedLineFocus = nil
+            // Closed while Preview still covers the page: they came back for the lines (EDIT-04).
+            jobDetailsOpen = false
+            focus = nil
             Task {
                 // The preview has to finish sliding away before the sheet can rise.
                 try? await Task.sleep(for: .milliseconds(500))

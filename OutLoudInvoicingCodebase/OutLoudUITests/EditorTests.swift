@@ -357,7 +357,8 @@ final class EditorTests: XCTestCase {
     }
 
     // VAL-01, SEND-01, SEND-10: unfinished lines do not stop Preview; the strip's Show and
-    // Fix Them First open the line; Finalize asks once, before anything else.
+    // Fix Them First open the line, with Job Details closed even if it was left open (EDIT-04);
+    // Finalize asks once, before anything else.
     func testUnfinishedLinesPreviewAndFinalize() {
         let app = launchApp(fixture: "empty")
         startNew(app, "New Estimate")
@@ -369,6 +370,9 @@ final class EditorTests: XCTestCase {
         closeLineSheet(app)
         XCTAssertTrue(element(app, "line-1").hasLabel("Cabinet install, Labor · $80.00 per hr, Needs hours"))
 
+        let jobDetails = element(app, "job-details")
+        jobDetails.tap()
+        XCTAssertEqual(jobDetails.value as? String, "Expanded")
         element(app, "preview-button").tap()
         XCTAssertTrue(app.navigationBars["Preview"].appears())
         XCTAssertTrue(element(app, "unfinished-strip").hasLabel("1 line is unfinished"))
@@ -376,7 +380,10 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(shows(app, "Line 1"))
         XCTAssertTrue(element(app, "line-amount").exists)
         closeLineSheet(app)
+        XCTAssertEqual(jobDetails.value as? String, "Collapsed")
 
+        jobDetails.tap()
+        XCTAssertEqual(jobDetails.value as? String, "Expanded")
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
         XCTAssertTrue(element(app, "unfinished-question").hasLabel("Finalize EST-0001 with 1 unfinished line?"))
@@ -384,6 +391,7 @@ final class EditorTests: XCTestCase {
         element(app, "unfinished-fix").tap()
         XCTAssertTrue(shows(app, "Line 1"))
         closeLineSheet(app)
+        XCTAssertEqual(jobDetails.value as? String, "Collapsed")
 
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
