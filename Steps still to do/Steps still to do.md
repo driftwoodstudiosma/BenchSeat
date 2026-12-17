@@ -155,7 +155,7 @@ Finalize, share, invoice from an estimate, mark paid, new version, void and Rece
 - [ ] **Scenario G, numbering (M9).** The next number, the prefix and never reusing a number are built and tested in the store. Setting the next number and the prefixes by hand is in Settings › Numbering (done in M8, with a UI test). Finding two documents with one number, and Reissue, need two devices (M9).
 - [x] **Add business name at finalize (M8).** The note is shown; the button that opens the profile waits for the profile screen (SEND-10).
 - [x] **Settings (M8).** The gear opens a sheet with Recently deleted only.
-- [ ] **iPad and iPhone Duo (M10).** Where the share sheet and the question popovers point, the form-sized Finalized sheet, and keeping the page off the fold are untested beyond building.
+- [ ] **iPad and iPhone Duo (M10).** Where the share sheet and the question popovers point, and keeping the page off the fold are untested beyond building.
 - [ ] **Dark mode and large text passes** on Preview, the finished-document screens, Previous versions and Recently deleted were not done in this round.
 - [x] **Notes in the finalize question.** Closed December 14 (owner): the standard iOS dialog stays and shows the notes (no customer, past date, zero total) as plain text. Under ADAPT-05 a golden screen fixes a confirmation's wording and buttons, not its layout, so the tinted boxes drawn on 25c to 25g are not built.
 
@@ -286,6 +286,31 @@ The six changes, their tests and the documents are done (Requirements 1.55, Styl
 - [ ] **Run the Styling Guidelines 2.8 review** on 11b and 31d once drawn.
 - [ ] **ci.sh may not run the Services tests (found December 16).** In the December 16 run its Services step printed "Supported platforms for the buildables in the current scheme is empty", said Testing started and moved on after about 8 seconds, with no test results. Check the Services step's command and confirm the snapshot and PDF tests really run.
 - [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
+
+## Round 14 · Print (December 16)
+
+Print, Print Draft, the DRAFT mark and Command-P are built and tested (Requirements 1.58, Styling Guidelines 0.43; page https://claude.ai/artifact/7ztkuyAMxhGRzNDwwdcaJX). Golden screens to redraw; don't redraw them unless the owner asks:
+
+- [ ] **06 and 06b**: row menus with Print right after Share.
+- [ ] **27c, 29 and 31b**: More menus with Print first, in its own section.
+- [ ] **24b**: Preview's More menu with Print Draft above Delete Draft.
+- [x] 25b, the Finalized sheet: no redraw; the sheet was removed the same day (Round 15).
+- [ ] **34b**: an earlier version's More menu now has Print and Duplicate.
+- [ ] **New: a printed DRAFT page**, like the PAID and VOID pictures (the snapshot `classic-draft.png` shows it).
+- [ ] The print panel is an iOS system screen: never drawn.
+- [ ] **Owner, optional:** the banner on an earlier version still reads "It can be shared or duplicated but not changed." Printing is allowed too; say whether the sentence should name it.
+- [ ] **Check on a real iPad and an AirPrint printer**: the popover points at the top bar's trailing buttons, also when Print was chosen from a row's menu, as the share sheet does today; and a Letter page prints full scale (SEND-07).
+
+## Round 15 · Finalize flow (December 16)
+
+The Finalized sheet is removed and the card has no button, with tests (Requirements 1.59, Technical Design 1.56, Styling Guidelines 0.44; page https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr). Golden screens for the owner to redraw; don't redraw them unless asked:
+
+- [ ] **25b: retire** the picture in Light mode and Dark mode (Finalized sheet), and its board `S15bFinalizedSheet` on the canvas.
+- [ ] **25c: redraw** in both modes, and its board `S15cShareCard`: the card without its Share button, the main button filled and Share outlined below.
+- [ ] **Estimate, quote and invoice versions of the card screen**; check 27, 27d and 28 and their dark versions for anything that still shows the old card.
+- [ ] **iPad and iPhone Duo**: the card at the top of the document's pane; remove any centered Finalized card. No picture in those folders is named for it today.
+- [ ] **Listen with VoiceOver on a device**: focus starts on the card after finalizing. A UI test cannot check this.
+- [ ] **The outlined Share's VoiceOver label.** A11Y-02 says it reads Share Invoice INV-0042; the app's button reads only Share. Found while removing the card's button, not part of this change.
 
 ---
 

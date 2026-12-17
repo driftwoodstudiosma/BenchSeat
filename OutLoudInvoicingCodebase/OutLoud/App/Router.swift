@@ -40,8 +40,6 @@ enum SheetRoute: Hashable, Identifiable {
     case companyProfile
     /// New, already on Choose an estimate: where Undo returns after an invoice from a draft (NEW-04).
     case chooseEstimate
-    /// Right after finalizing, over the finished document (SEND-08).
-    case finalized(UUID)
 
     var id: Self { self }
 }
@@ -54,17 +52,17 @@ final class Router {
             guard selection != oldValue else { return }
             pushed = nil
             earlierVersion = nil
-            shareCard = nil
+            finalizedCard = nil
         }
     }
     /// One step at most. A bound path in the detail column crashes when the split view is
     /// collapsed to one column, so the step is a value the column presents.
     var pushed: DetailStep? {
-        didSet { if pushed == nil { earlierVersion = nil } else { shareCard = nil } }
+        didSet { if pushed == nil { earlierVersion = nil } else { finalizedCard = nil } }
     }
-    /// The finished document that shows the share card (SEND-09). Leaving its screen in any
+    /// The finished document that shows the finalized card (SEND-09). Leaving its screen in any
     /// direction ends the card for good, so it is cleared with the navigation that leaves.
-    var shareCard: UUID?
+    var finalizedCard: UUID?
     /// An earlier version opened from Previous versions (LIFE-09): the one screen two steps deep.
     var earlierVersion: UUID?
     var sheet: SheetRoute?
@@ -100,6 +98,14 @@ final class Router {
 
     func showPreview(of id: UUID) {
         pushed = .preview(id)
+    }
+
+    /// Right after finalizing (SEND-09). Someone who has opened another document meanwhile, which
+    /// the side-by-side layout allows, stays there and never sees the card.
+    func showFinalized(_ id: UUID) {
+        guard selection?.documentID == id else { return }
+        pushed = nil
+        finalizedCard = id
     }
 
     func showPreviousVersions(of id: UUID) {

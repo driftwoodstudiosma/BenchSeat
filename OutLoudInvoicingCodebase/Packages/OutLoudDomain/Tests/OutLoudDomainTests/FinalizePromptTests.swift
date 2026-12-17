@@ -148,4 +148,15 @@ struct FinalizePromptTests {
         #expect(FileNamer.pdfName(number: "INV-0042", customer: "A/B: \"C\"  D") == "INV-0042 AB C D.pdf")
         #expect(FileNamer.pdfName(number: "INV-0001", customer: String(repeating: "x", count: 200)).count == 84)
     }
+
+    @Test("SEND-07: a print job is named like the shared file, without .pdf")
+    func printJobNames() {
+        #expect(FileNamer.printJobName(number: "INV-0042", customer: "Rosa Kettering") == "INV-0042 Rosa Kettering")
+        #expect(FileNamer.printJobName(number: "INV-0042", customer: "") == "INV-0042")
+        #expect(
+            FileNamer.printJobName(number: "INV-0042 v2", customer: "Rosa Kettering") == "INV-0042 v2 Rosa Kettering")
+        #expect(FileNamer.printJobName(number: "QUO-0018", customer: "Dana Whitfield") == "QUO-0018 Dana Whitfield")
+        // A printed draft has no number yet.
+        #expect(FileNamer.printJobName(number: nil, customer: "José Ortega") == "José Ortega")
+    }
 }

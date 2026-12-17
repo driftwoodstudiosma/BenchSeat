@@ -31,8 +31,10 @@ final class AppModel {
     var question: DocumentQuestion?
     /// The PDF file the share sheet is showing (SEND-04).
     var shareItem: ShareItem?
-    /// The document whose PDF could not be prepared (ERR-05).
-    var shareFailure: UUID?
+    /// The PDF the print panel is showing (SEND-07, SEND-14).
+    var printItem: PrintItem?
+    /// A PDF that could not be prepared for Share or Print (ERR-05).
+    var pdfFailure: PDFFailure?
     /// Counts the changes to settings in this run. A draft's miniature is drawn from the
     /// settings (template, paper, logo, tax), so it is part of what its row waits on.
     private(set) var settingsStamp = 0
@@ -187,7 +189,7 @@ final class AppModel {
         // nil while the draft cannot be finalized yet; the page then reads Draft.
         let plan = try? await store.finalizePlan(for: id, now: now, calendar: calendar, profileDefaults: defaults)
         let data = try? await store.read(id, profileDefaults: defaults) { document, profile -> Data? in
-            guard document.state == .draft else { return SharePreparer.shownPDF(of: document) }
+            guard document.state == .draft else { return ShownPDF.finished(document) }
             let source = RenderSource(
                 document: document, profile: profile, plan: plan, provisional: true, now: now,
                 calendar: calendar, locale: locale)

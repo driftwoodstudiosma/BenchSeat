@@ -132,8 +132,8 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(shows(app, "Finalize INV-0001?"))
         app.buttons.matching(NSPredicate(format: "label == %@ AND identifier != %@", "Finalize", "finalize-button"))
             .firstMatch.tap()
-        XCTAssertTrue(element(app, "finalized-heading").hasLabel("INV-0001 is finalized"))
-        element(app, "finalized-done").tap()
+        XCTAssertTrue(
+            element(app, "finalized-card").hasLabel("Finalized as INV-0001. Ready to send to Rosa Kettering."))
         back(app)
         XCTAssertTrue(reads(app, "row-INV-0001", "$813.13"))
 

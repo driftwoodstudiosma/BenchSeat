@@ -45,7 +45,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Document settings | https://claude.ai/artifact/435392e7-a3e0-47ad-8671-66c6ece8b562 | Screens 35d to 35g |
 | Owed to you with several currencies | https://claude.ai/artifact/3a0cea20-ac27-4ed4-bd56-f99d79b4e45f | Option A, screens 05c and 05d |
 | Long amounts in list rows | https://claude.ai/artifact/MHk4mxbqRVZUFbvABj7nqg | Amount moves under the name |
-| Finalize and share | https://claude.ai/artifact/8853Xi4bphXBJFFqqHsSPB | B plus C's Finalized sheet, screens 24 to 26 and 25b to 25f |
+| Finalize and share | https://claude.ai/artifact/8853Xi4bphXBJFFqqHsSPB | B plus C's Finalized sheet, screens 24 to 26 and 25b to 25f. The sheet was removed December 16 (Finalize flow) |
 | Other line category | https://claude.ai/artifact/9v59PgVwDsBtNQStYWJdn4 | A and B, screens 16b and 16c |
 | Talk more | https://claude.ai/artifact/9naYLkTZUfRWNwzpnQKuLc | As mocked, newest lines tinted (A), screens 20c and 20d |
 | Version labels | https://claude.ai/artifact/Rhdmq9NPfxvkFRMxNNn1uB | v2, plus a tappable v2 on 34b |
@@ -68,6 +68,8 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Sign-in options | https://claude.ai/artifact/9JWnq4bDAyY8SLjxQCM7xB | No sign-in in 2.0 (all four recommendations); Android separate if built |
 | Teams options | https://claude.ai/artifact/CbJaNxXADhjMhNJC2VhtAt | Teams on hold; four routes kept for later |
 | Editor fixes | https://claude.ai/artifact/Px3S9n6Rj5x3yQaU8vLR6m | Owner approved all, December 16; item 17 dropped (Done stays on the Finalized sheet and the company profile sheet). Requirements 1.54, Technical Design 1.52, Styling Guidelines 0.41 |
+| Print options | https://claude.ai/artifact/7ztkuyAMxhGRzNDwwdcaJX | B in the menus; Print on the Finalized sheet (gone with the sheet later that day); Print Draft in Preview with DRAFT mark; Command-P |
+| Finalize flow | https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr | Finalized sheet removed; card without a button; no pop-up (1 ok, 2 A, 3 ok) |
 
 ---
 
@@ -102,7 +104,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 
 ### December 12 decisions
 - **Rebrand** to Out Loud Invoicing, as described in section 2.
-- **Finalize and share are separate steps.** Preview shows Finalize, which asks for one confirmation. Then the Finalized sheet appears ("EST-0019 is finalized", with Share estimate and Done). Done leads to the finished document with a share card. The share sheet never opens on its own, and Back always goes to Documents. Covered in SEND-02 and SEND-08 to SEND-11.
+- **Finalize and share are separate steps.** Preview shows Finalize, which asks for one confirmation. Then the finished document opens with a Finalized card at the top ("Finalized as EST-0019", "Ready to send to José Ortega."), which has no button. There is no Finalized sheet and no toast (changed December 16, see "Finalize flow" below). The share sheet never opens on its own, and Back always goes to Documents. Covered in SEND-02 and SEND-09 to SEND-11; SEND-08 is retired.
 - **The finalize confirmation adds notes when they apply:** no customer (with "don't mention it again", turned back on in Settings › Documents › Remind if no customer), a picked date that has already passed, a $0.00 total, and the wording for a new version. Covered in SEND-10.
 - **Preview's More menu** holds only Delete draft. Finalize in a row's menu opens Preview, so nothing is finalized unseen.
 - **Estimate acceptance.** Accepted and declined estimates never expire. Marking accepted or declined has Undo. Finalizing an invoice made from an estimate marks that estimate Accepted, even if it was declined (LIFE-10). Starting an invoice from a declined estimate asks first. Screen 27b shows an accepted estimate.
@@ -151,7 +153,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 
 ### Share beside the main button (late December 12, Requirements 1.19)
 - The owner noticed Share looked like it only appeared once an invoice was paid (because Share is the big button only on 31). Share was always available from the top bar and list rows; now it also sits as an outlined button beside Mark paid on unpaid and overdue invoices, and beside Start invoice on estimates and quotes (any state that offers Start invoice, including accepted, 27b).
-- The top-bar share button stays. While the share card shows (25c), the outlined Share is hidden. Overdue keeps the word Share. The pair stacks at large text sizes.
+- The top-bar share button stays. The pair stays as it is while the Finalized card shows (changed December 16). Overdue keeps the word Share. The pair stacks at large text sizes.
 - Screens 27, 27b, 27c, 27d, 28, 28b, 29, 30, 31c and 45 updated.
 
 ### PDF templates (late December 12, Requirements 1.18)
@@ -299,7 +301,7 @@ Decided on the canvas "Out Loud Invoicing: invoice from an estimate".
 
 ### Editor fixes (December 16, Requirements 1.54, Technical Design 1.52, Styling Guidelines 0.41)
 
-Decided on the canvas "Out Loud Invoicing: editor fixes": the owner approved suggestions 1 to 16; 17 (the Done buttons on the Finalized sheet and company profile sheet) is dropped.
+Decided on the canvas "Out Loud Invoicing: editor fixes": the owner approved suggestions 1 to 16; 17 (the Done buttons on the Finalized sheet and company profile sheet) is dropped. The Finalized sheet itself was removed later on December 16.
 
 - One line sheet over the page for new and existing lines. Add Line Item adds an empty row and opens the sheet on it; the line is kept when the sheet closes, another row is tapped or + Another Line is tapped; an untouched row goes. The keyboard bar has Next, then + Another Line and Hide Keyboard; quick amounts only in the quantity field.
 - Unfinished lines (no description, quantity or price) never block Preview or Finalize. Ochre note on the page, an ochre strip on Preview with Show, one question at Finalize (Finalize EST-0019 with 1 unfinished line? with Finalize and Fix Them First), blanks on the PDF. Red only for an amount too large.
@@ -316,6 +318,28 @@ Decided in the owner's review "Undo or ask first" (artifact https://claude.ai/ar
 - **Start Another Invoice** and the declined-estimate question gain a message: the existing invoice's status and stored amount, and that a declined estimate is marked Accepted when the invoice is finalized (NEW-04, NEW-06). The wording lives once in `LifecycleWords`, shared by the document menu and Choose an Estimate.
 - **Undo added** to Mark Open Again (LIFE-03), Delete Estimate on a finalized estimate (LIFE-07, closes undefined item 25) and Remove Logo (PROF-05). Undo right after a delete keeps the row's earlier place (LIST-09).
 - The toast was covered by sheets, so Remove Logo in the company profile sheet opened from a document (SET-05) had no reachable Undo. The owner chose Claude Code's recommendation: still one toast, now in its own window just above the app (`ToastLayer`), taking touches only on the toast. It shows over every sheet, so later Undo actions inside sheets need nothing extra.
+
+### Print (December 16, Requirements 1.58, Styling Guidelines 0.43)
+
+Decided on the page "Print options" (https://claude.ai/artifact/7ztkuyAMxhGRzNDwwdcaJX), with the market comparison and sketches of every place Print goes. All six recommendations accepted as written.
+
+- **Print lives in the menus** (option B): first in a finished document's More menu, right after Share in a finished row's menu, and in the share sheet as before. No Print button on the document screen, whose button pair stays as it is; Print is never a filled button.
+- The Finalized sheet got a plain Print button; both went when the sheet was removed later that day (Finalize flow, below).
+- **Drafts print from Preview only**, as Print Draft, with a gray DRAFT mark over every page and Draft where the number goes. No number is used, and the page is never stored or shared (SEND-14).
+- **Paper matches what Share sends**: the same PDF, with PAID or VOID when that is the state; an earlier version prints its exact stored bytes. One source in code, `ShownPDF`.
+- **Under Undo or ask first, Print is Nothing**: no question, no toast. The system print panel is where people choose, and it is never drawn or rebuilt.
+- **Command-P prints**; in the editor it opens Preview and in Preview it is Print Draft. Shift-Command-P opens Preview (ADAPT-04).
+- **Deferred:** printing several documents at once, Bluetooth receipt printers and a printed signature line.
+- iOS reads a menu item by its title, so in menus Print is read as Print (A11Y-02).
+
+### Finalize flow (December 16, Requirements 1.59, Styling Guidelines 0.44)
+
+Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr), all three recommendations accepted (1 ok, 2 A, 3 ok).
+
+- **Why:** the Finalized sheet repeated what the card said, and the card's filled Share turned Mark Paid into an outline and back again after sharing, as if the document had changed.
+- **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
+- **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
+- **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
 
 ### Sign-in, Android and Teams (December 16, Requirements 1.56)
 
@@ -373,8 +397,8 @@ The canvas (https://claude.ai/artifact/7T9MW4xcC8HCBLGuRUZT7k, titled "Out Loud 
 | 01 | S01SetupCompany | 24 | S14Preview |
 | 02 | S02SetupICloud | 24b | S14bPreviewMenu |
 | 03 | S03ListEmpty | 25 | S15FinalizeConfirm |
-| 04 | S04SampleEstimate | 25b | S15bFinalizedSheet |
-| 05 | GoldenThumbList | 25c | S15cShareCard |
+| 04 | S04SampleEstimate | 25b (retired December 16) | S15bFinalizedSheet |
+| 05 | GoldenThumbList | 25c (to redraw, no button on the card) | S15cShareCard |
 | 05b | S05bListScrolled | 25d | S15dConfirmNoCustomer |
 | 05c | GoldenThumbList2Currencies | 25e | S15eConfirmDatePassed |
 | 05d | GoldenThumbList2CurrenciesOpen | 25f | S15fConfirmRevisionPaid |

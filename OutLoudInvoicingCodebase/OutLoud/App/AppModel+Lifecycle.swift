@@ -108,10 +108,9 @@ extension AppModel {
             let rendered = try await render(id, plan: plan, with: store)
             try await store.finalize(
                 plan: plan, rendered: rendered, calendar: calendar, profileDefaults: profileDefaults)
-            // The editor and the preview close for good (SEND-11); the sheet rises over the finished document.
-            router.pushed = nil
-            router.shareCard = nil
-            router.sheet = .finalized(id)
+            // The editor and the preview close for good (SEND-11), and the finished document shows
+            // its card: no sheet and no toast (SEND-09).
+            router.showFinalized(id)
             return true
         } catch {
             log.error("Finalize failed: \(String(describing: type(of: error)), privacy: .public)")
@@ -152,22 +151,22 @@ extension AppModel {
     func share(_ id: UUID) async {
         guard let store else { return }
         let url = try? await store.read(id, profileDefaults: profileDefaults) { document, _ -> URL? in
-            guard let data = SharePreparer.shownPDF(of: document) else { return nil }
+            guard let data = ShownPDF.finished(document) else { return nil }
             let name = FileNamer.pdfName(number: document.number?.display, customer: document.customerName)
             return try SharePreparer.write(data, named: name)
         }
         if let url = url ?? nil {
             shareItem = ShareItem(documentID: id, url: url)
         } else {
-            shareFailure = id
+            pdfFailure = PDFFailure(documentID: id, action: .share)
         }
     }
 
-    /// The share sheet closed, sent or not: nothing is recorded (SEND-06), and the share card is done (SEND-09).
+    /// The share sheet closed, sent or not: nothing is recorded (SEND-06), and the finalized card is done (SEND-09).
     func shareEnded() {
         guard let item = shareItem else { return }
         shareItem = nil
-        if let id = item.documentID, router.shareCard == id { router.shareCard = nil }
+        if let id = item.documentID, router.finalizedCard == id { router.finalizedCard = nil }
         SharePreparer.remove(item.url)
     }
 
@@ -345,22 +344,9 @@ extension InvoiceAgainQuestion {
 
 /// Reads and writes the PDF a share sends. Off the main thread, so nothing here touches the interface.
 nonisolated enum SharePreparer {
-    /// The stored bytes, with PAID or VOID over them when that is the invoice's state now
-    /// (PDF-06, PDF-11). An earlier version goes out exactly as finalized (LIFE-09).
-    static func shownPDF(of document: Document) -> Data? {
-        guard document.state.isFinalized, let stored = document.pdfData else { return nil }
-        switch document.state {
-        case .paid: return StatusStamper().stamped(stored, with: .paid)
-        case .void: return StatusStamper().stamped(stored, with: .void)
-        default: return stored
-        }
-    }
-
     /// Each share gets its own folder, so the file keeps its plain name (SEND-05).
     static func write(_ data: Data, named name: String) throws -> URL {
-        #if DEBUG
-            if FailOnce.take() { throw CocoaError(.fileWriteOutOfSpace) }
-        #endif
+        try failIfAsked()
         let folder = FileManager.default.temporaryDirectory
             .appending(path: "Shared PDFs", directoryHint: .isDirectory)
             .appending(path: UUID().uuidString, directoryHint: .isDirectory)
@@ -370,12 +356,18 @@ nonisolated enum SharePreparer {
         return url
     }
 
+    /// `-failFirstShare` makes the first Share or Print fail, to show ERR-05 in UI tests.
+    static func failIfAsked() throws {
+        #if DEBUG
+            if FailOnce.take() { throw CocoaError(.fileWriteOutOfSpace) }
+        #endif
+    }
+
     static func remove(_ url: URL) {
         try? FileManager.default.removeItem(at: url.deletingLastPathComponent())
     }
 
     #if DEBUG
-        /// `-failFirstShare` makes the first write fail, to show ERR-05 in UI tests.
         private enum FailOnce {
             nonisolated(unsafe) private static var armed = ProcessInfo.processInfo.arguments.contains("-failFirstShare")
             private static let lock = NSLock()

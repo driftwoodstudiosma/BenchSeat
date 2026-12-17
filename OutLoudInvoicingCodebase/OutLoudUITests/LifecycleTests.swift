@@ -75,7 +75,8 @@ final class LifecycleTests: XCTestCase {
         app.buttons[action].tap()
     }
 
-    /// Preview, Finalize and the one confirmation, up to the Finalized sheet.
+    /// Preview, Finalize and the one confirmation, up to the finished document with its card and
+    /// no sheet (SEND-09).
     private func finalize(_ app: XCUIApplication, expecting number: String, with button: String = "Finalize") {
         element(app, "preview-button").tap()
         XCTAssertTrue(element(app, "finalize-button").appears())
@@ -86,7 +87,8 @@ final class LifecycleTests: XCTestCase {
         element(app, "finalize-button").tap()
         XCTAssertTrue(shows(app, "Finalize \(number)?"))
         confirm(app, button, not: "finalize-button")
-        XCTAssertTrue(element(app, "finalized-heading").hasLabel("\(number) is finalized"))
+        XCTAssertTrue(element(app, "finalized-card").appears())
+        XCTAssertTrue(element(app, "finalized-card").label.hasPrefix("Finalized as \(number). Ready to send"))
     }
 
     // Scenarios A, B and D: SEND-01, SEND-02, SEND-08, SEND-09, SEND-11, LIFE-03 to LIFE-05, LIFE-09, LIFE-10, NUM-02
@@ -107,17 +109,16 @@ final class LifecycleTests: XCTestCase {
         type(app, "line-price", "500")
         closeLineSheet(app)
 
-        // A: one confirmation reaches the Finalized sheet; Done leaves the share card.
+        // A: one confirmation reaches the finished document, with the card above its usual buttons.
         finalize(app, expecting: "EST-0001")
-        XCTAssertTrue(
-            shows(app, "It's locked with its number. Send it to Rosa Kettering now, or any time from the estimate."))
-        element(app, "finalized-done").tap()
-        XCTAssertTrue(element(app, "card-share").appears())
-        XCTAssertTrue(showsText(app, containing: "Finalized as EST-0001"))
+        XCTAssertEqual(
+            element(app, "finalized-card").label, "Finalized as EST-0001. Ready to send to Rosa Kettering.")
         XCTAssertTrue(element(app, "issued-amount").hasLabel("$780.00"))
         XCTAssertTrue(element(app, "issued-status").hasLabel("Open · Valid until Jan 11, 2027"))
-        XCTAssertTrue(element(app, "start-invoice").exists)
-        XCTAssertFalse(element(app, "share-button").exists)
+        XCTAssertTrue(element(app, "start-invoice").isHittable)
+        XCTAssertTrue(element(app, "share-button").isHittable)
+        XCTAssertFalse(element(app, "card-share").exists)
+        XCTAssertFalse(element(app, "toast").exists)
 
         // SEND-11: Back goes to Documents, and the card does not come back.
         back(app)
@@ -125,7 +126,7 @@ final class LifecycleTests: XCTestCase {
             row(app, "EST-0001").hasLabel("EST-0001, Rosa Kettering, $780.00, Open, valid until January 11, 2027"))
         row(app, "EST-0001").tap()
         XCTAssertTrue(element(app, "share-button").appears())
-        XCTAssertFalse(element(app, "card-share").exists)
+        XCTAssertFalse(element(app, "finalized-card").exists)
 
         // B: accepted, then an invoice from it.
         menu(app, "Mark Accepted")
@@ -141,7 +142,8 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $820.00"))
 
         finalize(app, expecting: "INV-0001")
-        element(app, "finalized-done").tap()
+        XCTAssertTrue(element(app, "mark-paid").isHittable)
+        XCTAssertTrue(element(app, "share-button").isHittable)
         XCTAssertTrue(element(app, "issued-status").hasLabel("Unpaid · Due Dec 27, 2026"))
         back(app)
         XCTAssertTrue(element(app, "owed-total").hasLabel("Owed to you, $820.00"))
@@ -172,8 +174,8 @@ final class LifecycleTests: XCTestCase {
                 "This replaces the current version of INV-0001, which was marked Paid. v2 will be Unpaid. The earlier version stays under Previous Versions."
             ))
         confirm(app, "Finalize", not: "finalize-button")
-        XCTAssertTrue(element(app, "finalized-heading").hasLabel("INV-0001 v2 is finalized"))
-        element(app, "finalized-done").tap()
+        XCTAssertTrue(
+            element(app, "finalized-card").hasLabel("Finalized as INV-0001 v2. Ready to send to Rosa Kettering."))
         XCTAssertTrue(element(app, "issued-status").hasLabel("Unpaid · Due Dec 27, 2026"))
 
         menu(app, "Previous Versions")
@@ -257,6 +259,31 @@ final class LifecycleTests: XCTestCase {
         element(app, "keyboard-done").tap()
 
         finalize(app, expecting: "EST-0001")
+    }
+
+    // SEND-09: closing the share sheet ends the card, whichever Share opened it, and the
+    // screen's own buttons stay as they were.
+    func testSharingEndsTheFinalizedCard() {
+        for share in ["share-button", "toolbar-share"] {
+            let app = launchApp(fixture: "documents")
+            row(app, "draft-José Ortega").tap()
+            XCTAssertTrue(element(app, "preview-button").appears())
+            finalize(app, expecting: "EST-0019")
+            let main = element(app, "start-invoice")
+            let size = main.frame.size
+            XCTAssertTrue(main.isHittable)
+            element(app, share).tap()
+            XCTAssertTrue(showsText(app, containing: "EST-0019 José Ortega"))
+            let sheet = app.otherElements["ActivityListView"]
+            XCTAssertTrue(sheet.appears())
+            app.otherElements["PopoverDismissRegion"].firstMatch
+                .coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.2)).tap()
+            XCTAssertTrue(sheet.waitForNonExistence(timeout: 5))
+            XCTAssertTrue(element(app, "finalized-card").waitForNonExistence(timeout: 5))
+            XCTAssertEqual(main.frame.size, size)
+            XCTAssertTrue(element(app, "share-button").isHittable)
+            app.terminate()
+        }
     }
 
     // LIFE-05: Replace with New Version asks first, with what the paid original keeps; Cancel

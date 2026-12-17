@@ -9,6 +9,12 @@ public enum FileNamer {
         return "\(base.isEmpty ? "Document" : base).pdf"
     }
 
+    /// The name of a print job (SEND-07): the shared file's name without .pdf, so the printer
+    /// queue reads INV-0042 Rosa Kettering.
+    public static func printJobName(number: String?, customer: String) -> String {
+        String(pdfName(number: number, customer: customer).dropLast(".pdf".count))
+    }
+
     /// Letters of any language, digits, spaces, dots, hyphens and underscores stay; & becomes
     /// and; every other symbol is dropped.
     private static func clean(_ text: String) -> String {

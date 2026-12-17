@@ -52,6 +52,7 @@ enum Labels {
     static var provisional: String { word("Provisional number") }
     static var paid: String { word("PAID") }
     static var void: String { word("VOID") }
+    static var draftMark: String { word("DRAFT") }
 
     static func regarding(_ number: String) -> String { word("Re: \(number)") }
     static func dueOn(_ date: String) -> String { word("Due \(date)") }

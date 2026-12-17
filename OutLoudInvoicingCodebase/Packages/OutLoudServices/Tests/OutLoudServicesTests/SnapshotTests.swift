@@ -87,6 +87,30 @@ struct SnapshotTests {
         }
     }
 
+    /// SEND-14: a printed draft has Draft where the number goes and DRAFT over the page.
+    static let draftCases: [(name: String, input: LayoutInput, template: TemplateSpec)] = [
+        ("classic-draft", SnapshotTests.draft(Samples.invoice()), .classic),
+        ("classic-draft-a4", SnapshotTests.draft(Samples.invoice(paper: .a4)), .classic),
+        ("compact-draft", SnapshotTests.draft(Samples.invoice()), .compact),
+        ("compact-draft-a4", SnapshotTests.draft(Samples.invoice(paper: .a4)), .compact),
+        ("statement-draft", SnapshotTests.draft(Samples.invoice()), .statement),
+        ("statement-draft-a4", SnapshotTests.draft(Samples.invoice(paper: .a4)), .statement),
+    ]
+
+    static func draft(_ input: LayoutInput) -> LayoutInput {
+        var input = input
+        input.number = nil
+        return input
+    }
+
+    @Test("A printed draft matches its picture", arguments: draftCases.map(\.name))
+    func draftPage(name: String) throws {
+        let entry = try #require(Self.draftCases.first { $0.name == name })
+        let pdf = PDFRendererService().render(Samples.pages(entry.input, entry.template))
+        let stamped = StatusStamper().stamped(pdf, with: .draft)
+        try Snapshot.check(try Snapshot.firstPage(of: stamped), named: name)
+    }
+
     @Test("A page stays readable in grayscale")
     func grayscale() throws {
         // The band is the only tint. Its gray must stay clearly lighter than the ink on it
@@ -115,6 +139,25 @@ enum Snapshot {
 
     struct Mismatch: Error, CustomStringConvertible {
         var description: String
+    }
+
+    /// The first page of a PDF, drawn at the same scale as a page model's bitmap.
+    static func firstPage(of pdf: Data) throws -> UIImage {
+        guard let provider = CGDataProvider(data: pdf as CFData), let document = CGPDFDocument(provider),
+            let page = document.page(at: 1)
+        else { throw Mismatch(description: "not a PDF") }
+        let box = page.getBoxRect(.mediaBox)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        format.preferredRange = .standard
+        return UIGraphicsImageRenderer(size: box.size, format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(box)
+            context.cgContext.translateBy(x: 0, y: box.height)
+            context.cgContext.scaleBy(x: 1, y: -1)
+            context.cgContext.drawPDFPage(page)
+        }
     }
 
     static func check(_ image: UIImage, named name: String) throws {

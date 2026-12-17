@@ -69,9 +69,6 @@
         }
       }
     },
-    "%@ is finalized" : {
-
-    },
     "%@ is Overdue, %@." : {
       "localizations" : {
         "en" : {
@@ -914,24 +911,6 @@
     "It stays in your records with its number, marked Void. This can't be undone." : {
 
     },
-    "It's locked with its number. Send it now, or any time from the estimate." : {
-
-    },
-    "It's locked with its number. Send it now, or any time from the invoice." : {
-
-    },
-    "It's locked with its number. Send it now, or any time from the quote." : {
-
-    },
-    "It's locked with its number. Send it to %@ now, or any time from the estimate." : {
-
-    },
-    "It's locked with its number. Send it to %@ now, or any time from the invoice." : {
-
-    },
-    "It's locked with its number. Send it to %@ now, or any time from the quote." : {
-
-    },
     "Job Details" : {
       "comment" : "Title-style field label."
     },
@@ -1328,6 +1307,12 @@
     "Price per Sq Ft" : {
       "comment" : "Title-style field label."
     },
+    "Print" : {
+      "comment" : "Title-style menu item and button."
+    },
+    "Print Draft" : {
+      "comment" : "Title-style menu item."
+    },
     "Printed on every invoice, not on %@." : {
 
     },
@@ -1485,15 +1470,6 @@
     },
     "Share Diagnostics" : {
       "comment" : "Title-style settings row."
-    },
-    "Share Estimate" : {
-      "comment" : "Title-style menu item."
-    },
-    "Share Invoice" : {
-      "comment" : "Title-style menu item."
-    },
-    "Share Quote" : {
-      "comment" : "Title-style menu item."
     },
     "Show" : {
 

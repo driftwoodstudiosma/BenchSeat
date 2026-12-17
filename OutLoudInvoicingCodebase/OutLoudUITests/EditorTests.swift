@@ -388,7 +388,8 @@ final class EditorTests: XCTestCase {
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
         element(app, "unfinished-finalize").tap()
-        XCTAssertTrue(element(app, "finalized-heading").hasLabel("EST-0001 is finalized"))
+        XCTAssertTrue(element(app, "finalized-card").appears())
+        XCTAssertTrue(element(app, "finalized-card").label.hasPrefix("Finalized as EST-0001."))
     }
 
     // EDIT-08: a note never stops a row from moving.

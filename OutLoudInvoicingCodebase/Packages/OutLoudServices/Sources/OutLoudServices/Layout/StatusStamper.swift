@@ -2,10 +2,12 @@ import UIKit
 
 public enum StatusStamp: Sendable {
     case paid, void
+    /// Over a printed draft (SEND-14), which is never stored.
+    case draft
 }
 
-/// Adds PAID or VOID over every page of a stored PDF and returns new bytes (PDF-06, PDF-11).
-/// The stored bytes are never changed; the stamp follows the invoice's current state.
+/// Adds PAID, VOID or DRAFT over every page of a PDF and returns new bytes (PDF-06, PDF-11,
+/// SEND-14). The stored bytes are never changed; the stamp follows the current state.
 public struct StatusStamper: Sendable {
     public init() {}
 
@@ -35,8 +37,13 @@ public struct StatusStamper: Sendable {
     }
 
     private func draw(_ stamp: StatusStamp, on box: CGRect, in graphics: CGContext, style: DocumentStyle) {
-        let word = stamp == .paid ? Labels.paid : Labels.void
-        let color = (stamp == .paid ? style.paidStamp : style.voidStamp).uiColor.withAlphaComponent(0.22)
+        let (word, ink) =
+            switch stamp {
+            case .paid: (Labels.paid, style.paidStamp)
+            case .void: (Labels.void, style.voidStamp)
+            case .draft: (Labels.draftMark, style.draftStamp)
+            }
+        let color = ink.uiColor.withAlphaComponent(0.22)
         let text = NSAttributedString(
             string: word,
             attributes: [

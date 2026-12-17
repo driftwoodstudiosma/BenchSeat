@@ -74,17 +74,8 @@ struct PreviewView: View {
         .safeAreaInset(edge: .bottom) { finalizeBar }
         .navigationTitle("Preview")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Button("Delete Draft", systemImage: "trash", role: .destructive) {
-                        Task { await app.deleteDraft(id) }
-                    }
-                } label: {
-                    Label("More", systemImage: "ellipsis")
-                }
-            }
-        }
+        .toolbar { moreMenu }
+        .focusedSceneValue(\.documentCommands, commands)
         .task(id: stamp) {
             // What is on screen is what gets finalized: a draft that changed under an open
             // confirmation closes it, and nothing is finalized (SEND-01).
@@ -104,6 +95,33 @@ struct PreviewView: View {
         } message: { _ in
             Text("Your draft is safe and no number was used.")
         }
+    }
+
+    /// Print Draft sits above Delete Draft (SEND-14).
+    @ToolbarContentBuilder private var moreMenu: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                if app.canPrint {
+                    Button("Print Draft", systemImage: "printer") { Task { await app.printDraft(id) } }
+                }
+                Button("Delete Draft", systemImage: "trash", role: .destructive) {
+                    Task { await app.deleteDraft(id) }
+                }
+            } label: {
+                Label("More", systemImage: "ellipsis")
+            }
+            .accessibilityIdentifier("preview-more")
+        }
+    }
+
+    /// Command-P is Print Draft here (ADAPT-04).
+    private var commands: DocumentCommands {
+        var commands = DocumentCommands(key: "preview-\(id)", printTitle: String(localized: "Print Draft"))
+        if app.canPrint {
+            let (app, id) = (app, id)
+            commands.print = { Task { await app.printDraft(id) } }
+        }
+        return commands
     }
 
     /// In the app's chrome, never on the page or the PDF (SEND-01).
@@ -254,76 +272,4 @@ private struct Ask: Identifiable {
 private struct AskAnswer {
     var ask: Ask
     var action: FinalizePrompt.Action
-}
-
-/// Right after finalizing (SEND-08, screen 25b). Finalizing and sharing are separate steps:
-/// the share sheet opens only if the user asks for it here.
-struct FinalizedSheet: View {
-    @Environment(AppModel.self) private var app
-    @Environment(\.dismiss) private var dismiss
-    @Query private var found: [Document]
-    let id: UUID
-    @State private var shares = false
-    @AccessibilityFocusState private var headingFocused: Bool
-
-    init(id: UUID) {
-        self.id = id
-        _found = Query(DocumentQueries.byID(id))
-    }
-
-    var body: some View {
-        let document = found.first
-        let kind = document?.kind ?? .estimate
-        let term = document?.issuedTerm ?? .estimate
-        let customer = (document?.customerName ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        VStack(spacing: 12) {
-            Image(systemName: "checkmark")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(Palette.paid)
-                .frame(width: 56, height: 56)
-                .background(Palette.paidFill, in: .circle)
-                .accessibilityHidden(true)
-                .padding(.top, 28)
-            Text("\(document?.number?.display ?? "") is finalized")
-                .font(.title2.bold())
-                .foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused($headingFocused)
-                .accessibilityIdentifier("finalized-heading")
-            Text(LifecycleWords.finalizedLine(customer: customer, kind, term))
-                .font(.body)
-                .foregroundStyle(Palette.secondary)
-                .multilineTextAlignment(.center)
-            Button {
-                shares = true
-                dismiss()
-            } label: {
-                Label(LifecycleWords.share(kind, term), systemImage: "square.and.arrow.up")
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .accessibilityIdentifier("finalized-share")
-            .padding(.top, 8)
-            Button("Done") { dismiss() }
-                .font(.headline)
-                .foregroundStyle(Palette.accent)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .accessibilityIdentifier("finalized-done")
-        }
-        .padding(.horizontal, 20)
-        .padding(.bottom, 8)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .background(Palette.background)
-        .presentationDetents([.height(380), .large])
-        .presentationDragIndicator(.visible)
-        .onAppear { headingFocused = true }
-        // Done and a swipe down both leave the share card on the document (SEND-09).
-        .onDisappear {
-            if shares {
-                Task { await app.share(id) }
-            } else {
-                // Only while the document is still the one on screen.
-                if app.router.selection?.documentID == id, app.router.pushed == nil { app.router.shareCard = id }
-            }
-        }
-    }
 }

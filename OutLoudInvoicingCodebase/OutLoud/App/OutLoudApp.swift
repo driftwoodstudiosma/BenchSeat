@@ -9,5 +9,6 @@ struct OutLoudApp: App {
             RootView()
                 .environment(appModel)
         }
+        .commands { PrintCommands(app: appModel) }
     }
 }

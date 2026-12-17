@@ -29,6 +29,15 @@ struct EditorView: View {
     private var laborWord: LaborWord { profile?.laborWord ?? .labor }
     private var paperWidth: CGFloat { (profile?.paperSize ?? .letter).pointSize.width }
 
+    private var commands: DocumentCommands {
+        let model = model
+        let preview: @MainActor () -> Void = { Task { await model.preview() } }
+        var commands = DocumentCommands(
+            key: "editor-\(model.id)", printTitle: String(localized: "Print"), preview: preview)
+        if app.canPrint { commands.print = preview }
+        return commands
+    }
+
     var body: some View {
         GeometryReader { geometry in
             // The page is never wider than the real page, and sits in the middle of its pane (EDIT-01).
@@ -104,6 +113,9 @@ struct EditorView: View {
                 LineSheet(model: model, laborWord: laborWord)
             }
         }
+        // Command-P leads to Preview, the step before printing, so nobody prints a page they
+        // have not seen (ADAPT-04, SEND-14). Shift-Command-P opens Preview too.
+        .focusedSceneValue(\.documentCommands, commands)
         .navigationTitle(model.isStored ? model.kind.title(term) : model.kind.newTitle(term))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

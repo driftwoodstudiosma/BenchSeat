@@ -45,10 +45,10 @@ struct RootView: View {
             case .chooseEstimate: NewDocumentSheet(startsAtPicker: true)
             case .sample(let kind): SampleDocumentView(kind: kind)
             case .companyProfile: CompanyProfileSheet()
-            case .finalized(let id): FinalizedSheet(id: id)
             }
         }
         .background { SharePresenter(app: app, item: app.shareItem) }
+        .background { PrintPresenter(app: app, item: app.printItem) }
         .modifier(DocumentQuestions())
         .background { ToastLayer(app: app) }
         .alert("Couldn't Save That Change", isPresented: failedBinding, presenting: app.failedAction) { failed in

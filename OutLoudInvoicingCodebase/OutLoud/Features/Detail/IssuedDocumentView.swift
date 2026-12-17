@@ -25,11 +25,10 @@ struct IssuedDocumentView: View {
             if let document = found.first, document.state.isFinalized {
                 let snapshot = RowSnapshot(
                     document, term: term, today: app.now, calendar: app.calendar, locale: app.locale)
-                let showsCard = app.router.shareCard == id
                 VStack(alignment: .leading, spacing: 0) {
-                    if showsCard { shareCard(document, snapshot) }
+                    if app.router.finalizedCard == id { finalizedCard(document, snapshot) }
                     summary(document, snapshot)
-                    actions(snapshot, outlined: showsCard)
+                    actions(snapshot)
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
                         .padding(.bottom, 4)
@@ -121,91 +120,82 @@ struct IssuedDocumentView: View {
 
     // MARK: Actions (SEND-04, SEND-09)
 
-    private func shareCard(_ document: Document, _ snapshot: RowSnapshot) -> some View {
+    /// What just happened, in place of a sheet or a toast. It has no button: the screen's own
+    /// buttons are the same before and after it goes.
+    private func finalizedCard(_ document: Document, _ snapshot: RowSnapshot) -> some View {
         let customer = document.customerName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Image(systemName: "checkmark")
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Palette.paid)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Finalized as \(snapshot.number ?? "")").font(.headline).foregroundStyle(Palette.ink)
-                    Text(LifecycleWords.readyToSend(customer: customer))
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.secondary)
-                }
+        let heading = String(localized: "Finalized as \(snapshot.number ?? "")")
+        let line = LifecycleWords.readyToSend(customer: customer)
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: "checkmark")
+                .fontWeight(.semibold)
+                .foregroundStyle(Palette.paid)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(heading).font(.headline).foregroundStyle(Palette.ink)
+                Text(line).font(.subheadline).foregroundStyle(Palette.secondary)
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityFocused($cardFocused)
-            Button {
-                share()
-            } label: {
-                Label(LifecycleWords.share(snapshot.kind, snapshot.term), systemImage: "square.and.arrow.up")
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .accessibilityIdentifier("card-share")
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
         .background(Palette.card, in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "\(heading). \(line)"))
+        .accessibilityFocused($cardFocused)
+        .accessibilityIdentifier("finalized-card")
         .padding(.horizontal, 20)
         .padding(.top, 8)
         .padding(.bottom, 12)
-        .onAppear { cardFocused = true }
+        .task {
+            // Preview is still sliding away; VoiceOver moves its focus again when that ends.
+            try? await Task.sleep(for: .milliseconds(600))
+            cardFocused = true
+        }
     }
 
-    /// One filled button. While the share card shows, the card holds it, so the screen's own
-    /// main button is outlined and the Share beside it is hidden.
-    @ViewBuilder private func actions(_ snapshot: RowSnapshot, outlined: Bool) -> some View {
+    /// One filled button, the same whether or not the finalized card shows.
+    @ViewBuilder private func actions(_ snapshot: RowSnapshot) -> some View {
         let number = snapshot.number ?? ""
         switch (snapshot.kind, snapshot.state) {
         case (_, .replaced), (_, .draft), (_, .deleted):
             EmptyView()
         case (.estimate, _):
-            pair(outlined: outlined, "Start Invoice", "doc.text", id: "start-invoice") {
+            pair("Start Invoice", "doc.text", id: "start-invoice") {
                 Task { await app.requestInvoice(from: id) }
             }
         case (.invoice, .paid):
-            if !outlined { main("Share", "square.and.arrow.up", id: "share-button", action: share) }
+            main("Share", "square.and.arrow.up", id: "share-button", action: share)
         case (.invoice, .void):
-            main("Duplicate as New Invoice", "square.on.square", outlined: outlined, id: "duplicate-button") {
+            main("Duplicate as New Invoice", "square.on.square", id: "duplicate-button") {
                 Task { await app.duplicate(id, message: String(localized: "Copied from \(number)")) }
             }
         case (.invoice, _):
-            pair(outlined: outlined, "Mark Paid", "checkmark", id: "mark-paid") {
+            pair("Mark Paid", "checkmark", id: "mark-paid") {
                 Task { await app.apply(.markPaid, to: id, message: String(localized: "\(number) marked paid")) }
             }
         }
     }
 
     private func pair(
-        outlined: Bool, _ title: LocalizedStringKey, _ symbol: String, id: String, action: @escaping () -> Void
+        _ title: LocalizedStringKey, _ symbol: String, id: String, action: @escaping () -> Void
     ) -> some View {
         HStack(spacing: 10) {
-            main(title, symbol, outlined: outlined, id: id, action: action)
-            if !outlined {
-                Button(action: share) {
-                    Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(OutlinedButtonStyle())
-                .accessibilityIdentifier("share-button")
+            main(title, symbol, id: id, action: action)
+            Button(action: share) {
+                Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
             }
+            .buttonStyle(OutlinedButtonStyle())
+            .accessibilityIdentifier("share-button")
         }
     }
 
-    @ViewBuilder private func main(
-        _ title: LocalizedStringKey, _ symbol: String, outlined: Bool = false, id: String,
-        action: @escaping () -> Void
+    private func main(
+        _ title: LocalizedStringKey, _ symbol: String, id: String, action: @escaping () -> Void
     ) -> some View {
-        let button = Button(action: action) {
+        Button(action: action) {
             Label(title, systemImage: symbol).frame(maxWidth: .infinity)
         }
+        .buttonStyle(PrimaryButtonStyle())
         .accessibilityIdentifier(id)
-        if outlined {
-            button.buttonStyle(OutlinedButtonStyle())
-        } else {
-            button.buttonStyle(PrimaryButtonStyle())
-        }
     }
 
     @ToolbarContentBuilder private func toolbar(_ snapshot: RowSnapshot) -> some ToolbarContent {

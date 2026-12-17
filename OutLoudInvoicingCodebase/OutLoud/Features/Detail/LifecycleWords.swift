@@ -11,12 +11,6 @@ enum LifecycleWords {
         kind == .invoice ? invoice : term == .quote ? quote : estimate
     }
 
-    static func share(_ kind: DocumentKind, _ term: DocumentTerm) -> String {
-        pick(
-            kind, term, estimate: String(localized: "Share Estimate"), quote: String(localized: "Share Quote"),
-            invoice: String(localized: "Share Invoice"))
-    }
-
     static func delete(_ term: DocumentTerm) -> String {
         term == .quote ? String(localized: "Delete Quote") : String(localized: "Delete Estimate")
     }
@@ -27,24 +21,6 @@ enum LifecycleWords {
             estimate: String(localized: "\(number) is the number this estimate will get when you finalize it."),
             quote: String(localized: "\(number) is the number this quote will get when you finalize it."),
             invoice: String(localized: "\(number) is the number this invoice will get when you finalize it."))
-    }
-
-    static func finalizedLine(customer: String, _ kind: DocumentKind, _ term: DocumentTerm) -> String {
-        if customer.isEmpty {
-            return pick(
-                kind, term,
-                estimate: String(localized: "It's locked with its number. Send it now, or any time from the estimate."),
-                quote: String(localized: "It's locked with its number. Send it now, or any time from the quote."),
-                invoice: String(localized: "It's locked with its number. Send it now, or any time from the invoice."))
-        }
-        return pick(
-            kind, term,
-            estimate: String(
-                localized: "It's locked with its number. Send it to \(customer) now, or any time from the estimate."),
-            quote: String(
-                localized: "It's locked with its number. Send it to \(customer) now, or any time from the quote."),
-            invoice: String(
-                localized: "It's locked with its number. Send it to \(customer) now, or any time from the invoice."))
     }
 
     static func readyToSend(customer: String) -> String {

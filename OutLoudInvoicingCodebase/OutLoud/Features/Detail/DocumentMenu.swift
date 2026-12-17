@@ -24,9 +24,11 @@ struct DocumentMenu: View {
 
     var body: some View {
         if snapshot.state == .replaced {
+            printButton
             duplicate
         } else {
             if place == .row { rowLead }
+            if place == .screen { Section { printButton } }
             status
             Section {
                 if can(.newVersion) {
@@ -51,6 +53,7 @@ struct DocumentMenu: View {
             Button("Finalize", systemImage: "lock") { Task { await app.previewOrEdit(id) } }
         } else {
             Button("Share", systemImage: "square.and.arrow.up") { Task { await app.share(id) } }
+            printButton
         }
         if can(.markPaid) {
             Button("Mark Paid", systemImage: "checkmark") {
@@ -86,6 +89,15 @@ struct DocumentMenu: View {
                     act(.reopen, String(localized: "\(number) marked open"))
                 }
             }
+        }
+    }
+
+    /// The same PDF as Share, through the system panel; no question and no toast (SEND-07,
+    /// Styling Guidelines 8.1). Never on a draft, which prints only from Preview (SEND-14).
+    @ViewBuilder private var printButton: some View {
+        if app.canPrint, snapshot.state.isFinalized {
+            // iOS reads a menu item by its title; the menu itself names the document.
+            Button("Print", systemImage: "printer") { Task { await app.printDocument(id) } }
         }
     }
 
@@ -133,10 +145,10 @@ struct DocumentQuestions: ViewModifier {
             }
             .confirmationDialog(
                 "Couldn't Prepare the PDF",
-                isPresented: Binding(get: { app.shareFailure != nil }, set: { if !$0 { app.shareFailure = nil } }),
-                titleVisibility: .visible, presenting: app.shareFailure
-            ) { id in
-                Button("Try Again") { Task { await app.share(id) } }
+                isPresented: Binding(get: { app.pdfFailure != nil }, set: { if !$0 { app.pdfFailure = nil } }),
+                titleVisibility: .visible, presenting: app.pdfFailure
+            ) { failure in
+                Button("Try Again") { Task { await app.retry(failure) } }
                 Button("Cancel", role: .cancel) {}
             } message: { _ in
                 Text("Nothing was changed. Check that your \(DeviceWords.name) has free space, then try again.")
