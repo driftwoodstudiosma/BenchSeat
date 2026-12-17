@@ -25,8 +25,8 @@ final class PrintTests: XCTestCase {
     }
 
     /// The panel's page preview is the part of it a test can see.
-    private func panelShows(_ app: XCUIApplication) -> Bool {
-        app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "Page 1 of")).firstMatch.appears()
+    private func panelShows(_ app: XCUIApplication, timeout: TimeInterval = 10) -> Bool {
+        app.cells.matching(NSPredicate(format: "label BEGINSWITH %@", "Page 1 of")).firstMatch.appears(timeout)
     }
 
     private func cancelPanel(_ app: XCUIApplication) {
@@ -70,8 +70,8 @@ final class PrintTests: XCTestCase {
                 "INV-0042, Rosa Kettering, Back stair repair, $820.00, Unpaid, due December 18, 2026"))
     }
 
-    // SEND-14, SAMPLE-01: a draft prints only from Preview, as Print Draft above Delete Draft.
-    func testPrintDraftOnlyFromPreview() {
+    // SEND-07: a draft never prints: not from its row, Preview, the editor or Command-P.
+    func testDraftsHaveNoPrint() {
         let app = launchApp(fixture: "documents")
         let draft = row(app, "draft-José Ortega")
         XCTAssertTrue(draft.appears())
@@ -82,18 +82,19 @@ final class PrintTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Preview"].appears())
 
         element(app, "preview-more").tap()
-        let printDraft = button(app, "Print Draft")
-        XCTAssertTrue(printDraft.appears())
-        XCTAssertLessThan(printDraft.frame.minY, button(app, "Delete Draft").frame.minY)
-        printDraft.tap()
-        XCTAssertTrue(panelShows(app))
-        cancelPanel(app)
-        // No number was used: Preview still offers the same one.
-        XCTAssertTrue(shows(app, "EST-0019 is the number this estimate will get when you finalize it."))
+        XCTAssertTrue(button(app, "Delete Draft").appears())
+        XCTAssertFalse(button(app, "Print").exists || button(app, "Print Draft").exists)
+        // Away from the menu, on the page, closes it.
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)).tap()
+        XCTAssertTrue(button(app, "Delete Draft").waitForNonExistence(timeout: 5))
+        app.typeKey("p", modifierFlags: .command)
+        XCTAssertFalse(panelShows(app, timeout: 2))
 
-        // The editor has no Print.
         app.navigationBars.firstMatch.buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["Estimate"].appears())
+        app.typeKey("p", modifierFlags: .command)
+        XCTAssertFalse(panelShows(app, timeout: 2))
+        XCTAssertTrue(app.navigationBars["Estimate"].exists)
         app.navigationBars["Estimate"].buttons["More"].tap()
         XCTAssertTrue(button(app, "Delete Draft").appears())
         XCTAssertFalse(button(app, "Print").exists || button(app, "Print Draft").exists)

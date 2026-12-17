@@ -75,7 +75,6 @@ struct PreviewView: View {
         .navigationTitle("Preview")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { moreMenu }
-        .focusedSceneValue(\.documentCommands, commands)
         .task(id: stamp) {
             // What is on screen is what gets finalized: a draft that changed under an open
             // confirmation closes it, and nothing is finalized (SEND-01).
@@ -97,13 +96,10 @@ struct PreviewView: View {
         }
     }
 
-    /// Print Draft sits above Delete Draft (SEND-14).
+    /// A draft never prints (SEND-07), so Delete Draft is the menu's one action (SEND-01).
     @ToolbarContentBuilder private var moreMenu: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                if app.canPrint {
-                    Button("Print Draft", systemImage: "printer") { Task { await app.printDraft(id) } }
-                }
                 Button("Delete Draft", systemImage: "trash", role: .destructive) {
                     Task { await app.deleteDraft(id) }
                 }
@@ -112,16 +108,6 @@ struct PreviewView: View {
             }
             .accessibilityIdentifier("preview-more")
         }
-    }
-
-    /// Command-P is Print Draft here (ADAPT-04).
-    private var commands: DocumentCommands {
-        var commands = DocumentCommands(key: "preview-\(id)", printTitle: String(localized: "Print Draft"))
-        if app.canPrint {
-            let (app, id) = (app, id)
-            commands.print = { Task { await app.printDraft(id) } }
-        }
-        return commands
     }
 
     /// In the app's chrome, never on the page or the PDF (SEND-01).

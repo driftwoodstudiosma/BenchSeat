@@ -17,16 +17,4 @@ public enum ShownPDF {
         }
     }
 
-    /// Print Draft (SEND-14): the draft as Preview draws it, but with Draft where the number
-    /// goes and DRAFT over every page. Made on demand and never stored, so no number is used.
-    public static func draft(
-        _ document: Document, profile: CompanyProfile, now: Date, calendar: Calendar, locale: Locale
-    ) -> Data? {
-        guard document.state == .draft else { return nil }
-        var source = RenderSource(
-            document: document, profile: profile, provisional: false, now: now, calendar: calendar, locale: locale)
-        // A version draft already carries its number; the printed page still reads Draft.
-        source.input.number = nil
-        return StatusStamper().stamped(DocumentRenderer().pdf(source), with: .draft)
-    }
 }

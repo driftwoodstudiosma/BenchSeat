@@ -293,10 +293,10 @@ Print, Print Draft, the DRAFT mark and Command-P are built and tested (Requireme
 
 - [ ] **06 and 06b**: row menus with Print right after Share.
 - [ ] **27c, 29 and 31b**: More menus with Print first, in its own section.
-- [ ] **24b**: Preview's More menu with Print Draft above Delete Draft.
+- [x] 24b: no redraw; Print Draft was removed (drafts never print, Requirements 1.63). Its More menu keeps Delete Draft only.
 - [x] 25b, the Finalized sheet: no redraw; the sheet was removed the same day (Round 15).
 - [ ] **34b**: an earlier version's More menu now has Print and Duplicate.
-- [ ] **New: a printed DRAFT page**, like the PAID and VOID pictures (the snapshot `classic-draft.png` shows it).
+- [x] A printed DRAFT page: not needed; the DRAFT mark was removed with Print Draft.
 - [ ] The print panel is an iOS system screen: never drawn.
 - [ ] **Owner, optional:** the banner on an earlier version still reads "It can be shared or duplicated but not changed." Printing is allowed too; say whether the sentence should name it.
 - [ ] **Check on a real iPad and an AirPrint printer**: the popover points at the top bar's trailing buttons, also when Print was chosen from a row's menu, as the share sheet does today; and a Letter page prints full scale (SEND-07).

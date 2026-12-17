@@ -1310,9 +1310,6 @@
     "Print" : {
       "comment" : "Title-style menu item and button."
     },
-    "Print Draft" : {
-      "comment" : "Title-style menu item."
-    },
     "Printed on every invoice, not on %@." : {
 
     },

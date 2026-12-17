@@ -31,7 +31,7 @@ final class AppModel {
     var question: DocumentQuestion?
     /// The PDF file the share sheet is showing (SEND-04).
     var shareItem: ShareItem?
-    /// The PDF the print panel is showing (SEND-07, SEND-14).
+    /// The PDF the print panel is showing (SEND-07).
     var printItem: PrintItem?
     /// A PDF that could not be prepared for Share or Print (ERR-05).
     var pdfFailure: PDFFailure?

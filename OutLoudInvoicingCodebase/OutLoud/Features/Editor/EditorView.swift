@@ -31,11 +31,7 @@ struct EditorView: View {
 
     private var commands: DocumentCommands {
         let model = model
-        let preview: @MainActor () -> Void = { Task { await model.preview() } }
-        var commands = DocumentCommands(
-            key: "editor-\(model.id)", printTitle: String(localized: "Print"), preview: preview)
-        if app.canPrint { commands.print = preview }
-        return commands
+        return DocumentCommands(key: "editor-\(model.id)", preview: { Task { await model.preview() } })
     }
 
     var body: some View {
@@ -113,8 +109,7 @@ struct EditorView: View {
                 LineSheet(model: model, laborWord: laborWord)
             }
         }
-        // Command-P leads to Preview, the step before printing, so nobody prints a page they
-        // have not seen (ADAPT-04, SEND-14). Shift-Command-P opens Preview too.
+        // Shift-Command-P opens Preview. A draft never prints, so Command-P stays dimmed (SEND-07).
         .focusedSceneValue(\.documentCommands, commands)
         .navigationTitle(model.isStored ? model.kind.title(term) : model.kind.newTitle(term))
         .navigationBarTitleDisplayMode(.inline)

@@ -87,30 +87,6 @@ struct SnapshotTests {
         }
     }
 
-    /// SEND-14: a printed draft has Draft where the number goes and DRAFT over the page.
-    static let draftCases: [(name: String, input: LayoutInput, template: TemplateSpec)] = [
-        ("classic-draft", SnapshotTests.draft(Samples.invoice()), .classic),
-        ("classic-draft-a4", SnapshotTests.draft(Samples.invoice(paper: .a4)), .classic),
-        ("compact-draft", SnapshotTests.draft(Samples.invoice()), .compact),
-        ("compact-draft-a4", SnapshotTests.draft(Samples.invoice(paper: .a4)), .compact),
-        ("statement-draft", SnapshotTests.draft(Samples.invoice()), .statement),
-        ("statement-draft-a4", SnapshotTests.draft(Samples.invoice(paper: .a4)), .statement),
-    ]
-
-    static func draft(_ input: LayoutInput) -> LayoutInput {
-        var input = input
-        input.number = nil
-        return input
-    }
-
-    @Test("A printed draft matches its picture", arguments: draftCases.map(\.name))
-    func draftPage(name: String) throws {
-        let entry = try #require(Self.draftCases.first { $0.name == name })
-        let pdf = PDFRendererService().render(Samples.pages(entry.input, entry.template))
-        let stamped = StatusStamper().stamped(pdf, with: .draft)
-        try Snapshot.check(try Snapshot.firstPage(of: stamped), named: name)
-    }
-
     @Test("A page stays readable in grayscale")
     func grayscale() throws {
         // The band is the only tint. Its gray must stay clearly lighter than the ink on it

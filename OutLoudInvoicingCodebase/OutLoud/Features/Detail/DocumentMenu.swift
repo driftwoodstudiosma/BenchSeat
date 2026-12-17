@@ -93,7 +93,7 @@ struct DocumentMenu: View {
     }
 
     /// The same PDF as Share, through the system panel; no question and no toast (SEND-07,
-    /// Styling Guidelines 8.1). Never on a draft, which prints only from Preview (SEND-14).
+    /// Styling Guidelines 8.1). Never on a draft (SEND-07).
     @ViewBuilder private var printButton: some View {
         if app.canPrint, snapshot.state.isFinalized {
             // iOS reads a menu item by its title; the menu itself names the document.

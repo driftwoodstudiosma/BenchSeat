@@ -30,8 +30,6 @@ public struct DocumentStyle: Hashable, Sendable {
     public var provisional = InkColor(hex: 0x7A5410)
     public var paidStamp = InkColor(hex: 0x1E6B47)
     public var voidStamp = InkColor(hex: 0xB42318)
-    /// A neutral gray: a printed draft is not a status, only a warning that it is not final.
-    public var draftStamp = InkColor(hex: 0x5F5F5F)
 
     public var sideMargin: CGFloat = 44
     public var topMargin: CGFloat = 40

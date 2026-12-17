@@ -97,16 +97,6 @@ struct PDFTests {
         #expect(StatusStamper().stamped(Data("not a pdf".utf8), with: .paid) == Data("not a pdf".utf8))
     }
 
-    @Test("SEND-14: DRAFT is added over every page")
-    func draftStamp() throws {
-        let stamped = StatusStamper().stamped(renderer.render(Samples.pages(Samples.kitchen(60))), with: .draft)
-        let document = try #require(PDFDocument(data: stamped))
-        #expect(document.pageCount == 4)
-        for index in 0..<document.pageCount {
-            #expect(document.page(at: index)?.string?.contains("DRAFT") == true)
-        }
-    }
-
     private func finished(_ state: DocumentState, pdf: Data) -> Document {
         let document = Document()
         document.kind = .invoice
@@ -135,28 +125,6 @@ struct PDFTests {
         }
         let draft = finished(.draft, pdf: stored)
         #expect(ShownPDF.finished(draft) == nil)
-    }
-
-    @Test("SEND-14: a printed draft reads Draft, has DRAFT over it, and uses no number")
-    func printedDraft() throws {
-        let profile = CompanyProfile()
-        profile.name = "Brindle Falls Woodworks"
-        let draft = Document.draft(kind: .invoice, profile: profile, now: Samples.day(2026, 12, 8))
-        draft.customerName = "Rosa Kettering"
-        // A version draft carries its number; the printed page still reads Draft.
-        draft.number = DocumentNumber(prefix: "INV", value: 42, version: 2)
-        let before = (draft.number, draft.modifiedAt, draft.lastActivityAt)
-        let data = try #require(
-            ShownPDF.draft(
-                draft, profile: profile, now: Samples.day(2026, 12, 12), calendar: Samples.calendar,
-                locale: Samples.locale))
-        let text = try #require(PDFDocument(data: data)?.string)
-        #expect(text.contains("DRAFT") && text.contains("Draft"))
-        #expect(!text.contains("INV-0042"))
-        #expect(draft.number == before.0 && draft.modifiedAt == before.1 && draft.lastActivityAt == before.2)
-        #expect(
-            ShownPDF.draft(
-                finished(.unpaid, pdf: data), profile: profile, now: .now, calendar: .current, locale: .current) == nil)
     }
 
     @Test("A stored document is read from what it captured, a draft from current settings")

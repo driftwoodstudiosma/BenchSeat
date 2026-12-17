@@ -68,7 +68,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Sign-in options | https://claude.ai/artifact/9JWnq4bDAyY8SLjxQCM7xB | No sign-in in 2.0 (all four recommendations); Android separate if built |
 | Teams options | https://claude.ai/artifact/CbJaNxXADhjMhNJC2VhtAt | Teams on hold; four routes kept for later |
 | Editor fixes | https://claude.ai/artifact/Px3S9n6Rj5x3yQaU8vLR6m | Owner approved all, December 16; item 17 dropped (Done stays on the Finalized sheet and the company profile sheet). Requirements 1.54, Technical Design 1.52, Styling Guidelines 0.41 |
-| Print options | https://claude.ai/artifact/7ztkuyAMxhGRzNDwwdcaJX | B in the menus; Print on the Finalized sheet (gone with the sheet later that day); Print Draft in Preview with DRAFT mark; Command-P |
+| Print options | https://claude.ai/artifact/7ztkuyAMxhGRzNDwwdcaJX | B in the menus; Print on the Finalized sheet (gone with the sheet later that day); Print Draft in Preview with DRAFT mark (removed later that day: drafts never print); Command-P |
 | Finalize flow | https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr | Finalized sheet removed; card without a button; no pop-up (1 ok, 2 A, 3 ok) |
 | Back to top bubble | https://claude.ai/artifact/Pg9QyoLHd8mgq96ZA5ybMz | B, native floating button, rules as listed (owner, December 16) |
 
@@ -326,10 +326,10 @@ Decided on the page "Print options" (https://claude.ai/artifact/7ztkuyAMxhGRzNDw
 
 - **Print lives in the menus** (option B): first in a finished document's More menu, right after Share in a finished row's menu, and in the share sheet as before. No Print button on the document screen, whose button pair stays as it is; Print is never a filled button.
 - The Finalized sheet got a plain Print button; both went when the sheet was removed later that day (Finalize flow, below).
-- **Drafts print from Preview only**, as Print Draft, with a gray DRAFT mark over every page and Draft where the number goes. No number is used, and the page is never stored or shared (SEND-14).
+- **Drafts never print** (owner, later on December 16, Requirements 1.63). Print Draft in Preview with a gray DRAFT mark was built first and then removed; SEND-14 is retired.
 - **Paper matches what Share sends**: the same PDF, with PAID or VOID when that is the state; an earlier version prints its exact stored bytes. One source in code, `ShownPDF`.
 - **Under Undo or ask first, Print is Nothing**: no question, no toast. The system print panel is where people choose, and it is never drawn or rebuilt.
-- **Command-P prints**; in the editor it opens Preview and in Preview it is Print Draft. Shift-Command-P opens Preview (ADAPT-04).
+- **Command-P prints** a finished document and does nothing on a draft. Shift-Command-P opens Preview from the editor (ADAPT-04).
 - **Deferred:** printing several documents at once, Bluetooth receipt printers and a printed signature line.
 - iOS reads a menu item by its title, so in menus Print is read as Print (A11Y-02).
 
