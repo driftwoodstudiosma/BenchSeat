@@ -1,6 +1,6 @@
 import XCTest
 
-/// Print (SEND-07, SEND-14, ADAPT-04) on the fixtures dated December 12, 2026. The system print
+/// Print (SEND-07, ADAPT-04) on the fixtures dated December 12, 2026. The system print
 /// panel cannot be driven, so these tests stop at seeing it appear and cancelling it.
 @MainActor
 final class PrintTests: XCTestCase {

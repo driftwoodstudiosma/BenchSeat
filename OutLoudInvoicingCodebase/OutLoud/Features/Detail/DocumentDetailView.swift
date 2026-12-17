@@ -5,6 +5,7 @@ import SwiftUI
 
 /// Where a document opens: a draft in the editor, a finished document on its own screen.
 struct DocumentDetailView: View {
+    @Environment(AppModel.self) private var app
     @Query private var profiles: [CompanyProfile]
     @Query private var found: [Document]
     let route: DetailRoute
@@ -23,10 +24,20 @@ struct DocumentDetailView: View {
     }
 
     var body: some View {
-        if opensEditor {
-            EditorScreen(route: route, profile: profiles.first)
-        } else {
-            IssuedDocumentView(id: route.documentID)
+        Group {
+            if opensEditor {
+                EditorScreen(route: route, profile: profiles.first)
+            } else {
+                IssuedDocumentView(id: route.documentID)
+            }
+        }
+        .onAppear {
+            let router = app.router
+            guard router.takesPreviewOnOpen(route.documentID) else { return }
+            // On the next turn of the run loop, once the column's destination exists; pushed in
+            // the same update as the selection, Preview is lost while one column shows (SEND-01).
+            let id = route.documentID
+            Task { router.pushed = .preview(id) }
         }
     }
 }

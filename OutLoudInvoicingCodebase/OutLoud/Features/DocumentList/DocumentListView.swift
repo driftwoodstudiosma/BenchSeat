@@ -228,10 +228,11 @@ private struct DocumentRows: View {
         ForEach(visible) { document in
             let snapshot = RowSnapshot(
                 document, term: term, today: app.now, calendar: app.calendar, locale: app.locale, query: query)
-            DocumentRowView(snapshot: snapshot) {
-                // The finished PDF goes straight to the share sheet; a draft has none yet (LIST-10).
-                Task { await snapshot.isDraft ? app.previewOrEdit(snapshot.id) : app.share(snapshot.id) }
-            }
+            // A draft is never sent, so its row has no Share, only Share's room (LIST-10).
+            DocumentRowView(
+                snapshot: snapshot,
+                trailing: snapshot.isDraft ? .reserved : .share { Task { await app.share(snapshot.id) } }
+            )
             .tag(DetailRoute.document(snapshot.id))
             .contentShape(.contextMenuPreview, .rect(cornerRadius: 12))
             .contextMenu { DocumentMenu(snapshot: snapshot, place: .row) }

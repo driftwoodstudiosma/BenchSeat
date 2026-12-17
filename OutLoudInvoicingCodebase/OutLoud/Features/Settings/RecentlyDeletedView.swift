@@ -24,7 +24,7 @@ struct RecentlyDeletedView: View {
             .plainListRow()
             ForEach(heads) { document in
                 let snapshot = snapshot(document)
-                DocumentRowView(snapshot: snapshot, share: nil)
+                DocumentRowView(snapshot: snapshot, trailing: .none)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         Button("Delete Now") { deleting = snapshot }.tint(Palette.danger)
                         Button("Restore") { restore(snapshot) }.tint(Palette.accent)

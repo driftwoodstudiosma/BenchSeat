@@ -165,7 +165,7 @@ private struct PickerRows: View {
         return Button {
             choose(snapshot, placed.document, tap: placement.tap)
         } label: {
-            DocumentRowView(snapshot: snapshot, share: nil)
+            DocumentRowView(snapshot: snapshot, trailing: .none)
         }
         .buttonStyle(.plain)
         // On the row, so iOS can point the question at the estimate it is about.

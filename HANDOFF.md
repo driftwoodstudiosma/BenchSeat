@@ -71,6 +71,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Print options | https://claude.ai/artifact/7ztkuyAMxhGRzNDwwdcaJX | B in the menus; Print on the Finalized sheet (gone with the sheet later that day); Print Draft in Preview with DRAFT mark (removed later that day: drafts never print); Command-P |
 | Finalize flow | https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr | Finalized sheet removed; card without a button; no pop-up (1 ok, 2 A, 3 ok) |
 | Back to top bubble | https://claude.ai/artifact/Pg9QyoLHd8mgq96ZA5ybMz | B, native floating button, rules as listed (owner, December 16) |
+| Draft rows: share icon | https://claude.ai/artifact/4p7Z7wdfWi1UxZ3hWo2mqU | A, space kept, smooth path to Preview; Print Draft already removed (1.63) |
 
 ---
 
@@ -341,6 +342,14 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
+
+### Draft rows (December 16, Requirements 1.64, Styling Guidelines 0.48)
+
+Decided on the page "Draft rows: share icon" (https://claude.ai/artifact/4p7Z7wdfWi1UxZ3hWo2mqU), all four recommendations accepted (1 A, 2 A, 3 ok, 4 ok).
+
+- **Why:** an icon must do what it shows. The share icon on a draft never shared (a draft has no number or PDF): it opened the editor, waited, then pushed Preview, and the owner saw the editor flash past.
+- **What changed:** draft rows have no share icon; its 44-point room stays empty so amounts line up. Finalize in a draft's row menu goes to Preview with no wait and the editor beneath it. Drafts are never sent or printed, only previewed.
+- **Accepted:** on iPhone the editor still shows for about a tenth of a second inside the slide (SwiftUI cannot push into the detail column in the same update that selects it). The owner accepted it on December 16.
 
 ### Back to top bubble (December 16, Requirements 1.61, Styling Guidelines 0.45)
 

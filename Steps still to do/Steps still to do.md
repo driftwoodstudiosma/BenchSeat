@@ -322,6 +322,14 @@ The bar's Top button is replaced by the Top bubble, with unit and UI tests (Requ
 - [ ] **Check by hand on a device:** VoiceOver (the bubble whenever the header is folded, read as Scroll to top, after the rows), Voice Control ("Top"), Reduce Motion (no fade), and that the glass reads clearly over a busy row. The VoiceOver rule is covered by unit tests only.
 - [ ] **iPad and iPhone Duo:** the bubble sits above the list column's bottom bar and never in the document column. Built from the safe area, but untried beyond the iPhone 17 simulator.
 
+## Round 17 · Draft rows (December 16)
+
+Draft rows have no share icon, its room kept, and Finalize from a draft row goes to Preview with no wait (Requirements 1.64, Technical Design 1.59, Styling Guidelines 0.48; page https://claude.ai/artifact/4p7Z7wdfWi1UxZ3hWo2mqU). Golden screens for the owner to redraw; don't redraw them unless asked:
+
+- [ ] **Every list screen with a draft row**: remove the draft's share icon and keep its space: 05, 05b, 05c, 05d, 05f, 06, 07, 09 and their dark versions (check 43), the iPad 46 and the iPhone Duo list screens, and the matching canvas boards (HANDOFF's board mapping). 10 and 10b show the list under the New sheet; check them too.
+- [x] Owner: the editor glimpse. On iPhone, Finalize from a draft row shows the editor for about 0.1 s inside the slide before Preview covers it. The owner accepted it on December 16; no more work.
+- [ ] **Check on iPad and iPhone Duo**: Preview appears in the document column with the editor beneath it. Untried beyond the iPhone 17 simulator.
+
 ---
 
 ## Done

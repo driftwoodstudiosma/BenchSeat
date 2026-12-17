@@ -66,6 +66,8 @@ final class Router {
     /// An earlier version opened from Previous versions (LIFE-09): the one screen two steps deep.
     var earlierVersion: UUID?
     var sheet: SheetRoute?
+    /// Preview waiting for its draft's editor to be in the detail column (SEND-01).
+    @ObservationIgnored private var previewOnOpen: UUID?
     /// The draft whose editor should put the cursor in the customer name (SEND-10). The editor
     /// takes it, and clears it, once it is on screen.
     var customerNameFocus: UUID?
@@ -139,10 +141,24 @@ final class Router {
         askForCustomerName(of: id)
     }
 
-    /// Finalize in a draft's row menu, and the share button on a draft's row (SEND-01, LIST-10).
+    /// Finalize in a draft's row menu: the draft and Preview over it in one update, so the editor
+    /// is beneath and never shows first (SEND-01).
     func openPreview(of id: UUID) {
         sheet = nil
-        if selection?.documentID != id { selection = .document(id) }
-        pushed = .preview(id)
+        guard selection?.documentID != id else {
+            pushed = .preview(id)
+            return
+        }
+        // Pushed with the selection, Preview is lost while one column shows: the detail column's
+        // destination does not exist yet. DocumentDetailView pushes it as soon as the editor is placed.
+        previewOnOpen = id
+        selection = .document(id)
+    }
+
+    /// The detail column has placed this document's screen: true when Preview should go on now.
+    func takesPreviewOnOpen(_ id: UUID) -> Bool {
+        guard previewOnOpen == id else { return false }
+        previewOnOpen = nil
+        return selection?.documentID == id
     }
 }

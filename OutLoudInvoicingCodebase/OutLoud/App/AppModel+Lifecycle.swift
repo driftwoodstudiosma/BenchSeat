@@ -128,18 +128,12 @@ extension AppModel {
         }
     }
 
-    /// Finalize in a draft's row menu, and the share button on a draft's row: both open Preview
-    /// and assign nothing (SEND-01). Only a draft with no lines or a blocking problem opens in
-    /// the editor instead, which shows what to fix (SEND-13); unfinished lines do not stop it.
+    /// Finalize in a draft's row menu: Preview, in one step, with the editor beneath it, and
+    /// nothing assigned (SEND-01). Only a draft with no lines or a blocking problem opens in the
+    /// editor instead, which shows what to fix (SEND-13); unfinished lines do not stop it.
     func previewOrEdit(_ id: UUID) async {
         if await provisionalNumber(for: id) != nil {
-            // The editor has to be on screen before Preview can be pushed over it.
-            if router.selection?.documentID != id {
-                router.open(id)
-                try? await Task.sleep(for: .milliseconds(600))
-                guard router.selection?.documentID == id else { return }
-            }
-            router.showPreview(of: id)
+            router.openPreview(of: id)
         } else {
             router.open(id)
         }
@@ -147,7 +141,7 @@ extension AppModel {
 
     // MARK: Share (SEND-04, SEND-05, ERR-05)
 
-    /// Opens the share sheet with the stored PDF. A draft has no PDF to send, so it opens Preview (LIST-10).
+    /// Opens the share sheet with the stored PDF. Only finished documents offer it: a draft is never sent (LIST-10).
     func share(_ id: UUID) async {
         guard let store else { return }
         let url = try? await store.read(id, profileDefaults: profileDefaults) { document, _ -> URL? in

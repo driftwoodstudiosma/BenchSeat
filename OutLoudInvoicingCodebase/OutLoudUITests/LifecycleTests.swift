@@ -388,29 +388,56 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(shows(app, "Nothing deleted"))
     }
 
-    // SEND-01, LIST-10: Finalize in the row menu opens Preview and assigns nothing.
+    // SEND-01: Finalize in the row menu slides straight to Preview, with the editor beneath it,
+    // and assigns nothing.
     func testFinalizeFromTheRowOpensPreview() {
         let app = launchApp(fixture: "documents")
         row(app, "draft-José Ortega").press(forDuration: 1.2)
         app.buttons["Finalize"].tap()
-        XCTAssertTrue(app.navigationBars["Preview"].appears())
+        // No wait: Preview is there as soon as the slide ends. A glimpse of the editor inside the
+        // slide is below what XCTest can see; it was checked on a screen recording.
+        let preview = app.navigationBars["Preview"]
+        let editor = app.navigationBars["Estimate"]
+        XCTAssertTrue(preview.appears(1))
         XCTAssertTrue(shows(app, "EST-0019 is the number this estimate will get when you finalize it."))
         back(app)
-        XCTAssertTrue(app.navigationBars["Estimate"].appears())
+        XCTAssertTrue(editor.appears())
+        XCTAssertTrue(element(app, "customer-name").value as? String == "José Ortega")
     }
 
-    // LIST-10: the row's share button sends a finished PDF without opening it; on a draft it opens Preview.
+    // SEND-13: a draft that cannot be previewed yet opens in the editor from Finalize.
+    func testFinalizeFromTheRowOfADraftWithNoLines() {
+        let app = launchApp(fixture: "empty")
+        app.buttons["New"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Estimate")).firstMatch.tap()
+        let customer = element(app, "customer-name")
+        XCTAssertTrue(customer.appears())
+        customer.tap()
+        customer.typeText("Rosa Kettering")
+        element(app, "keyboard-done").tap()
+        back(app)
+        let draft = row(app, "draft-Rosa Kettering")
+        XCTAssertTrue(draft.appears())
+        draft.press(forDuration: 1.2)
+        app.buttons["Finalize"].tap()
+        XCTAssertTrue(app.navigationBars["Estimate"].appears())
+        XCTAssertFalse(app.navigationBars["Preview"].exists)
+    }
+
+    // LIST-10: the row's share button sends a finished PDF without opening it. A draft is never
+    // sent, so its row has no Share. (Its amount lining up is checked by eye: with nothing to tap
+    // inside it, a draft row is one accessibility element and its amount has no frame of its own.)
     func testRowShareButton() {
         let app = launchApp(fixture: "documents")
+        let draft = row(app, "draft-José Ortega")
+        XCTAssertTrue(draft.appears())
+        XCTAssertFalse(element(app, "row-draft-José Ortega-share").exists)
+
         element(app, "row-INV-0042-share").tap()
         XCTAssertTrue(showsText(app, containing: "INV-0042 Rosa Kettering"))
         XCTAssertFalse(app.navigationBars["Invoice"].exists)
         app.swipeDown(velocity: .fast)
         XCTAssertTrue(app.navigationBars["Documents"].appears())
-
-        element(app, "row-draft-José Ortega-share").tap()
-        XCTAssertTrue(app.navigationBars["Preview"].appears())
-        XCTAssertTrue(shows(app, "EST-0019 is the number this estimate will get when you finalize it."))
     }
 
     // NEW-04, LIFE-10: a draft estimate is finalized and accepted on the way, with Undo.

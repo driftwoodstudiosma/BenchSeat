@@ -39,7 +39,7 @@ struct PreviousVersionsView: View {
                     // The current version is the screen underneath.
                     if version.state == .replaced { router.earlierVersion = version.id } else { router.pushed = nil }
                 } label: {
-                    DocumentRowView(snapshot: snapshot) { Task { await app.share(version.id) } }
+                    DocumentRowView(snapshot: snapshot, trailing: .share { Task { await app.share(version.id) } })
                 }
                 .buttonStyle(.plain)
                 .documentCardRow()

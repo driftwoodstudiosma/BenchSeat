@@ -4,9 +4,18 @@ import SwiftUI
 struct DocumentRowView: View {
     @Environment(AppModel.self) private var app
     @State private var thumbnail: Image?
+    /// What sits at the right of the row (LIST-10).
+    enum Trailing {
+        case share(() -> Void)
+        /// The Share button's room, left empty, so a draft's amount lines up with the finished
+        /// rows around it in the Documents list. A draft has nothing to send.
+        case reserved
+        /// Lists that never offer Share, such as Choose an Estimate, close up.
+        case none
+    }
+
     let snapshot: RowSnapshot
-    /// nil where sharing is not offered, as in Choose an estimate.
-    var share: (() -> Void)?
+    var trailing: Trailing
 
     /// A draft's page is drawn from the settings too, so it is drawn again when they change.
     private var thumbnailKey: String {
@@ -26,7 +35,8 @@ struct DocumentRowView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(snapshot.spoken)
                 .accessibilityIdentifier(snapshot.accessibilityIdentifier)
-            if let share {
+            switch trailing {
+            case .share(let share):
                 Button("Share", systemImage: "square.and.arrow.up", action: share)
                     .labelStyle(.iconOnly)
                     // The symbol stops growing where it would leave its 44 pt target.
@@ -37,6 +47,15 @@ struct DocumentRowView: View {
                     .padding(.top, 16)
                     .padding(.trailing, -8)
                     .accessibilityIdentifier("\(snapshot.accessibilityIdentifier)-share")
+            case .reserved:
+                Color.clear
+                    .frame(width: 44, height: 44)
+                    .padding(.top, 16)
+                    .padding(.trailing, -8)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            case .none:
+                EmptyView()
             }
         }
         .padding(.vertical, 8)
