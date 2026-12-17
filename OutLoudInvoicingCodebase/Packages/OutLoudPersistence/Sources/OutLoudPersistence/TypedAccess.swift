@@ -229,7 +229,8 @@ extension CompanyProfile {
         set {
             documentTermRaw = newValue.rawValue
             estimatePrefix = PrefixValidator.estimatePrefix(
-                current: estimatePrefix, isDefault: estimatePrefixIsDefault, term: newValue)
+                current: estimatePrefix, isDefault: estimatePrefixIsDefault, term: newValue,
+                invoicePrefix: invoicePrefix)
         }
     }
 

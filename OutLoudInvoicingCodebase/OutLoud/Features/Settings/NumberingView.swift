@@ -131,10 +131,11 @@ struct NumberingView: View {
                 kind == .invoice
                 ? String(localized: "invoice") : profile.documentTerm.title.lowercased(with: app.locale)
             switch await app.setNextNumber(value, for: kind) {
-            case .raisedToLowest(let lowest, _):
+            case .raisedToLowest(let lowest, let highest):
+                // Names the number that is in use, not the one typed, which may never have existed (NUM-03).
                 problem[kind] = String(
                     localized:
-                        "\(display(kind, value)) is already used. The next \(name) can't be lower than \(display(kind, lowest))."
+                        "\(display(kind, highest)) is already used. The next \(name) can't be lower than \(display(kind, lowest))."
                 )
             case .saved: problem[kind] = nil
             case nil: break

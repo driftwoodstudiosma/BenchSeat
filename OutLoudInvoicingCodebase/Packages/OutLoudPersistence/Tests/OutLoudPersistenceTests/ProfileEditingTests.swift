@@ -115,6 +115,19 @@ struct ProfileEditingTests {
         #expect(try h.profile().estimatePrefix == "COT")
     }
 
+    @Test("NUM-04, TERM-04: with invoices using QUO, a switch to Quote keeps EST, and follows the word again once free")
+    func termPrefixClash() async throws {
+        let h = try Harness()
+        #expect(try await h.store.setPrefix("QUO", for: .invoice, now: today, profileDefaults: h.defaults) == nil)
+        try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().estimatePrefix == "EST")
+        #expect(try h.profile().estimatePrefixIsDefault)
+        #expect(try await h.store.setPrefix("INV", for: .invoice, now: today, profileDefaults: h.defaults) == nil)
+        try await h.store.updateProfile(.term(.estimate), now: today, profileDefaults: h.defaults)
+        try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().estimatePrefix == "QUO")
+    }
+
     @Test("TERM-03: the switch counts estimate drafts and finished estimates, not invoices")
     func estimateCounts() async throws {
         let h = try Harness()

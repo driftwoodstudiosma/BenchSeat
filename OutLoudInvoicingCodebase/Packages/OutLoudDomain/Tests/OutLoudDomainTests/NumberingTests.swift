@@ -86,8 +86,22 @@ struct NumberingTests {
     func termPrefix() {
         #expect(DocumentTerm.estimate.defaultPrefix == "EST")
         #expect(DocumentTerm.quote.defaultPrefix == "QUO")
-        #expect(PrefixValidator.estimatePrefix(current: "EST", isDefault: true, term: .quote) == "QUO")
-        #expect(PrefixValidator.estimatePrefix(current: "COT", isDefault: false, term: .quote) == "COT")
+        #expect(
+            PrefixValidator.estimatePrefix(current: "EST", isDefault: true, term: .quote, invoicePrefix: "INV") == "QUO"
+        )
+        #expect(
+            PrefixValidator.estimatePrefix(current: "COT", isDefault: false, term: .quote, invoicePrefix: "INV")
+                == "COT")
+    }
+
+    @Test("A switch never moves the estimate prefix onto the invoice prefix (NUM-04)")
+    func termPrefixNeverClashes() {
+        #expect(
+            PrefixValidator.estimatePrefix(current: "EST", isDefault: true, term: .quote, invoicePrefix: "QUO") == "EST"
+        )
+        #expect(
+            PrefixValidator.estimatePrefix(current: "QUO", isDefault: true, term: .estimate, invoicePrefix: "est")
+                == "QUO")
     }
 
     @Test("One sequence across a switch: EST-0019, then QUO-0020, then EST-0023 after QUO-0022")

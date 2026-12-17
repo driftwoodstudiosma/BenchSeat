@@ -46,7 +46,8 @@ struct EstimateOrQuoteView: View {
     /// The number the next one would get under each word: the prefix follows the word unless the user set their own.
     private func nextNumber(_ term: DocumentTerm) -> String {
         let prefix = PrefixValidator.estimatePrefix(
-            current: profile.estimatePrefix, isDefault: profile.estimatePrefixIsDefault, term: term)
+            current: profile.estimatePrefix, isDefault: profile.estimatePrefixIsDefault, term: term,
+            invoicePrefix: profile.invoicePrefix)
         return DocumentNumber(prefix: prefix, value: profile.nextNumber(for: .estimate)).display
     }
 

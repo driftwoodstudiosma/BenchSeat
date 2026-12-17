@@ -76,8 +76,12 @@ public enum PrefixValidator {
     }
 
     /// The estimate prefix after an Estimate or Quote switch: it follows the word only while the
-    /// user has not set their own (TERM-04).
-    public static func estimatePrefix(current: String, isDefault: Bool, term: DocumentTerm) -> String {
-        isDefault ? term.defaultPrefix : current
+    /// user has not set their own (TERM-04), and never onto the invoice prefix, which estimates may
+    /// not share (NUM-04): then it stays as it was.
+    public static func estimatePrefix(
+        current: String, isDefault: Bool, term: DocumentTerm, invoicePrefix: String
+    ) -> String {
+        guard isDefault, normalized(term.defaultPrefix) != normalized(invoicePrefix) else { return current }
+        return term.defaultPrefix
     }
 }

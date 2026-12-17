@@ -171,7 +171,8 @@ final class SettingsTests: XCTestCase {
         open(app, "settings-next-invoice")
         XCTAssertTrue(reads(app, "numbering-next-invoice", "Next invoice will be INV-0043."))
 
-        type(app, "next-invoice", "42", replacing: true)
+        // A number never used still names the one that is (NUM-03).
+        type(app, "next-invoice", "12", replacing: true)
         app.buttons["Done"].firstMatch.tap()
         XCTAssertTrue(
             reads(
