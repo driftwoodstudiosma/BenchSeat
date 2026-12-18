@@ -36,6 +36,11 @@
         /// with a 555-01xx phone and .example addresses.
         private static var longProfile: Bool { UserDefaults.standard.string(forKey: "profile") == "long" }
 
+        /// `-profile noContact`: the name and logo with no address, phone or email, so removing the
+        /// name and logo leaves nothing that says who sent it (SEND-10). `phoneOnly` and
+        /// `websiteOnly`: nothing else at all.
+        private static var profileVariant: String? { UserDefaults.standard.string(forKey: "profile") }
+
         /// The day the golden screens were drawn for: Rosa Kettering's invoice is due in six days.
         static let today = day(12, 12, hour: 12)
 
@@ -95,6 +100,23 @@
                 profile.email = "stairs@brindlefallswoodworks.example"
                 profile.website = "brindlefallswoodworksandstairs.example"
                 profile.idNumber2 = "92-0000417"
+            }
+            switch Self.profileVariant {
+            case "noContact":
+                profile.address = ""
+                profile.phone = ""
+                profile.email = ""
+            case "phoneOnly", "websiteOnly":
+                let phoneOnly = Self.profileVariant == "phoneOnly"
+                profile.name = ""
+                profile.logoData = nil
+                profile.address = ""
+                profile.phone = phoneOnly ? "(515) 555-0163" : ""
+                profile.email = ""
+                profile.website = phoneOnly ? "" : "brindlefalls.example"
+                profile.idNumber1 = ""
+                profile.paymentInstructions = ""
+            default: break
             }
             if [.quotes, .invoicedQuotes, .emptyQuotes].contains(self) { profile.documentTerm = .quote }
             guard self != .empty, self != .emptyQuotes else {

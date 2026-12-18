@@ -482,9 +482,17 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(reads(app, "settings-profile", "Add Your Business Name"))
     }
 
-    // PROF-02, PROF-05, EDIT-06, SEND-10
+    private func launch(fixture: String, profile: String) -> XCUIApplication {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixture", fixture, "-profile", profile]
+        app.launch()
+        return app
+    }
+
+    // PROF-02, PROF-05, EDIT-06, SEND-10. With no address, phone or email, removing the name and
+    // logo leaves nothing that says who sent it; the website and ID number don't count.
     func testCompanyProfileFromTheEditorAndAtFinalize() {
-        let app = launchApp(fixture: "documents")
+        let app = launch(fixture: "documents", profile: "noContact")
         element(app, "row-draft-José Ortega").tap()
         XCTAssertTrue(reads(app, "company-header", "Brindle Falls Woodworks"))
         element(app, "company-header").tap()
@@ -502,8 +510,8 @@ final class SettingsTests: XCTestCase {
         // SEND-10: the question offers the profile and finalizes nothing.
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
-        XCTAssertTrue(element(app, "name-question").hasLabel("Finalize EST-0019 without a business name?"))
-        XCTAssertTrue(element(app, "name-add").hasLabel("Add Business Name"))
+        XCTAssertTrue(element(app, "name-question").hasLabel("Finalize EST-0019 without your business details?"))
+        XCTAssertTrue(element(app, "name-add").hasLabel("Add Business Details"))
         element(app, "name-add").tap()
         XCTAssertTrue(app.navigationBars["Company"].appears())
         type(app, "profile-name", "Brindle Falls Joinery")
@@ -514,10 +522,10 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(reads(app, "company-header", "Brindle Falls Joinery"))
     }
 
-    // SEND-10, EDIT-06: no business name and no customer; Add Them First goes to the profile,
-    // then to the customer name, and finalizes nothing.
+    // SEND-10, EDIT-06: nothing says who sent it and no customer; Add Them First goes to the
+    // profile, then to the customer name, and finalizes nothing.
     func testAddThemFirst() {
-        let app = launchApp(fixture: "empty")
+        let app = launch(fixture: "empty", profile: "noContact")
         app.buttons["New"].firstMatch.tap()
         app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Estimate")).firstMatch.tap()
         element(app, "company-header").tap()
@@ -534,7 +542,8 @@ final class SettingsTests: XCTestCase {
 
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
-        XCTAssertTrue(element(app, "name-question").hasLabel("Finalize EST-0001 without a business name or customer?"))
+        XCTAssertTrue(
+            element(app, "name-question").hasLabel("Finalize EST-0001 without your business details or a customer?"))
         XCTAssertTrue(element(app, "name-add").hasLabel("Add Them First"))
         element(app, "name-add").tap()
         XCTAssertTrue(app.navigationBars["Company"].appears())
@@ -544,6 +553,43 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(element(app, "customer-name").hasFocus())
         app.typeText("Rosa Kettering")
         XCTAssertTrue(reads(app, "customer-name", "Rosa Kettering"))
+    }
+
+    // SEND-10, EDIT-06: a phone alone says who sent it, so there is no placeholder and no
+    // business question; the usual confirmation follows.
+    func testPhoneAloneIdentifiesTheSender() {
+        let app = launch(fixture: "documents", profile: "phoneOnly")
+        element(app, "row-draft-José Ortega").tap()
+        XCTAssertTrue(reads(app, "company-header", "(515) 555-0163"))
+        XCTAssertTrue(stopsReading(app, "company-header", "Add Your Business Name"))
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Finalize EST-0019?"))
+                .firstMatch
+                .appears())
+        XCTAssertFalse(element(app, "name-question").exists)
+    }
+
+    // SEND-10, EDIT-06: a website alone doesn't say who you are, so the question still shows.
+    func testWebsiteAloneStillAsks() {
+        let app = launch(fixture: "documents", profile: "websiteOnly")
+        element(app, "row-draft-José Ortega").tap()
+        XCTAssertTrue(reads(app, "company-header", "Add Your Business Name"))
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(element(app, "name-question").hasLabel("Finalize EST-0019 without your business details?"))
+    }
+
+    // PROF-02: the name field says a personal name is fine; the others stay Optional.
+    func testBusinessNameField() {
+        let app = launch(fixture: "documents", profile: "websiteOnly")
+        openSettings(app, "settings-profile")
+        XCTAssertTrue(app.navigationBars["Company"].appears())
+        XCTAssertTrue(app.staticTexts["Business Name"].exists)
+        XCTAssertFalse(app.staticTexts["Company Name"].exists)
+        XCTAssertEqual(element(app, "profile-name").placeholderValue, "Or your own name")
+        XCTAssertEqual(element(app, "profile-email").placeholderValue, "Optional")
     }
 
     // SET-04, PRIV-05

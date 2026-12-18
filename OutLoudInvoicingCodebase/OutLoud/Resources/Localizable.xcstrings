@@ -28,6 +28,9 @@
     "On the quote" : {
       "comment" : "Sentence-style status under the line sheet label, once the line is complete."
     },
+    "Or your own name" : {
+      "comment" : "Sentence-style hint in the empty Business Name field."
+    },
     "Updates the estimate as you type" : {
       "comment" : "Sentence-style status under the line sheet label."
     },
@@ -401,7 +404,7 @@
     "Add a quarter" : {
 
     },
-    "Add Business Name" : {
+    "Add Business Details" : {
       "comment" : "Title-style alert button."
     },
     "Add Customer" : {
@@ -470,6 +473,9 @@
     "Billed to" : {
 
     },
+    "Business Name" : {
+      "comment" : "Title-style field label."
+    },
     "Call Them Estimates" : {
       "comment" : "Title-style alert button."
     },
@@ -526,9 +532,6 @@
     },
     "Company" : {
 
-    },
-    "Company Name" : {
-      "comment" : "Title-style field label."
     },
     "Company Profile" : {
       "comment" : "Title-style settings row."
@@ -815,10 +818,10 @@
     "Finalize %@ with 1 unfinished line?" : {
 
     },
-    "Finalize %@ without a business name or customer?" : {
+    "Finalize %@ without your business details or a customer?" : {
 
     },
-    "Finalize %@ without a business name?" : {
+    "Finalize %@ without your business details?" : {
 
     },
     "Finalize %@ without a customer?" : {

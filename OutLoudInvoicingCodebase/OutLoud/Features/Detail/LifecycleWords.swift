@@ -102,8 +102,8 @@ extension FinalizeQuestion {
     /// The missing-name question (SEND-10): it names only what is missing.
     var nameTitle: String {
         switch prompt.missing {
-        case .both: String(localized: "Finalize \(number) without a business name or customer?")
-        case .business: String(localized: "Finalize \(number) without a business name?")
+        case .both: String(localized: "Finalize \(number) without your business details or a customer?")
+        case .business: String(localized: "Finalize \(number) without your business details?")
         case .customer: String(localized: "Finalize \(number) without a customer?")
         case .none: title
         }
@@ -135,7 +135,7 @@ extension FinalizeQuestion {
                 localized:
                     "Keep \(pickedDate.map { DateWords.short($0, today: today, calendar: calendar, locale: locale) } ?? "") and Finalize"
             )
-        case .addBusinessName: String(localized: "Add Business Name")
+        case .addBusinessDetails: String(localized: "Add Business Details")
         case .addCustomer: String(localized: "Add Customer")
         case .addBusinessAndCustomer: String(localized: "Add Them First")
         case .fixUnfinishedLines: String(localized: "Fix Them First")

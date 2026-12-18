@@ -72,10 +72,11 @@ extension AppModel {
                     EndDateResolver.validUntil(issueDate: plan.issueDate, period: period, calendar: calendar)
                 }
             let original = document.previousVersion
-            let businessName = profile.name.trimmingCharacters(in: .whitespacesAndNewlines)
             let input = FinalizePrompt.Input(
                 customerName: document.customerName, remindMissingCustomer: profile.remindMissingCustomer,
-                businessIsMissing: businessName.isEmpty && profile.logoData == nil,
+                senderIsMissing: !SenderIdentity.isIdentified(
+                    name: profile.name, hasLogo: profile.logoData != nil, address: profile.address,
+                    phone: profile.phone, email: profile.email),
                 endDatePickedByUser: document.endDatePickedByUser, endDate: document.endDate,
                 defaultEndDate: fallback, issueDate: plan.issueDate, replacing: original?.state,
                 total: plan.totals.total.amount,

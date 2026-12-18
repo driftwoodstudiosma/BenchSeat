@@ -76,6 +76,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | M8 questions | https://claude.ai/artifact/FSc1aSD9KbknEz7Hn9VPNA | 1 B, 2 **C only, no rewording**, 3 D, 4 B, 5 B, 6 **C**, 7 B (owner, December 17). Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51 |
 | Replace with New Version: every message | https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8 | A; confirmation trimmed; one phrase; earlier-version note adds printed (owner, December 16) |
 | Unfinished line bubbles: outline or not | https://claude.ai/artifact/FohMTJC9wusVzsCb13G4iH | Option C, ochre outline and fill (owner, December 18). Round 2 (B+, C+, Fix Them First) not chosen. |
+| No business name: when to ask and what to call it | https://claude.ai/artifact/SGn6WxC6um9psMwwLoT4Qy | 1 B, 2 B, with suggestions (owner, December 18) |
 
 ---
 
@@ -152,7 +153,7 @@ Decisions from before December 12 are summarized; December 12 decisions are list
 - **Draft estimates can be invoiced (NEW-04, NEW-05, LIFE-10), revised in 1.10.** Screen 11 lists drafts. Choosing one shows "Finalize and accept this estimate?" (11c); confirming finalizes it as EST-0019, marks it Accepted and opens the invoice draft with Re: EST-0019 and a five-second "EST-0019 finalized and accepted · Undo" (14e). Undo removes the invoice draft, returns the estimate to a draft and skips the number. The first version (copy but don't link) was dropped because it left orphaned drafts and no duplicate warning. Also considered: hiding drafts with a View drafts link (page https://claude.ai/artifact/Uwnk2jxL1uhuJaBQF5b63H), auto-finalizing without asking, and a Start invoice item in the draft's ••• menu (owner said no).
 - **Already-invoiced estimates (NEW-04, NEW-06).** The picker's status detail names the invoice (Accepted · INV-0042) and choosing it shows an action sheet: Open INV-0042, Start another invoice, Cancel (screen 11b). Blocking was rejected because deposit and phased billing are common. In the sample, INV-0042 comes from Rosa Kettering's EST-0017.
 - **Turning tax off (TAX-01).** Drafts drop tax at once with no alert, finished documents keep theirs, lines keep isTaxable. Tax stays off by default; the owner asked and agreed it's right (most sole proprietors don't charge it, and defaulting on would need a rate, against TAX-06). Screen 38's footer says so.
-- **No business name (EDIT-06, SEND-10).** Only when there's no name and no logo (a logo can carry the name). The editor shows Add your business name in action blue, never printed (screen 12c); finalizing first asks Finalize EST-0019 without a business name? with Finalize and Add Business Name (screen 25g). Never blocks.
+- **No business name (EDIT-06, SEND-10).** Only when there's no name and no logo (a logo can carry the name). The editor shows Add your business name in action blue, never printed (screen 12c); finalizing first asks Finalize EST-0019 without a business name? with Finalize and Add Business Name (screen 25g). Never blocks. Revised December 18: asked only when nothing identifies the sender, and reworded (see "No business name (December 18)").
 - **Finalizing with a missing name (SEND-10, December 15, Option B on the canvas "Out Loud Invoicing: finalizing with a missing name").** One question, no message: Finalize EST-0019 without a business name or customer? (or only what is missing), with Finalize (filled) and Add Them First, Add Business Name or Add Customer. A sheet with no Cancel; a swipe down finalizes nothing. Finalize and Don't Mention It Again is gone; Remind If No Customer in Settings still turns the customer question off. A passed date is asked after the name question's Finalize. Asking for the business name once at the first finalize (Option F) is not decided.
 - **ID numbers (PROF-02).** License number became an ID numbers group of two rows with editable labels (Lic. and Tax ID by default); footer exactly "Printed under your contact details." Filled numbers print after the phone and email, so the sample PDFs (Lic. 104-2231) did not change. Settled gap 13 too.
 - **Comparison page styling.** The owner noticed yellow highlights in the mocks; they were only change markers and were removed. Mocks on comparison pages are rough; canvas boards must match the golden screens. New boards are always built by copying the nearest golden board, never drawn fresh.
@@ -346,6 +347,17 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
+
+### No business name (December 18, Requirements 1.74, Technical Design 1.66, Styling Guidelines 0.55)
+
+Decided on the options page "No business name: when to ask and what to call it" (https://claude.ai/artifact/SGn6WxC6um9psMwwLoT4Qy): 1 B and 2 B, with every suggestion.
+
+- **The rule:** the sender is identified when the profile has a business name, a logo, an address, a phone number or an email. Finalize asks about the business only when none is present, and the editor's Add Your Business Name placeholder follows the same rule, so they agree. In code it is `SenderIdentity` in OutLoudDomain.
+- **What doesn't count:** a website alone, ID numbers alone, payment instructions. They rarely say who you are.
+- **Why the question stays for an empty header:** it exists to stop an anonymous document. Before, it asked at every finalize for anyone billing under their own name with only contact details, and since Don't Mention It Again went (December 15) the only way out was typing a name.
+- **Wording:** Finalize EST-0019 without your business details? with Finalize and Add Business Details; Finalize EST-0019 without your business details or a customer? with Finalize and Add Them First. The customer-only question is unchanged.
+- **The name field** on Company is Business Name, with the hint Or your own name; the screen stays Company and the Settings row Company Profile. The Settings row still reads Add Your Business Name with no name and no logo, whatever the contact details, since that is where a name is added.
+- **Setup isn't built yet** (PROF-06): when it is, its name field takes the same label and hint (Steps still to do, Round 23).
 
 ### Unfinished lines (December 18, Requirements 1.73, Styling Guidelines 0.54)
 

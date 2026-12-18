@@ -139,9 +139,9 @@ final class Router {
         unfinishedLineFocus = id
     }
 
-    /// Add Business Name and Add Them First (SEND-10): the company profile over the preview.
+    /// Add Business Details and Add Them First (SEND-10): the company profile over the preview.
     /// Add Them First then goes on to the customer name once the profile closes.
-    func askForBusinessName(thenCustomerOf id: UUID? = nil) {
+    func askForBusinessDetails(thenCustomerOf id: UUID? = nil) {
         customerNameAfterSheet = id
         sheet = .companyProfile
     }

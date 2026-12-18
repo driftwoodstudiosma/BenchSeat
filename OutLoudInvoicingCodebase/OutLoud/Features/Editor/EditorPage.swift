@@ -175,7 +175,8 @@ struct EditorPage: View {
                                 .accessibilityHidden(true)
                         } else if !name.isEmpty {
                             companyName(name)
-                        } else if profile?.logoData == nil {
+                        } else if !senderIdentified {
+                            // Only when nothing on the page says who sent it, as Finalize asks (SEND-10).
                             Text("Add Your Business Name")
                                 .font(PaperFont.bold(15, relativeTo: .subheadline))
                                 .foregroundStyle(Palette.accent)
@@ -213,6 +214,13 @@ struct EditorPage: View {
     }
 
     /// The same items, in the same order, as the PDF's company block (TD-08, PDF-03).
+    private var senderIdentified: Bool {
+        guard let profile else { return false }
+        return SenderIdentity.isIdentified(
+            name: profile.name, hasLogo: profile.logoData != nil, address: profile.address, phone: profile.phone,
+            email: profile.email)
+    }
+
     private var companyLine: String {
         guard let profile else { return "" }
         return CompanyHeader.items(

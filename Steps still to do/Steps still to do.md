@@ -229,7 +229,7 @@ The app's labels follow Apple's convention (Styling Guidelines 3.3). Code, tests
 
 SEND-10 now asks one question when a business name or customer is missing (Option B). Code, tests and documents are done. Still open:
 
-- [ ] **Redraw 25d and 25g, and draw 25h**, on iPhone, iPad and iPhone Duo, Light and Dark: 25d Finalize EST-0019 without a customer? with Finalize and Add Customer; 25g Finalize EST-0019 without a business name? with Finalize and Add Business Name; 25h Finalize EST-0019 without a business name or customer? with Finalize and Add Them First. A sheet, Finalize filled, no Cancel, no message.
+- [ ] **Redraw 25d and 25g, and draw 25h**, on iPhone, iPad and iPhone Duo, Light and Dark: 25d Finalize EST-0019 without a customer? with Finalize and Add Customer; 25g Finalize EST-0019 without your business details? with Finalize and Add Business Details; 25h Finalize EST-0019 without your business details or a customer? with Finalize and Add Them First (reworded December 18, Round 23). A sheet, Finalize filled, no Cancel, no message.
 - [ ] **Rebuild the Requirements Word copy** with tools/docx/build.py and fix.py once pandoc and python-docx are on the Mac (not installed; see the December 14 note).
 - [ ] **Run the Styling Guidelines 2.8 review on the three screens** once they are drawn; the app's sheet was checked in the simulator on December 15.
 
@@ -336,6 +336,14 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 
 - [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
+
+## Round 23 · No business name (December 18)
+
+Built, with tests (Requirements 1.74, Technical Design 1.66, Styling Guidelines 0.55; page https://claude.ai/artifact/SGn6WxC6um9psMwwLoT4Qy, 1 B and 2 B): Finalize asks about the business only when no name, logo, address, phone or email identifies the sender, with the new titles and Add Business Details; the editor placeholder follows the same rule (`SenderIdentity`, tested in OutLoudDomain); the Company screen's name field is Business Name with the hint Or your own name. The fixture takes `-profile noContact`, `phoneOnly` or `websiteOnly` for the UI tests.
+
+- [ ] **Setup step 2, Your business (PROF-06):** not in the codebase yet. When it is built, its name field is Business Name with the hint Or your own name, as on Company.
+- [ ] **Golden screens to redraw** (owner; don't redraw unless asked; until then the Requirements win): 25g (new title and Add Business Details; already listed December 15), 25h (without your business details or a customer, to be drawn), 01 and 01f (setup step 2) and 36 (Company): Business Name with the hint. 12c is unchanged for an empty profile; a phone-only profile shows no placeholder. Their dark, iPad and iPhone Duo copies too.
+- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
 
 ## Round 22 · Unfinished line outline and fill (December 18)
 

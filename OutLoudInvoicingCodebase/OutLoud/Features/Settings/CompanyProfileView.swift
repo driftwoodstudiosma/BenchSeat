@@ -59,7 +59,9 @@ struct CompanyProfileView: View {
                     .listRowSeparator(.hidden)
             }
             Section {
-                field("Company Name", \.name, id: "profile-name", content: .organizationName, capitalization: .words)
+                field(
+                    "Business Name", \.name, id: "profile-name", content: .organizationName, capitalization: .words,
+                    prompt: "Or your own name")
                 // Not LabeledContent: its value keeps to one line, and an address needs several.
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("Address").foregroundStyle(Palette.ink)
@@ -292,10 +294,10 @@ struct CompanyProfileView: View {
     private func field(
         _ title: LocalizedStringKey, _ keyPath: WritableKeyPath<ProfileFields, String>, id: String,
         content: UITextContentType, keyboard: UIKeyboardType = .default,
-        capitalization: TextInputAutocapitalization = .never
+        capitalization: TextInputAutocapitalization = .never, prompt: LocalizedStringKey = "Optional"
     ) -> some View {
         LabeledContent(title) {
-            TextField(title, text: $fields[dynamicMember: keyPath], prompt: Text("Optional"))
+            TextField(title, text: $fields[dynamicMember: keyPath], prompt: Text(prompt))
                 .multilineTextAlignment(.trailing)
                 .textContentType(content)
                 .keyboardType(keyboard)

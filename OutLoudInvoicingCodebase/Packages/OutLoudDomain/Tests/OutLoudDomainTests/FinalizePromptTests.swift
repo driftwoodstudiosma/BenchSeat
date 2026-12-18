@@ -8,12 +8,12 @@ struct FinalizePromptTests {
     private let calendar = OutLoudDomainTests.calendar()
 
     private func input(
-        customer: String = "Rosa Kettering", remind: Bool = true, businessMissing: Bool = false,
+        customer: String = "Rosa Kettering", remind: Bool = true, senderMissing: Bool = false,
         picked: Date? = nil, issue: Date = day(2026, 12, 8), replacing: DocumentState? = nil,
         total: Decimal = 820, unfinished: Int = 0
     ) -> FinalizePrompt.Input {
         FinalizePrompt.Input(
-            customerName: customer, remindMissingCustomer: remind, businessIsMissing: businessMissing,
+            customerName: customer, remindMissingCustomer: remind, senderIsMissing: senderMissing,
             endDatePickedByUser: picked != nil, endDate: picked ?? day(2027, 1, 7),
             defaultEndDate: day(2027, 1, 7), issueDate: issue, replacing: replacing, total: total,
             unfinishedLineCount: unfinished)
@@ -30,7 +30,7 @@ struct FinalizePromptTests {
         let business = missing == .business || missing == .both
         let prompt = FinalizePrompt(
             input(
-                customer: customer, businessMissing: business, picked: datePassed ? day(2026, 12, 1) : nil,
+                customer: customer, senderMissing: business, picked: datePassed ? day(2026, 12, 1) : nil,
                 unfinished: count),
             calendar: calendar)
         #expect(prompt.unfinishedLineCount == count)
@@ -65,9 +65,9 @@ struct FinalizePromptTests {
             ("", false, false, .none),
             ("", true, false, .business),
         ])
-    func missingNames(customer: String, businessMissing: Bool, remind: Bool, expected: MissingNames) {
+    func missingNames(customer: String, senderMissing: Bool, remind: Bool, expected: MissingNames) {
         #expect(
-            MissingNames(customerName: customer, businessIsMissing: businessMissing, remindMissingCustomer: remind)
+            MissingNames(customerName: customer, senderIsMissing: senderMissing, remindMissingCustomer: remind)
                 == expected)
     }
 
@@ -79,10 +79,10 @@ struct FinalizePromptTests {
         #expect(customer.notes.isEmpty)
         #expect(customer.actions == [.finalize])
 
-        let business = FinalizePrompt(input(businessMissing: true), calendar: calendar)
-        #expect(business.nameActions == [.finalize, .addBusinessName])
+        let business = FinalizePrompt(input(senderMissing: true), calendar: calendar)
+        #expect(business.nameActions == [.finalize, .addBusinessDetails])
 
-        let both = FinalizePrompt(input(customer: "", businessMissing: true), calendar: calendar)
+        let both = FinalizePrompt(input(customer: "", senderMissing: true), calendar: calendar)
         #expect(both.missing == .both)
         #expect(both.nameActions == [.finalize, .addBusinessAndCustomer])
     }

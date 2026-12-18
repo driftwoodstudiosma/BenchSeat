@@ -196,9 +196,9 @@ struct PreviewView: View {
         let question = answer.ask.question
         switch answer.action {
         case .fixUnfinishedLines: app.router.showUnfinishedLines(of: id)
-        case .addBusinessName: app.router.askForBusinessName()
+        case .addBusinessDetails: app.router.askForBusinessDetails()
         case .addCustomer: app.router.askForCustomerName(of: id)
-        case .addBusinessAndCustomer: app.router.askForBusinessName(thenCustomerOf: id)
+        case .addBusinessAndCustomer: app.router.askForBusinessDetails(thenCustomerOf: id)
         default: proceed(after: answer.ask.step, question)
         }
     }

@@ -1,7 +1,8 @@
 import Foundation
 
-/// The names a draft is finalized without (SEND-10). A logo alone counts as a business name
-/// (EDIT-06); a customer address with no customer name does not count as a customer.
+/// What a draft is finalized without (SEND-10). The sender counts as missing only when nothing
+/// on the page says who sent it (`SenderIdentity`); a customer address with no customer name
+/// does not count as a customer.
 public enum MissingNames: Equatable, Sendable {
     case none
     case business
@@ -9,10 +10,10 @@ public enum MissingNames: Equatable, Sendable {
     case both
 
     /// With Remind If No Customer off (SET-03) the customer is never reported missing.
-    public init(customerName: String, businessIsMissing: Bool, remindMissingCustomer: Bool) {
+    public init(customerName: String, senderIsMissing: Bool, remindMissingCustomer: Bool) {
         let customer = remindMissingCustomer && customerName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         self =
-            switch (businessIsMissing, customer) {
+            switch (senderIsMissing, customer) {
             case (true, true): .both
             case (true, false): .business
             case (false, true): .customer
@@ -36,7 +37,7 @@ public struct FinalizePrompt: Equatable, Sendable {
         case useDefaultDateAndFinalize
         case keepDateAndFinalize
         /// Opens the company profile; nothing is finalized.
-        case addBusinessName
+        case addBusinessDetails
         /// Back to the editor at the customer name; nothing is finalized.
         case addCustomer
         /// The company profile, then the editor at the customer name; nothing is finalized.
@@ -48,8 +49,8 @@ public struct FinalizePrompt: Equatable, Sendable {
     public struct Input: Equatable, Sendable {
         public var customerName: String
         public var remindMissingCustomer: Bool
-        /// The profile has no name and no logo (EDIT-06).
-        public var businessIsMissing: Bool
+        /// Nothing in the profile says who sent it: no name, logo, address, phone or email (`SenderIdentity`).
+        public var senderIsMissing: Bool
         public var endDatePickedByUser: Bool
         public var endDate: Date?
         /// The end date the document's default would give from the issue date.
@@ -62,13 +63,13 @@ public struct FinalizePrompt: Equatable, Sendable {
         public var unfinishedLineCount: Int
 
         public init(
-            customerName: String, remindMissingCustomer: Bool, businessIsMissing: Bool, endDatePickedByUser: Bool,
+            customerName: String, remindMissingCustomer: Bool, senderIsMissing: Bool, endDatePickedByUser: Bool,
             endDate: Date?, defaultEndDate: Date?, issueDate: Date, replacing: DocumentState?, total: Decimal,
             unfinishedLineCount: Int = 0
         ) {
             self.customerName = customerName
             self.remindMissingCustomer = remindMissingCustomer
-            self.businessIsMissing = businessIsMissing
+            self.senderIsMissing = senderIsMissing
             self.endDatePickedByUser = endDatePickedByUser
             self.endDate = endDate
             self.defaultEndDate = defaultEndDate
@@ -98,12 +99,12 @@ public struct FinalizePrompt: Equatable, Sendable {
         unfinishedLineCount = max(0, input.unfinishedLineCount)
         unfinishedActions = unfinishedLineCount > 0 ? [.finalize, .fixUnfinishedLines] : []
         missing = MissingNames(
-            customerName: input.customerName, businessIsMissing: input.businessIsMissing,
+            customerName: input.customerName, senderIsMissing: input.senderIsMissing,
             remindMissingCustomer: input.remindMissingCustomer)
         nameActions =
             switch missing {
             case .none: []
-            case .business: [.finalize, .addBusinessName]
+            case .business: [.finalize, .addBusinessDetails]
             case .customer: [.finalize, .addCustomer]
             case .both: [.finalize, .addBusinessAndCustomer]
             }
