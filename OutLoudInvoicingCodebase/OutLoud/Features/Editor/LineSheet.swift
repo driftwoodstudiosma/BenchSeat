@@ -130,17 +130,14 @@ struct LineSheet: View {
         }
     }
 
-    /// Puts the keyboard away, or with it already down closes the sheet as a swipe does. It never
-    /// decides whether the line is kept (LINE-08).
+    /// Closes the line in one tap, keyboard and all, as a swipe does (owner, December 17: a
+    /// checkmark reads as done). It never decides whether the line is kept (LINE-08).
     private var doneButton: some View {
         let complete = model.openLineIsComplete
         return Button {
-            if focus != nil {
-                focus = nil
-                Keyboard.dismiss()
-            } else {
-                model.closeLine()
-            }
+            focus = nil
+            Keyboard.dismiss()
+            model.closeLine()
         } label: {
             Image(systemName: "checkmark")
                 .font(.body.weight(.semibold))

@@ -346,7 +346,7 @@ All five approved changes are built, with tests (Requirements 1.71, Technical De
 - [ ] **21 and 24**: rounded line rows.
 - [ ] **44, 46 and 46b**: the same on dark mode and iPad.
 - [ ] **Owner: try rate-first and hours-first on a real iPhone**, with gloves if possible.
-- [ ] **Owner: confirm the checkmark's second step** (keyboard down closes the sheet). It was chosen for the handover, not drawn on the canvas.
+- [x] **Owner: confirm the checkmark's second step** (keyboard down closes the sheet). Decided December 17: one tap closes the line, keyboard and all.
 - [ ] **Owner: confirm Add Another Line reads clearly**, or choose one name for both buttons (Add Line Item).
 - [ ] **Owner: look at the rounded rows next to Preview** and decide whether the hairline (the page rule color, 1 pt) is the right weight.
 - [ ] **Owner: decide whether Numbering and Sales Tax in Settings lose their Done bars too.** The company profile has none.

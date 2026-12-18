@@ -177,15 +177,15 @@ final class EditorTests: XCTestCase {
         element(app, "line-description").tap()
         XCTAssertTrue(element(app, "line-description").hasFocus())
         XCTAssertTrue(element(app, "keyboard-another-line").appears())
-        // The checkmark: first the keyboard goes and the sheet stays.
-        element(app, "line-done").tap()
-        XCTAssertTrue(element(app, "another-line").appears())
-        XCTAssertTrue(app.buttons["Delete Line Item"].exists)
-        XCTAssertTrue(app.buttons["Duplicate"].exists)
-        XCTAssertFalse(app.buttons["Cancel"].exists)
-        // Then it closes the sheet, as a swipe does, and the line stays on the page.
-        element(app, "line-done").tap()
-        XCTAssertTrue(element(app, "line-amount").waitForNonExistence(timeout: 5))
+        // One tap of the checkmark closes the line, keyboard and all, as a swipe does, and the
+        // line stays on the page. Tapped again only while the sheet is still there: the first tap
+        // after typing can be dropped (Technical Design 18.5).
+        for _ in 0..<3 where element(app, "line-amount").exists {
+            element(app, "line-done").tap()
+            _ = element(app, "line-amount").waitForNonExistence(timeout: 3)
+        }
+        XCTAssertFalse(element(app, "line-amount").exists)
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
         XCTAssertTrue(element(app, "line-1").hasLabel("Stair treads, Labor · 3 hr × $85.00, $255.00"))
     }
 
@@ -264,20 +264,21 @@ final class EditorTests: XCTestCase {
         let app = launchApp(fixture: "empty")
         startNew(app, "New Estimate")
         element(app, "add-line").tap()
-        XCTAssertTrue(element(app, "line-description").hasFocus())
-        element(app, "line-done").tap()
-        XCTAssertTrue(element(app, "another-line").appears())
-        XCTAssertGreaterThanOrEqual(element(app, "another-line").frame.height, 44)
-        // Measured once the sheet has settled after the keyboard goes.
-        _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 3)
-        sleep(1)
-        let done = element(app, "line-done").frame
-        XCTAssertTrue(done.width >= 44 && done.height >= 44, "the checkmark is \(done)")
         type(app, "line-description", "Stair treads")
         type(app, "line-quantity", "3")
         type(app, "line-price", "85")
-        element(app, "line-done").tap()
+        closeLineSheet(app)
+        // A complete line opens with the keyboard down, so the bottom row shows.
+        element(app, "line-1").tap()
         XCTAssertTrue(element(app, "another-line").appears())
+        XCTAssertTrue(app.buttons["Delete Line Item"].exists)
+        XCTAssertTrue(app.buttons["Duplicate"].exists)
+        XCTAssertFalse(app.buttons["Cancel"].exists)
+        // Measured once the sheet has settled.
+        sleep(1)
+        XCTAssertGreaterThanOrEqual(element(app, "another-line").frame.height, 44)
+        let done = element(app, "line-done").frame
+        XCTAssertTrue(done.width >= 44 && done.height >= 44, "the checkmark is \(done)")
         element(app, "another-line").tap()
         XCTAssertTrue(shows(app, "Line 2"))
         XCTAssertTrue(element(app, "line-description").hasFocus())
@@ -289,12 +290,14 @@ final class EditorTests: XCTestCase {
         let app = launchApp(fixture: "empty")
         startNew(app, "New Estimate")
         element(app, "add-line").tap()
-        XCTAssertTrue(element(app, "line-description").hasFocus())
-        element(app, "line-done").tap()
+        app.buttons["Flat"].tap()
+        type(app, "line-description", "Call-out")
+        type(app, "line-price", "90")
+        closeLineSheet(app)
+        // A complete line opens with the keyboard down, at its resting height.
+        element(app, "line-1").tap()
         let bottomRow = element(app, "another-line")
         XCTAssertTrue(bottomRow.appears())
-        // Let the sheet settle at its resting height after the keyboard goes.
-        _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 3)
         sleep(1)
         let amountTop = element(app, "line-amount").frame.minY
         let rowBottom = bottomRow.frame.maxY
@@ -342,13 +345,10 @@ final class EditorTests: XCTestCase {
         XCTAssertLessThanOrEqual(element(app, "keyboard-another-line").frame.maxY, keyboard.frame.minY + 1)
         let another = element(app, "keyboard-another-line").frame
         XCTAssertTrue(window.contains(another), "Add Another Line \(another) is outside \(window)")
-        // The first tap after typeText can be dropped (Technical Design 18.5). Tapped again only
-        // while the keyboard's bar is still there: with the keyboard down it would close the sheet.
-        for _ in 0..<3 where element(app, "keyboard-another-line").exists {
-            element(app, "line-done").tap()
-            if element(app, "another-line").waitForExistence(timeout: 3) { break }
-        }
-        XCTAssertTrue(element(app, "another-line").appears(), "the checkmark did not put the keyboard away")
+        // With the keyboard down, the bottom row fits too.
+        closeLineSheet(app)
+        element(app, "line-1").tap()
+        XCTAssertTrue(element(app, "another-line").appears())
         XCTAssertTrue(window.contains(element(app, "another-line").frame))
         XCTAssertGreaterThanOrEqual(element(app, "another-line").frame.height, 44)
     }
@@ -569,7 +569,6 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(element(app, "keyboard-next").appears())
         XCTAssertFalse(element(app, "keyboard-another-line").exists)
         XCTAssertFalse(app.buttons["Add a half"].exists && app.buttons["Add a half"].isHittable)
-        element(app, "line-done").tap()
         app.buttons["Flat"].tap()
         XCTAssertFalse(element(app, "line-quantity").exists)
     }
@@ -654,13 +653,13 @@ final class EditorTests: XCTestCase {
         startNew(app, "New Estimate")
         element(app, "add-line").tap()
         type(app, "line-description", "Cabinet install")
-        // The checkmark puts the keyboard away, then closes the sheet as a swipe does (LINE-08).
-        // No drag: the tint lasts 2.8 s, shorter than a missed drag and a retry can take.
-        for _ in 0..<3 where !element(app, "another-line").exists {
+        // The checkmark closes the sheet as a swipe does (LINE-08). No drag: the tint lasts 2.8 s,
+        // shorter than a missed drag and a retry can take. Tapped again only while the sheet is
+        // there: the first tap after typing can be dropped (Technical Design 18.5).
+        for _ in 0..<3 where element(app, "line-amount").exists {
             element(app, "line-done").tap()
-            _ = element(app, "another-line").waitForExistence(timeout: 3)
+            _ = element(app, "line-amount").waitForNonExistence(timeout: 1)
         }
-        element(app, "line-done").tap()
         let row = element(app, "line-1")
         let tinted = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == 'Just added'"), object: row)
         XCTAssertEqual(XCTWaiter().wait(for: [tinted], timeout: 2), .completed)

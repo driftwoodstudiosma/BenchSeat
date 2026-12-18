@@ -49,7 +49,12 @@ func closeLineSheet(_ app: XCUIApplication) {
             _ = amount.waitForNonExistence(timeout: 3)
             continue
         }
-        if attempt > 0 { hideLineKeyboard(app) }
+        // A missed drag is retried with the sheet's checkmark, which closes it in one tap (LINE-08).
+        if attempt > 0 {
+            app.descendants(matching: .any).matching(identifier: "line-done").firstMatch.tap()
+            _ = amount.waitForNonExistence(timeout: 3)
+            continue
+        }
         // The header's top padding is part of the sheet; above it is the page. A full-height
         // sheet puts that padding at the screen's top edge, where a drag opens Notification
         // Center, so there the drag starts lower, on the Description label under the amount.
@@ -72,18 +77,6 @@ private func lineIsASheet(_ app: XCUIApplication) -> Bool {
 @MainActor
 private func tapThePage(_ app: XCUIApplication) {
     app.descendants(matching: .any).matching(identifier: "table-header").firstMatch.tap()
-}
-
-/// On a small screen the full-height sheet with the keyboard up can miss the drag; with the
-/// keyboard put away it is shorter. The sheet's checkmark puts it away; with the keyboard already
-/// down it would close the sheet, so it is tapped only while the bottom row is hidden (LINE-02).
-@MainActor
-private func hideLineKeyboard(_ app: XCUIApplication) {
-    let bottomRow = app.descendants(matching: .any).matching(identifier: "another-line").firstMatch
-    let done = app.descendants(matching: .any).matching(identifier: "line-done").firstMatch
-    guard !bottomRow.exists, done.exists else { return }
-    done.tap()
-    _ = bottomRow.waitForExistence(timeout: 3)
 }
 
 final class LaunchTests: XCTestCase {
