@@ -148,6 +148,9 @@ final class EditorModel {
 
     var openLineIsNew: Bool { openLineID != nil && openLineID == newLineID }
 
+    /// The open line has everything the page's Needs… note asks for (LINE-02, VAL-04).
+    var openLineIsComplete: Bool { lineDraft?.isComplete(currency: currency, locale: locale) ?? false }
+
     // MARK: The line sheet (LINE-01 to LINE-13)
 
     func openLine(_ lineID: UUID) {
@@ -159,7 +162,7 @@ final class EditorModel {
         scrollTarget = .line(lineID)
     }
 
-    /// Swiping the sheet down, tapping the page, tapping another line or + Another Line: the
+    /// Swiping the sheet down, the checkmark, tapping the page, tapping another line or Add Another Line: the
     /// draft is written into the line once (EDIT-13). A new row with nothing in it is dropped.
     func commitDraft() {
         guard let openLineID, let lineDraft else { return }
@@ -204,7 +207,7 @@ final class EditorModel {
         openNewRow(template, at: content.lines.count)
     }
 
-    /// + Another Line: keeps this line, then a new row right below it with the same category,
+    /// Add Another Line: keeps this line, then a new row right below it with the same category,
     /// charge-by and Taxable; the sheet stays open (LINE-07).
     func anotherLine() {
         guard let openLineID, let lineDraft else { return }

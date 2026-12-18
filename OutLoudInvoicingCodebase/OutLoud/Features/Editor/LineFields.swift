@@ -1,9 +1,8 @@
 import OutLoudDomain
 import SwiftUI
 
-enum LineField: Hashable {
-    case description, quantity, price
-}
+/// A field of the line sheet: the Domain's, so Next follows the rule its tests check (LINE-02).
+typealias LineField = ValidationIssue.Field
 
 /// A bordered input at least 52 pt tall (LINE-02). The border says focused or needs fixing.
 struct FieldBox: ViewModifier {
@@ -120,7 +119,7 @@ struct LineFields: View {
                     .keyboardType(model.currency.minorUnits == 0 ? .numberPad : .decimalPad)
                     .monospacedDigit()
                     .focused(focus, equals: .price)
-                    // Return on a hardware keyboard, from the last field (ADAPT-04).
+                    // Return on a hardware keyboard, from the last field: Add Another Line (ADAPT-04).
                     .onSubmit { model.anotherLine() }
                     .modifier(
                         FieldBox(
@@ -169,15 +168,16 @@ struct LineFields: View {
 }
 
 /// The bar over the keyboard while a line field has focus (LINE-02). It is the sheet's own
-/// inset, not a keyboard toolbar: iOS leaves that off when focus is set as the sheet rises. No
-/// Done: Next walks the fields, and the last offers + Another Line and Hide Keyboard.
+/// inset, not a keyboard toolbar: iOS leaves that off when focus is set as the sheet rises. Next
+/// goes to the next empty field; once the line is complete, Add Another Line takes its place.
+/// The keyboard is put away with the checkmark in the sheet's header, not from here.
 struct LineKeyboardBar: View {
     @Binding var draft: LineDraft
     let model: EditorModel
     var focus: FocusState<LineField?>.Binding
 
     var body: some View {
-        HStack(spacing: 18) {
+        HStack(spacing: 8) {
             if focus.wrappedValue == .quantity {
                 ForEach(draft.unit.quickAmounts, id: \.self) { amount in
                     Button(amount.quickAmountTitle) { draft.addToQuantity(amount, locale: model.locale) }
@@ -185,41 +185,58 @@ struct LineKeyboardBar: View {
                 }
             }
             Spacer(minLength: 0)
-            if let next = nextField {
+            if draft.isComplete(currency: model.currency, locale: model.locale) {
+                // Beside the quick amounts on a narrow screen the symbol gives way to the words.
+                ViewThatFits(in: .horizontal) {
+                    anotherLine(showsSymbol: true)
+                    anotherLine(showsSymbol: false)
+                }
+            } else if let next = draft.nextEmptyField(
+                after: focus.wrappedValue, currency: model.currency, locale: model.locale)
+            {
                 Button("Next") { focus.wrappedValue = next }
                     .fontWeight(.semibold)
                     .accessibilityIdentifier("keyboard-next")
-            } else {
-                Button {
-                    model.anotherLine()
-                } label: {
-                    Text("+ Another Line").accessibilityLabel("Another Line")
-                }
-                .fontWeight(.semibold)
-                .accessibilityIdentifier("keyboard-another-line")
-                Button("Hide Keyboard", systemImage: "keyboard.chevron.compact.down") { Keyboard.dismiss() }
-                    .labelStyle(.iconOnly)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityIdentifier("keyboard-hide")
             }
         }
         .font(.body)
         .foregroundStyle(Palette.accent)
         .buttonStyle(KeyboardBarButtonStyle())
         .frame(minHeight: 44)
-        .padding(.horizontal, 20)
+        .padding(.horizontal, 16)
         .padding(.vertical, 2)
         .background(Palette.card)
         .overlay(alignment: .top) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
     }
 
-    /// Description, then the quantity where the unit has one, then the price (LINE-02).
-    private var nextField: LineField? {
-        switch focus.wrappedValue {
-        case .description: draft.unit.usesQuantity ? .quantity : .price
-        case .quantity: .price
-        case .price, nil: nil
+    private func anotherLine(showsSymbol: Bool) -> some View {
+        Button {
+            model.anotherLine()
+        } label: {
+            HStack(spacing: 4) {
+                if showsSymbol { Image(systemName: "plus").accessibilityHidden(true) }
+                Text("Add Another Line").lineLimit(1)
+            }
         }
+        .buttonStyle(FilledCapsuleStyle())
+        .fixedSize()
+        .accessibilityIdentifier("keyboard-another-line")
+    }
+}
+
+/// Add Another Line once the line is complete: the one filled control in the sheet (LINE-07).
+struct FilledCapsuleStyle: ButtonStyle {
+    /// 44 on the keyboard's bar; 52 in the bottom row, which the resting sheet draws slightly reduced.
+    var minHeight: CGFloat = 44
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Palette.card)
+            .padding(.horizontal, 14)
+            .frame(minHeight: minHeight)
+            .background(Palette.accent.opacity(configuration.isPressed ? 0.8 : 1), in: .capsule)
+            .contentShape(.capsule)
     }
 }
 

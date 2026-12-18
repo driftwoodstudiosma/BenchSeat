@@ -145,7 +145,7 @@ final class SettingsTests: XCTestCase {
         type(app, "line-description", "Cabinet install")
         type(app, "line-quantity", "3.5")
         type(app, "line-price", "80")
-        app.buttons["Another Line"].firstMatch.tap()
+        app.buttons["Add Another Line"].firstMatch.tap()
         addMaterials(app)
         XCTAssertTrue(shows(app, "Subtotal, $780.00"))
         XCTAssertTrue(shows(app, "Sales tax (6.625%) on $500.00, $33.13"))

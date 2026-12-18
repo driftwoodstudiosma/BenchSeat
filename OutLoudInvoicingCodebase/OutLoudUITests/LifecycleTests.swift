@@ -102,7 +102,7 @@ final class LifecycleTests: XCTestCase {
         type(app, "line-description", "Cabinet install")
         type(app, "line-quantity", "3.5")
         type(app, "line-price", "80")
-        app.buttons["Another Line"].firstMatch.tap()
+        app.buttons["Add Another Line"].firstMatch.tap()
         app.buttons["Materials"].tap()
         app.buttons["Flat"].tap()
         type(app, "line-description", "Lumber")

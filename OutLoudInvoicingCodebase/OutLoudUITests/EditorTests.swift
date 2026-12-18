@@ -97,7 +97,7 @@ final class EditorTests: XCTestCase {
         type(app, "line-quantity", "3.5")
         type(app, "line-price", "80")
         XCTAssertTrue(element(app, "line-amount").hasLabel("$280.00"))
-        app.buttons["Another Line"].firstMatch.tap()
+        app.buttons["Add Another Line"].firstMatch.tap()
 
         // LINE-07: the sheet stays open on the next row.
         XCTAssertTrue(shows(app, "Line 2"))
@@ -145,28 +145,147 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(element(app, "document-total").hasLabel("Estimate total, $280.00"))
     }
 
-    // LINE-02: Next walks the fields; the last offers + Another Line and Hide Keyboard; nothing says Done.
-    func testLineSheetHasNoDone() {
+    // LINE-02, LINE-07, LINE-08: Next goes to the next empty field; Add Another Line once the line
+    // is complete; the checkmark puts the keyboard away, then closes the sheet and keeps the line.
+    func testLineSheetBar() {
         let app = launchApp(fixture: "empty")
         startNew(app, "New Estimate")
         element(app, "add-line").tap()
         XCTAssertTrue(element(app, "line-description").hasFocus())
         XCTAssertTrue(element(app, "keyboard-next").exists)
-        XCTAssertFalse(app.buttons["Done"].exists)
-        element(app, "keyboard-next").tap()
+        XCTAssertFalse(element(app, "keyboard-hide").exists)
+        XCTAssertFalse(element(app, "keyboard-another-line").exists)
+        XCTAssertTrue(element(app, "line-done").hasLabel("Done"))
+        app.typeText("Stair treads")
+        // Description filled: Next skips to the hours, then the rate. The first tap after typeText
+        // can be dropped (Technical Design 18.5), so Next is tapped again only while it is still there.
+        for _ in 0..<3 where !element(app, "line-quantity").hasFocus(timeout: 2) {
+            element(app, "keyboard-next").tap()
+        }
         XCTAssertTrue(element(app, "line-quantity").hasFocus())
+        app.typeText("3")
         element(app, "keyboard-next").tap()
         XCTAssertTrue(element(app, "line-price").hasFocus())
+        // The only gap has the cursor: no Next, and nothing to add yet.
         XCTAssertFalse(element(app, "keyboard-next").exists)
-        XCTAssertTrue(element(app, "keyboard-another-line").hasLabel("Another Line"))
-        XCTAssertTrue(element(app, "keyboard-hide").hasLabel("Hide Keyboard"))
-        XCTAssertFalse(app.buttons["Done"].exists)
-        element(app, "keyboard-hide").tap()
+        XCTAssertFalse(element(app, "keyboard-another-line").exists)
+        app.typeText("85")
+        XCTAssertTrue(element(app, "keyboard-another-line").appears())
+        XCTAssertTrue(element(app, "keyboard-another-line").hasLabel("Add Another Line"))
+        XCTAssertFalse(element(app, "keyboard-next").exists)
+        // In every field once complete, not only the last.
+        element(app, "line-description").tap()
+        XCTAssertTrue(element(app, "line-description").hasFocus())
+        XCTAssertTrue(element(app, "keyboard-another-line").appears())
+        // The checkmark: first the keyboard goes and the sheet stays.
+        element(app, "line-done").tap()
         XCTAssertTrue(element(app, "another-line").appears())
         XCTAssertTrue(app.buttons["Delete Line Item"].exists)
         XCTAssertTrue(app.buttons["Duplicate"].exists)
-        XCTAssertFalse(app.buttons["Done"].exists)
         XCTAssertFalse(app.buttons["Cancel"].exists)
+        // Then it closes the sheet, as a swipe does, and the line stays on the page.
+        element(app, "line-done").tap()
+        XCTAssertTrue(element(app, "line-amount").waitForNonExistence(timeout: 5))
+        XCTAssertTrue(element(app, "line-1").hasLabel("Stair treads, Labor · 3 hr × $85.00, $255.00"))
+    }
+
+    // LINE-02: rate first. Next wraps round to the empty description, then the hours; the line
+    // and total come out the same as typing in order.
+    func testRateFirst() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        XCTAssertTrue(element(app, "line-description").hasFocus())
+        type(app, "line-price", "85")
+        element(app, "keyboard-next").tap()
+        XCTAssertTrue(element(app, "line-description").hasFocus())
+        app.typeText("Stair treads")
+        element(app, "keyboard-next").tap()
+        XCTAssertTrue(element(app, "line-quantity").hasFocus())
+        app.typeText("3")
+        XCTAssertTrue(element(app, "line-amount").hasLabel("$255.00"))
+        closeLineSheet(app)
+        XCTAssertTrue(element(app, "line-1").hasLabel("Stair treads, Labor · 3 hr × $85.00, $255.00"))
+        XCTAssertTrue(element(app, "document-total").hasLabel("Estimate total, $255.00"))
+    }
+
+    // LINE-02, LINE-05: the status under the label, in the document's own word.
+    func testLineStatus() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        XCTAssertTrue(element(app, "line-status").hasLabel("Updates the estimate as you type"))
+        type(app, "line-description", "Stair treads")
+        type(app, "line-quantity", "3")
+        XCTAssertTrue(element(app, "line-status").hasLabel("Updates the estimate as you type"))
+        type(app, "line-price", "85")
+        XCTAssertTrue(element(app, "line-status").hasLabel("On the estimate"))
+        closeLineSheet(app)
+        app.navigationBars.buttons.firstMatch.tap()
+
+        startNew(app, "New Invoice")
+        element(app, "add-line").tap()
+        XCTAssertTrue(element(app, "line-status").hasLabel("Updates the invoice as you type"))
+    }
+
+    func testLineStatusSaysQuote() {
+        let app = launchApp(fixture: "emptyQuotes")
+        startNew(app, "New Quote")
+        element(app, "add-line").tap()
+        XCTAssertTrue(element(app, "line-status").hasLabel("Updates the quote as you type"))
+        app.buttons["Flat"].tap()
+        type(app, "line-description", "Haul away")
+        type(app, "line-price", "40")
+        XCTAssertTrue(element(app, "line-status").hasLabel("On the quote"))
+    }
+
+    // LINE-07: the bottom row's Add Another Line is there either way, and adds a row when tapped.
+    func testAddAnotherLineFromTheBottomRow() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        XCTAssertTrue(element(app, "line-description").hasFocus())
+        element(app, "line-done").tap()
+        XCTAssertTrue(element(app, "another-line").appears())
+        XCTAssertGreaterThanOrEqual(element(app, "another-line").frame.height, 44)
+        // Measured once the sheet has settled after the keyboard goes.
+        _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 3)
+        sleep(1)
+        let done = element(app, "line-done").frame
+        XCTAssertTrue(done.width >= 44 && done.height >= 44, "the checkmark is \(done)")
+        type(app, "line-description", "Stair treads")
+        type(app, "line-quantity", "3")
+        type(app, "line-price", "85")
+        element(app, "line-done").tap()
+        XCTAssertTrue(element(app, "another-line").appears())
+        element(app, "another-line").tap()
+        XCTAssertTrue(shows(app, "Line 2"))
+        XCTAssertTrue(element(app, "line-description").hasFocus())
+    }
+
+    // LINE-01: the sheet rests at the height of its content. Dragging it up does not lift it
+    // away from its bottom row, and leaves no blank space under the fields.
+    func testLineSheetRestsAtItsContentHeight() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        XCTAssertTrue(element(app, "line-description").hasFocus())
+        element(app, "line-done").tap()
+        let bottomRow = element(app, "another-line")
+        XCTAssertTrue(bottomRow.appears())
+        // Let the sheet settle at its resting height after the keyboard goes.
+        _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 3)
+        sleep(1)
+        let amountTop = element(app, "line-amount").frame.minY
+        let rowBottom = bottomRow.frame.maxY
+        let window = app.windows.firstMatch.frame
+        XCTAssertGreaterThan(window.maxY - rowBottom, 0, "the bottom row is off screen")
+        XCTAssertLessThan(window.maxY - rowBottom, 80, "blank space under the bottom row")
+        element(app, "line-amount").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -0.4))
+            .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)))
+        sleep(1)
+        XCTAssertEqual(element(app, "line-amount").frame.minY, amountTop, accuracy: 4, "the sheet grew")
+        XCTAssertEqual(bottomRow.frame.maxY, rowBottom, accuracy: 4, "the bottom row moved")
     }
 
     // LINE-02: every field and the bar fit above the keyboard; run on the smallest iPhone too.
@@ -180,30 +299,38 @@ final class EditorTests: XCTestCase {
         let window = app.windows.firstMatch.frame
         let bar = element(app, "keyboard-next").frame
         XCTAssertLessThanOrEqual(bar.maxY, keyboard.frame.minY + 1, "the bar is under the keyboard")
-        for id in ["line-amount", "line-description"] {
+        for id in ["line-amount", "line-description", "line-done", "line-status"] {
             let frame = element(app, id).frame
             XCTAssertTrue(window.contains(frame), "\(id) is off screen: \(frame)")
             XCTAssertLessThanOrEqual(frame.maxY, bar.minY + 1, "\(id) is under the keyboard bar")
         }
+        app.typeText("Stair treads")
         // Next brings each number field into view above the bar, with its own bar.
-        for id in ["line-quantity", "line-price"] {
+        for (id, text) in [("line-quantity", "3"), ("line-price", "85")] {
             element(app, "keyboard-next").tap()
             let field = element(app, id)
             XCTAssertTrue(field.hasFocus())
-            let top =
-                (app.descendants(matching: .any).matching(identifier: "keyboard-next").firstMatch.exists
-                ? element(app, "keyboard-next") : element(app, "keyboard-hide")).frame.minY
+            app.typeText(text)
+            let next = app.descendants(matching: .any).matching(identifier: "keyboard-next").firstMatch
+            let top = (next.exists ? next : element(app, "keyboard-another-line")).frame.minY
             XCTAssertLessThanOrEqual(field.frame.maxY, top - 4, "\(id) is under the keyboard bar")
         }
         XCTAssertTrue(element(app, "keyboard-another-line").exists)
-        XCTAssertLessThanOrEqual(element(app, "keyboard-hide").frame.maxY, keyboard.frame.minY + 1)
-        element(app, "keyboard-hide").tap()
-        XCTAssertTrue(element(app, "another-line").appears())
+        XCTAssertLessThanOrEqual(element(app, "keyboard-another-line").frame.maxY, keyboard.frame.minY + 1)
+        let another = element(app, "keyboard-another-line").frame
+        XCTAssertTrue(window.contains(another), "Add Another Line \(another) is outside \(window)")
+        // The first tap after typeText can be dropped (Technical Design 18.5). Tapped again only
+        // while the keyboard's bar is still there: with the keyboard down it would close the sheet.
+        for _ in 0..<3 where element(app, "keyboard-another-line").exists {
+            element(app, "line-done").tap()
+            if element(app, "another-line").waitForExistence(timeout: 3) { break }
+        }
+        XCTAssertTrue(element(app, "another-line").appears(), "the checkmark did not put the keyboard away")
         XCTAssertTrue(window.contains(element(app, "another-line").frame))
         XCTAssertGreaterThanOrEqual(element(app, "another-line").frame.height, 44)
     }
 
-    // LINE-07: + Another Line keeps the sheet open and the category and charge-by.
+    // LINE-07: Add Another Line keeps the sheet open and the category and charge-by.
     func testAnotherLineKeepsCategoryAndChargeBy() {
         let app = launchApp(fixture: "empty")
         startNew(app, "New Estimate")
@@ -212,10 +339,11 @@ final class EditorTests: XCTestCase {
         app.buttons["Sq Ft"].tap()
         for (index, name) in ["Floor tile", "Wall tile", "Backsplash"].enumerated() {
             type(app, "line-description", name)
-            // + Another Line is on the bar only in the last field; Next gets there.
-            while !element(app, "keyboard-another-line").exists, element(app, "keyboard-next").exists {
-                element(app, "keyboard-next").tap()
-            }
+            // Fill the line in, then Add Another Line is on the bar whichever field has focus.
+            type(app, "line-quantity", "10")
+            type(app, "line-price", "6")
+            element(app, "line-description").tap()
+            XCTAssertTrue(element(app, "keyboard-another-line").appears())
             element(app, "keyboard-another-line").tap()
             XCTAssertTrue(shows(app, "Line \(index + 2)"))
         }
@@ -224,7 +352,7 @@ final class EditorTests: XCTestCase {
         type(app, "line-price", "4")
         closeLineSheet(app)
         XCTAssertTrue(element(app, "line-4").hasLabel("Trim, Materials · 12 sq ft × $4.00, $48.00"))
-        XCTAssertTrue(element(app, "line-1").hasLabel("Floor tile, Materials, Needs square feet and a price"))
+        XCTAssertTrue(element(app, "line-1").hasLabel("Floor tile, Materials · 10 sq ft × $6.00, $60.00"))
     }
 
     // NEW-03
@@ -258,6 +386,86 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(element(app, "choose-contact").appears())
         element(app, "keyboard-done").tap()
         XCTAssertTrue(element(app, "choose-contact").waitForNonExistence(timeout: 5))
+    }
+
+    // EDIT-02, EDIT-03: no bar over the keyboard; the top bar's checkmark shows while a page field
+    // has the cursor, and return on the customer name ends editing and keeps the name.
+    func testCustomerNameReturnEndsEditing() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        XCTAssertFalse(element(app, "keyboard-done").exists)
+        type(app, "customer-name", "Rosa Kettering")
+        XCTAssertTrue(element(app, "keyboard-done").appears())
+        XCTAssertTrue(app.navigationBars.buttons["keyboard-done"].exists, "the checkmark is not in the top bar")
+        XCTAssertFalse(app.toolbars.buttons["Done"].exists, "a Done bar sits over the keyboard")
+        app.typeText("\n")
+        XCTAssertTrue(element(app, "keyboard-done").waitForNonExistence(timeout: 5))
+        XCTAssertEqual(element(app, "customer-name").value as? String, "Rosa Kettering")
+    }
+
+    // EDIT-12: return in Notes starts a new line; the checkmark or a tap on the page ends editing.
+    func testNotesKeepTheirLinesAndEndWithTheCheckmarkOrAPageTap() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        let notes = element(app, "notes")
+        type(app, "notes", "Use the side entrance.\nGate code is on the invoice.")
+        XCTAssertTrue(notes.hasFocus())
+        element(app, "keyboard-done").tap()
+        XCTAssertTrue(element(app, "keyboard-done").waitForNonExistence(timeout: 5))
+        XCTAssertEqual(notes.value as? String, "Use the side entrance.\nGate code is on the invoice.")
+
+        // Ending with a tap on the page instead. The tap that focuses the field may put the cursor
+        // anywhere in the text, so only the lines themselves are checked.
+        type(app, "notes", "Park on the street.\n")
+        XCTAssertTrue(element(app, "keyboard-done").appears())
+        element(app, "table-header").tap()
+        XCTAssertTrue(element(app, "keyboard-done").waitForNonExistence(timeout: 5))
+        let lines = (notes.value as? String ?? "").split(separator: "\n").map(String.init)
+        XCTAssertEqual(
+            Set(lines), ["Use the side entrance.", "Gate code is on the invoice.", "Park on the street."], "\(lines)")
+    }
+
+    // EDIT-04: the phone pad has no return key; the checkmark ends editing.
+    func testPhoneEndsWithTheCheckmark() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "job-details").tap()
+        type(app, "field-phone", "5155550142")
+        XCTAssertTrue(element(app, "keyboard-done").appears())
+        element(app, "keyboard-done").tap()
+        XCTAssertTrue(element(app, "keyboard-done").waitForNonExistence(timeout: 5))
+        XCTAssertFalse(element(app, "field-phone").hasFocus(timeout: 1))
+        XCTAssertEqual(element(app, "field-phone").value as? String, "(515) 555-0142")
+    }
+
+    // EDIT-06: the company name and details run the full width of the page under the logo row.
+    func testLongCompanyDetailsUseTheFullWidth() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixture", "empty", "-profile", "long"]
+        app.launch()
+        startNew(app, "New Estimate")
+        let header = element(app, "company-header")
+        XCTAssertTrue(header.appears())
+        let page = element(app, "table-header").frame
+        XCTAssertGreaterThan(header.frame.width, page.width * 0.8)
+        XCTAssertTrue(header.label.contains("Brindle Falls Woodworks and Stair Restoration"))
+        // The document block still sits beside the logo, not under the name.
+        XCTAssertTrue(app.staticTexts["Estimate"].firstMatch.frame.minY < header.frame.minY + 40)
+    }
+
+    // EDIT-07, EDIT-08: each line is a rounded row that still opens, swipes to Delete and drags.
+    func testRoundedRowsOpenSwipeAndDrag() {
+        let app = launchApp(fixture: "documents")
+        openDraft(app, "José Ortega")
+        let row = element(app, "line-1")
+        XCTAssertTrue(row.appears())
+        row.tap()
+        XCTAssertTrue(element(app, "line-amount").appears())
+        closeLineSheet(app)
+        row.swipeLeft()
+        XCTAssertTrue(app.buttons["Delete"].firstMatch.appears())
+        element(app, "table-header").tap()
+        XCTAssertTrue(element(app, "line-1").appears())
     }
 
     // EDIT-04
@@ -334,10 +542,11 @@ final class EditorTests: XCTestCase {
         for _ in 0..<3 where !element(app, "line-price").hasFocus(timeout: 2) {
             element(app, "keyboard-next").tap()
         }
-        // The price field's bar: the last field's buttons, and no quick amount to tap.
-        XCTAssertTrue(element(app, "keyboard-another-line").appears())
+        // The price field's bar: Next back to the empty description, and no quick amount to tap.
+        XCTAssertTrue(element(app, "keyboard-next").appears())
+        XCTAssertFalse(element(app, "keyboard-another-line").exists)
         XCTAssertFalse(app.buttons["Add a half"].exists && app.buttons["Add a half"].isHittable)
-        element(app, "keyboard-hide").tap()
+        element(app, "line-done").tap()
         app.buttons["Flat"].tap()
         XCTAssertFalse(element(app, "line-quantity").exists)
     }
@@ -408,7 +617,8 @@ final class EditorTests: XCTestCase {
         app.buttons["Flat"].tap()
         type(app, "line-description", "Call-out")
         type(app, "line-price", "90")
-        app.buttons["Another Line"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Add Another Line"].firstMatch.appears())
+        app.buttons["Add Another Line"].firstMatch.tap()
         type(app, "line-description", "Grout sealing")
         closeLineSheet(app)
         XCTAssertTrue(element(app, "line-2").hasLabel("Grout sealing, Labor · Flat rate, Needs a price"))
@@ -421,14 +631,44 @@ final class EditorTests: XCTestCase {
         startNew(app, "New Estimate")
         element(app, "add-line").tap()
         type(app, "line-description", "Cabinet install")
-        // One close: the tint lasts 2.8 s, shorter than the helper's retries can take.
-        closeLineSheetOnce(app)
+        // The checkmark puts the keyboard away, then closes the sheet as a swipe does (LINE-08).
+        // No drag: the tint lasts 2.8 s, shorter than a missed drag and a retry can take.
+        for _ in 0..<3 where !element(app, "another-line").exists {
+            element(app, "line-done").tap()
+            _ = element(app, "another-line").waitForExistence(timeout: 3)
+        }
+        element(app, "line-done").tap()
         let row = element(app, "line-1")
         let tinted = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == 'Just added'"), object: row)
         XCTAssertEqual(XCTWaiter().wait(for: [tinted], timeout: 2), .completed)
         let plain = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value == nil OR value == ''"), object: row)
         XCTAssertEqual(XCTWaiter().wait(for: [plain], timeout: 6), .completed)
+    }
+
+    // LINE-08: one swipe down closes the sheet with the keyboard up, wherever it starts on the sheet.
+    func testOneSwipeClosesTheLineSheetWithTheKeyboardUp() {
+        for start in ["Sheet Grabber", "line-amount", "Labor"] {
+            let app = launchApp(fixture: "empty")
+            startNew(app, "New Estimate")
+            element(app, "add-line").tap()
+            type(app, "line-description", "Cabinet install")
+            XCTAssertTrue(app.keyboards.firstMatch.exists)
+            let amount = element(app, "line-amount")
+            let from = start == "line-amount" ? CGVector(dx: 0.5, dy: -0.4) : CGVector(dx: 0.5, dy: 0.5)
+            // Two tries: under the load of the full run a synthesized swipe is now and then read as a
+            // tap. A start that cannot close the sheet (as a pinned header could not) fails both.
+            for _ in 0..<2 where amount.exists {
+                element(app, start).coordinate(withNormalizedOffset: from)
+                    .press(
+                        forDuration: 0.05,
+                        thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1.0)),
+                        withVelocity: .fast, thenHoldForDuration: 0)
+                _ = amount.waitForNonExistence(timeout: 3)
+            }
+            XCTAssertFalse(amount.exists, "A swipe from \(start) did not close the sheet")
+            app.terminate()
+        }
     }
 
     // EDIT-08, LINE-05, LINE-09, LINE-13

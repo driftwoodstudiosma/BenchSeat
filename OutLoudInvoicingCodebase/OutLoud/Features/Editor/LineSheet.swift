@@ -1,13 +1,20 @@
 import OutLoudDomain
 import SwiftUI
 
-/// Edits a line on the page, new or existing (LINE-02, screens 17 and 18). There is no Done:
-/// swiping down, tapping the page or tapping another line keeps what was typed (LINE-08).
+/// Edits a line on the page, new or existing (LINE-02, screens 17 and 18). Nothing has to be
+/// tapped to keep a line: swiping down, the checkmark, tapping the page or tapping another line
+/// all keep what was typed (LINE-08).
 struct LineSheet: View {
     @Bindable var model: EditorModel
     let laborWord: LaborWord
+    let term: DocumentTerm
+    /// The height of everything in the sheet with the keyboard down, for its resting detent (LINE-01).
+    var contentHeight: Binding<CGFloat>?
     @Environment(\.undoManager) private var undoManager
     @FocusState private var focus: LineField?
+    @State private var bodyHeight: CGFloat = 0
+    @State private var actionsHeight: CGFloat = 0
+    @State private var announcedLineID: UUID?
 
     private var issues: [ValidationIssue] {
         model.openLineID.flatMap { model.problems[$0] } ?? []
@@ -23,15 +30,7 @@ struct LineSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Line \(model.openLineNumber ?? 1)").font(.title3.bold())
-                        Spacer()
-                        Text(amount)
-                            .font(.title.bold())
-                            .monospacedDigit()
-                            .accessibilityIdentifier("line-amount")
-                    }
-                    .foregroundStyle(Palette.ink)
+                    header
                     if model.lineDraft != nil {
                         LineFields(
                             draft: model.binding(\.lineDraft), model: model, laborWord: laborWord, issues: issues,
@@ -41,8 +40,13 @@ struct LineSheet: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 24)
                 .padding(.bottom, 12)
+                .onGeometryChange(for: CGFloat.self, of: \.size.height) {
+                    bodyHeight = $0; reportHeight()
+                }
             }
             .scrollDismissesKeyboard(.interactively)
+            // Sized to its content, so there is nothing to scroll unless the content is taller than the room.
+            .scrollBounceBehavior(.basedOnSize)
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if focus == nil {
                     actions
@@ -54,12 +58,86 @@ struct LineSheet: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .task { await focusOnOpen(switched: false) }
+        // Said once, when the line first becomes complete, never on every keystroke (LINE-02).
+        .onChange(of: model.openLineIsComplete) { wasComplete, isComplete in
+            guard isComplete, !wasComplete, let id = model.openLineID, id != announcedLineID else { return }
+            announcedLineID = id
+            var words = AttributedString(LineStatusWords.onDocument(model.kind, term))
+            words.accessibilitySpeechAnnouncementPriority = .low
+            AccessibilityNotification.Announcement(words).post()
+        }
         // A line set as the panel rises is an open, not a switch: a switch would take back a field
         // tapped meanwhile. The iPad panel can stay in place between opens, so the task may not run.
         .onChange(of: model.openLineID) { old, new in
             guard new != nil else { return }
             Task { await focusOnOpen(switched: old != nil) }
         }
+    }
+
+    /// The label, the live amount and the checkmark; the status runs the full width under them,
+    /// so it stays on one line beside a large amount.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .center, spacing: 12) {
+                Text("Line \(model.openLineNumber ?? 1)")
+                    .font(.title3.bold())
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                Text(amount)
+                    .font(.title.bold())
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .accessibilityIdentifier("line-amount")
+                doneButton
+            }
+            status
+        }
+        .foregroundStyle(Palette.ink)
+    }
+
+    /// The visible sign that the page is keeping up (LINE-05): typing, then on the document.
+    @ViewBuilder private var status: some View {
+        if model.openLineIsComplete {
+            Label(LineStatusWords.onDocument(model.kind, term), systemImage: "checkmark")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.paid)
+                .labelStyle(StatusLabelStyle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(LineStatusWords.onDocument(model.kind, term))
+                .accessibilityIdentifier("line-status")
+        } else {
+            Text(LineStatusWords.typing(model.kind, term))
+                .font(.subheadline)
+                .foregroundStyle(Palette.secondary)
+                .accessibilityIdentifier("line-status")
+        }
+    }
+
+    /// Puts the keyboard away, or with it already down closes the sheet as a swipe does. It never
+    /// decides whether the line is kept (LINE-08).
+    private var doneButton: some View {
+        let complete = model.openLineIsComplete
+        return Button {
+            if focus != nil {
+                focus = nil
+                Keyboard.dismiss()
+            } else {
+                model.closeLine()
+            }
+        } label: {
+            Image(systemName: "checkmark")
+                .font(.body.weight(.semibold))
+                .foregroundStyle(complete ? Palette.card : Palette.accent)
+                // 46, so the target stays at least 44 in the resting sheet, which iOS draws
+                // slightly reduced (A11Y-03).
+                .frame(width: 46, height: 46)
+                .background(complete ? Palette.accent : Palette.tint, in: .circle)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Done")
+        .accessibilityIdentifier("line-done")
     }
 
     private var actions: some View {
@@ -72,20 +150,36 @@ struct LineSheet: View {
             Button("Duplicate") { model.duplicateOpenLine() }
                 .foregroundStyle(model.canDuplicateOpenLine ? Palette.accent : Palette.secondary)
                 .disabled(!model.canDuplicateOpenLine)
-            Spacer()
-            Button {
-                model.anotherLine()
-            } label: {
-                Text("+ Another Line").accessibilityLabel("Another Line")
-            }
-            .foregroundStyle(Palette.accent)
-            .accessibilityIdentifier("another-line")
+            Spacer(minLength: 0)
+            anotherLineButton
         }
         .font(.headline)
         .buttonStyle(LineActionStyle())
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .background(Palette.card)
+        .onGeometryChange(for: CGFloat.self, of: \.size.height) {
+            actionsHeight = $0; reportHeight()
+        }
+    }
+
+    /// Filled once the line is complete, plain until then; never required (LINE-07).
+    @ViewBuilder private var anotherLineButton: some View {
+        if model.openLineIsComplete {
+            Button("Add Another Line", systemImage: "plus") { model.anotherLine() }
+                .buttonStyle(FilledCapsuleStyle(minHeight: 52))
+                .accessibilityIdentifier("another-line")
+        } else {
+            Button("Add Another Line", systemImage: "plus") { model.anotherLine() }
+                .foregroundStyle(Palette.accent)
+                .accessibilityIdentifier("another-line")
+        }
+    }
+
+    private func reportHeight() {
+        guard let contentHeight, actionsHeight > 0 else { return }
+        let height = (bodyHeight + actionsHeight).rounded(.up)
+        if abs(contentHeight.wrappedValue - height) > 0.5 { contentHeight.wrappedValue = height }
     }
 
     /// A new row starts typing at once; a line Preview opened goes to the field with the
@@ -93,17 +187,13 @@ struct LineSheet: View {
     private func focusOnOpen(switched: Bool) async {
         if model.openLineIsNew {
             // Focus taken while the sheet is still rising can be dropped. A field the user
-            // tapped in the meantime keeps the cursor; + Another Line always starts afresh.
+            // tapped in the meantime keeps the cursor; Add Another Line always starts afresh.
             if focus == nil { try? await Task.sleep(for: .milliseconds(450)) }
             if switched || focus == nil { focus = .description }
             return
         }
         guard let first = issues.first else { return }
-        switch first.field {
-        case .description: focus = .description
-        case .quantity: focus = .quantity
-        case .price: focus = .price
-        }
+        focus = first.field
     }
 }
 
@@ -114,5 +204,15 @@ private struct LineActionStyle: ButtonStyle {
             .frame(minHeight: 52)
             .contentShape(.rect)
             .opacity(configuration.isPressed ? 0.5 : 1)
+    }
+}
+
+// The checkmark sits close to the words, at the status text's size.
+private struct StatusLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon
+            configuration.title
+        }
     }
 }

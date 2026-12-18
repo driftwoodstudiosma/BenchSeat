@@ -32,6 +32,10 @@
             UserDefaults.standard.string(forKey: "fixture").flatMap(Fixture.init(rawValue:))
         }
 
+        /// `-profile long`: the longest company details a header has to hold (EDIT-06). Invented,
+        /// with a 555-01xx phone and .example addresses.
+        private static var longProfile: Bool { UserDefaults.standard.string(forKey: "profile") == "long" }
+
         /// The day the golden screens were drawn for: Rosa Kettering's invoice is due in six days.
         static let today = day(12, 12, hour: 12)
 
@@ -85,6 +89,13 @@
             profile.website = "brindlefalls.example"
             profile.idNumber1 = "104-2231"
             profile.paymentInstructions = "Zelle to (515) 555-0163, or checks payable to Brindle Falls Woodworks."
+            if Self.longProfile {
+                profile.name = "Brindle Falls Woodworks and Stair Restoration, Custom Cabinetry and Finish Carpentry"
+                profile.phone = "(515) 555-0199 ext. 12345"
+                profile.email = "stairs@brindlefallswoodworks.example"
+                profile.website = "brindlefallswoodworksandstairs.example"
+                profile.idNumber2 = "92-0000417"
+            }
             if [.quotes, .invoicedQuotes, .emptyQuotes].contains(self) { profile.documentTerm = .quote }
             guard self != .empty, self != .emptyQuotes else {
                 try? context.save()

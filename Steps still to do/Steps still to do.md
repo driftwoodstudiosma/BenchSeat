@@ -337,6 +337,23 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 - [ ] **31d: redraw** in both modes: the message reads "When you finalize v2, it's Unpaid and needs to be sent to Rosa Kettering again. INV-0041 stays Paid until then."
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
+## Round 20 · Editor fixes 2 (December 17)
+
+All five approved changes are built, with tests (Requirements 1.71, Technical Design 1.64, Styling Guidelines 0.52; canvas https://claude.ai/artifact/1mGJEEv6Vn94xnFDZZrR1c). Golden screens for the owner to redraw, every device and mode; don't redraw them unless asked. Until then the requirements and Styling Guidelines win over these pictures.
+
+- [ ] **12, 12b, 12c, 13, 14 and 14b to 14f**: the full-width company header, the top-bar checkmark while a page field has the cursor (no Done bar), rounded line rows.
+- [ ] **15, 15b, 16 to 16c, 17, 17b and 18**: the line sheet's status line, checkmark, smart Next, Add Another Line (filled once the line is complete) and content-height sheet; no Hide Keyboard.
+- [ ] **21 and 24**: rounded line rows.
+- [ ] **44, 46 and 46b**: the same on dark mode and iPad.
+- [ ] **Owner: try rate-first and hours-first on a real iPhone**, with gloves if possible.
+- [ ] **Owner: confirm the checkmark's second step** (keyboard down closes the sheet). It was chosen for the handover, not drawn on the canvas.
+- [ ] **Owner: confirm Add Another Line reads clearly**, or choose one name for both buttons (Add Line Item).
+- [ ] **Owner: look at the rounded rows next to Preview** and decide whether the hairline (the page rule color, 1 pt) is the right weight.
+- [ ] **Owner: decide whether Numbering and Sales Tax in Settings lose their Done bars too.** The company profile has none.
+- [ ] **Check on a real iPad and iPhone Duo**: the line panel (the inspector) with the status line and checkmark; the content-height sheet does not apply there.
+- [ ] **Listen with VoiceOver on a device**: the status line read with the header, On the estimate said once, the checkmarks read as Done.
+- [ ] **Word copies**: rebuild the .docx review copies with `tools/docx/` on a Mac with pandoc and python-docx; neither is installed on this one (December 17).
+
 ## Round 19 · M8 questions (December 17)
 
 All seven answers are built, with tests (Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51; page https://claude.ai/artifact/FSc1aSD9KbknEz7Hn9VPNA). Golden screens for the owner to redraw; don't redraw them unless asked. Until then the requirements win.

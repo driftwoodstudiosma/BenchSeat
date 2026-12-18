@@ -19,6 +19,24 @@
     "%@ can't have a new version any more." : {
 
     },
+    "On the estimate" : {
+      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
+    },
+    "On the invoice" : {
+      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
+    },
+    "On the quote" : {
+      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
+    },
+    "Updates the estimate as you type" : {
+      "comment" : "Sentence-style status under the line sheet label."
+    },
+    "Updates the invoice as you type" : {
+      "comment" : "Sentence-style status under the line sheet label."
+    },
+    "Updates the quote as you type" : {
+      "comment" : "Sentence-style status under the line sheet label."
+    },
     "When you finalize %@, it's Unpaid and needs to be sent to %@ again. %@ stays Paid until then." : {
 
     },
@@ -314,9 +332,6 @@
         }
       }
     },
-    "+ Another Line" : {
-      "comment" : "Title-style button."
-    },
     "+%lld Currencies" : {
       "comment" : "Title-style button. Owed to you: shows what is owed in other currencies.",
       "localizations" : {
@@ -404,6 +419,9 @@
     "Add Customer" : {
       "comment" : "Title-style button."
     },
+    "Add Another Line" : {
+      "comment" : "Title-style button."
+    },
     "Add Job Details" : {
       "comment" : "Title-style button."
     },
@@ -457,9 +475,6 @@
     },
     "Another invoice would bill your customer a second time for this job." : {
 
-    },
-    "Another Line" : {
-      "comment" : "Title-style button."
     },
     "Asks when you finalize a document without a customer." : {
 
@@ -864,9 +879,6 @@
       "comment" : "Title-style settings row."
     },
     "Hide" : {
-      "comment" : "Title-style button."
-    },
-    "Hide Keyboard" : {
       "comment" : "Title-style button."
     },
     "hours" : {

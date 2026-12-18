@@ -63,15 +63,6 @@ func closeLineSheet(_ app: XCUIApplication) {
     XCTAssertFalse(amount.exists, "The line sheet did not close")
 }
 
-/// One close with no retry, for a check that has to follow it at once.
-@MainActor
-func closeLineSheetOnce(_ app: XCUIApplication) {
-    let amount = app.descendants(matching: .any).matching(identifier: "line-amount").firstMatch
-    guard lineIsASheet(app) else { return tapThePage(app) }
-    amount.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -0.4))
-        .press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1.0)))
-}
-
 @MainActor
 private func lineIsASheet(_ app: XCUIApplication) -> Bool {
     app.buttons["Sheet Grabber"].exists
@@ -84,15 +75,15 @@ private func tapThePage(_ app: XCUIApplication) {
 }
 
 /// On a small screen the full-height sheet with the keyboard up can miss the drag; with the
-/// keyboard put away it is shorter. Hide Keyboard is on the bar in the last field (LINE-02).
+/// keyboard put away it is shorter. The sheet's checkmark puts it away; with the keyboard already
+/// down it would close the sheet, so it is tapped only while the bottom row is hidden (LINE-02).
 @MainActor
 private func hideLineKeyboard(_ app: XCUIApplication) {
-    let next = app.descendants(matching: .any).matching(identifier: "keyboard-next").firstMatch
-    let hide = app.descendants(matching: .any).matching(identifier: "keyboard-hide").firstMatch
-    for _ in 0..<3 where !hide.exists && next.exists { next.tap() }
-    guard hide.exists else { return }
-    hide.tap()
-    _ = app.keyboards.firstMatch.waitForNonExistence(timeout: 3)
+    let bottomRow = app.descendants(matching: .any).matching(identifier: "another-line").firstMatch
+    let done = app.descendants(matching: .any).matching(identifier: "line-done").firstMatch
+    guard !bottomRow.exists, done.exists else { return }
+    done.tap()
+    _ = bottomRow.waitForExistence(timeout: 3)
 }
 
 final class LaunchTests: XCTestCase {

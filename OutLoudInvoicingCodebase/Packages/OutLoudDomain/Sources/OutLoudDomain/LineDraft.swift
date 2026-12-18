@@ -2,7 +2,7 @@ import Foundation
 
 /// A line while it is in a sheet: the number fields hold the text as typed, so "2." or a pasted
 /// "$1,500.00" stays on screen, and the stored line is written once, when the sheet closes, the user switches rows or taps
-/// + Another Line (EDIT-13, LINE-10).
+/// Add Another Line (EDIT-13, LINE-10).
 public struct LineDraft: Hashable, Sendable {
     public var description: String
     public var category: LineCategory
@@ -49,6 +49,31 @@ public struct LineDraft: Hashable, Sendable {
             && priceText.isEmpty
     }
 
+    /// The gaps that leave a line unfinished, by field (VAL-04). The sheet's status line, its Next
+    /// and Add Another Line read the same gaps the page's Needs… note does, so they cannot disagree.
+    public func missingFields(currency: CurrencyCode, locale: Locale) -> Set<ValidationIssue.Field> {
+        Set(values(currency: currency, locale: locale).missingFields(currency: currency))
+    }
+
+    /// Described, priced (0 counts) and with a quantity above 0 where the unit uses one (LINE-02, VAL-04).
+    public func isComplete(currency: CurrencyCode, locale: Locale) -> Bool {
+        missingFields(currency: currency, locale: locale).isEmpty
+    }
+
+    /// Next on the keyboard bar: the first empty field after the focused one, in the order
+    /// description, quantity, price, wrapping round (LINE-02). nil when the focused field is the
+    /// only gap or there is none, so the bar shows Add Another Line or nothing.
+    public func nextEmptyField(
+        after field: ValidationIssue.Field?, currency: CurrencyCode, locale: Locale
+    ) -> ValidationIssue.Field? {
+        let missing = missingFields(currency: currency, locale: locale)
+        let order = ValidationIssue.Field.allCases
+        let start = field.flatMap { order.firstIndex(of: $0) } ?? order.count - 1
+        return (1...order.count).lazy
+            .map { order[(start + $0) % order.count] }
+            .first { $0 != field && missing.contains($0) }
+    }
+
     /// Whether a number field may hold this text: empty, a lone decimal separator on the way
     /// to a number, or anything DecimalInput reads. Keeps letters, minus signs and a tenth digit out.
     public static func accepts(quantity text: String, locale: Locale) -> Bool {
@@ -81,7 +106,7 @@ public struct LineDraft: Hashable, Sendable {
 
 extension ValidationIssue {
     /// The field of the line sheet an issue belongs under (VAL-02).
-    public enum Field: Sendable { case description, quantity, price }
+    public enum Field: Hashable, Sendable, CaseIterable { case description, quantity, price }
 
     public var field: Field {
         switch self {
@@ -89,5 +114,13 @@ extension ValidationIssue {
         case .quantityNotPositive: .quantity
         case .missingPrice, .invalidPrice, .amountTooLarge: .price
         }
+    }
+}
+
+extension LineValues {
+    /// The fields an unfinished line still needs (VAL-04): never a blocking problem, which is
+    /// shown in red instead (VAL-02).
+    public func missingFields(currency: CurrencyCode) -> [ValidationIssue.Field] {
+        LineValidator.issues(for: self, currency: currency).filter { !$0.blocks }.map(\.field)
     }
 }

@@ -10,8 +10,6 @@ enum PageField: Hashable {
 /// The editor (section 6): the document as a page, with lines edited in a sheet. The page is
 /// native text laid out for the screen; only Preview and the PDF are drawn from the page model (TD-08).
 struct EditorView: View {
-    /// Tall enough for every field of a line, short enough that the line stays in view above it (screen 17).
-    private static let lineSheetDetent = PresentationDetent.fraction(0.6)
     @Environment(AppModel.self) private var app
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.scenePhase) private var scenePhase
@@ -24,6 +22,12 @@ struct EditorView: View {
     @State private var showsCalendar = false
     @State private var showsContacts = false
     @FocusState private var focus: PageField?
+    /// The phone is a UIKit field, outside the focus state.
+    @State private var phoneIsEditing = false
+    /// The line sheet's content with the keyboard down, and the room the screen has for a sheet (LINE-01).
+    @State private var lineSheetContentHeight: CGFloat = 0
+    @State private var sheetRoom: CGFloat = 0
+    @State private var lineSheetDetent: PresentationDetent = .fraction(0.6)
 
     private var term: DocumentTerm { model.fixedTerm ?? profile?.documentTerm ?? .estimate }
     private var laborWord: LaborWord { profile?.laborWord ?? .labor }
@@ -51,12 +55,12 @@ struct EditorView: View {
                     EditorPage(
                         model: model, profile: profile, term: term, laborWord: laborWord, margin: margin,
                         jobDetailsOpen: $jobDetailsOpen, showsCalendar: $showsCalendar, showsContacts: $showsContacts,
-                        focus: $focus)
+                        focus: $focus, phoneIsEditing: $phoneIsEditing)
                     // Room under the last line, so any line can sit above the open sheet (LINE-01).
                     // A row, because a List's content margins give it nothing more to scroll.
                     if compactLineSheet.wrappedValue {
                         Color.clear
-                            .frame(height: geometry.size.height * 0.5)
+                            .frame(height: lineSheetRestingHeight ?? geometry.size.height * 0.5)
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
                             .accessibilityHidden(true)
@@ -85,16 +89,16 @@ struct EditorView: View {
                         }
                     }
                 }
-                .toolbar {
-                    // The page's own fields; the line sheet has its own bar, with no Done (LINE-02).
-                    ToolbarItemGroup(placement: .keyboard) {
-                        if focus != nil {
-                            Spacer()
-                            Button("Done") { Keyboard.dismiss() }.fontWeight(.semibold).accessibilityIdentifier(
-                                "keyboard-done")
-                        }
+            }
+            // The room for the line sheet, measured as if the keyboard were down: measured with it,
+            // the sheet's heights would change as the keyboard comes and goes, and a swipe down
+            // would land the sheet back at its rest instead of closing it.
+            .background {
+                Color.clear
+                    .ignoresSafeArea(.keyboard)
+                    .onGeometryChange(for: CGFloat.self, of: { $0.size.height + $0.safeAreaInsets.bottom }) {
+                        sheetRoom = $0
                     }
-                }
             }
         }
         .background(Palette.background)
@@ -106,7 +110,7 @@ struct EditorView: View {
             // SwiftUI builds an inspector's content even while it is closed, and on iPhone it never
             // opens: a hidden second sheet would redraw with every keystroke in the real one.
             if sizeClass == .regular {
-                LineSheet(model: model, laborWord: laborWord)
+                LineSheet(model: model, laborWord: laborWord, term: term)
             }
         }
         // Shift-Command-P opens Preview. A draft never prints, so Command-P stays dimmed (SEND-07).
@@ -128,13 +132,27 @@ struct EditorView: View {
                     Label("More", systemImage: "ellipsis")
                 }
             }
+            // No bar over the keyboard for the page's fields: the checkmark, return, a tap on the
+            // page or a scroll ends editing (EDIT-02). The line sheet has its own (LINE-02).
+            if focus != nil || phoneIsEditing {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Done", systemImage: "checkmark", role: .confirm) {
+                        focus = nil
+                        Keyboard.dismiss()
+                    }
+                    .accessibilityIdentifier("keyboard-done")
+                }
+            }
         }
         // onDismiss runs once the sheet has finished sliding away: the tint's clock starts then (EDIT-10).
         .sheet(isPresented: compactLineSheet, onDismiss: lineSheetClosed) {
-            LineSheet(model: model, laborWord: laborWord)
-                .presentationDetents([Self.lineSheetDetent, .large])
-                .presentationBackgroundInteraction(.enabled(upThrough: Self.lineSheetDetent))
+            LineSheet(model: model, laborWord: laborWord, term: term, contentHeight: $lineSheetContentHeight)
+                .presentationDetents(lineSheetDetents, selection: $lineSheetDetent)
+                .presentationBackgroundInteraction(.enabled(upThrough: restingDetent))
                 .presentationDragIndicator(.visible)
+        }
+        .onChange(of: restingDetent) { _, resting in
+            if lineSheetDetent != .large { lineSheetDetent = resting }
         }
         .onChange(of: regularLineSheet.wrappedValue) { _, open in
             // The inspector has no onDismiss; its close animation is about this long.
@@ -218,6 +236,22 @@ struct EditorView: View {
             // A new document that was never saved has nothing to delete (NEW-03).
             if model.isStored { await app.deleteDraft(model.id) } else { app.router.close() }
         }
+    }
+
+    /// The sheet rests at the height of its content, so dragging it up shows no blank space.
+    /// Full height is offered only when the content is taller than the room, as at the largest
+    /// text sizes (LINE-01). Measured from the container, never from the device (ADAPT-05).
+    private var lineSheetRestingHeight: CGFloat? {
+        guard lineSheetContentHeight > 0, sheetRoom > 0 else { return nil }
+        return min(lineSheetContentHeight, sheetRoom)
+    }
+
+    private var restingDetent: PresentationDetent {
+        lineSheetRestingHeight.map { .height($0) } ?? .fraction(0.6)
+    }
+
+    private var lineSheetDetents: Set<PresentationDetent> {
+        lineSheetContentHeight > sheetRoom && sheetRoom > 0 ? [restingDetent, .large] : [restingDetent]
     }
 
     private var compactLineSheet: Binding<Bool> {

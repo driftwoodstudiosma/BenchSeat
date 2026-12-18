@@ -72,6 +72,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Finalize flow | https://claude.ai/artifact/7MB1CNm4rhyNdiDv417RSr | Finalized sheet removed; card without a button; no pop-up (1 ok, 2 A, 3 ok) |
 | Back to top bubble | https://claude.ai/artifact/Pg9QyoLHd8mgq96ZA5ybMz | B, native floating button, rules as listed (owner, December 16) |
 | Draft rows: share icon | https://claude.ai/artifact/4p7Z7wdfWi1UxZ3hWo2mqU | A, space kept, smooth path to Preview; Print Draft already removed (1.63) |
+| Estimate editor: fixes and ideas | https://claude.ai/artifact/1mGJEEv6Vn94xnFDZZrR1c | All five recommendations approved (owner, December 17): line sheet in any order with a status line, smart Next, Add Another Line and a checkmark; content-height sheet; no Done bar on page fields; full-width company header; rounded line rows. Not built: explicit Add sheet, folded company details, flat rows with a darker handle, compact sheet with menus. Requirements 1.71, Technical Design 1.64, Styling Guidelines 0.52 |
 | M8 questions | https://claude.ai/artifact/FSc1aSD9KbknEz7Hn9VPNA | 1 B, 2 **C only, no rewording**, 3 D, 4 B, 5 B, 6 **C**, 7 B (owner, December 17). Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51 |
 | Replace with New Version: every message | https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8 | A; confirmation trimmed; one phrase; earlier-version note adds printed (owner, December 16) |
 
@@ -344,6 +345,18 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
+
+### Editor fixes 2 (December 17, Requirements 1.71, Technical Design 1.64, Styling Guidelines 0.52)
+
+Decided on the canvas "Estimate editor: fixes and ideas" (https://claude.ai/artifact/1mGJEEv6Vn94xnFDZZrR1c); the owner approved all five recommendations.
+
+1. **Line sheet, any order, visibly saved.** People type the rate first as often as the hours, so Next goes to the next empty field, wrapping round. A status line under the label says Updates the estimate as you type, then On the estimate once the line is complete, because people weren't sure the line was kept without a Done. Add Another Line (renamed from + Another Line) is filled once the line is complete, in whichever field has focus. A checkmark after the amount replaces Hide Keyboard: keyboard up, it puts the keyboard away; keyboard down, it closes the sheet. One test of a complete line, in OutLoudDomain, serves the Needs… note, the status line, Next and Add Another Line, so they can't disagree (LINE-02, LINE-07, LINE-08, VAL-04).
+2. **Sheet height.** The sheet rests at its content's height, so dragging it up no longer shows blank space; full height only when the content needs it (LINE-01).
+3. **Page fields.** No Done bar over the keyboard: a checkmark in the top bar, return, a tap on the page or a scroll ends editing (EDIT-02 to EDIT-05, EDIT-12). The phone field's own Done bar went too.
+4. **Company header.** The name and details run the full page width under the logo row, so long names and emails wrap far less; a contact line never starts with a bar (EDIT-06). Editor page only.
+5. **Rounded line rows.** Each line on the editor page is a rounded row with a hairline, so it reads as something you can pick up (EDIT-07). An approved exception to No card inside a card. Reorder is still the system's.
+
+Chosen while building, for the owner to confirm: the checkmark's second step (keyboard down closes the sheet); the status line on its own full-width row under the label and amount, because beside a large amount it wrapped to two lines; on a narrow keyboard bar beside the quick amounts, Add Another Line drops its plus. The Numbering and Sales Tax settings screens still have a Done bar over the keyboard: the owner decides whether they lose it too.
 
 ### M8 questions (December 17, Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51)
 

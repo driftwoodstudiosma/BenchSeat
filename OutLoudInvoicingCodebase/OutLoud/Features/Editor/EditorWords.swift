@@ -110,10 +110,11 @@ extension EditorModel {
     /// Needs a description, Needs hours, Needs a price, or any of them joined: the quiet ochre note
     /// on an unfinished line, before and after Preview (VAL-04). nil when the line has no gap.
     func unfinishedNote(_ values: LineValues) -> String? {
-        let issues = LineValidator.issues(for: values, currency: currency)
-        let description = issues.contains(.missingDescription)
-        let quantity = issues.contains(.quantityNotPositive)
-        let price = issues.contains(.missingPrice)
+        // The same gaps that keep the line sheet's status at typing (LINE-02).
+        let missing = values.missingFields(currency: currency)
+        let description = missing.contains(.description)
+        let quantity = missing.contains(.quantity)
+        let price = missing.contains(.price)
         let hours = values.unit.quantityNeeded
         switch (description, quantity, price) {
         case (true, true, true): return String(localized: "Needs a description, \(hours) and a price")
@@ -124,6 +125,25 @@ extension EditorModel {
         case (false, true, false): return String(localized: "Needs \(hours)")
         case (false, false, true): return String(localized: "Needs a price")
         case (false, false, false): return nil
+        }
+    }
+}
+
+/// The line sheet's status under its label (LINE-02, LINE-05), in the document's own word.
+enum LineStatusWords {
+    static func typing(_ kind: DocumentKind, _ term: DocumentTerm) -> String {
+        switch (kind, term) {
+        case (.invoice, _): String(localized: "Updates the invoice as you type")
+        case (_, .quote): String(localized: "Updates the quote as you type")
+        default: String(localized: "Updates the estimate as you type")
+        }
+    }
+
+    static func onDocument(_ kind: DocumentKind, _ term: DocumentTerm) -> String {
+        switch (kind, term) {
+        case (.invoice, _): String(localized: "On the invoice")
+        case (_, .quote): String(localized: "On the quote")
+        default: String(localized: "On the estimate")
         }
     }
 }

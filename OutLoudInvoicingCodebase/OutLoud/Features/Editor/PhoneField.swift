@@ -27,14 +27,8 @@ struct PhoneField: UIViewRepresentable {
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        // The phone pad has no return key, so the bar above it carries Done.
-        let bar = UIToolbar()
-        let done = UIBarButtonItem(
-            systemItem: .done, primaryAction: UIAction { [weak field] _ in field?.resignFirstResponder() })
-        done.accessibilityIdentifier = "keyboard-done"
-        bar.items = [UIBarButtonItem(systemItem: .flexibleSpace), done]
-        bar.sizeToFit()
-        field.inputAccessoryView = bar
+        // The phone pad has no return key and no bar over it: the editor's checkmark, a tap on the
+        // page or a scroll ends editing (EDIT-02).
         return field
     }
 

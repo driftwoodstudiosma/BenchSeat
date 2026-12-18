@@ -18,7 +18,8 @@ struct EditorPage: View {
     @Binding var showsCalendar: Bool
     @Binding var showsContacts: Bool
     var focus: FocusState<PageField?>.Binding
-    @State private var phoneIsEditing = false
+    @Binding var phoneIsEditing: Bool
+    @State private var documentBlockSize: CGSize = .zero
 
     private static let padding: CGFloat = 18
 
@@ -29,7 +30,7 @@ struct EditorPage: View {
         let problems = model.problems
         let totals = model.totals
         Group {
-            row(.top) { header.padding(.top, Self.padding) }
+            row(.top, endsEditing: true) { header.padding(.top, Self.padding) }
             row { customer }.id(PageField.customer)
             if jobDetailsOpen {
                 // One box, so the optional fields read as one group (EDIT-04).
@@ -52,10 +53,10 @@ struct EditorPage: View {
             } else {
                 row { jobDetailsToggle }
             }
-            row { endDate }
-            row { tableHeader }
+            row(endsEditing: true) { endDate }
+            row(endsEditing: true) { tableHeader }
             if lines.isEmpty {
-                row { emptyLines }
+                row(endsEditing: true) { emptyLines }
             } else {
                 ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
                     lineRow(line, number: index + 1, issues: problems[line.id])
@@ -63,8 +64,8 @@ struct EditorPage: View {
                 .onMove { model.moveLines(from: $0, to: $1) }
             }
             row(closesLine: false) { addLine }
-            row { totalRows(totals) }
-            if let offer = model.currentTaxOffer { row { taxOffer(offer.note, offer.action) } }
+            row(endsEditing: true) { totalRows(totals) }
+            if let offer = model.currentTaxOffer { row(endsEditing: true) { taxOffer(offer.note, offer.action) } }
             row(.bottom) { notes.padding(.bottom, Self.padding) }
         }
         .listRowSeparator(.hidden)
@@ -79,16 +80,26 @@ struct EditorPage: View {
 
     /// `closesLine`: a tap on this part of the page closes the line sheet and keeps the line
     /// (LINE-08). Simultaneous, so the field or button tapped still gets the tap. Off for Add
-    /// Line Item, which opens the sheet itself.
+    /// Line Item, which opens the sheet itself. `endsEditing`: a tap on this part of the page puts
+    /// the keyboard away (EDIT-02); never on a row with a field, which the tap would leave at once.
     private func row(
-        _ edge: Edge = .middle, closesLine: Bool = true, @ViewBuilder content: () -> some View
+        _ edge: Edge = .middle, closesLine: Bool = true, endsEditing: Bool = false,
+        @ViewBuilder content: () -> some View
     ) -> some View {
-        content()
+        let closes = closesLine && model.openLineID != nil
+        let ends = endsEditing && (focus.wrappedValue != nil || phoneIsEditing)
+        return content()
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
             .simultaneousGesture(
-                TapGesture().onEnded { if closesLine, model.openLineID != nil { model.closeLine() } },
-                isEnabled: closesLine && model.openLineID != nil
+                TapGesture().onEnded {
+                    if closes { model.closeLine() }
+                    if ends {
+                        focus.wrappedValue = nil
+                        Keyboard.dismiss()
+                    }
+                },
+                isEnabled: closes || ends
             )
             .listRowBackground(paper(edge))
             .padding(.top, edge == .top ? 8 : 0)
@@ -97,26 +108,15 @@ struct EditorPage: View {
 
     /// One strip of the page. The shadow shows at the sides, and above the first strip and below
     /// the last, so the strips read as one sheet of paper.
-    private func paper(_ edge: Edge, fill: Color? = nil, outline: Color? = nil) -> some View {
-        ZStack {
-            Palette.paper
-                .shadow(color: Palette.paperInk.opacity(0.16), radius: 4, y: 1)
-                .padding(.horizontal, margin)
-                .padding(.top, edge == .top ? 8 : 0)
-                .padding(.bottom, edge == .bottom ? 12 : 0)
-                // Keeps the shadow off the strips above and below.
-                .mask { Rectangle().padding(.horizontal, margin - 10) }
-            if let fill {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(fill)
-                    .overlay {
-                        if let outline { RoundedRectangle(cornerRadius: 8).strokeBorder(outline, lineWidth: 1) }
-                    }
-                    .padding(.horizontal, margin + 8)
-                    .padding(.vertical, 1)
-            }
-        }
-        .environment(\.colorScheme, .light)
+    private func paper(_ edge: Edge) -> some View {
+        Palette.paper
+            .shadow(color: Palette.paperInk.opacity(0.16), radius: 4, y: 1)
+            .padding(.horizontal, margin)
+            .padding(.top, edge == .top ? 8 : 0)
+            .padding(.bottom, edge == .bottom ? 12 : 0)
+            // Keeps the shadow off the strips above and below.
+            .mask { Rectangle().padding(.horizontal, margin - 10) }
+            .environment(\.colorScheme, .light)
     }
 
     private var hairline: some View {
@@ -125,63 +125,91 @@ struct EditorPage: View {
 
     // MARK: Header (EDIT-06, DATE-01)
 
+    /// The logo, or the name when there is none, shares the first row with the document block;
+    /// the name and contact lines then run the full width of the page, so they wrap far less.
+    /// The whole block opens the company profile; the document block is read on its own.
     private var header: some View {
-        HStack(alignment: .top, spacing: 12) {
-            companyBlock
-            Spacer(minLength: 8)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(model.kind.title(term))
-                    .font(PaperFont.bold(15, relativeTo: .subheadline))
-                    .foregroundStyle(Palette.paperInk)
-                Text(verbatim: "\(model.number?.display ?? String(localized: "Draft")) · \(model.longDate(app.now))")
+        companyBlock
+            .overlay(alignment: .topTrailing) {
+                documentBlock
+                    .fixedSize()
+                    .onGeometryChange(for: CGSize.self, of: \.size) { documentBlockSize = $0 }
+                    // A tap here opens the profile with the rest of the header.
+                    .allowsHitTesting(false)
+            }
+            .padding(.bottom, 14)
+    }
+
+    private var documentBlock: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            Text(model.kind.title(term))
+                .font(PaperFont.bold(15, relativeTo: .subheadline))
+                .foregroundStyle(Palette.paperInk)
+            Text(verbatim: "\(model.number?.display ?? String(localized: "Draft")) · \(model.longDate(app.now))")
+                .font(PaperFont.regular(10.5, relativeTo: .caption))
+                .foregroundStyle(Palette.paperSecondary)
+            if let source = model.sourceEstimate {
+                Text("Re: \(source)")
                     .font(PaperFont.regular(10.5, relativeTo: .caption))
                     .foregroundStyle(Palette.paperSecondary)
-                if let source = model.sourceEstimate {
-                    Text("Re: \(source)")
-                        .font(PaperFont.regular(10.5, relativeTo: .caption))
-                        .foregroundStyle(Palette.paperSecondary)
-                }
             }
-            .accessibilityElement(children: .combine)
         }
-        .padding(.bottom, 14)
+        .accessibilityElement(children: .combine)
     }
 
     /// The company as the profile has it. It is not edited here: a tap opens the profile (EDIT-06).
     private var companyBlock: some View {
-        Button {
+        let name = profile?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let logo = profile?.logoData.flatMap(UIImage.init(data:))
+        return Button {
             app.router.sheet = .companyProfile
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                let name = profile?.name.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                if let logo = profile?.logoData.flatMap(UIImage.init(data:)) {
-                    Image(uiImage: logo)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(height: 36)
-                        .padding(.bottom, 4)
-                        .accessibilityHidden(true)
+                HStack(alignment: .top, spacing: 12) {
+                    Group {
+                        if let logo {
+                            Image(uiImage: logo)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: 36)
+                                .accessibilityHidden(true)
+                        } else if !name.isEmpty {
+                            companyName(name)
+                        } else if profile?.logoData == nil {
+                            Text("Add Your Business Name")
+                                .font(PaperFont.bold(15, relativeTo: .subheadline))
+                                .foregroundStyle(Palette.accent)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Room for the document block, which sits over this corner.
+                    Color.clear.frame(width: documentBlockSize.width, height: documentBlockSize.height)
                 }
-                if !name.isEmpty {
-                    Text(name).font(PaperFont.bold(15, relativeTo: .subheadline)).foregroundStyle(Palette.paperInk)
-                } else if profile?.logoData == nil {
-                    Text("Add Your Business Name")
-                        .font(PaperFont.bold(15, relativeTo: .subheadline))
-                        .foregroundStyle(Palette.accent)
+                if logo != nil, !name.isEmpty {
+                    companyName(name).padding(.top, 2)
                 }
                 if !companyLine.isEmpty {
                     Text(companyLine)
                         .font(PaperFont.regular(10.5, relativeTo: .caption))
                         .foregroundStyle(Palette.paperSecondary)
                         .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Opens your company profile")
         .accessibilityIdentifier("company-header")
+    }
+
+    private func companyName(_ name: String) -> some View {
+        Text(name)
+            .font(PaperFont.bold(15, relativeTo: .subheadline))
+            .foregroundStyle(Palette.paperInk)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// The same items, in the same order, as the PDF's company block (TD-08, PDF-03).
@@ -191,7 +219,9 @@ struct EditorPage: View {
             address: profile.address, phone: profile.phone, email: profile.email, website: profile.website,
             ids: [(profile.idLabel1, profile.idNumber1), (profile.idLabel2, profile.idNumber2)]
         )
-        .map { $0.joined(separator: " | ") }.joined(separator: "\n")
+        // The bar stays with the item before it, so a line never starts with one and a long email
+        // or website moves down whole (EDIT-06).
+        .map { $0.joined(separator: "\u{00A0}| ") }.joined(separator: "\n")
     }
 
     // MARK: Customer (EDIT-03)
@@ -489,63 +519,53 @@ struct EditorPage: View {
         // Not on a new row while it is still being filled in: it would open with a warning.
         let beingAdded = model.openLineIsNew && model.openLineID == line.id
         let unfinished = reason == nil && !beingAdded ? model.unfinishedNote(values) : nil
-        let tinted = model.openLineID == line.id || model.isNew(line.id)
+        let isOpen = model.openLineID == line.id
+        let tinted = isOpen || model.isNew(line.id)
         return Button {
             focus.wrappedValue = nil
             model.openLine(line.id)
         } label: {
-            VStack(spacing: 0) {
-                HStack(alignment: .top, spacing: 10) {
-                    Image(systemName: "line.3.horizontal")
-                        .font(.footnote)
-                        .foregroundStyle(Palette.paperRule)
-                        .padding(.top, 3)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(values.description.isEmpty ? String(localized: "No description") : values.description)
-                            .font(PaperFont.bold(15, relativeTo: .subheadline))
-                            .foregroundStyle(values.description.isEmpty ? Palette.paperSecondary : Palette.paperInk)
-                            .multilineTextAlignment(.leading)
-                        Text(detail)
-                            .font(PaperFont.regular(13, relativeTo: .footnote))
-                            .foregroundStyle(Palette.paperSecondary)
-                        if let reason {
-                            Text(reason)
-                                .font(PaperFont.bold(12.5, relativeTo: .footnote))
-                                .foregroundStyle(Palette.danger)
-                        } else if let unfinished {
-                            Text(unfinished)
-                                .font(PaperFont.bold(12.5, relativeTo: .footnote))
-                                .foregroundStyle(Palette.due)
-                        }
-                    }
-                    Spacer(minLength: 8)
-                    Text(amount)
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: "line.3.horizontal")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.paperRule)
+                    .padding(.top, 3)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(values.description.isEmpty ? String(localized: "No description") : values.description)
                         .font(PaperFont.bold(15, relativeTo: .subheadline))
-                        .monospacedDigit()
-                        .foregroundStyle(Palette.paperInk)
+                        .foregroundStyle(values.description.isEmpty ? Palette.paperSecondary : Palette.paperInk)
+                        .multilineTextAlignment(.leading)
+                    Text(detail)
+                        .font(PaperFont.regular(13, relativeTo: .footnote))
+                        .foregroundStyle(Palette.paperSecondary)
+                    if let reason {
+                        Text(reason)
+                            .font(PaperFont.bold(12.5, relativeTo: .footnote))
+                            .foregroundStyle(Palette.danger)
+                    } else if let unfinished {
+                        Text(unfinished)
+                            .font(PaperFont.bold(12.5, relativeTo: .footnote))
+                            .foregroundStyle(Palette.due)
+                    }
                 }
-                .padding(.vertical, 11)
-                hairline
+                Spacer(minLength: 8)
+                Text(amount)
+                    .font(PaperFont.bold(15, relativeTo: .subheadline))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.paperInk)
             }
-            // Inside the row, not the row's background, which List does not animate: the tint
-            // holds, then fades (EDIT-10). The open line uses the same blue.
-            .background(alignment: .center) {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(Palette.tint)
-                    .padding(.horizontal, -10)
-                    .padding(.vertical, 1)
-                    .opacity(tinted && reason == nil ? 1 : 0)
-                    .animation(
-                        reduceMotion ? nil : .easeOut(duration: NewLineTint.fade), value: tinted && reason == nil)
-            }
-            .contentShape(.rect)
+            .padding(.vertical, 10)
+            .padding(.horizontal, 12)
+            // A rounded row with a hairline, so the line reads as something to pick up (EDIT-07).
+            // Drawn inside the row, not as the row's background, which List does not animate: the
+            // tint holds, then fades (EDIT-10). The open line uses the same blue, outlined.
+            .background { lineShape(tinted: tinted && reason == nil, open: isOpen, problem: reason != nil) }
+            .contentShape(.rect(cornerRadius: Self.lineCorner))
+            .padding(.vertical, 3)
         }
         .buttonStyle(.plain)
-        .listRowBackground(
-            paper(
-                .middle, fill: reason != nil ? Palette.overdueFill : nil, outline: reason != nil ? Palette.danger : nil)
-        )
+        .listRowBackground(paper(.middle))
         // A note never changes how a row behaves: it always drags and swipes (EDIT-08).
         .swipeActions(edge: .trailing) {
             Button("Delete", role: .destructive) { model.deleteLine(line.id, undoManager: undoManager) }
@@ -560,6 +580,27 @@ struct EditorPage: View {
         .accessibilityHint("Opens the line to change it")
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier("line-\(number)")
+    }
+
+    private static let lineCorner: CGFloat = 12
+
+    private func lineShape(tinted: Bool, open: Bool, problem: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Self.lineCorner)
+        return shape.fill(problem ? Palette.overdueFill : Palette.paper)
+            .overlay {
+                shape.fill(Palette.tint)
+                    .opacity(tinted ? 1 : 0)
+                    .animation(reduceMotion ? nil : .easeOut(duration: NewLineTint.fade), value: tinted)
+            }
+            .overlay {
+                if problem {
+                    shape.strokeBorder(Palette.danger, lineWidth: 1.5)
+                } else if open {
+                    shape.strokeBorder(Palette.accent, lineWidth: 1.5)
+                } else {
+                    shape.strokeBorder(Palette.paperRule, lineWidth: 1)
+                }
+            }
     }
 
     private var addLine: some View {
