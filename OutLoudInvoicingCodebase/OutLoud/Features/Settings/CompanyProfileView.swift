@@ -21,6 +21,14 @@ struct CompanyProfileView: View {
     @State private var choosingFile = false
     @State private var cropping: CropSource?
     @State private var importFailed = false
+    /// Apple's address suggestions under the Address field. Only Apple's: the addresses on the
+    /// user's documents are their customers', not the business's own (PROF-02).
+    @State private var addressCompleter = AddressCompleter()
+    @State private var chosenAddress: String?
+    @FocusState private var addressFocused: Bool
+    /// A multi-line field filled from outside keeps its scroll position and can show only the last
+    /// line; a new identity draws the chosen address from its first line.
+    @State private var addressFieldID = 0
 
     struct CropSource: Identifiable {
         let id = UUID()
@@ -28,6 +36,20 @@ struct CompanyProfileView: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            form
+                // To the top, so the suggestions under the field stay above the keyboard, as on
+                // the page (EDIT-05).
+                .onChange(of: addressFocused) { _, focused in
+                    guard focused else { return }
+                    withAnimation { proxy.scrollTo(Self.addressRow, anchor: .top) }
+                }
+        }
+    }
+
+    private static let addressRow = "address"
+
+    private var form: some View {
         Form {
             Section {
                 letterhead
@@ -46,15 +68,34 @@ struct CompanyProfileView: View {
                         .multilineTextAlignment(.trailing)
                         .textContentType(.fullStreetAddress)
                         .textInputAutocapitalization(.words)
+                        .focused($addressFocused)
+                        .id(addressFieldID)
                         .accessibilityIdentifier("profile-address")
                 }
-                field("Phone", \.phone, id: "profile-phone", content: .telephoneNumber, keyboard: .phonePad)
+                .id(Self.addressRow)
+                if addressFocused { addressSuggestions }
+                LabeledContent("Phone") {
+                    PhoneField(
+                        text: $fields.phone, isEditing: .constant(false), prompt: String(localized: "Optional"),
+                        label: String(localized: "Phone"),
+                        format: { PhoneFormatter.format($0, region: app.locale.region?.identifier) },
+                        textColor: .label, alignment: .right, identifier: "profile-phone")
+                }
                 field("Email", \.email, id: "profile-email", content: .emailAddress, keyboard: .emailAddress)
                 field("Website", \.website, id: "profile-website", content: .URL, keyboard: .URL)
             } footer: {
-                Text(
-                    "Shown at the top of every \(profile.documentTerm.title.lowercased(with: app.locale)) and invoice. Leave any line blank to hide it. Changes apply to drafts and new documents; finished documents keep their original look."
-                )
+                VStack(alignment: .leading, spacing: 6) {
+                    // The same quiet check as the customer email (EDIT-04); it never blocks.
+                    if !EmailCheck.looksValid(fields.email) {
+                        Text("Check this email")
+                            .fontWeight(.semibold)
+                            .foregroundStyle(Palette.due)
+                            .accessibilityIdentifier("profile-email-check")
+                    }
+                    Text(
+                        "Shown at the top of every \(profile.documentTerm.title.lowercased(with: app.locale)) and invoice. Leave any line blank to hide it. Changes apply to drafts and new documents; finished documents keep their original look."
+                    )
+                }
             }
             Section {
                 idRow($fields.idLabel1, $fields.idNumber1, placeholder: String(localized: "Lic."), id: "profile-id-1")
@@ -106,6 +147,14 @@ struct CompanyProfileView: View {
         }
         .onChange(of: fields) { _, _ in
             if loaded { scheduler.schedule() }
+        }
+        .onChange(of: fields.address) { _, address in
+            guard addressFocused, address != chosenAddress else { return addressCompleter.clear() }
+            chosenAddress = nil
+            addressCompleter.update(address)
+        }
+        .onChange(of: addressFocused) { _, focused in
+            if !focused { addressCompleter.clear() }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { Task { await scheduler.flush() } }
@@ -215,6 +264,30 @@ struct CompanyProfileView: View {
     }
 
     // MARK: Rows
+
+    /// Rows under the Address field, as on the page (EDIT-05); choosing one fills the whole address.
+    @ViewBuilder private var addressSuggestions: some View {
+        ForEach(addressCompleter.suggestions) { suggestion in
+            Button {
+                chosenAddress = suggestion.address
+                fields.address = suggestion.address
+                addressCompleter.clear()
+                addressFocused = false
+                addressFieldID += 1
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(suggestion.title).foregroundStyle(Palette.ink)
+                    if !suggestion.subtitle.isEmpty {
+                        Text(suggestion.subtitle).font(.subheadline).foregroundStyle(Palette.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("profile-address-suggestion")
+        }
+    }
 
     private func field(
         _ title: LocalizedStringKey, _ keyPath: WritableKeyPath<ProfileFields, String>, id: String,

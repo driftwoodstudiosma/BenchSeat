@@ -1,8 +1,8 @@
 import Foundation
 
-/// Formats a customer phone number while it is typed (EDIT-04). Only numbers in the North
-/// American plan are shaped; anything else, and anything with characters a phone keypad does
-/// not produce, is kept exactly as typed.
+/// Formats a phone number while it is typed: the customer's (EDIT-04) and the company's (PROF-02).
+/// Only numbers in the North American plan are shaped; anything else, and anything with
+/// characters a phone keypad does not produce, is kept exactly as typed.
 public enum PhoneFormatter {
     /// Regions that share country code 1 and the (515) 555-0163 pattern.
     private static let northAmerican: Set<String> = [
@@ -11,25 +11,37 @@ public enum PhoneFormatter {
     ]
 
     private static let formatting: Set<Character> = [" ", "(", ")", "-", "."]
+    /// The formatter's own extension marker. The phone pad has no letters, so digits typed past a
+    /// full number are the extension; the marker is accepted back so typing can go on after it.
+    private static let extensionMarker = "ext."
+    private static let longestExtension = 6
 
     public static func format(_ text: String, region: String?) -> String {
         guard let region, northAmerican.contains(region.uppercased()) else { return text }
-        guard text.allSatisfy({ ($0.isASCII && $0.isNumber) || formatting.contains($0) }) else { return text }
-        var digits = text.filter(\.isNumber)
+        let marked = text.replacingOccurrences(of: extensionMarker, with: " ")
+        guard marked.allSatisfy({ ($0.isASCII && $0.isNumber) || formatting.contains($0) }) else { return text }
+        var digits = Substring(marked.filter(\.isNumber))
         var prefix = ""
-        if digits.count == 11, digits.first == "1" {
+        // Area codes never start with 1, so a leading 1 is the country code.
+        if digits.first == "1", digits.count >= 11 {
             prefix = "1 "
             digits.removeFirst()
         }
-        guard digits.count <= 10, digits.first != "0", digits.first != "1" else { return text }
-        let area = digits.prefix(3)
-        let exchange = digits.dropFirst(3).prefix(3)
-        let subscriber = digits.dropFirst(6)
-        switch digits.count {
-        case 0...3: return prefix + digits
-        case 4...6: return "\(prefix)(\(area)) \(exchange)"
-        default: return "\(prefix)(\(area)) \(exchange)-\(subscriber)"
+        guard digits.first != "0", digits.first != "1" else { return text }
+        let number = digits.prefix(10)
+        let extensionDigits = digits.dropFirst(10)
+        guard extensionDigits.count <= longestExtension else { return text }
+        let area = number.prefix(3)
+        let exchange = number.dropFirst(3).prefix(3)
+        let subscriber = number.dropFirst(6)
+        let shaped: String
+        switch number.count {
+        case 0...3: shaped = String(number)
+        case 4...6: shaped = "(\(area)) \(exchange)"
+        default: shaped = "(\(area)) \(exchange)-\(subscriber)"
         }
+        let ext = extensionDigits.isEmpty ? "" : " \(extensionMarker) \(extensionDigits)"
+        return prefix + shaped + ext
     }
 }
 

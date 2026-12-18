@@ -3,7 +3,7 @@ import Testing
 
 @testable import OutLoudDomain
 
-@Suite("Customer phone and email (EDIT-04)")
+@Suite("Customer and company phone and email (EDIT-04, PROF-02)")
 struct ContactTests {
     @Test(
         "A US number is shaped as it is typed",
@@ -24,9 +24,31 @@ struct ContactTests {
 
     @Test(
         "Anything else is kept as typed",
-        arguments: ["+44 20 7946 0000", "515-555-0163 ext 4", "51555501634", "0155550163", "call after 5"])
+        arguments: [
+            "+44 20 7946 0000", "515-555-0163 ext 4", "515-555-0163 x4", "0155550163", "call after 5",
+            "(515) 555-0163 ext. 1234567",
+        ])
     func keepsOtherText(typed: String) {
         #expect(PhoneFormatter.format(typed, region: "US") == typed)
+    }
+
+    @Test(
+        "Digits past a full number are the extension",
+        arguments: [
+            ("51555501634", "(515) 555-0163 ext. 4"), ("515555016312", "(515) 555-0163 ext. 12"),
+            ("(515) 555-0163 ext. 12", "(515) 555-0163 ext. 12"),
+            ("(515) 555-0163 ext. 123", "(515) 555-0163 ext. 123"),
+            ("1515555016312", "1 (515) 555-0163 ext. 12"), ("515-555-0163 ext. 4", "(515) 555-0163 ext. 4"),
+            ("5155550163123456", "(515) 555-0163 ext. 123456"),
+        ])
+    func extensions(typed: String, shown: String) {
+        #expect(PhoneFormatter.format(typed, region: "US") == shown)
+    }
+
+    @Test("Deleting the last extension digit leaves the number")
+    func deletingTheExtension() {
+        #expect(PhoneFormatter.format("(515) 555-0163 ext. ", region: "US") == "(515) 555-0163")
+        #expect(PhoneFormatter.format("(515) 555-0163 ext.", region: "US") == "(515) 555-0163")
     }
 
     @Test("A region outside the North American plan is not reshaped")

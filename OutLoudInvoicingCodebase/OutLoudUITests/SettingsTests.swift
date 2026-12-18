@@ -388,6 +388,22 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(reads(app, "company-header", "Brindle Falls Woodworks"))
     }
 
+    // PROF-02: the company phone is shaped as it is typed, digits past a full number are the
+    // extension, and an email with no @ shows the same quiet check as the customer's.
+    func testCompanyPhoneAndEmailLikeTheCustomers() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-profile")
+        type(app, "profile-phone", "515555016312", replacing: true)
+        XCTAssertEqual(element(app, "profile-phone").value as? String, "(515) 555-0163 ext. 12")
+        XCTAssertTrue(reads(app, "company-letterhead", "(515) 555-0163 ext. 12"))
+        XCTAssertFalse(element(app, "profile-email-check").exists)
+        type(app, "profile-email", "hello.brindlefalls.example", replacing: true)
+        XCTAssertTrue(element(app, "profile-email-check").appears())
+        XCTAssertTrue(element(app, "profile-email-check").hasLabel("Check this email"))
+        type(app, "profile-email", "hello@brindlefalls.example", replacing: true)
+        XCTAssertTrue(element(app, "profile-email-check").waitForNonExistence(timeout: 3))
+    }
+
     // PROF-07: typing shows on the letterhead after the save pause, with no tap, and the full
     // page is the latest invoice with nothing to do on it but go back.
     func testLetterheadAndFullPage() {
@@ -396,7 +412,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(reads(app, "company-letterhead", "Lic. 104-2231"))
         XCTAssertFalse(element(app, "company-letterhead").label.contains("Tax ID"))
         XCTAssertTrue(shows(app, "As it prints. Tap for the full page."))
-        type(app, "profile-phone", "(515) 555-0147", replacing: true)
+        type(app, "profile-phone", "5155550147", replacing: true)
         XCTAssertTrue(reads(app, "company-letterhead", "(515) 555-0147"))
 
         element(app, "company-letterhead").tap()

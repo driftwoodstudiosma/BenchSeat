@@ -1,14 +1,18 @@
 import SwiftUI
 import UIKit
 
-/// The customer phone field. A UIKit field, because the text is reshaped on every key (EDIT-04)
-/// and a SwiftUI field that is rewritten while it is being typed in loses digits.
+/// The customer phone field on the page (EDIT-04) and the company phone in Settings (PROF-02). A
+/// UIKit field, because the text is reshaped on every key and a SwiftUI field that is rewritten
+/// while it is being typed in loses digits.
 struct PhoneField: UIViewRepresentable {
     @Binding var text: String
     @Binding var isEditing: Bool
     let prompt: String
     let label: String
     let format: (String) -> String
+    var textColor = UIColor(Palette.paperInk)
+    var alignment = NSTextAlignment.natural
+    var identifier = "field-phone"
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -18,17 +22,18 @@ struct PhoneField: UIViewRepresentable {
         field.textContentType = .telephoneNumber
         field.font = .preferredFont(forTextStyle: .body)
         field.adjustsFontForContentSizeCategory = true
-        field.textColor = UIColor(Palette.paperInk)
+        field.textColor = textColor
+        field.textAlignment = alignment
         field.placeholder = prompt
         field.accessibilityLabel = label
-        field.accessibilityIdentifier = "field-phone"
+        field.accessibilityIdentifier = identifier
         field.delegate = context.coordinator
         field.addTarget(context.coordinator, action: #selector(Coordinator.changed(_:)), for: .editingChanged)
         field.setContentHuggingPriority(.defaultLow, for: .horizontal)
         field.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
-        // The phone pad has no return key and no bar over it: the editor's checkmark, a tap on the
-        // page or a scroll ends editing (EDIT-02).
+        // The phone pad has no return key and no bar over it: on the page the editor's checkmark,
+        // a tap on the page or a scroll ends editing (EDIT-02); in Settings, a scroll.
         return field
     }
 
