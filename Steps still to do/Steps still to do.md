@@ -337,6 +337,15 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 - [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
+## Round 24 · Running total in the line sheet (December 18)
+
+Built, with UI tests (Requirements 1.75, Technical Design 1.67, Styling Guidelines 0.56; canvas https://claude.ai/artifact/P4oxEMcSGNB77e7z9jNM88, option C): the document total under the line amount in the line sheet, live as the user types, hidden while the open line is the only line. No Domain, Persistence or Services change; the PDF and page snapshots are untouched.
+
+- [ ] **Golden screens to redraw** (owner; don't redraw unless asked): 15, 15b, 16 to 16c, 17, 17b, 18 and the iPad line panel on 46, in all four folders, with Estimate total under the line amount. Added to the Round 20 entry for these screens rather than listed twice.
+- [x] **Owner: Add Another Line on a one-line document.** The new empty row counts as a line, so the total appears the moment the row opens. Decided December 18: show it at once.
+- [ ] **Model test:** `showsDocumentTotalInSheet` lives in `EditorModel`, in the app target, which has no unit-test target (only UI tests). It is covered by the UI tests; a Swift Testing test needs a unit-test target for the app first.
+- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
+
 ## Round 23 · No business name (December 18)
 
 Built, with tests (Requirements 1.74, Technical Design 1.66, Styling Guidelines 0.55; page https://claude.ai/artifact/SGn6WxC6um9psMwwLoT4Qy, 1 B and 2 B): Finalize asks about the business only when no name, logo, address, phone or email identifies the sender, with the new titles and Add Business Details; the editor placeholder follows the same rule (`SenderIdentity`, tested in OutLoudDomain); the Company screen's name field is Business Name with the hint Or your own name. The fixture takes `-profile noContact`, `phoneOnly` or `websiteOnly` for the UI tests.
@@ -368,7 +377,7 @@ Built, with tests (Requirements 1.72, Styling Guidelines 0.53; page https://clau
 All five approved changes are built, with tests (Requirements 1.71, Technical Design 1.64, Styling Guidelines 0.52; canvas https://claude.ai/artifact/1mGJEEv6Vn94xnFDZZrR1c). Golden screens for the owner to redraw, every device and mode; don't redraw them unless asked. Until then the requirements and Styling Guidelines win over these pictures.
 
 - [ ] **12, 12b, 12c, 13, 14 and 14b to 14f**: the full-width company header, the top-bar checkmark while a page field has the cursor (no Done bar), rounded line rows.
-- [ ] **15, 15b, 16 to 16c, 17, 17b and 18**: the line sheet's status line, checkmark, smart Next, Add Another Line (filled once the line is complete) and content-height sheet; no Hide Keyboard.
+- [ ] **15, 15b, 16 to 16c, 17, 17b and 18**: the line sheet's status line, checkmark, smart Next, Add Another Line (filled once the line is complete) and content-height sheet; no Hide Keyboard; and, from December 18 (Round 24), Estimate total under the line amount, also on the iPad line panel on 46, in all four folders.
 - [ ] **21 and 24**: rounded line rows.
 - [ ] **44, 46 and 46b**: the same on dark mode and iPad.
 - [ ] **Owner: try rate-first and hours-first on a real iPhone**, with gloves if possible.

@@ -246,6 +246,54 @@ final class EditorTests: XCTestCase {
         }
         XCTAssertTrue(element(app, "line-description").hasFocus())
         XCTAssertFalse(element(app, "line-status").exists)
+        // The total outlasts the status (LINE-02).
+        XCTAssertTrue(element(app, "line-document-total").hasLabel("Estimate total $120.00"))
+    }
+
+    // LINE-02, LINE-05: the document total under the line amount, live as the line is typed, with
+    // the keyboard up; hidden while the open line is the only line, shown once the new row is there.
+    func testLineSheetShowsTheDocumentTotal() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        type(app, "line-description", "Stair treads")
+        type(app, "line-quantity", "6")
+        type(app, "line-price", "85")
+        XCTAssertTrue(element(app, "line-amount").hasLabel("$510.00"))
+        XCTAssertFalse(element(app, "line-document-total").exists)
+        XCTAssertTrue(app.buttons["Add Another Line"].firstMatch.appears())
+        app.buttons["Add Another Line"].firstMatch.tap()
+        XCTAssertTrue(shows(app, "Line 2"))
+        XCTAssertTrue(app.keyboards.firstMatch.appears())
+        XCTAssertTrue(element(app, "line-document-total").hasLabel("Estimate total $510.00"))
+        type(app, "line-description", "Handrail")
+        type(app, "line-quantity", "2")
+        type(app, "line-price", "8")
+        XCTAssertTrue(element(app, "line-document-total").hasLabel("Estimate total $526.00"))
+        app.typeText("5")
+        XCTAssertTrue(element(app, "line-amount").hasLabel("$170.00"))
+        XCTAssertTrue(element(app, "line-document-total").hasLabel("Estimate total $680.00"))
+        XCTAssertTrue(app.keyboards.firstMatch.exists)
+        // The same figure as the page's band behind the sheet.
+        XCTAssertTrue(element(app, "document-total").hasLabel("Estimate total, $680.00"))
+    }
+
+    // LINE-02: the total takes the document's own word.
+    func testLineSheetTotalSaysQuoteAndInvoice() {
+        let app = launchApp(fixture: "emptyQuotes")
+        for (choice, label) in [("New Quote", "Quote total $40.00"), ("New Invoice", "Invoice total $40.00")] {
+            startNew(app, choice)
+            element(app, "add-line").tap()
+            app.buttons["Flat"].tap()
+            type(app, "line-description", "Haul away")
+            type(app, "line-price", "40")
+            XCTAssertTrue(app.buttons["Add Another Line"].firstMatch.appears())
+            app.buttons["Add Another Line"].firstMatch.tap()
+            XCTAssertTrue(shows(app, "Line 2"))
+            XCTAssertTrue(element(app, "line-document-total").hasLabel(label))
+            closeLineSheet(app)
+            app.navigationBars.buttons.firstMatch.tap()
+        }
     }
 
     func testLineStatusSaysQuote() {
@@ -704,9 +752,12 @@ final class EditorTests: XCTestCase {
 
         element(app, "line-1").tap()
         XCTAssertTrue(element(app, "line-amount").hasLabel("$2,950.00"))
+        // The only line: the total would repeat the amount (LINE-02).
+        XCTAssertFalse(element(app, "line-document-total").exists)
         app.buttons["Duplicate"].tap()
         XCTAssertTrue(shows(app, "Line 2"))
         XCTAssertTrue(element(app, "document-total").hasLabel("Estimate total, $5,900.00"))
+        XCTAssertTrue(element(app, "line-document-total").hasLabel("Estimate total $5,900.00"))
 
         app.buttons["Delete Line Item"].tap()
         XCTAssertTrue(shows(app, "Line deleted"))

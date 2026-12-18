@@ -151,6 +151,11 @@ final class EditorModel {
     /// The open line has everything the page's Needs… note asks for (LINE-02, VAL-04).
     var openLineIsComplete: Bool { lineDraft?.isComplete(currency: currency, locale: locale) ?? false }
 
+    /// The sheet covers the page's total band, so its header carries the total; with one line on
+    /// the page the total would only repeat the line amount (LINE-02). A new row counts: it is
+    /// on the page.
+    var showsDocumentTotalInSheet: Bool { openLineID != nil && lines.count > 1 }
+
     // MARK: The line sheet (LINE-01 to LINE-13)
 
     func openLine(_ lineID: UUID) {

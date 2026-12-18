@@ -82,8 +82,8 @@ struct LineSheet: View {
         }
     }
 
-    /// The label, the live amount and the checkmark; the status runs the full width under them,
-    /// so it stays on one line beside a large amount.
+    /// The label, the live amount with the document total under it, and the checkmark; the status
+    /// runs the full width under them, so it stays on one line beside a large amount.
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: 12) {
@@ -91,12 +91,17 @@ struct LineSheet: View {
                     .font(.title3.bold())
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
-                Text(amount)
-                    .font(.title.bold())
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .accessibilityIdentifier("line-amount")
+                VStack(alignment: .trailing, spacing: 0) {
+                    Text(amount)
+                        .font(.title.bold())
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .accessibilityIdentifier("line-amount")
+                    if model.showsDocumentTotalInSheet {
+                        documentTotal
+                    }
+                }
                 doneButton
             }
             if statusLineID != nil, statusLineID == model.openLineID {
@@ -104,6 +109,18 @@ struct LineSheet: View {
             }
         }
         .foregroundStyle(Palette.ink)
+    }
+
+    /// The figure in the page's total band, which the sheet covers, live with the open line
+    /// (LINE-02, LINE-05). Read in order after the amount; never announced on its own.
+    private var documentTotal: some View {
+        Text(verbatim: "\(model.totalLabel(term)) \(model.money(model.totals.total.amount))")
+            .font(.subheadline)
+            .monospacedDigit()
+            .foregroundStyle(Palette.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .accessibilityIdentifier("line-document-total")
     }
 
     private func decideStatus() {

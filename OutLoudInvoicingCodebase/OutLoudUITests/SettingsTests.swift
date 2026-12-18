@@ -100,7 +100,7 @@ final class SettingsTests: XCTestCase {
         element(app, "keyboard-done").tap()
     }
 
-    private func addMaterials(_ app: XCUIApplication) {
+    private func addMaterials(_ app: XCUIApplication, closing: Bool = true) {
         // A tap while the line sheet is still rising can be lost, and Labor offers Flat too, so
         // the line would quietly stay Labor: tap until Materials is the selected segment.
         let materials = app.buttons["Materials"].firstMatch
@@ -117,7 +117,29 @@ final class SettingsTests: XCTestCase {
         app.buttons["Flat"].tap()
         type(app, "line-description", "Lumber")
         type(app, "line-price", "500")
-        closeLineSheet(app)
+        if closing { closeLineSheet(app) }
+    }
+
+    // LINE-02: the line sheet's total is the page band's figure, tax included.
+    func testLineSheetTotalIncludesTax() {
+        let app = launchApp(fixture: "empty")
+        openSettings(app, "settings-tax")
+        element(app, "tax-switch").switches.firstMatch.tap()
+        XCTAssertTrue(element(app, "tax-example").appears())
+        setRate(app, "6.625")
+        closeSettings(app)
+
+        startInvoice(app, for: "Rosa Kettering")
+        element(app, "add-line").tap()
+        addMaterials(app, closing: false)
+        XCTAssertTrue(app.buttons["Add Another Line"].firstMatch.appears())
+        app.buttons["Add Another Line"].firstMatch.tap()
+        let total = element(app, "line-document-total")
+        XCTAssertTrue(total.hasLabel("Invoice total $533.13"))
+        type(app, "line-description", "Trim")
+        type(app, "line-price", "100")
+        XCTAssertTrue(total.hasLabel("Invoice total $639.75"))
+        XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $639.75"))
     }
 
     private func setRate(_ app: XCUIApplication, _ rate: String) {

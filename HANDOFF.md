@@ -348,6 +348,10 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
 
+### Running total in the line sheet (December 18, Requirements 1.75, Technical Design 1.67, Styling Guidelines 0.56)
+
+Decided on the canvas "Line sheet: line count and running total" (https://claude.ai/artifact/P4oxEMcSGNB77e7z9jNM88): option C, with every suggestion. The line sheet shows the document total (Estimate total $680.00) in secondary text under the line amount, live as the user types, with the keyboard up or down; hidden while the open line is the only line. It reads the page band's own `EditorModel.totals`, so the two never disagree. Why: the sheet covers the page's total band, so the user couldn't see the total while pricing a line. Rejected: the old summary strip (B) and a line count (D).
+
 ### No business name (December 18, Requirements 1.74, Technical Design 1.66, Styling Guidelines 0.55)
 
 Decided on the options page "No business name: when to ask and what to call it" (https://claude.ai/artifact/SGn6WxC6um9psMwwLoT4Qy): 1 B and 2 B, with every suggestion.
