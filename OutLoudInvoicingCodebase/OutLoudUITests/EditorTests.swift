@@ -653,16 +653,19 @@ final class EditorTests: XCTestCase {
         startNew(app, "New Estimate")
         element(app, "add-line").tap()
         type(app, "line-description", "Cabinet install")
-        // The checkmark closes the sheet as a swipe does (LINE-08). No drag: the tint lasts 2.8 s,
-        // shorter than a missed drag and a retry can take. Tapped again only while the sheet is
-        // there: the first tap after typing can be dropped (Technical Design 18.5).
-        for _ in 0..<3 where element(app, "line-amount").exists {
-            element(app, "line-done").tap()
-            _ = element(app, "line-amount").waitForNonExistence(timeout: 1)
-        }
+        // The checkmark closes the sheet as a swipe does (LINE-08). The tint lasts 2.8 s, so the
+        // row is read straight away rather than through an expectation, which polls about once a
+        // second. A first tap dropped after typing (Technical Design 18.5) is tapped again.
+        let amount = element(app, "line-amount")
         let row = element(app, "line-1")
-        let tinted = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == 'Just added'"), object: row)
-        XCTAssertEqual(XCTWaiter().wait(for: [tinted], timeout: 2), .completed)
+        var sawTint = false
+        for _ in 0..<3 where !sawTint {
+            if amount.exists { element(app, "line-done").tap() }
+            for _ in 0..<5 where !sawTint {
+                sawTint = !amount.exists && row.exists && (row.value as? String) == "Just added"
+            }
+        }
+        XCTAssertTrue(sawTint, "the new line was not tinted after the sheet closed")
         let plain = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value == nil OR value == ''"), object: row)
         XCTAssertEqual(XCTWaiter().wait(for: [plain], timeout: 6), .completed)
