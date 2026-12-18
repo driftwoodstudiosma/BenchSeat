@@ -74,7 +74,13 @@ struct SalesTaxView: View {
                         "New lines start taxable or not based on their category. You can change it on any line. You decide the rate and which lines are taxable. Tax rules vary by place and by kind of job."
                     )
                 }
-                Section("Example") { example }
+                Section {
+                    example
+                } header: {
+                    Text("Example with your settings")
+                } footer: {
+                    Text("A made-up job, so you can see how your switches work.")
+                }
             }
         }
         .settingsScreen(String(localized: "Sales Tax"))
@@ -162,35 +168,65 @@ struct SalesTaxView: View {
         Task { await app.update(.tax(new)) }
     }
 
-    /// $280.00 of work and $500.00 of materials, taxed as the switches above say.
+    /// $280.00 of work and $500.00 of materials, taxed as the switches above say, with the two lines
+    /// shown so the subtotal and the taxed amount can be followed (TAX-07). Other is left out.
     private var example: some View {
         let current = typed()
         let currency = profile.currency
-        let lines = [
+        let examples: [(LineCategory, Decimal)] = [(.labor, 280), (.materials, 500)]
+        let lines = examples.map { category, price in
             LineValues(
-                description: "", category: .labor, unit: .flat, quantity: nil, price: 280,
-                isTaxable: current.taxableByDefault.contains(.labor)),
-            LineValues(
-                description: "", category: .materials, unit: .flat, quantity: nil, price: 500,
-                isTaxable: current.taxableByDefault.contains(.materials)),
-        ]
+                description: "", category: category, unit: .flat, quantity: nil, price: price,
+                isTaxable: current.taxableByDefault.contains(category))
+        }
         let totals = Totals.compute(lines, currency: currency, taxRate: current.rate)
         func money(_ value: Decimal) -> String {
             value.formatted(.currency(code: currency.identifier).locale(app.locale))
         }
         let rate = SettingsWords.percent(current.rate, locale: app.locale)
+        // As on the document (PDF-03): the taxed amount only when part of the subtotal is taxed.
         let taxLabel =
             totals.taxableBase == totals.subtotal
             ? "\(current.label) (\(rate))"
             : String(localized: "\(current.label) (\(rate)) on \(money(totals.taxableBase.amount))")
+        let spokenLines = zip(examples, lines).map { example, line in
+            String(
+                localized:
+                    "\(example.0.title(profile.laborWord).lowercased()) \(Self.taxedWord(line.isTaxable)), \(money(example.1))"
+            )
+        }
+        let spoken = String(
+            localized: "Example, \(spokenLines.joined(separator: "; ")); total \(money(totals.total.amount))")
         return VStack(spacing: 8) {
+            ForEach(Array(zip(examples, lines).enumerated()), id: \.offset) { _, pair in
+                exampleLine(pair.0.0.title(profile.laborWord), taxed: pair.1.isTaxable, money(pair.0.1))
+            }
+            Divider()
             exampleRow(String(localized: "Subtotal"), money(totals.subtotal.amount))
             exampleRow(taxLabel, money(totals.tax?.amount ?? 0))
-            Divider()
             exampleRow(String(localized: "Total"), money(totals.total.amount)).fontWeight(.semibold)
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
         .accessibilityIdentifier("tax-example")
+    }
+
+    private static func taxedWord(_ taxed: Bool) -> String {
+        taxed ? String(localized: "taxed") : String(localized: "not taxed")
+    }
+
+    /// The category, then whether it is taxed: Paid green when taxed, secondary when not, never red.
+    private func exampleLine(_ name: String, taxed: Bool, _ value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            HStack(spacing: 0) {
+                Text(verbatim: "\(name) · ").foregroundStyle(Palette.ink)
+                Text(verbatim: Self.taxedWord(taxed))
+                    .fontWeight(taxed ? .semibold : .regular)
+                    .foregroundStyle(taxed ? Palette.paid : Palette.secondary)
+            }
+            Spacer()
+            Text(value).monospacedDigit().foregroundStyle(Palette.ink)
+        }
     }
 
     private func exampleRow(_ title: String, _ value: String) -> some View {

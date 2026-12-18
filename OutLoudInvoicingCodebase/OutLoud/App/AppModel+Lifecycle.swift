@@ -224,6 +224,12 @@ extension AppModel {
         }
     }
 
+    /// Command-D (ADAPT-04): Duplicate for the same customer, with the usual message and Undo (NEW-07).
+    func duplicateForSameCustomer(_ id: UUID) async {
+        guard let facts = await facts(id) else { return }
+        await duplicate(id, message: LifecycleWords.duplicated(from: facts.number?.display))
+    }
+
     /// Every delete goes at once, with Undo (LIFE-07): a draft, and a finalized estimate with its
     /// whole version chain. Only Delete Now and Void ask first.
     func requestDelete(_ id: UUID) async {
@@ -271,9 +277,15 @@ extension AppModel {
         }
     }
 
-    /// nil when it came back; otherwise why it stays in Recently Deleted (LIFE-08).
-    @discardableResult func restore(_ id: UUID) async -> RestoreRefusal? {
-        await restore(id, keepingPlace: false)
+    /// nil when it came back, with EST-0017 restored and Show; otherwise why it stays in Recently
+    /// Deleted (LIFE-08). The sheet, the swipe and the menu all come here.
+    @discardableResult func restore(_ id: UUID, number: String?) async -> RestoreRefusal? {
+        let refusal = await restore(id, keepingPlace: false)
+        if refusal == nil, failedAction == nil {
+            let message = number.map { String(localized: "\($0) restored") } ?? String(localized: "Draft restored")
+            toast = Toast(message: message, undo: { [self] in router.show(id) }, actionTitle: String(localized: "Show"))
+        }
+        return refusal
     }
 
     private func undoDelete(_ id: UUID) async {

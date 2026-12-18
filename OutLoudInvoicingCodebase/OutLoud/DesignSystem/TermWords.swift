@@ -46,12 +46,12 @@ extension DocumentTerm {
         case .estimate:
             String(
                 localized:
-                    "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided."
+                    "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Tap one to restore it or delete it now."
             )
         case .quote:
             String(
                 localized:
-                    "Deleted drafts and quotes stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided."
+                    "Deleted drafts and quotes stay here for 30 days, then they're removed from all your devices. Tap one to restore it or delete it now."
             )
         }
     }

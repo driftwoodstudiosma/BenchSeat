@@ -11,10 +11,12 @@ struct DocumentCommands: Equatable {
     var print: (@MainActor () -> Void)? = nil
     var save: (@MainActor () -> Void)? = nil
     var preview: (@MainActor () -> Void)? = nil
+    var duplicate: (@MainActor () -> Void)? = nil
 
     static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.key == rhs.key && (lhs.print == nil) == (rhs.print == nil)
             && (lhs.save == nil) == (rhs.save == nil) && (lhs.preview == nil) == (rhs.preview == nil)
+            && (lhs.duplicate == nil) == (rhs.duplicate == nil)
     }
 }
 
@@ -42,6 +44,8 @@ struct PrintCommands: Commands {
         var commands = DocumentCommands(key: "document-\(id)")
         if app.canPrint { commands.print = { [app] in Task { await app.printDocument(id) } } }
         commands.save = { [app] in Task { await app.saveToFiles(id) } }
+        // The same customer, as the first of Duplicate's two choices (NEW-07, ADAPT-04).
+        commands.duplicate = { [app] in Task { await app.duplicateForSameCustomer(id) } }
         return commands
     }
 
@@ -50,6 +54,11 @@ struct PrintCommands: Commands {
             Button("Save to Files") { commands?.save?() }
                 .keyboardShortcut("s")
                 .disabled(commands?.save == nil)
+        }
+        CommandGroup(after: .newItem) {
+            Button("Duplicate") { commands?.duplicate?() }
+                .keyboardShortcut("d")
+                .disabled(commands?.duplicate == nil)
         }
         CommandGroup(replacing: .printItem) {
             Button("Print") { commands?.print?() }

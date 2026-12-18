@@ -78,6 +78,22 @@ final class SettingsTests: XCTestCase {
         reveal(app, row).tap()
     }
 
+    /// The rows exist and run top to bottom in this order.
+    private func assertOrder(
+        _ app: XCUIApplication, _ rows: [String], file: StaticString = #filePath, line: UInt = #line
+    ) {
+        var previous: (id: String, y: CGFloat)?
+        for row in rows {
+            let target = element(app, row)
+            XCTAssertTrue(target.appears(), "\(row) is missing", file: file, line: line)
+            let y = target.frame.minY
+            if let previous {
+                XCTAssertGreaterThan(y, previous.y, "\(row) is not below \(previous.id)", file: file, line: line)
+            }
+            previous = (row, y)
+        }
+    }
+
     /// Back to the document list from anywhere in Settings.
     private func closeSettings(_ app: XCUIApplication) {
         var steps = 0
@@ -147,6 +163,32 @@ final class SettingsTests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
     }
 
+    // TAX-07: the example shows its two lines, taxed or not as the switches say, and reads as one element.
+    func testTaxExampleShowsItsLines() {
+        let app = launchApp(fixture: "empty")
+        openSettings(app, "settings-tax")
+        XCTAssertFalse(element(app, "tax-example").exists)
+        element(app, "tax-switch").switches.firstMatch.tap()
+        XCTAssertTrue(element(app, "tax-example").appears())
+        setRate(app, "6.625")
+        // Section headers can be drawn in capitals; the words are what is checked.
+        let header = app.staticTexts.matching(NSPredicate(format: "label ==[c] %@", "Example with your settings"))
+        XCTAssertTrue(header.firstMatch.appears())
+        // The footer is below the screen until the form scrolls.
+        app.swipeUp()
+        XCTAssertTrue(showsText(app, containing: "A made-up job, so you can see how your switches work."))
+        XCTAssertTrue(
+            element(app, "tax-example").hasLabel(
+                "Example, labor not taxed, $280.00; materials taxed, $500.00; total $813.13"))
+        element(app, "tax-default-labor").switches.firstMatch.tap()
+        XCTAssertTrue(
+            element(app, "tax-example").hasLabel(
+                "Example, labor taxed, $280.00; materials taxed, $500.00; total $831.68"))
+        // Off hides the example with the rate rows.
+        element(app, "tax-switch").switches.firstMatch.tap()
+        XCTAssertTrue(element(app, "tax-example").waitForNonExistence(timeout: 3))
+    }
+
     // Scenario F: TAX-01 to TAX-05, SET-01
     func testSalesTaxScenario() {
         let app = launchApp(fixture: "empty")
@@ -158,7 +200,7 @@ final class SettingsTests: XCTestCase {
         // TAX-03: Materials only, until the user says otherwise.
         XCTAssertEqual(element(app, "tax-default-materials").switches.firstMatch.value as? String, "1")
         XCTAssertEqual(element(app, "tax-default-labor").switches.firstMatch.value as? String, "0")
-        XCTAssertTrue(reads(app, "tax-example", "Sales tax (6.625%) on $500.00"))
+        XCTAssertTrue(reads(app, "tax-example", "materials taxed, $500.00"))
         XCTAssertTrue(reads(app, "tax-example", "$813.13"))
         closeSettings(app)
 
@@ -313,6 +355,26 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(reads(app, "settings-next-estimate", "QUO-0019"))
         closeSettings(app)
         XCTAssertTrue(app.buttons["Quotes"].appears())
+    }
+
+    // SET-03: the choice that is not a number of days first and Custom last, in both lists.
+    func testDueAndValidForOrder() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-invoices-due")
+        assertOrder(
+            app, ["choice-Due on receipt", "choice-7 days", "choice-15 days", "choice-30 days", "choice-Custom"])
+        back(app)
+        open(app, "settings-valid-for")
+        XCTAssertTrue(app.navigationBars["Estimates Valid For"].appears())
+        assertOrder(app, ["choice-No end date", "choice-15 days", "choice-30 days", "choice-60 days", "choice-Custom"])
+    }
+
+    // SET-03, TERM: Quotes Valid For reads the same way.
+    func testQuotesValidForOrder() {
+        let app = launchApp(fixture: "quotes")
+        openSettings(app, "settings-valid-for")
+        XCTAssertTrue(app.navigationBars["Quotes Valid For"].appears())
+        assertOrder(app, ["choice-No end date", "choice-15 days", "choice-30 days", "choice-60 days", "choice-Custom"])
     }
 
     // SET-03, MONEY-03, PDF-01, PDF-02
@@ -620,6 +682,12 @@ final class SettingsTests: XCTestCase {
         openSettings(app)
         reveal(app, "settings-version")
         XCTAssertTrue(reads(app, "settings-version", "2.0 (1)"))
+        assertOrder(
+            app,
+            [
+                "settings-privacy", "settings-acknowledgements", "settings-help", "settings-diagnostics",
+                "settings-version",
+            ])
         // Privacy is one row, and it leaves for the website, so it is not tapped here.
         for (row, title) in [("settings-help", "Help and Support"), ("settings-privacy", "Privacy")] {
             XCTAssertTrue(element(app, row).exists, "\(row) is missing")

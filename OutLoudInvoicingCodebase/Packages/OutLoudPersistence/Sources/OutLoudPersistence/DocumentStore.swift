@@ -349,12 +349,15 @@ public actor DocumentStore {
     }
 
     /// A fresh draft of the same type: today's date, the default end date, no number, no version,
-    /// no link to the original (NEW-07). Returns the copy's id.
-    public func duplicate(_ id: UUID, now: Date, profileDefaults: ProfileStore.Defaults) throws -> UUID {
+    /// no link to the original (NEW-07). For a new customer the customer's details stay behind
+    /// (`CopiedContent`). Returns the copy's id.
+    public func duplicate(
+        _ id: UUID, for recipient: DuplicateRecipient = .sameCustomer, now: Date, profileDefaults: ProfileStore.Defaults
+    ) throws -> UUID {
         try transaction {
             let original = try require(id)
             let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
-            return copy(original, as: original.kind, profile: profile, now: now).id
+            return copy(original, as: original.kind, for: recipient, profile: profile, now: now).id
         }
     }
 
@@ -565,10 +568,13 @@ public actor DocumentStore {
         document.modifiedAt = now
     }
 
-    private func copy(_ source: Document, as kind: DocumentKind, profile: CompanyProfile, now: Date) -> Document {
+    private func copy(
+        _ source: Document, as kind: DocumentKind, for recipient: DuplicateRecipient = .sameCustomer,
+        profile: CompanyProfile, now: Date
+    ) -> Document {
         let copy = Document()
         copy.kind = kind
-        copyContent(from: source, to: copy)
+        copyContent(from: source, to: copy, for: recipient)
         copy.currencyCode = source.currencyCode
         copy.applyDefaultTerms(from: profile)
         stamp(copy, now: now)
@@ -576,15 +582,22 @@ public actor DocumentStore {
         return copy
     }
 
-    private func copyContent(from source: Document, to copy: Document) {
-        copy.customerName = source.customerName
-        copy.jobName = source.jobName
-        copy.address = source.address
-        copy.customerPhone = source.customerPhone
-        copy.customerEmail = source.customerEmail
-        copy.notes = source.notes
+    private func copyContent(
+        from source: Document, to copy: Document, for recipient: DuplicateRecipient = .sameCustomer
+    ) {
+        let content = CopiedContent(
+            customerName: source.customerName, customerPhone: source.customerPhone,
+            customerEmail: source.customerEmail, address: source.address, jobName: source.jobName,
+            notes: source.notes, lines: source.lineValues
+        ).duplicated(for: recipient)
+        copy.customerName = content.customerName
+        copy.jobName = content.jobName
+        copy.address = content.address
+        copy.customerPhone = content.customerPhone
+        copy.customerEmail = content.customerEmail
+        copy.notes = content.notes
         modelContext.insert(copy)
-        copy.setLines(source.lineValues, in: modelContext)
+        copy.setLines(content.lines, in: modelContext)
     }
 
     private func link(_ invoice: Document, to estimate: Document) {

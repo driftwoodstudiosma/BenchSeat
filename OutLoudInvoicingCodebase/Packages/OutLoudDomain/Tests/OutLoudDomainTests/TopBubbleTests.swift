@@ -55,12 +55,63 @@ struct TopBubbleTests {
         #expect(!bubble.isRevealed)
     }
 
-    @Test("Three seconds of rest sends it away")
+    @Test("About 1.5 seconds of rest sends it away")
     func rest() {
         var bubble = moved([0, 600, 550])
+        bubble.motionChanged(.resting)
+        #expect(bubble.waitsToHide)
         bubble.restedLongEnough()
         #expect(!shown(bubble))
-        #expect(TopBubble.idleSeconds == 3)
+        #expect(!bubble.waitsToHide)
+        #expect(TopBubble.idleSeconds == 1.5)
+    }
+
+    @Test("The wait starts when the list comes to rest, not while it coasts")
+    func coasting() {
+        var bubble = TopBubble()
+        bubble.motionChanged(.touched)
+        for offset in [0.0, 600, 590] { bubble.scrolled(to: offset) }
+        bubble.motionChanged(.moving)
+        bubble.scrolled(to: 560)
+        #expect(shown(bubble))
+        #expect(!bubble.waitsToHide)
+        bubble.motionChanged(.resting)
+        #expect(bubble.waitsToHide)
+    }
+
+    @Test("A finger on the list holds it, and a wait cut short counts for nothing")
+    func fingerHolds() {
+        var bubble = moved([0, 600, 550])
+        bubble.motionChanged(.touched)
+        #expect(!bubble.waitsToHide)
+        bubble.restedLongEnough()
+        #expect(shown(bubble))
+        bubble.motionChanged(.resting)
+        #expect(bubble.waitsToHide)
+    }
+
+    @Test("Scrolling up again restarts the wait; scrolling down hides it at once")
+    func restart() {
+        var bubble = moved([0, 600, 550])
+        bubble.motionChanged(.resting)
+        bubble.motionChanged(.touched)
+        bubble.scrolled(to: 530)
+        #expect(shown(bubble))
+        #expect(!bubble.waitsToHide)
+        bubble.motionChanged(.resting)
+        #expect(bubble.waitsToHide)
+        bubble.motionChanged(.touched)
+        bubble.scrolled(to: 560)
+        #expect(!shown(bubble))
+        bubble.motionChanged(.resting)
+        #expect(!bubble.waitsToHide)
+    }
+
+    @Test("No wait while nothing shows")
+    func nothingToWaitFor() {
+        var bubble = moved([0, 600, 1200])
+        bubble.motionChanged(.resting)
+        #expect(!bubble.waitsToHide)
     }
 
     @Test("A tap sends it away, and the scroll to the top does not bring it back")

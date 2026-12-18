@@ -12,25 +12,41 @@ final class TopBubbleTracker {
 
     func scrolled(to offset: Double, end: Double) {
         rules.scrolled(to: offset, end: end)
+        // A last movement can land after the list reports rest; the wait starts then, not never.
+        if !rules.waitsToHide {
+            stopWaiting()
+        } else if restTimer == nil {
+            startWaiting()
+        }
         publish()
     }
 
-    /// The bubble goes after the list has rested a while; any new movement restarts the wait.
-    func phaseChanged(isResting: Bool) {
-        restTimer?.cancel()
-        guard isResting else { return }
+    /// The bubble goes a moment after the list comes to rest; a finger or new movement stops the wait.
+    func motionChanged(_ motion: TopBubble.Motion) {
+        rules.motionChanged(motion)
+        stopWaiting()
+        if rules.waitsToHide { startWaiting() }
+    }
+
+    func tapped() {
+        stopWaiting()
+        rules.tapped()
+        publish()
+    }
+
+    private func startWaiting() {
         restTimer = Task { [weak self] in
             try? await Task.sleep(for: .seconds(TopBubble.idleSeconds))
             guard !Task.isCancelled, let self else { return }
+            restTimer = nil
             rules.restedLongEnough()
             publish()
         }
     }
 
-    func tapped() {
+    private func stopWaiting() {
         restTimer?.cancel()
-        rules.tapped()
-        publish()
+        restTimer = nil
     }
 
     func isShown(listOnScreen: Bool, toastShows: Bool, keyboardUp: Bool, voiceOver: Bool) -> Bool {

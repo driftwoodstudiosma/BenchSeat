@@ -173,11 +173,28 @@ final class DocumentListTests: XCTestCase {
         app.swipeUp(velocity: .default)
     }
 
-    /// Back up a little, slowly, the way someone starts to look for the top.
-    private func scrollBackUp(_ app: XCUIApplication) {
+    /// Back up a little, slowly, the way someone starts to look for the top. `hold` keeps the finger
+    /// on the list afterwards, which holds the bubble.
+    private func scrollBackUp(_ app: XCUIApplication, hold: TimeInterval = 0.2) {
         let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
-        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+        start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: hold)
+    }
+
+    /// Taps the bubble, bringing it back first if it has already gone after its rest.
+    private func tapTop(_ app: XCUIApplication) {
+        let top = app.buttons["list-top-button"]
+        for _ in 0..<3 {
+            if !top.exists {
+                scrollBackUp(app)
+                _ = top.waitForExistence(timeout: 2)
+            }
+            if top.exists {
+                top.tap()
+                return
+            }
+        }
+        XCTFail("The Top bubble did not come back to be tapped")
     }
 
     // LIST-13: no bubble going down or at the top; scrolling back up brings it above Search and
@@ -196,14 +213,18 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(gear.waitForNonExistence(timeout: 5))
         XCTAssertFalse(top.exists)
 
+        // Read before the bubble shows: it leaves about 1.5 seconds after the list rests, so it is
+        // looked at once, in one snapshot, the moment it appears.
+        let searchTop = app.searchFields.firstMatch.frame.minY
+        let windowHeight = app.frame.height
         scrollBackUp(app)
         XCTAssertTrue(top.appears(2))
-        XCTAssertTrue(top.isHittable)
-        XCTAssertEqual(top.label, "Scroll to top")
-        XCTAssertGreaterThan(top.frame.minY, app.frame.height * 0.7)
-        XCTAssertLessThan(top.frame.maxY, app.searchFields.firstMatch.frame.minY)
+        let bubble = try? top.snapshot()
+        XCTAssertEqual(bubble?.label, "Scroll to top")
+        XCTAssertGreaterThan(bubble?.frame.minY ?? 0, windowHeight * 0.7)
+        XCTAssertLessThan(bubble?.frame.maxY ?? .infinity, searchTop)
 
-        top.tap()
+        tapTop(app)
         XCTAssertTrue(top.waitForNonExistence(timeout: 5))
         XCTAssertTrue(gear.appears())
         XCTAssertTrue(app.staticTexts["owed-total"].isHittable)
@@ -234,7 +255,7 @@ final class DocumentListTests: XCTestCase {
         XCTAssertFalse(top.waitForExistence(timeout: 1.5))
     }
 
-    // LIST-13: scrolling down again, or resting about 3 seconds, sends the bubble away.
+    // LIST-13: scrolling down again, or about 1.5 seconds after the list rests, sends the bubble away.
     func testTopBubbleGoesOnScrollDownAndRest() {
         let app = launchApp(fixture: "documents")
         let top = app.buttons["list-top-button"]
@@ -250,7 +271,33 @@ final class DocumentListTests: XCTestCase {
 
         scrollBackUp(app)
         XCTAssertTrue(top.appears(2))
-        XCTAssertTrue(top.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(top.waitForNonExistence(timeout: 4))
+    }
+
+    // LIST-13: a finger resting on the list holds the bubble; it goes about 1.5 seconds after a flick
+    // back up has stopped coasting.
+    func testTopBubbleHeldByAFingerAndGoneAfterAFlick() {
+        let app = launchApp(fixture: "documents")
+        let top = app.buttons["list-top-button"]
+        XCTAssertTrue(app.buttons["settings-button"].appears())
+        scrollDown(app)
+        scrollDown(app)
+        // Held well past the wait; the bubble is still there the moment the finger lifts.
+        scrollBackUp(app, hold: 3)
+        XCTAssertTrue(top.exists, "the bubble went while a finger was on the list")
+        XCTAssertTrue(top.waitForNonExistence(timeout: 4))
+
+        // A flick back up that stops short of the top: whatever showed on the way, the bubble is
+        // gone a few seconds later. XCUITest waits for the list to settle before it looks, which
+        // takes longer than the bubble stays, so the flick itself is not checked for a bubble.
+        scrollDown(app)
+        scrollDown(app)
+        scrollDown(app)
+        // Released while moving, so the list coasts a little after the finger lifts.
+        scrollBackUp(app, hold: 0)
+        sleep(3)
+        XCTAssertFalse(top.exists, "the bubble stayed after the list came to rest")
+        XCTAssertFalse(app.buttons["settings-button"].exists, "the flick reached the top")
     }
 
     // LIST-13: while an Undo message shows, the bubble does not.
@@ -510,29 +557,108 @@ final class DocumentListTests: XCTestCase {
 
     // NEW-07: the menu names what it makes, in the user's word now, and the message says where from.
     func testDuplicateNamesItsResult() {
-        func menu(_ app: XCUIApplication, _ row: String) {
-            let target = app.descendants(matching: .any).matching(identifier: row).firstMatch
-            XCTAssertTrue(target.appears())
-            target.press(forDuration: 1.2)
-        }
-        func says(_ app: XCUIApplication, _ text: String) -> Bool {
-            app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch.appears()
-        }
         var app = launchApp(fixture: "documents")
-        menu(app, "row-draft-José Ortega")
-        app.buttons["Duplicate as New Estimate"].tap()
+        duplicateMenu(app, "row-draft-José Ortega", "Duplicate as New Estimate")
+        app.buttons["For José Ortega"].tap()
         XCTAssertTrue(says(app, "Draft copied"))
         app.buttons["Undo"].tap()
         XCTAssertTrue(app.navigationBars["Documents"].appears())
-        menu(app, "row-INV-0042")
-        app.buttons["Duplicate as New Invoice"].tap()
+        duplicateMenu(app, "row-INV-0042", "Duplicate as New Invoice")
+        app.buttons["For Rosa Kettering"].tap()
         XCTAssertTrue(says(app, "New draft copied from INV-0042"))
         XCTAssertTrue(app.navigationBars["Invoice"].exists)
         app.terminate()
 
         app = launchApp(fixture: "quotes")
-        menu(app, "row-EST-0018")
+        longPress(app, "row-EST-0018")
         XCTAssertTrue(app.buttons["Duplicate as New Quote"].appears())
         XCTAssertFalse(app.buttons["Duplicate as New Estimate"].exists)
+    }
+
+    // NEW-07: For Rosa Kettering keeps the customer; For a New Customer keeps the job and lines,
+    // leaves the customer behind and puts the cursor in the name. Undo removes either copy.
+    func testDuplicateForTheSameOrANewCustomer() {
+        let app = launchApp(fixture: "documents")
+        duplicateMenu(app, "row-INV-0042", "Duplicate as New Invoice")
+        XCTAssertTrue(app.buttons["For a New Customer"].exists)
+        app.buttons["For Rosa Kettering"].tap()
+        XCTAssertTrue(says(app, "New draft copied from INV-0042"))
+        let name = app.descendants(matching: .any).matching(identifier: "customer-name").firstMatch
+        XCTAssertTrue(name.appears())
+        XCTAssertEqual(name.value as? String, "Rosa Kettering")
+        XCTAssertTrue(showsText(app, "803 Sorrel Ct"))
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(app.navigationBars["Documents"].appears())
+
+        // Undo straight away removes the copy and returns to the list.
+        duplicateMenu(app, "row-INV-0042", "Duplicate as New Invoice")
+        app.buttons["For a New Customer"].tap()
+        XCTAssertTrue(says(app, "New draft copied from INV-0042"))
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertFalse(
+            app.descendants(matching: .any).matching(identifier: "row-draft-No customer yet").firstMatch
+                .waitForExistence(timeout: 2))
+
+        // Kept this time, to look at: the job and lines, no customer, the cursor in the name.
+        duplicateMenu(app, "row-INV-0042", "Duplicate as New Invoice")
+        app.buttons["For a New Customer"].tap()
+        XCTAssertTrue(says(app, "New draft copied from INV-0042"))
+        XCTAssertTrue(name.appears())
+        XCTAssertTrue(name.hasFocus(), "the cursor is not in the customer name")
+        XCTAssertNotEqual(name.value as? String, "Rosa Kettering")
+        XCTAssertTrue(showsText(app, "Back stair repair"))
+        XCTAssertFalse(showsText(app, "803 Sorrel Ct", timeout: 1))
+        XCTAssertTrue(
+            app.descendants(matching: .any).matching(identifier: "document-total").firstMatch
+                .hasLabel("Invoice total, $820.00"))
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "line-3").firstMatch.exists)
+    }
+
+    // NEW-07: with no customer to name there is one plain item, and no choice.
+    func testDuplicateWithNoCustomerIsOneItem() {
+        let app = launchApp(fixture: "documents")
+        app.buttons["New"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Invoice")).firstMatch.tap()
+        let add = app.descendants(matching: .any).matching(identifier: "add-line").firstMatch
+        XCTAssertTrue(add.appears())
+        add.tap()
+        let description = app.descendants(matching: .any).matching(identifier: "line-description").firstMatch
+        XCTAssertTrue(description.hasFocus())
+        app.typeText("Haul away")
+        closeLineSheet(app)
+        app.navigationBars.buttons.firstMatch.tap()
+        longPress(app, "row-draft-No customer yet")
+        let item = app.buttons["Duplicate as New Invoice"]
+        XCTAssertTrue(item.appears())
+        item.tap()
+        XCTAssertTrue(says(app, "Draft copied"))
+        XCTAssertFalse(app.buttons["For a New Customer"].exists)
+    }
+
+    private func longPress(_ app: XCUIApplication, _ row: String) {
+        let target = app.descendants(matching: .any).matching(identifier: row).firstMatch
+        XCTAssertTrue(target.appears())
+        target.press(forDuration: 1.2)
+    }
+
+    /// Opens the row's menu and its Duplicate submenu.
+    private func duplicateMenu(_ app: XCUIApplication, _ row: String, _ title: String) {
+        longPress(app, row)
+        let item = app.buttons[title]
+        XCTAssertTrue(item.appears())
+        item.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "For ")).firstMatch.appears())
+    }
+
+    private func says(_ app: XCUIApplication, _ text: String) -> Bool {
+        app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch.appears()
+    }
+
+    private func showsText(_ app: XCUIApplication, _ text: String, timeout: TimeInterval = 10) -> Bool {
+        app.descendants(matching: .any).matching(
+            NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)
+        )
+        .firstMatch.waitForExistence(timeout: timeout)
     }
 }

@@ -6,12 +6,16 @@ import SwiftUI
 struct DocumentThumbnailView: View {
     var image: Image?
     var isDraft: Bool
+    /// Larger than a row's only where the page is the subject, as in Recently Deleted's sheet.
+    var scale: CGFloat = 1
 
     static let size = CGSize(width: 58, height: 75)
 
     var body: some View {
         page
             .frame(width: Self.size.width, height: Self.size.height)
+            .scaleEffect(scale, anchor: .topLeading)
+            .frame(width: Self.size.width * scale, height: Self.size.height * scale, alignment: .topLeading)
             .background(Palette.paper)
             .clipShape(.rect(cornerRadius: 2))
             .compositingGroup()

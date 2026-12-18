@@ -175,7 +175,11 @@ struct EstimatesValidForView: View {
         let current = profile.estimateValidity
         let term = profile.documentTerm
         Form {
+            // The choice that is not a number of days first and Custom last, as Invoices Due reads.
             Section {
+                ChoiceRow(title: ValidityPeriod.none.label, isSelected: current == .none) {
+                    Task { await app.update(.estimateValidity(.none)) }
+                }
                 ForEach(ValidityPeriod.choices, id: \.self) { period in
                     ChoiceRow(title: period.label, isSelected: current == period) {
                         Task { await app.update(.estimateValidity(period)) }
@@ -184,9 +188,6 @@ struct EstimatesValidForView: View {
                 CustomRow(
                     value: current == .none || ValidityPeriod.choices.contains(current) ? nil : current.label,
                     kind: .estimate)
-                ChoiceRow(title: ValidityPeriod.none.label, isSelected: current == .none) {
-                    Task { await app.update(.estimateValidity(.none)) }
-                }
             } footer: {
                 Text("You can change the date while editing \(term.withArticle).")
             }

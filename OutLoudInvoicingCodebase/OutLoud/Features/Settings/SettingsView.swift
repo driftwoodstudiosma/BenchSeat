@@ -128,6 +128,15 @@ struct SettingsView: View {
                     .tax, id: "settings-tax")
             }
             Section {
+                // Help after Privacy and Acknowledgements, so answers are looked for before support is
+                // written to; Share Diagnostics beside it, since support asks for it (SET-04).
+                Button {
+                    if let url = SupportPage.privacyPolicy { openURL(url) }
+                } label: {
+                    LabeledContent("Privacy") { chevron }.foregroundStyle(Palette.ink)
+                }
+                .accessibilityIdentifier("settings-privacy")
+                row("Acknowledgements", "", .acknowledgements, id: "settings-acknowledgements")
                 Button {
                     if let url = SupportPage.url { openURL(url) }
                 } label: {
@@ -140,13 +149,6 @@ struct SettingsView: View {
                     LabeledContent("Share Diagnostics") { chevron }.foregroundStyle(Palette.ink)
                 }
                 .accessibilityIdentifier("settings-diagnostics")
-                Button {
-                    if let url = SupportPage.privacyPolicy { openURL(url) }
-                } label: {
-                    LabeledContent("Privacy") { chevron }.foregroundStyle(Palette.ink)
-                }
-                .accessibilityIdentifier("settings-privacy")
-                row("Acknowledgements", "", .acknowledgements, id: "settings-acknowledgements")
                 LabeledContent("Version", value: app.versionLabel)
                     .accessibilityIdentifier("settings-version")
             } header: {

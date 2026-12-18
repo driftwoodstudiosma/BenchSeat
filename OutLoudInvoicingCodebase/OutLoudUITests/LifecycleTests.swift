@@ -190,6 +190,10 @@ final class LifecycleTests: XCTestCase {
         element(app, "more-menu").tap()
         XCTAssertTrue(app.buttons["Duplicate as New Invoice"].appears())
         XCTAssertTrue(app.buttons["Save to Files"].exists)
+        // An earlier version offers the same two choices (LIFE-09, NEW-07).
+        app.buttons["Duplicate as New Invoice"].tap()
+        XCTAssertTrue(app.buttons["For Rosa Kettering"].appears())
+        XCTAssertTrue(app.buttons["For a New Customer"].exists)
         XCTAssertFalse(app.buttons["Replace with New Version"].exists)
         XCTAssertFalse(app.buttons["Void Invoice"].exists)
     }
@@ -224,6 +228,11 @@ final class LifecycleTests: XCTestCase {
         XCTAssertFalse(app.buttons["Mark Paid"].exists)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Delete")).firstMatch.exists)
         duplicates.allElementsBoundByIndex.first { $0.identifier != "duplicate-button" }?.tap()
+        let customer = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "For ")).element(
+            matching: NSPredicate(format: "label != %@", "For a New Customer"))
+        XCTAssertTrue(customer.appears())
+        XCTAssertTrue(app.buttons["For a New Customer"].exists)
+        customer.tap()
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
         XCTAssertTrue(shows(app, "New draft copied from INV-0039"))
 
@@ -640,6 +649,80 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Settings"].appears())
         back(app)
         XCTAssertTrue(row(app, "EST-0018").appears())
+    }
+
+    /// Deletes EST-0018 and the José Ortega draft from their row menus, then opens Recently Deleted.
+    private func openRecentlyDeletedWithTwo(_ app: XCUIApplication) {
+        row(app, "EST-0018").press(forDuration: 1.2)
+        app.buttons["Delete Estimate"].tap()
+        XCTAssertTrue(shows(app, "EST-0018 deleted"))
+        row(app, "draft-José Ortega").press(forDuration: 1.2)
+        app.buttons["Delete Draft"].tap()
+        XCTAssertTrue(row(app, "draft-José Ortega").waitForNonExistence(timeout: 3))
+        element(app, "settings-button").tap()
+        let recentlyDeleted = element(app, "recently-deleted")
+        XCTAssertTrue(recentlyDeleted.appears())
+        app.swipeUp()
+        recentlyDeleted.tap()
+        XCTAssertTrue(row(app, "EST-0018").appears())
+    }
+
+    // LIFE-08: a tap opens the sheet with the page, Restore and Delete Now; Restore brings it
+    // back with EST-0018 restored and Show, which opens it.
+    func testRecentlyDeletedSheetRestoresAndShows() {
+        let app = launchApp(fixture: "documents")
+        openRecentlyDeletedWithTwo(app)
+        XCTAssertTrue(showsText(app, containing: "Tap one to restore it or delete it now."))
+        XCTAssertFalse(showsText(app, containing: "only voided. Tap"))
+        XCTAssertTrue(
+            element(app, "recently-deleted-footer").hasLabel("Finished invoices can't be deleted, only voided."))
+
+        row(app, "EST-0018").tap()
+        XCTAssertTrue(element(app, "deleted-heading").hasLabel("EST-0018 · Dana Whitfield"))
+        XCTAssertTrue(element(app, "deleted-when").hasLabel("Deleted Dec 12 · Deletes in 30 days"))
+        XCTAssertTrue(element(app, "deleted-delete-now").exists)
+        element(app, "deleted-restore").tap()
+        XCTAssertTrue(shows(app, "EST-0018 restored"))
+        XCTAssertFalse(row(app, "EST-0018").waitForExistence(timeout: 1))
+        app.buttons["Show"].tap()
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Open · Valid until Dec 31, 2026"))
+        XCTAssertTrue(showsText(app, containing: "EST-0018 · Dana Whitfield"))
+    }
+
+    // LIFE-08: Restore is the swipe right, alone and by a full swipe; the swipe left shows only
+    // Delete Now, which asks first, as Delete Now in the sheet does.
+    func testRecentlyDeletedSwipesAndDeleteNow() {
+        let app = launchApp(fixture: "documents")
+        openRecentlyDeletedWithTwo(app)
+        let estimate = row(app, "EST-0018")
+        estimate.swipeLeft()
+        XCTAssertTrue(app.buttons["Delete Now"].appears())
+        XCTAssertFalse(app.buttons["Restore"].exists)
+        app.buttons["Delete Now"].tap()
+        XCTAssertTrue(shows(app, "Delete now?"))
+        // iOS shows the question without a Cancel button where a tap outside closes it; here it
+        // hangs from the swipe button near the top, so outside is low on the screen.
+        if app.buttons["Cancel"].exists {
+            app.buttons["Cancel"].tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.9)).tap()
+        }
+        XCTAssertFalse(app.staticTexts["Delete now?"].waitForExistence(timeout: 2))
+        XCTAssertTrue(estimate.exists)
+
+        // A full swipe right restores with no button to tap.
+        estimate.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.5)).press(
+            forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.3)),
+            withVelocity: .fast, thenHoldForDuration: 0)
+        XCTAssertTrue(shows(app, "EST-0018 restored"))
+        XCTAssertTrue(estimate.waitForNonExistence(timeout: 3))
+
+        row(app, "draft-José Ortega").tap()
+        XCTAssertTrue(element(app, "deleted-heading").hasLabel("Estimate draft · José Ortega"))
+        element(app, "deleted-delete-now").tap()
+        XCTAssertTrue(shows(app, "Delete now?"))
+        confirm(app, "Delete Now", not: "deleted-delete-now")
+        XCTAssertTrue(shows(app, "Nothing deleted"))
     }
 
     // ERR-05, SEND-04, SEND-05

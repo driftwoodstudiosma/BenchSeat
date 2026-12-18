@@ -127,7 +127,11 @@ struct DocumentListView: View {
             bubble.scrolled(to: position.offset, end: position.end)
         }
         .onScrollPhaseChange { _, phase in
-            bubble.phaseChanged(isResting: phase == .idle)
+            switch phase {
+            case .idle: bubble.motionChanged(.resting)
+            case .tracking, .interacting: bubble.motionChanged(.touched)
+            default: bubble.motionChanged(.moving)
+            }
         }
         .onAppear { isOnScreen = true }
         .onDisappear { isOnScreen = false }

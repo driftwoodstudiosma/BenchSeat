@@ -110,6 +110,13 @@ final class Router {
         selection = nil
     }
 
+    /// Show on a restored message (LIFE-08): out of Settings to the document itself.
+    func show(_ id: UUID) {
+        settingsPath = []
+        pushed = nil
+        open(id)
+    }
+
     func showPreview(of id: UUID) {
         pushed = .preview(id)
     }

@@ -165,9 +165,8 @@ struct IssuedDocumentView: View {
         case (.invoice, .paid):
             main("Share", "square.and.arrow.up", id: "share-button", action: share)
         case (.invoice, .void):
-            main("Duplicate as New Invoice", "square.on.square", id: "duplicate-button") {
-                Task { await app.duplicate(id, message: LifecycleWords.duplicated(from: number)) }
-            }
+            DuplicateChoices(snapshot: snapshot, style: .primary)
+                .accessibilityIdentifier("duplicate-button")
         case (.invoice, _):
             pair("Mark Paid", "checkmark", id: "mark-paid") {
                 Task { await app.apply(.markPaid, to: id, message: String(localized: "\(number) marked paid")) }

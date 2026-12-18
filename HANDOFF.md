@@ -348,6 +348,17 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
 
+### Round of six (December 18, Requirements 1.76, Technical Design 1.68, Styling Guidelines 0.57)
+
+Decided on the canvas "Round of six: research and recommendations" (https://claude.ai/artifact/6q2PBJJDYcmdJN4ygXCoiv): option C for the order of Invoices Due and Estimates Valid For, and the recommendation with every suggestion for the other five.
+
+- **Duplicate (NEW-07, option C):** For [customer] keeps everything; For a New Customer keeps the job, notes, currency and lines and clears the name, phone, email and address, so the old customer's details never land on someone else's document. One plain item when there is no customer. The rule is `CopiedContent.duplicated(for:)` in OutLoudDomain. Command-D (same customer) is built with it; ADAPT-04 had listed it, but it was not in the app.
+- **About (SET-04, option B):** Privacy, Acknowledgements, Help and Support, Share Diagnostics, Version. Help is not first, so people look for answers before writing to support. Nothing more is needed for App Review; don't add rows.
+- **Top bubble (LIST-13, option B):** it goes about 1.5 seconds after the list comes to rest, not 3 seconds after the last movement; a finger on the list holds it. The rule is in `TopBubble` (OutLoudDomain); tune the time on a real iPhone.
+- **Sales Tax example (new TAX-07, option B):** the two lines it is built from, with taxed or not taxed, so $780 and $500 can be followed.
+- **Valid For order (SET-03, option C):** the choice that isn't a number of days first, Custom last, in both lists; Custom stays in the group.
+- **Recently Deleted (LIFE-08, option D):** a tap opens a sheet with the page, Restore and Delete Now; Restore is the swipe right, Delete Now alone the swipe left, and Restore shows EST-0017 restored with Show.
+
 ### Running total in the line sheet (December 18, Requirements 1.75, Technical Design 1.67, Styling Guidelines 0.56)
 
 Decided on the canvas "Line sheet: line count and running total" (https://claude.ai/artifact/P4oxEMcSGNB77e7z9jNM88): option C, with every suggestion. The line sheet shows the document total (Estimate total $680.00) in secondary text under the line amount, live as the user types, with the keyboard up or down; hidden while the open line is the only line. It reads the page band's own `EditorModel.totals`, so the two never disagree. Why: the sheet covers the page's total band, so the user couldn't see the total while pricing a line. Rejected: the old summary strip (B) and a line count (D).

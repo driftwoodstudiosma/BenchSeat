@@ -10,7 +10,9 @@ import UIKit
 struct Toast: Identifiable {
     let id = UUID()
     var message: String
+    /// The message's one button: Undo, or Show after a restore (Styling Guidelines 8.1).
     var undo: (@MainActor () async -> Void)?
+    var actionTitle = String(localized: "Undo")
 }
 
 /// A change that could not be saved, kept so Try Again can repeat it (ERR-01).
@@ -99,12 +101,14 @@ final class AppModel {
 
     // MARK: Copies (NEW-04 to NEW-07)
 
-    func duplicate(_ id: UUID, message: String) async {
+    func duplicate(_ id: UUID, for recipient: DuplicateRecipient = .sameCustomer, message: String) async {
         await attempt { [self] store in
-            let copy = try await store.duplicate(id, now: now, profileDefaults: profileDefaults)
+            let copy = try await store.duplicate(id, for: recipient, now: now, profileDefaults: profileDefaults)
             // Undo goes back to what was open: the original's screen, or the list (NEW-07).
             let before = router.selection
             router.open(copy)
+            // A new customer's name is the one thing the copy is missing (EDIT-03).
+            if recipient == .newCustomer { router.customerNameFocus = copy }
             toast = Toast(message: message) { [self] in
                 if router.selection == .document(copy) { router.selection = before }
                 await attempt { try await $0.discardDraft(copy) }

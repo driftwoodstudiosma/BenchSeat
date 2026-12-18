@@ -337,6 +337,19 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 - [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
+## Round 25 · Round of six (December 18)
+
+Built, with tests (Requirements 1.76, Technical Design 1.68, Styling Guidelines 0.57; canvas https://claude.ai/artifact/6q2PBJJDYcmdJN4ygXCoiv): Duplicate for the same customer or a new one (NEW-07), About's order (SET-04), the Top bubble leaving 1.5 seconds after the list rests (LIST-13), the Sales Tax example with its lines (TAX-07), Valid For's order (SET-03), and Recently Deleted's sheet and swipes (LIFE-08). Golden screens for the owner to redraw, every device and mode; don't redraw them unless asked. Until then the Requirements win.
+
+- [ ] **06, 27c, 29, 31b and 32:** the Duplicate menus with For Rosa Kettering and For a New Customer. **New 06c** (the open submenu) and **14g** (the copy for a new customer: no customer, the job and lines kept, the cursor in the name).
+- [ ] **35:** the About group as Privacy, Acknowledgements, Help and Support, Share Diagnostics, Version, and without View Sample Estimate, which 1.52 removed.
+- [ ] **35e:** Estimates Valid For with No end date first and Custom last, and its Quote copy if one exists. 35d is unchanged.
+- [ ] **38:** the Sales Tax example with its two lines, the header Example with your settings and the footer.
+- [ ] **42:** the new intro and footer; **new 42b** (swipe right, Restore) and **42c** (the sheet).
+- [ ] **Owner: tune the Top bubble's wait on a real iPhone** between 1 and 2 seconds (`TopBubble.idleSeconds`, 1.5 now). If it lands elsewhere, write the value into LIST-13.
+- [x] **Owner: the tax row's wording in the example.** Decided December 18: keep the parentheses, Sales tax (6.625%) on $500.00, as on the document (PDF-03).
+- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
+
 ## Round 24 · Running total in the line sheet (December 18)
 
 Built, with UI tests (Requirements 1.75, Technical Design 1.67, Styling Guidelines 0.56; canvas https://claude.ai/artifact/P4oxEMcSGNB77e7z9jNM88, option C): the document total under the line amount in the line sheet, live as the user types, hidden while the open line is the only line. No Domain, Persistence or Services change; the PDF and page snapshots are untouched.

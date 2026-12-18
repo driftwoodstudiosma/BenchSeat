@@ -15,7 +15,7 @@ struct ToastHost: View {
                     Text(toast.message)
                         .foregroundStyle(Palette.background)
                     if let undo = toast.undo {
-                        Button("Undo") {
+                        Button(toast.actionTitle) {
                             app.toast = nil
                             Task { await undo() }
                         }

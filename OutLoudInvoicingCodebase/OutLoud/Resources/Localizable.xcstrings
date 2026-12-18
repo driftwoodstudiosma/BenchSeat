@@ -1,6 +1,42 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Example with your settings" : {
+      "comment" : "Section header in Sales Tax, read not tapped (TAX-07)."
+    },
+    "A made-up job, so you can see how your switches work." : {
+      "comment" : "Footer under the Sales Tax example (TAX-07)."
+    },
+    "taxed" : {
+      "comment" : "After a category in the Sales Tax example: Labor · taxed (TAX-07)."
+    },
+    "not taxed" : {
+      "comment" : "After a category in the Sales Tax example: Labor · not taxed (TAX-07)."
+    },
+    "%@ %@, %@" : {
+      "comment" : "VoiceOver, one line of the Sales Tax example: labor not taxed, $280.00 (TAX-07)."
+    },
+    "Example, %@; total %@" : {
+      "comment" : "VoiceOver, the whole Sales Tax example (TAX-07)."
+    },
+    "For %@" : {
+      "comment" : "Title-style button. Duplicate for the original's customer, by name (NEW-07)."
+    },
+    "For a New Customer" : {
+      "comment" : "Title-style button. Duplicate with the job and lines, without the customer (NEW-07)."
+    },
+    "%@ restored" : {
+      "comment" : "Message after Restore in Recently Deleted: EST-0017 restored (LIFE-08)."
+    },
+    "Draft restored" : {
+      "comment" : "Message after Restore of a draft with no number (LIFE-08)."
+    },
+    "Finished invoices can't be deleted, only voided." : {
+      "comment" : "Footer under the Recently Deleted list (LIFE-08)."
+    },
+    "Deleted %@ · %@" : {
+      "comment" : "In the Recently Deleted sheet: Deleted Nov 29 · Deletes in 19 days (LIFE-08)."
+    },
     "%@ can't be restored" : {
 
     },
@@ -641,10 +677,10 @@
     "Deleted" : {
 
     },
-    "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided." : {
+    "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Tap one to restore it or delete it now." : {
 
     },
-    "Deleted drafts and quotes stay here for 30 days, then they're removed from all your devices. Finished invoices can't be deleted, only voided." : {
+    "Deleted drafts and quotes stay here for 30 days, then they're removed from all your devices. Tap one to restore it or delete it now." : {
 
     },
     "Deletes in %lld days" : {
@@ -1496,7 +1532,7 @@
       "comment" : "Title-style settings row."
     },
     "Show" : {
-
+      "comment" : "Title-style button. On the restored message in Recently Deleted (LIFE-08)."
     },
     "Show All" : {
       "comment" : "Title-style button."

@@ -11,11 +11,23 @@ public struct TopBubble: Equatable, Sendable {
     public static let revealDistance = 16.0
     /// Downward movement that sends it away; anything less is a wobble of the finger.
     public static let hideDistance = 8.0
-    /// How long the list may rest before the bubble goes.
-    public static let idleSeconds = 3.0
+    /// How long the list rests, after coasting ends, before the bubble goes: the rhythm of the
+    /// iOS scroll indicator. Tuned between 1 and 2 on a real iPhone (owner, December 18).
+    public static let idleSeconds = 1.5
+
+    /// What the list is doing, as far as the wait is concerned.
+    public enum Motion: Sendable {
+        /// Nothing touches it and it has stopped coasting.
+        case resting
+        /// A finger is on it, moving or not.
+        case touched
+        /// Coasting, or scrolling on its own.
+        case moving
+    }
 
     public private(set) var isRevealed = false
     public private(set) var isFolded = false
+    public private(set) var motion = Motion.resting
     private var lastOffset: Double?
     private var upward = 0.0
     private var downward = 0.0
@@ -53,8 +65,18 @@ public struct TopBubble: Equatable, Sendable {
         }
     }
 
-    /// The list has rested for `idleSeconds`.
+    /// The wait that sends the bubble away runs only while the list rests with the bubble up, so a
+    /// flick's coasting never counts and a finger on the list holds the bubble. Each new rest is a
+    /// fresh wait.
+    public var waitsToHide: Bool { motion == .resting && isRevealed }
+
+    public mutating func motionChanged(_ motion: Motion) {
+        self.motion = motion
+    }
+
+    /// The list has rested for `idleSeconds`. A rest that was interrupted counts for nothing.
     public mutating func restedLongEnough() {
+        guard waitsToHide else { return }
         isRevealed = false
         upward = 0
     }

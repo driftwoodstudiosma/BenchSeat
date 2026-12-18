@@ -528,6 +528,35 @@ struct CopyTests {
         #expect(try !h.exists(copyID))
         await #expect(throws: StoreError.notAllowed(.delete, .unpaid)) { try await h.store.discardDraft(v2) }
     }
+
+    @Test("Duplicate for a new customer leaves the customer behind and keeps the job, lines and currency")
+    func duplicateForNewCustomer() async throws {
+        let h = try Harness()
+        let original = try h.seedDraft(.invoice) {
+            $0.customerName = "Rosa Kettering"
+            $0.customerPhone = "(515) 555-0142"
+            $0.customerEmail = "rosa@kettering.example"
+            $0.address = "803 Sorrel Ct, Brindle Falls"
+            $0.jobName = "Back stair repair"
+            $0.notes = "Thank you."
+            $0.currencyCode = "MXN"
+        }
+        try await h.finalize(original)
+
+        let fresh = try h.document(
+            try await h.store.duplicate(
+                original, for: .newCustomer, now: day(2026, 12, 12), profileDefaults: h.defaults))
+        #expect(fresh.customerName.isEmpty && fresh.customerPhone.isEmpty)
+        #expect(fresh.customerEmail.isEmpty && fresh.address.isEmpty)
+        #expect(fresh.jobName == "Back stair repair" && fresh.notes == "Thank you." && fresh.currencyCode == "MXN")
+        #expect(fresh.lineValues == sampleLines && fresh.number == nil && fresh.state == .draft)
+
+        let same = try h.document(
+            try await h.store.duplicate(
+                original, for: .sameCustomer, now: day(2026, 12, 12), profileDefaults: h.defaults))
+        #expect(same.customerName == "Rosa Kettering" && same.customerPhone == "(515) 555-0142")
+        #expect(same.customerEmail == "rosa@kettering.example" && same.address == "803 Sorrel Ct, Brindle Falls")
+    }
 }
 
 @Suite("Delete, restore and purge (LIFE-07, LIFE-08)")

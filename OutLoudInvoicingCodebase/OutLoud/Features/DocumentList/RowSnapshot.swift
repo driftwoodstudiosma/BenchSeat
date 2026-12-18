@@ -15,6 +15,8 @@ struct RowSnapshot: Identifiable, Equatable {
     var title: String
     /// False when the title is a stand-in for a missing customer name.
     var hasCustomer: Bool
+    /// The customer's name as typed, trimmed; empty when there is none.
+    var customer: String
     var jobLine: String
     var amount: String
     var status: StatusText
@@ -48,6 +50,7 @@ struct RowSnapshot: Identifiable, Equatable {
         hasEarlierVersions = document.version > 1 && document.state.isFinalized
         let customer = document.customerName.trimmingCharacters(in: .whitespacesAndNewlines)
         hasCustomer = !customer.isEmpty
+        self.customer = customer
         if document.state == .draft {
             typeLine = document.number?.display ?? document.kind.draftLabel(word)
             title = customer.isEmpty ? String(localized: "No customer yet") : customer

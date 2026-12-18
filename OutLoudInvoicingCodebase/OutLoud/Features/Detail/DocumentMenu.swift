@@ -116,9 +116,7 @@ struct DocumentMenu: View {
     }
 
     private var duplicate: some View {
-        Button(LifecycleWords.duplicate(snapshot.kind, snapshot.copyTerm), systemImage: "square.on.square") {
-            Task { await app.duplicate(id, message: LifecycleWords.duplicated(from: snapshot.number)) }
-        }
+        DuplicateChoices(snapshot: snapshot)
     }
 
     @ViewBuilder private var destructive: some View {
