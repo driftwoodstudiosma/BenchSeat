@@ -20,24 +20,21 @@ struct ActionQuestionTests {
     func newVersionOriginal(kind: DocumentKind, state: DocumentState, original: NewVersionQuestion.Original) throws {
         let number = kind == .invoice ? inv41 : est18
         let question = try #require(
-            NewVersionQuestion(kind: kind, state: state, number: number, customerName: "Rosa Kettering"))
+            NewVersionQuestion(kind: kind, state: state, number: number))
         #expect(question.original == original)
         #expect(question.number == number.display)
         #expect(question.nextVersion == "v2")
-        #expect(question.customer == "Rosa Kettering")
     }
 
     @Test("No question for a state that cannot have a new version", arguments: [DocumentState.draft, .void, .replaced])
     func newVersionNotAllowed(state: DocumentState) {
-        #expect(NewVersionQuestion(kind: .invoice, state: state, number: inv41, customerName: "Rosa Kettering") == nil)
+        #expect(NewVersionQuestion(kind: .invoice, state: state, number: inv41) == nil)
     }
 
-    @Test("A blank customer reads as your customer; a version of a version names the next label")
-    func newVersionCustomerAndLabel() throws {
+    @Test("A version of a version names the next label")
+    func newVersionLabel() throws {
         let second = DocumentNumber(prefix: "INV", value: 41, version: 2)
-        let question = try #require(
-            NewVersionQuestion(kind: .invoice, state: .paid, number: second, customerName: "  "))
-        #expect(question.customer == nil)
+        let question = try #require(NewVersionQuestion(kind: .invoice, state: .paid, number: second))
         #expect(question.number == "INV-0041 v2")
         #expect(question.nextVersion == "v3")
     }
@@ -46,7 +43,7 @@ struct ActionQuestionTests {
     func newVersionQuote() throws {
         let quote = DocumentNumber(prefix: "QUO", value: 18)
         let question = try #require(
-            NewVersionQuestion(kind: .estimate, state: .accepted, number: quote, customerName: "Rosa Kettering"))
+            NewVersionQuestion(kind: .estimate, state: .accepted, number: quote))
         #expect(question.number == "QUO-0018")
         #expect(question.original == .accepted)
     }

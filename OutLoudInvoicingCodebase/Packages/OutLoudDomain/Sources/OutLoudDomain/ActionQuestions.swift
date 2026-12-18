@@ -18,11 +18,9 @@ public struct NewVersionQuestion: Equatable, Sendable {
     /// The label the new version gets: v2, or v3 after a second version.
     public var nextVersion: String
     public var original: Original
-    /// nil when the document has no customer name: the message then says "your customer".
-    public var customer: String?
 
     /// nil when the document cannot have a new version (LIFE-04).
-    public init?(kind: DocumentKind, state: DocumentState, number: DocumentNumber, customerName: String) {
+    public init?(kind: DocumentKind, state: DocumentState, number: DocumentNumber) {
         guard StateMachine.canApply(.newVersion, kind: kind, state: state) else { return nil }
         self.number = number.display
         nextVersion = "v\(number.version + 1)"
@@ -33,8 +31,6 @@ public struct NewVersionQuestion: Equatable, Sendable {
             case .declined: .declined
             default: .sent
             }
-        let name = customerName.trimmingCharacters(in: .whitespacesAndNewlines)
-        customer = name.isEmpty ? nil : name
     }
 }
 

@@ -37,28 +37,16 @@
     "Updates the quote as you type" : {
       "comment" : "Sentence-style status under the line sheet label."
     },
-    "When you finalize %@, it's Unpaid and needs to be sent to %@ again. %@ stays Paid until then." : {
+    "%@ stays Paid until you finalize %@. %@ then starts as Unpaid. Any copy you've already shared stays as it was." : {
 
     },
-    "When you finalize %@, it's Unpaid and needs to be sent to your customer again. %@ stays Paid until then." : {
+    "%@ stays Accepted until you finalize %@. %@ then starts as Open. Any copy you've already shared stays as it was." : {
 
     },
-    "When you finalize %@, it's Open and needs to be sent to %@ again. %@ stays Accepted until then." : {
+    "%@ stays Declined until you finalize %@. %@ then starts as Open. Any copy you've already shared stays as it was." : {
 
     },
-    "When you finalize %@, it's Open and needs to be sent to your customer again. %@ stays Accepted until then." : {
-
-    },
-    "When you finalize %@, it's Open and needs to be sent to %@ again. %@ stays Declined until then." : {
-
-    },
-    "When you finalize %@, it's Open and needs to be sent to your customer again. %@ stays Declined until then." : {
-
-    },
-    "You'll edit a copy, %@, and need to send it to %@ once it's finalized. %@ stays as it is until then." : {
-
-    },
-    "You'll edit a copy, %@, and need to send it to your customer once it's finalized. %@ stays as it is until then." : {
+    "%@ stays as it is until you finalize %@. Any copy you've already shared stays as it was." : {
 
     },
     "This is an earlier version. It can be shared, printed or duplicated, but not changed." : {

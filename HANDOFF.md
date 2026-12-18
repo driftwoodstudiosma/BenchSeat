@@ -319,7 +319,7 @@ Decided on the canvas "Out Loud Invoicing: editor fixes": the owner approved sug
 Decided in the owner's review "Undo or ask first" (artifact https://claude.ai/artifact/79sy5mJwf17qFaTcedEt7F, with the inventory of every action, draft dialogs and market research). All six recommendations accepted as written.
 
 - **The rule, for every new action too.** Each action that changes something gets one of four treatments: Undo (on screen and fully reversible: act at once, toast with Undo), Explain (reversible, but it makes another document or changes a status later: a standard confirmation whose message says what happens), Warn (no way back: destructive button and "This can't be undone.", only Void Invoice, Delete Now and Reissue with a New Number) or Nothing (the next screen or the control is the way back). Every question's message says what happens, and its buttons name the result, never Yes, OK or Continue. Styling Guidelines 8.1 and Requirements section 9.2 hold the rule and the full list.
-- **Replace with New Version asks first** (LIFE-05), reversing December 15: the button doesn't show that the original stays as it is until the new version is finalized, or that it has to be sent again. Start New Version and Cancel; an existing version draft opens with no question. Its message was trimmed later on December 16 (Requirements 1.68): "When you finalize v2, it's Unpaid and needs to be sent to Rosa Kettering again. INV-0041 stays Paid until then." It no longer mentions Previous Versions; the finalize note does.
+- **Replace with New Version asks first** (LIFE-05), reversing December 15: the button doesn't show that the original stays as it is until the new version is finalized, or that it has to be sent again. Start New Version and Cancel; an existing version draft opens with no question. Its message was trimmed later on December 16 (Requirements 1.68): "When you finalize v2, it's Unpaid and needs to be sent to Rosa Kettering again. INV-0041 stays Paid until then." It no longer mentions Previous Versions; the finalize note does. Reworded December 18: the message states facts and never tells the user to send (see "Replace with New Version wording" below).
 - **Start Another Invoice** and the declined-estimate question gain a message: the existing invoice's status and stored amount, and that a declined estimate is marked Accepted when the invoice is finalized (NEW-04, NEW-06). The wording lives once in `LifecycleWords`, shared by the document menu and Choose an Estimate.
 - **Undo added** to Mark Open Again (LIFE-03), Delete Estimate on a finalized estimate (LIFE-07, closes undefined item 25) and Remove Logo (PROF-05). Undo right after a delete keeps the row's earlier place (LIST-09).
 - The toast was covered by sheets, so Remove Logo in the company profile sheet opened from a document (SET-05) had no reachable Undo. The owner chose Claude Code's recommendation: still one toast, now in its own window just above the app (`ToastLayer`), taking touches only on the toast. It shows over every sheet, so later Undo actions inside sheets need nothing extra.
@@ -345,6 +345,19 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
+
+### Replace with New Version wording (December 18, Requirements 1.72, Styling Guidelines 0.53)
+
+Decided on the options page "Replace with New Version: wording" (https://claude.ai/artifact/M2cDRHy713ZerYMna7e1Re), option C with suggestions. The old message told people to send the new version, which the app can't know (it does not record sending, SEND-06), fell back to "your customer" with no customer, and its "until then" was unclear.
+
+- **The rule:** messages state what happens and what stays the same; they never tell people what to do with their own business (no "need to", "needs to", "make sure", "remember to", "don't forget"). Styling Guidelines section 3; `Scripts/lint.sh` checks the String Catalog and the app's string literals.
+- **One message per state**, never naming the customer, in the same order: the original and when it changes, what v2 starts as, copies already shared.
+  - Paid: INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was.
+  - Accepted: EST-0018 stays Accepted until you finalize v2. v2 then starts as Open. Any copy you've already shared stays as it was.
+  - Declined: EST-0018 stays Declined until you finalize v2. v2 then starts as Open. Any copy you've already shared stays as it was.
+  - Any other status: INV-0042 stays as it is until you finalize v2. Any copy you've already shared stays as it was.
+- Unchanged: the title and buttons, the editor banner, the finalize note, the Finalized card (Ready to send is a state) and Start Another Invoice's message.
+- `NewVersionQuestion` lost its customer name: only this message read it.
 
 ### Editor fixes 2 (December 17, Requirements 1.71, Technical Design 1.64, Styling Guidelines 0.52)
 

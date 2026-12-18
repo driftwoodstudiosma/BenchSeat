@@ -29,6 +29,17 @@ find . -path ./Packages/\*/.build -prune -o -iname '*bench''seat*' -print -o -in
 sources | grep -vE '\.xcconfig$' | xargs grep -nE 'Out Loud' /dev/null | grep -vE 'Out Loud Invoicing' \
     | report "The name is always Out Loud Invoicing, never the short form (PLAT-04)."
 
+# Messages state what happens; they never tell people what to do with their own business
+# (Styling Guidelines 3). Checked in the String Catalog and in the app's string literals, so a
+# string not yet added to the catalog by a build is caught too. Line notes such as Needs a price
+# (VAL-04) describe a line and do not match.
+instructions="need to|needs to|make sure|remember to|don.t forget"
+{
+    grep -niE "^ *\"[^\"]*($instructions)" OutLoud/Resources/Localizable.xcstrings /dev/null
+    find OutLoud -name '*.swift' -print0 | xargs -0 grep -niE "\"[^\"]*($instructions)[^\"]*\"" /dev/null \
+        | grep -vE '^[^:]+:[0-9]+:[[:space:]]*//'
+} | report "A message tells the user what to do; state what happens instead (LIFE-05, Styling Guidelines 3)."
+
 find OutLoud -name '*.swift' ! -path 'OutLoud/DesignSystem/Palette.swift' -print0 \
     | xargs -0 grep -nE '#colorLiteral|(UI)?Color\([[:space:]]*(\.sRGB|\.displayP3|red:|white:|hue:|hex:)' /dev/null \
     | report "Color literal in a view. Use Palette (VIS-01)."

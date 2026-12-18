@@ -217,8 +217,7 @@ extension AppModel {
         if let draft = facts.versionDraft {
             router.open(draft.id)
         } else if let number = facts.number,
-            let question = NewVersionQuestion(
-                kind: facts.kind, state: facts.state, number: number, customerName: facts.customerName)
+            let question = NewVersionQuestion(kind: facts.kind, state: facts.state, number: number)
         {
             ask(.newVersion(question), about: id, facts)
         }

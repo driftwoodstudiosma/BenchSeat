@@ -334,8 +334,16 @@ Draft rows have no share icon, its room kept, and Finalize from a draft row goes
 
 The Replace with New Version confirmation is trimmed and the earlier-version note names printing, with tests (Requirements 1.68, Styling Guidelines 0.50; page https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8). Golden screens for the owner to redraw; don't redraw them unless asked.
 
-- [ ] **31d: redraw** in both modes: the message reads "When you finalize v2, it's Unpaid and needs to be sent to Rosa Kettering again. INV-0041 stays Paid until then."
+- [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
+
+## Round 21 · Replace with New Version wording (December 18)
+
+Built, with tests (Requirements 1.72, Styling Guidelines 0.53; page https://claude.ai/artifact/M2cDRHy713ZerYMna7e1Re): four messages that state facts, one per state and never naming the customer; `NewVersionQuestion` without a customer name; a lint check that no message says need to, needs to, make sure, remember to or don't forget. Golden screens for the owner to redraw; don't redraw them unless asked. Until then the Requirements win over the pictures on this message.
+
+- [ ] **31d: redraw** in every device and mode that has it: the confirmation over the paid INV-0041 reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was."
+- [ ] **Any other board that draws the Replace with New Version question**: find it on the canvas by the old wording ("needs to be sent", "You'll edit a copy") and redraw it with the message for its state.
+- [ ] **Word copies:** rebuild the `.docx` review copies of the Requirements and Styling Guidelines when pandoc and python-docx are available (not on this Mac).
 
 ## Round 20 · Editor fixes 2 (December 17)
 

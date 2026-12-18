@@ -292,7 +292,8 @@ final class LifecycleTests: XCTestCase {
         }
     }
 
-    // LIFE-05: the confirmation says what will change, and nothing about Previous Versions.
+    // LIFE-05: the confirmation states what will change and what stays, never what to do, and
+    // nothing about Previous Versions.
     func testNewVersionQuestionForEstimates() {
         let app = launchApp(fixture: "documents")
         reveal(app, "EST-0017").tap()
@@ -300,7 +301,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(
             shows(
                 app,
-                "When you finalize v2, it's Open and needs to be sent to Rosa Kettering again. EST-0017 stays Accepted until then."
+                "EST-0017 stays Accepted until you finalize v2. v2 then starts as Open. Any copy you've already shared stays as it was."
             ))
         cancelQuestion(app)
         back(app)
@@ -309,9 +310,71 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(
             shows(
                 app,
-                "When you finalize v2, it's Open and needs to be sent to Lena Park again. EST-0016 stays Declined until then."
+                "EST-0016 stays Declined until you finalize v2. v2 then starts as Open. Any copy you've already shared stays as it was."
             ))
         XCTAssertFalse(showsText(app, containing: "Previous Versions"))
+    }
+
+    /// A one-line flat-rate draft with no customer, finalized past the no-customer question.
+    private func finalizeWithoutACustomer(_ app: XCUIApplication, _ newDocument: String, expecting number: String) {
+        app.buttons["New"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", newDocument)).firstMatch.tap()
+        element(app, "add-line").tap()
+        app.buttons["Flat"].tap()
+        type(app, "line-description", "Call-out")
+        type(app, "line-price", "90")
+        closeLineSheet(app)
+        finalizeThroughQuestions(app)
+        XCTAssertTrue(element(app, "finalized-card").label.hasPrefix("Finalized as \(number). Ready to send"))
+    }
+
+    /// Preview, Finalize, then whichever confirmations come: no customer, and the finalize note.
+    private func finalizeThroughQuestions(_ app: XCUIApplication) {
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        if element(app, "name-finalize").waitForExistence(timeout: 3) { element(app, "name-finalize").tap() }
+        if !element(app, "finalized-card").waitForExistence(timeout: 3) {
+            confirm(app, "Finalize", not: "finalize-button")
+        }
+        XCTAssertTrue(element(app, "finalized-card").appears())
+    }
+
+    // LIFE-05: the message never names the customer, so a paid invoice with none reads exactly
+    // as one with a customer; a second new version names v3.
+    func testNewVersionQuestionWithoutACustomerAndAThirdVersion() {
+        let app = launchApp(fixture: "empty")
+        finalizeWithoutACustomer(app, "New Invoice", expecting: "INV-0001")
+        // Mark Paid is the invoice screen's own button, not in More.
+        element(app, "mark-paid").tap()
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 12, 2026 · Was due Dec 27"))
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(
+            shows(
+                app,
+                "INV-0001 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was."
+            ))
+        XCTAssertFalse(showsText(app, containing: "your customer"))
+        confirm(app, "Start New Version")
+        finalizeThroughQuestions(app)
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(shows(app, "Replace INV-0001 v2 with a new version?"))
+        XCTAssertTrue(
+            shows(
+                app, "INV-0001 v2 stays as it is until you finalize v3. Any copy you've already shared stays as it was."
+            ))
+    }
+
+    // LIFE-05, TERM: with Quote chosen the message names the quote's own number.
+    func testNewVersionQuestionNamesTheQuote() {
+        let app = launchApp(fixture: "emptyQuotes")
+        finalizeWithoutACustomer(app, "New Quote", expecting: "QUO-0001")
+        menu(app, "Mark Accepted")
+        menu(app, "Replace with New Version")
+        XCTAssertTrue(
+            shows(
+                app,
+                "QUO-0001 stays Accepted until you finalize v2. v2 then starts as Open. Any copy you've already shared stays as it was."
+            ))
     }
 
     // TERM-05: after switching to Quote, a new version of an estimate is titled Estimate.
@@ -334,7 +397,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(
             shows(
                 app,
-                "When you finalize v2, it's Unpaid and needs to be sent to Hollis Property again. INV-0041 stays Paid until then."
+                "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was."
             ))
         cancelQuestion(app)
         XCTAssertTrue(element(app, "issued-status").appears())
@@ -405,7 +468,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(
             shows(
                 app,
-                "You'll edit a copy, v2, and need to send it to Rosa Kettering once it's finalized. INV-0042 stays as it is until then."
+                "INV-0042 stays as it is until you finalize v2. Any copy you've already shared stays as it was."
             ))
         confirm(app, "Start New Version")
         XCTAssertTrue(
