@@ -66,6 +66,7 @@ final class AppModel {
                 container = try? StoreFactory.make(mode: .deviceOnly, inMemory: true)
                 // A fixture run starts from a fresh install's settings.
                 UserDefaults.standard.removeObject(forKey: "listFilter")
+                UserDefaults.standard.removeObject(forKey: LineStatusHint.key)
                 fixedNow = Fixture.today
                 if let container { fixture.seed(container.mainContext, defaults: defaults) }
             }

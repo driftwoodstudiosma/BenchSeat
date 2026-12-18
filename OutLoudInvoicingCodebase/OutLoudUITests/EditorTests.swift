@@ -228,6 +228,26 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(element(app, "line-status").hasLabel("Updates the invoice as you type"))
     }
 
+    // LINE-02: the status shows for the first three lines completed, stays on the third until it
+    // closes, and is gone from the fourth on, until the next fresh install.
+    func testLineStatusOnlyForTheFirstLines() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        for (index, name) in ["Sanding", "Staining", "Sealing"].enumerated() {
+            XCTAssertTrue(element(app, "line-status").appears(), "no status on line \(index + 1)")
+            app.buttons["Flat"].tap()
+            type(app, "line-description", name)
+            type(app, "line-price", "40")
+            XCTAssertTrue(element(app, "line-status").hasLabel("On the estimate"))
+            XCTAssertTrue(app.buttons["Add Another Line"].firstMatch.appears())
+            app.buttons["Add Another Line"].firstMatch.tap()
+            XCTAssertTrue(shows(app, "Line \(index + 2)"))
+        }
+        XCTAssertTrue(element(app, "line-description").hasFocus())
+        XCTAssertFalse(element(app, "line-status").exists)
+    }
+
     func testLineStatusSaysQuote() {
         let app = launchApp(fixture: "emptyQuotes")
         startNew(app, "New Quote")
@@ -307,8 +327,11 @@ final class EditorTests: XCTestCase {
         app.typeText("Stair treads")
         // Next brings each number field into view above the bar, with its own bar.
         for (id, text) in [("line-quantity", "3"), ("line-price", "85")] {
-            element(app, "keyboard-next").tap()
             let field = element(app, id)
+            // The first tap after typeText can be dropped (Technical Design 18.5).
+            for _ in 0..<3 where !field.hasFocus(timeout: 2) {
+                element(app, "keyboard-next").tap()
+            }
             XCTAssertTrue(field.hasFocus())
             app.typeText(text)
             let next = app.descendants(matching: .any).matching(identifier: "keyboard-next").firstMatch

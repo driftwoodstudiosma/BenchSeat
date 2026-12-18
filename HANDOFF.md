@@ -356,6 +356,8 @@ Decided on the canvas "Estimate editor: fixes and ideas" (https://claude.ai/arti
 4. **Company header.** The name and details run the full page width under the logo row, so long names and emails wrap far less; a contact line never starts with a bar (EDIT-06). Editor page only.
 5. **Rounded line rows.** Each line on the editor page is a rounded row with a hairline, so it reads as something you can pick up (EDIT-07). An approved exception to No card inside a card. Reorder is still the system's.
 
+Decided after building (owner, December 17): the status line shows only for the first three completed lines on a device, because once learned it repeats what the filled checkmark and Add Another Line already say, and its row is room the fields need on a small screen.
+
 Chosen while building, for the owner to confirm: the checkmark's second step (keyboard down closes the sheet); the status line on its own full-width row under the label and amount, because beside a large amount it wrapped to two lines; on a narrow keyboard bar beside the quick amounts, Add Another Line drops its plus. The Numbering and Sales Tax settings screens still have a Done bar over the keyboard: the owner decides whether they lose it too.
 
 ### M8 questions (December 17, Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51)

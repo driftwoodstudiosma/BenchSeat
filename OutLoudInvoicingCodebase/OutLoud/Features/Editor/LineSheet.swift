@@ -15,6 +15,11 @@ struct LineSheet: View {
     @State private var bodyHeight: CGFloat = 0
     @State private var actionsHeight: CGFloat = 0
     @State private var announcedLineID: UUID?
+    /// Lines completed with the status showing, on this device. The status teaches that the sheet
+    /// has no Save; after a few lines it has done that, and the room goes back to the fields (LINE-02).
+    @AppStorage(LineStatusHint.key) private var completedLinesSeen = 0
+    /// The line the status shows for, decided when the line opens, so it never vanishes mid-line.
+    @State private var statusLineID: UUID?
 
     private var issues: [ValidationIssue] {
         model.openLineID.flatMap { model.problems[$0] } ?? []
@@ -58,10 +63,12 @@ struct LineSheet: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .task { await focusOnOpen(switched: false) }
+        .onAppear { decideStatus() }
         // Said once, when the line first becomes complete, never on every keystroke (LINE-02).
         .onChange(of: model.openLineIsComplete) { wasComplete, isComplete in
             guard isComplete, !wasComplete, let id = model.openLineID, id != announcedLineID else { return }
             announcedLineID = id
+            if id == statusLineID { completedLinesSeen += 1 }
             var words = AttributedString(LineStatusWords.onDocument(model.kind, term))
             words.accessibilitySpeechAnnouncementPriority = .low
             AccessibilityNotification.Announcement(words).post()
@@ -69,6 +76,7 @@ struct LineSheet: View {
         // A line set as the panel rises is an open, not a switch: a switch would take back a field
         // tapped meanwhile. The iPad panel can stay in place between opens, so the task may not run.
         .onChange(of: model.openLineID) { old, new in
+            decideStatus()
             guard new != nil else { return }
             Task { await focusOnOpen(switched: old != nil) }
         }
@@ -91,12 +99,20 @@ struct LineSheet: View {
                     .accessibilityIdentifier("line-amount")
                 doneButton
             }
-            status
+            if statusLineID != nil, statusLineID == model.openLineID {
+                status
+            }
         }
         .foregroundStyle(Palette.ink)
     }
 
+    private func decideStatus() {
+        guard statusLineID != model.openLineID else { return }
+        statusLineID = completedLinesSeen < LineStatusHint.lines ? model.openLineID : nil
+    }
+
     /// The visible sign that the page is keeping up (LINE-05): typing, then on the document.
+    /// VoiceOver hears the completion on every line, shown or not.
     @ViewBuilder private var status: some View {
         if model.openLineIsComplete {
             Label(LineStatusWords.onDocument(model.kind, term), systemImage: "checkmark")
@@ -215,4 +231,11 @@ private struct StatusLabelStyle: LabelStyle {
             configuration.title
         }
     }
+}
+
+/// How long the line sheet shows its status (LINE-02): until this many lines have been completed
+/// with it showing, on this device.
+enum LineStatusHint {
+    static let key = "lineStatusLinesSeen"
+    static let lines = 3
 }
