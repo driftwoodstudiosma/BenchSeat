@@ -62,6 +62,7 @@ If these documents conflict, stop and ask. Do not resolve a conflict by guessing
 - No gradients, glowing borders, glass panels or layered shadows on custom controls. No cream or beige backgrounds with serif headlines and clay accents (serif is allowed in PDF templates).
 - Native list rows with thin dividers, except document rows, which are separate cards with a 6 pt gap and no dividers (LIST-02). No card inside a card; cards only for physical objects such as documents and their thumbnails. The one exception: lines on the editor page are rounded rows with a hairline (EDIT-07; owner, December 17). No eyebrow labels above screen titles.
 - Shadows only on things that represent paper: document thumbnails, the editor page, the preview page.
+- An unfinished line on the editor page has an ochre outline and the pale ochre fill; only a line too large to preview is red (VAL-02, VAL-04).
 - Status is quiet text on a line under the amount ("Unpaid · Due Dec 18", "Overdue · 17 days", "Paid" with no date). Only the status word is colored. No pills, dots or outlined badges in lists, and no accent color per document type.
 - Amounts are right-aligned with tabular figures.
 - On documents (PDF, preview, thumbnails and the editor page) the total sits in a Stone (#ECEAE6) band. There is no blue rule above the totals.

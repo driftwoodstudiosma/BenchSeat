@@ -557,10 +557,15 @@ struct EditorPage: View {
             }
             .padding(.vertical, 10)
             .padding(.horizontal, 12)
-            // A rounded row with a hairline, so the line reads as something to pick up (EDIT-07).
-            // Drawn inside the row, not as the row's background, which List does not animate: the
-            // tint holds, then fades (EDIT-10). The open line uses the same blue, outlined.
-            .background { lineShape(tinted: tinted && reason == nil, open: isOpen, problem: reason != nil) }
+            // A rounded row with a hairline, so the line reads as something to pick up (EDIT-07);
+            // ochre outline and fill while it has an ochre note (VAL-04). Drawn inside the row, not
+            // as the row's background, which List does not animate: the tint holds, then fades over
+            // the row's own fill (EDIT-10). The open line uses the same blue, outlined.
+            .background {
+                lineShape(
+                    tinted: tinted && reason == nil,
+                    look: LineRowLook(problem: reason != nil, open: isOpen, noted: unfinished != nil))
+            }
             .contentShape(.rect(cornerRadius: Self.lineCorner))
             .padding(.vertical, 3)
         }
@@ -584,21 +589,26 @@ struct EditorPage: View {
 
     private static let lineCorner: CGFloat = 12
 
-    private func lineShape(tinted: Bool, open: Bool, problem: Bool) -> some View {
+    private func lineShape(tinted: Bool, look: LineRowLook) -> some View {
         let shape = RoundedRectangle(cornerRadius: Self.lineCorner)
-        return shape.fill(problem ? Palette.overdueFill : Palette.paper)
+        let fill =
+            switch look.fill {
+            case .paper: Palette.paper
+            case .noted: Palette.dueFill
+            case .problem: Palette.overdueFill
+            }
+        return shape.fill(fill)
             .overlay {
                 shape.fill(Palette.tint)
                     .opacity(tinted ? 1 : 0)
                     .animation(reduceMotion ? nil : .easeOut(duration: NewLineTint.fade), value: tinted)
             }
             .overlay {
-                if problem {
-                    shape.strokeBorder(Palette.danger, lineWidth: 1.5)
-                } else if open {
-                    shape.strokeBorder(Palette.accent, lineWidth: 1.5)
-                } else {
-                    shape.strokeBorder(Palette.paperRule, lineWidth: 1)
+                switch look.edge {
+                case .problem: shape.strokeBorder(Palette.danger, lineWidth: 1.5)
+                case .open: shape.strokeBorder(Palette.accent, lineWidth: 1.5)
+                case .noted: shape.strokeBorder(Palette.due, lineWidth: 1.5)
+                case .hairline: shape.strokeBorder(Palette.paperRule, lineWidth: 1)
                 }
             }
     }

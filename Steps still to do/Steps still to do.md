@@ -337,6 +337,16 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 - [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
+## Round 22 · Unfinished line outline and fill (December 18)
+
+Built, with tests (Requirements 1.73, Styling Guidelines 0.54; page https://claude.ai/artifact/FohMTJC9wusVzsCb13G4iH, option C): an unfinished line on the editor page has a 1.5 pt ochre outline and the pale ochre fill. The choice is `LineRowLook` in OutLoudDomain, tested there (`LineRowLookTests`); a UI test cannot read colors, so the look itself is checked by screenshot. Dark mode: the page forces light colors, so ochre and red keep their light values on the white page; no new palette entries. Services snapshots are unchanged (the PDF and Preview keep flat lines).
+
+- [x] **Screenshots**, before and after, iPhone 17 and iPad Pro 11-inch, light and dark, the José Ortega draft with Grout sealing unfinished: `Claude outputs/Unfinished line screenshots/`.
+- [ ] **Check this number**: Describe the Job isn't in the codebase yet (VOICE-25). When the mark is built in the editor, pass it as `noted` to `LineRowLook` so it gets the same outline and fill.
+- [ ] **M11, colour blindness:** check the editor with a colour-blind tester or iOS Color Filters (Accessibility › Display & Text Size › Color Filters). Ochre and red are almost the same lightness, so an unfinished and a too-large line may look alike apart from their words.
+- [ ] **Golden screens to redraw** (owner; don't redraw unless asked; until then the Requirements win): 18 (already waiting for the ochre note), 21 (lines from Describe the Job), 44 (editor in dark mode), the 46 iPad editor, and any other editor screen with a line missing a value. Screens 12 to 14f only if they show an unfinished line once redrawn with rounded rows.
+- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
+
 ## Round 21 · Replace with New Version wording (December 18)
 
 Built, with tests (Requirements 1.72, Styling Guidelines 0.53; page https://claude.ai/artifact/M2cDRHy713ZerYMna7e1Re): four messages that state facts, one per state and never naming the customer; `NewVersionQuestion` without a customer name; a lint check that no message says need to, needs to, make sure, remember to or don't forget. Golden screens for the owner to redraw; don't redraw them unless asked. Until then the Requirements win over the pictures on this message.

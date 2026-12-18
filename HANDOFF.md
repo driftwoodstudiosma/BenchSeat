@@ -75,6 +75,7 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Estimate editor: fixes and ideas | https://claude.ai/artifact/1mGJEEv6Vn94xnFDZZrR1c | All five recommendations approved (owner, December 17): line sheet in any order with a status line, smart Next, Add Another Line and a checkmark; content-height sheet; no Done bar on page fields; full-width company header; rounded line rows. Not built: explicit Add sheet, folded company details, flat rows with a darker handle, compact sheet with menus. Requirements 1.71, Technical Design 1.64, Styling Guidelines 0.52 |
 | M8 questions | https://claude.ai/artifact/FSc1aSD9KbknEz7Hn9VPNA | 1 B, 2 **C only, no rewording**, 3 D, 4 B, 5 B, 6 **C**, 7 B (owner, December 17). Requirements 1.70, Technical Design 1.63, Styling Guidelines 0.51 |
 | Replace with New Version: every message | https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8 | A; confirmation trimmed; one phrase; earlier-version note adds printed (owner, December 16) |
+| Unfinished line bubbles: outline or not | https://claude.ai/artifact/FohMTJC9wusVzsCb13G4iH | Option C, ochre outline and fill (owner, December 18). Round 2 (B+, C+, Fix Them First) not chosen. |
 
 ---
 
@@ -345,6 +346,16 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
+
+### Unfinished lines (December 18, Requirements 1.73, Styling Guidelines 0.54)
+
+Decided on the options page "Unfinished line bubbles: outline or not" (https://claude.ai/artifact/FohMTJC9wusVzsCb13G4iH), option C (not C+).
+
+- **The decision:** an unfinished line (VAL-04) on the editor page gets a 1.5 pt ochre outline (`Palette.due`) and the pale ochre fill (`Palette.dueFill`) on its rounded row, with its ochre note as before. Behavior doesn't change: nothing blocks, and there is no alert, sound or icon.
+- **The owner's reason:** a price of 0 is a price and is never noted, so a blank really is unfinished, and a line with blanks has no value on a document that is sent.
+- **Which wins:** too large (red), then open (blue), then the ochre note, then the plain hairline. The blue tint draws over the ochre fill. Check this number (VOICE-49) gets the same outline and fill: ochre words on a line always come with them. In code, `LineRowLook` (OutLoudDomain) makes the choice from one "noted" input, whichever note it is.
+- **Dark mode:** the editor page forces light colors, so the ochre and red show their light values on the white page in dark mode too; no paper-only colors were needed.
+- **Known trade-off, accepted by the owner:** ochre #7A5410 and red #B42318 are almost the same lightness (1.03:1), so for people with red-green colour blindness an unfinished line and a too-large line look alike in outline and fill. The words under each still differ (Needs a price, This amount is too large). Check with a colour-blind tester or iOS Color Filters in M11 (Steps still to do, Round 22).
 
 ### Replace with New Version wording (December 18, Requirements 1.72, Styling Guidelines 0.53)
 
