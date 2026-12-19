@@ -1,74 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "All Documents" : {
-      "comment" : "Title-style. The Documents bar's title and menu item for the All filter (LIST-07)."
-    },
-    "Unpaid Invoices" : {
-      "comment" : "Title-style. The Documents bar's title while only what is owed shows (LIST-06, LIST-07)."
-    },
-    "Filter" : {
-      "comment" : "The Documents title menu's picker, read by VoiceOver (LIST-07)."
-    },
-    "Add a quarter hour" : {
-      "comment" : "Sentence-style. VoiceOver label of the +¼ keyboard-bar helper (LINE-03)."
-    },
-    "Add half an hour" : {
-      "comment" : "Sentence-style. VoiceOver label of +½ with Hours (LINE-03)."
-    },
-    "Add one hour" : {
-      "comment" : "Sentence-style. VoiceOver label of +1 with Hours (LINE-03)."
-    },
-    "Add half a day" : {
-      "comment" : "Sentence-style. VoiceOver label of +½ with Days (LINE-03)."
-    },
-    "Add one day" : {
-      "comment" : "Sentence-style. VoiceOver label of +1 with Days (LINE-03)."
-    },
-    "Next field" : {
-      "comment" : "Sentence-style. VoiceOver label of the keyboard bar's Next (LINE-02)."
-    },
-    "Recent" : {
-      "comment" : "Heading of the address card while the Address field is empty: addresses from the user's own documents (EDIT-05)."
-    },
-    "Suggested addresses" : {
-      "comment" : "Sentence-style heading of the address card while typing (EDIT-05, PROF-02)."
-    },
-    "Recent addresses" : {
-      "comment" : "VoiceOver name of the address card before typing (EDIT-05)."
-    },
-    "%@, %lld suggestions" : {
-      "comment" : "VoiceOver, when the address card appears: its heading and how many choices (EDIT-05, PROF-02).",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld suggestion"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%@, %lld suggestions"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "Add at %@" : {
-      "comment" : "Title-style. VoiceOver label of a domain button over the email keyboard, for example Add at gmail.com (EDIT-16)."
-    },
-    "%@, last job" : {
-      "comment" : "Second line of a recent address: it is on this customer's last document, for example Rosa Kettering, last job (EDIT-05)."
-    },
-    "used %@" : {
-      "comment" : "Second line of a recent address: when it was last used, for example used Dec 2 (EDIT-05)."
-    },
     "" : {
 
     },
@@ -275,6 +207,32 @@
         }
       }
     },
+    "%@, %lld suggestions" : {
+      "comment" : "VoiceOver, when the address card appears: its heading and how many choices (EDIT-05, PROF-02).",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld suggestion"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld suggestions"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%@, last job" : {
+      "comment" : "Where a recent address came from (EDIT-05)"
+    },
     "%@. Undo available" : {
 
     },
@@ -454,14 +412,29 @@
         }
       }
     },
+    "Add a half" : {
+      "comment" : "Sentence-style. VoiceOver label of +½ with Each, Ft or Sq Ft (LINE-03)."
+    },
+    "Add a quarter hour" : {
+      "comment" : "Sentence-style. VoiceOver label of the +¼ keyboard-bar helper (LINE-03)."
+    },
     "Add Another Line" : {
       "comment" : "Title-style button."
     },
-    "Add Business Details" : {
+    "Add at %@" : {
+      "comment" : "Title-style. VoiceOver label of a domain button over the email keyboard, for example Add at gmail.com (EDIT-16)."
+    },
+    "Add Your Business Details" : {
       "comment" : "Title-style alert button."
     },
     "Add Customer" : {
       "comment" : "Title-style button."
+    },
+    "Add half a day" : {
+      "comment" : "Sentence-style. VoiceOver label of +½ with Days (LINE-03)."
+    },
+    "Add half an hour" : {
+      "comment" : "Sentence-style. VoiceOver label of +½ with Hours (LINE-03)."
     },
     "Add Job Details" : {
       "comment" : "Title-style button."
@@ -471,6 +444,15 @@
     },
     "Add Logo" : {
       "comment" : "Title-style button."
+    },
+    "Add one" : {
+      "comment" : "Sentence-style. VoiceOver label of +1 with Each, Ft or Sq Ft (LINE-03)."
+    },
+    "Add one day" : {
+      "comment" : "Sentence-style. VoiceOver label of +1 with Days (LINE-03)."
+    },
+    "Add one hour" : {
+      "comment" : "Sentence-style. VoiceOver label of +1 with Hours (LINE-03)."
     },
     "Add Them First" : {
       "comment" : "Title-style button."
@@ -489,6 +471,9 @@
     },
     "All Currencies" : {
       "comment" : "Title-style section header."
+    },
+    "All Documents" : {
+      "comment" : "Title-style. The Documents bar's title and menu item for the All filter (LIST-07)."
     },
     "All invoices paid" : {
 
@@ -694,6 +679,9 @@
     "Documents are set in Arimo, used under the SIL Open Font License." : {
 
     },
+    "Closes the line" : {
+      "comment" : "Sentence-style. VoiceOver hint of Done on the line sheet's keyboard bar (LINE-14)."
+    },
     "Done" : {
 
     },
@@ -843,6 +831,9 @@
     },
     "Files" : {
 
+    },
+    "Filter" : {
+      "comment" : "The Documents title menu's picker, read by VoiceOver (LIST-07)."
     },
     "Finalize" : {
       "comment" : "Title-style button."
@@ -1174,6 +1165,9 @@
     "Next Estimate" : {
       "comment" : "Title-style settings row."
     },
+    "Next field" : {
+      "comment" : "Sentence-style. VoiceOver label of the keyboard bar's Next (LINE-02)."
+    },
     "Next Invoice" : {
       "comment" : "Title-style settings row."
     },
@@ -1447,6 +1441,12 @@
     "Ready to send." : {
 
     },
+    "Recent" : {
+      "comment" : "Heading of the address card while the Address field is empty: addresses from the user's own documents (EDIT-05)."
+    },
+    "Recent addresses" : {
+      "comment" : "VoiceOver name of the address card before typing (EDIT-05)."
+    },
     "Recently Deleted" : {
       "comment" : "Title-style screen title."
     },
@@ -1640,6 +1640,9 @@
     "Subtotal" : {
 
     },
+    "Suggested addresses" : {
+      "comment" : "Sentence-style heading of the address card while typing (EDIT-05, PROF-02)."
+    },
     "Tap a page to see it full size." : {
 
     },
@@ -1756,6 +1759,9 @@
     "Unpaid" : {
 
     },
+    "Unpaid Invoices" : {
+      "comment" : "Title-style. The Documents bar's title while only what is owed shows (LIST-06, LIST-07)."
+    },
     "Unpaid, due %@" : {
 
     },
@@ -1795,6 +1801,9 @@
     },
     "Use your default of %@ instead?" : {
 
+    },
+    "used %@" : {
+      "comment" : "When a recent address was last used (EDIT-05)"
     },
     "Used for every new %@ and invoice. Finished documents keep the template they were made with." : {
 

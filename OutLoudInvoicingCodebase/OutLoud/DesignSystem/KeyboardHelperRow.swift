@@ -20,7 +20,9 @@ struct KeyboardHelperStyle: ButtonStyle {
 /// One helper: the field changes at once, with a light tap felt and nothing animated.
 struct KeyboardHelper: View {
     let title: String
+    var systemImage: String?
     let spoken: String
+    var hint: String?
     let identifier: String
     let action: () -> Void
     @State private var taps = 0
@@ -30,12 +32,16 @@ struct KeyboardHelper: View {
             taps += 1
             action()
         } label: {
-            Text(verbatim: title)
+            HStack(spacing: 4) {
+                if let systemImage { Image(systemName: systemImage).accessibilityHidden(true) }
+                Text(verbatim: title)
+            }
         }
         .buttonStyle(KeyboardHelperStyle())
         .fixedSize()
         .sensoryFeedback(.impact(weight: .light), trigger: taps)
         .accessibilityLabel(spoken)
+        .accessibilityHint(hint ?? "")
         .accessibilityIdentifier(identifier)
     }
 }

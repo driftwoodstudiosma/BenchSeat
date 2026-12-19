@@ -42,8 +42,16 @@ final class EditorModel {
     private var newLineIndex = 0
     /// What Add Line Item starts from: the last line added in this session (LINE-07).
     private var lastAddedTemplate: LineValues?
-    /// Lines just added are tinted, then fade once the page is back in view (EDIT-10).
+    /// Lines just added: tinted until the sheet lets go of them, then fading (EDIT-10).
     private(set) var sessionNewLineIDs: Set<UUID> = []
+    /// The ones letting go of their tint now.
+    private(set) var fadingLineIDs: Set<UUID> = []
+    /// Set by the editor, so a line knows how to let go when the sheet closes.
+    @ObservationIgnored var reduceMotion = false
+    /// Rows on screen, as the page reports them: a fade waits for its row to be seen (EDIT-10).
+    @ObservationIgnored private var visibleLineIDs: Set<UUID> = []
+    @ObservationIgnored private var waitingToFade: Set<UUID> = []
+    @ObservationIgnored private var fades: [UUID: Task<Void, Never>] = [:]
     private var newLineFade: Task<Void, Never>?
     /// The new line the sheet last closed on, for the scroll, haptic and announcement (EDIT-10).
     private(set) var addedLine: AddedLine?
@@ -146,6 +154,7 @@ final class EditorModel {
     }
 
     func isNew(_ lineID: UUID) -> Bool { sessionNewLineIDs.contains(lineID) }
+    func isFading(_ lineID: UUID) -> Bool { fadingLineIDs.contains(lineID) }
 
     var openLineNumber: Int? {
         lines.firstIndex { $0.id == openLineID }.map { $0 + 1 }
@@ -203,6 +212,42 @@ final class EditorModel {
             let index = content.lines.firstIndex(where: { $0.id == closing })
         {
             addedLine = AddedLine(id: closing, number: index + 1, amount: content.lines[index].values)
+            letGo(closing)
+        }
+    }
+
+    /// The sheet is leaving this line. A complete one starts to fade, at once if its row is on
+    /// screen; an unfinished one shows its ochre straight away, with no blue first (EDIT-10, VAL-04).
+    private func letGo(_ lineID: UUID) {
+        guard sessionNewLineIDs.contains(lineID), let line = content.lines.first(where: { $0.id == lineID })
+        else { return }
+        let unfinished = unfinishedNote(line.values) != nil || !(problems[lineID] ?? []).isEmpty
+        switch NewLineTint.marker(unfinished: unfinished) {
+        case .unfinished: sessionNewLineIDs.remove(lineID)
+        case .new: if visibleLineIDs.contains(lineID) { startFade(lineID) } else { waitingToFade.insert(lineID) }
+        }
+    }
+
+    private func startFade(_ lineID: UUID) {
+        waitingToFade.remove(lineID)
+        guard fades[lineID] == nil, sessionNewLineIDs.contains(lineID) else { return }
+        // With Reduce Motion the tint stays, then goes at once.
+        if !reduceMotion { fadingLineIDs.insert(lineID) }
+        fades[lineID] = Task {
+            try? await Task.sleep(for: .seconds(NewLineTint.plainAfter(reduceMotion: reduceMotion)))
+            guard !Task.isCancelled else { return }
+            fades[lineID] = nil
+            fadingLineIDs.remove(lineID)
+            sessionNewLineIDs.remove(lineID)
+        }
+    }
+
+    func lineVisibilityChanged(_ lineID: UUID, visible: Bool) {
+        if visible {
+            visibleLineIDs.insert(lineID)
+            if waitingToFade.contains(lineID) { startFade(lineID) }
+        } else {
+            visibleLineIDs.remove(lineID)
         }
     }
 
@@ -225,6 +270,8 @@ final class EditorModel {
         let position = lines.firstIndex { $0.id == openLineID } ?? content.lines.count
         commitDraft()
         let kept = content.lines.contains { $0.id == openLineID }
+        // The line being left lets go now; the new row is the open one (EDIT-10).
+        if kept { letGo(openLineID) }
         openNewRow(template, at: kept ? position + 1 : position)
     }
 
@@ -237,15 +284,18 @@ final class EditorModel {
         scrollTarget = .line(id)
     }
 
-    /// Once the sheet has finished closing, so the user sees the tint before it goes. A later
-    /// addition restarts the clock for every line still tinted (EDIT-10).
-    func sheetDidClose(reduceMotion: Bool) {
-        guard !sessionNewLineIDs.isEmpty, lineDraft == nil else { return }
+    /// Once the sheet has finished closing, the added line scrolls into view. Its fade began as
+    /// the sheet started to close if its row was on screen; a row that had to scroll starts when
+    /// it is seen, and one the list never reports lets go after the scroll all the same (EDIT-10).
+    func sheetDidClose() {
+        guard lineDraft == nil else { return }
         if let addedLine { scrollTarget = .line(addedLine.id) }
+        guard !waitingToFade.isEmpty else { return }
         newLineFade?.cancel()
         newLineFade = Task {
-            try? await Task.sleep(for: .seconds(NewLineTint.clearDelay(reduceMotion: reduceMotion)))
-            if !Task.isCancelled, lineDraft == nil { sessionNewLineIDs.removeAll() }
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+            for lineID in waitingToFade { startFade(lineID) }
         }
     }
 

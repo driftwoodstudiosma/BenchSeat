@@ -10,9 +10,6 @@ struct OwedHeader: View {
     @Binding var showsOthers: Bool
     /// Narrows the list to what is owed, or widens it again.
     let toggleOwedView: () -> Void
-    /// The largest text on the list (LIST-06): about 40 points at the default size, and it grows
-    /// and shrinks with Dynamic Type like the large title it replaces.
-    @ScaledMetric(relativeTo: .largeTitle) private var totalSize: CGFloat = 40
 
     static func total(_ group: OwedSummary.Group?, fallback: CurrencyCode, locale: Locale) -> String {
         (group?.total ?? 0).formatted(.currency(code: (group?.currency ?? fallback).identifier).locale(locale))
@@ -26,10 +23,8 @@ struct OwedHeader: View {
                         .font(.subheadline)
                         .foregroundStyle(Palette.secondary)
                     Text(Self.total(summary.main, fallback: .usd, locale: locale))
-                        .font(.system(size: totalSize, weight: .bold))
+                        .font(.title.weight(.semibold))
                         .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
                         .foregroundStyle(Palette.ink)
                         .accessibilityIdentifier("owed-total")
                 }

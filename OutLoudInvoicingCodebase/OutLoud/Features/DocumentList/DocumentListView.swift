@@ -111,15 +111,18 @@ struct DocumentListView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Palette.background)
-        // No large title: at rest the owed total is the headline. The small title names the filter,
-        // so it still says what the list holds once the control has scrolled away, and its menu
-        // changes the filter from anywhere in the list (LIST-06, LIST-07).
-        .navigationTitle(filter.title(owedOnly: showsOwedOnly).words(term))
-        .navigationBarTitleDisplayMode(.inline)
+        // The search field is iOS's own glass, which the app cannot outline. A hard edge puts it
+        // on a solid band instead of white on the pale page (LIST-08, VIS-04).
+        .scrollEdgeEffectStyle(.hard, for: .bottom)
+        // The system's large title: the document is the product, so the screen says Documents.
+        // Scrolled, it stays Documents and its menu changes the filter from anywhere in the list;
+        // the filter and what is owed move to the subtitle (LIST-06, LIST-07).
+        .navigationTitle("Documents")
+        .navigationBarTitleDisplayMode(.large)
         .toolbarTitleMenu {
             Picker("Filter", selection: menuBinding) { filterChoices }
         }
-        .navigationSubtitle(headerIsOffScreen ? foldedSummary(summary) : "")
+        .navigationSubtitle(headerIsOffScreen ? foldedSummary(summary) : Text(verbatim: ""))
         .onScrollGeometryChange(for: Bool.self) { geometry in
             geometry.contentOffset.y + geometry.contentInsets.top > TopBubble.foldedOffset
         } action: { _, isOff in
@@ -151,16 +154,9 @@ struct DocumentListView: View {
                 Button {
                     app.router.sheet = .newDocument
                 } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "plus")
-                        Text("New")
-                    }
-                    .fontWeight(.semibold)
-                    .foregroundStyle(Palette.card)
-                    .padding(.horizontal, 6)
+                    BarLabel("New", systemImage: "plus")
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Palette.accent)
+                .barMainAction()
                 .keyboardShortcut("n")
             }
         }
@@ -202,11 +198,18 @@ struct DocumentListView: View {
             })
     }
 
-    /// The header as it reads in the navigation bar once it has scrolled away: the main currency only.
-    private func foldedSummary(_ summary: OwedSummary) -> String {
-        let total = OwedHeader.total(summary.main, fallback: profiles.first?.currency ?? .usd, locale: app.locale)
-        guard let main = summary.main, main.overdueCount > 0 else { return String(localized: "Owed to you \(total)") }
-        return String(localized: "Owed to you \(total) · \(main.overdueCount) overdue")
+    /// The bar's subtitle once the header has scrolled away: the filter when one is chosen, then
+    /// what is owed in the main currency, with only overdue in color. Nothing owed, no owed part
+    /// (LIST-06, LIST-07).
+    private func foldedSummary(_ summary: OwedSummary) -> Text {
+        let onAll = filter == .all && !showsOwedOnly
+        let name = filter.title(owedOnly: showsOwedOnly).words(term)
+        guard let main = summary.main else { return Text(verbatim: onAll ? "" : name) }
+        let total = OwedHeader.total(main, fallback: profiles.first?.currency ?? .usd, locale: app.locale)
+        let owed = onAll ? Text("Owed to you \(total)") : Text("\(name) · Owed \(total)")
+        guard main.overdueCount > 0 else { return owed }
+        let overdue = Text("\(main.overdueCount) overdue").foregroundStyle(Palette.overdue)
+        return Text("\(owed) · \(overdue)")
     }
 }
 

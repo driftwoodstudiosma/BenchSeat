@@ -350,6 +350,40 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
 
+### Fluid editing, Documents title and search (December 18, Requirements 1.82, Technical Design 1.73, Styling Guidelines 0.63)
+
+Handover: Fluid editing, Documents title and search (canvas https://claude.ai/artifact/YKgXKA5fHSFRTSftaHa2JL). The owner chose one option per topic; all five are built.
+
+- **Done beside Add Another Line (LINE-14, option B).** On a complete line the keyboard bar shows a neutral Done capsule (checkmark and the word) immediately before Add Another Line. It calls the same code as the sheet's checkmark. This reverses the December 17 rule that no bar button reads Done; the bar then had Hide Keyboard too. On a standard iPhone, with Hours focused, Done starts behind the fade after +¼ +½ +1 and is reached by scrolling the helpers; in the other fields it is in view.
+- **Documents back at the top (LIST-06, LIST-07, option B).** Large title Documents, owed total back at Title size, title menu kept. Scrolled, the title stays Documents and the subtitle names the filter and what is owed. Reverses the same day's earlier decision (no large title, 40 pt owed total). On a standard iPhone the `documents` fixture now shows four whole rows and most of the fifth at rest (its status line is under the bottom bar); the owner is told, and type was not shrunk.
+- **New-line tint (EDIT-10, option B).** Fades from the moment the sheet starts to close, 1.0 s, no hold. Reduce Motion: stays 1 s, then goes.
+- **Unfinished lines (EDIT-10, VAL-04, option B).** Ochre outline, fill and note at once when the sheet closes; never blue, never a fade.
+- **Search (LIST-08, VIS-04).** The owner's option E (an app-drawn capsule with a hairline Field Edge that opens system search) was built and did not hold up: system search opened at the top of the screen instead of above the keyboard, and the toolbar drew the capsule only at a fixed width. Fallback G shipped: iOS's own field, and a hard bottom scroll edge on the list so Search and New sit on a plain band. No Field Edge color was added.
+- **Add Your Business Details (SEND-10).** The owner's words: say "your" business details so they don't confuse it with the job details.
+- **App name.** The owner asked for the name as three words wherever it shows as one. It already is: `CFBundleDisplayName` is Out Loud Invoicing. The one-word form is left only in code names the user never sees (the repository and its code folder, the log subsystem).
+
+### Quick amounts and Company's address keyboard (December 18, Requirements 1.81, Technical Design 1.72, Styling Guidelines 0.62)
+
+- **Quick amounts (LINE-03).** +½ and +1 sit over the keyboard for Each, Ft and Sq Ft as well as Days, so Materials and Other lines have them; +¼ is for Hours only; Flat has none. The owner's words: "we'll only have the 1/4 for hours".
+- **Company's Address (PROF-02).** Empty, it opens on the numbers keyboard (`.numbersAndPunctuation`), ABC one tap away. Earlier the same day EDIT-05 kept the letter keyboard for Job Details' address, on the belief that iOS has no keyboard that opens on numbers; that one stays on letters: asked again after Company's changed, the owner said "Keep letters".
+
+### UI modernization (December 18, Requirements 1.80, Technical Design 1.71, Styling Guidelines 0.61)
+
+The owner reviewed the Styling Guidelines against Apple's current guidance for iOS 26 and later (Liquid Glass, system bars). The evaluation, with sources and reasoning, is `Claude outputs/Out Loud Invoicing styling guide evaluation.md`; the decisions as handed over are `Claude outputs/Out Loud Invoicing UI modernization handover.md` (where the two differ, the handover wins); the pictures are https://claude.ai/artifact/TPKvK52v9dA3pDUNicGsdn. This round changed documents only. The code, device checks and golden screens are in `Steps still to do`, Round 28.
+
+- **D1 Glass.** Banned in content, required in bars. The old blanket ban on glass is replaced (Styling Guidelines section 11, new VIS-04).
+- **D2 iOS comes first.** Where the guide and current iOS disagree about a bar, sheet, menu, alert or the keyboard, iOS wins. Order of authority: iOS, the requirements, the styling guide, the golden screens.
+- **D3 Bottom bars.** First decided as option B, the system bottom toolbar for the editor's Describe the Job and Preview and for Preview's Finalize. Built and seen in the simulator the same day, the owner turned it down: "i dont like the eye symbol and i dont like these bottom buttons being smaller", and Describe the Job will need the room. So those buttons stay pinned by the app, full width and at least 52 pt tall, now as the system's glass buttons in a `safeAreaBar` with no background or divider; Preview is the word alone. New on Documents stays a system toolbar item. The 52 pt minimum stays for primary buttons in the content and line-sheet fields.
+- **D4 Share.** No change: the outlined Share beside the main action and the small Share in the top bar both stay. "I like the ease of share."
+- **D5 Shadows.** The paper shadow on thumbnails, the editor page, the preview page and the Company letterhead is unchanged; only the wording changed, so the rule no longer forbids the shadow iOS draws under its own glass. "The document thumbnails are a killer feature."
+- **D6 Color on glass.** The one main action in a bar is tinted action blue with a white label; other labelled glass buttons keep action-blue labels; keyboard helpers stay Ink. This is the app's one departure from iOS's neutral labels on glass.
+- **D7 Top-bar icons.** Back, More, Share and the gear take the system's color; the app sets no tint on them (the owner confirmed this on December 18).
+- **D8 Describe the Job sheets.** The pinned actions are a bar: Type Instead and Talk More glass with action-blue labels, Done Talking and Add (n) Lines the tinted main action, Cancel the system's cancel button.
+- **D9 Keyboard bar.** The color and order rules stay. The ban on shadow is dropped for anything iOS draws. Trying the system's keyboard toolbar for the helpers is a code step, decided after it is seen on a device.
+- **D10 Tidy-ups.** Keyboard hex values deleted; "no card inside a card" reworded as don't nest containers by default; the glass accessibility settings in the checklist; button labels fit on one line in place of three words; a clear icon variant; the guide's change history moved to `Design/Out Loud Invoicing Styling Guidelines change history.md`.
+
+**Golden screens still draw bars flat** (the strip and divider behind the editor's and Preview's bottom buttons, the Describe the Job sheets' buttons, blue top-bar icons, a drawn keyboard) until the owner redraws them from a real build in a separate design session. Until then, bars, sheets and the keyboard are drawn as iOS draws them; the golden screens fix their content and wording only.
+
 ### Top of Documents and keyboard bars (December 18, Requirements 1.78 and 1.79, Technical Design 1.70, Styling Guidelines 0.60)
 
 Decided on the canvases "The top of Documents" (https://claude.ai/artifact/13V1onnGBEYq9js7YzRE8v, options C and D) and "Keyboard bar buttons" (https://claude.ai/artifact/4KWA2K1rUqjHR3A3T3sdqS, option D), with every suggestion.

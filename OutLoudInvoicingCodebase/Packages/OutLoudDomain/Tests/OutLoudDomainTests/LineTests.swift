@@ -71,11 +71,13 @@ struct LineTests {
         #expect(!added.isCompletelyEmpty)
     }
 
-    @Test("The keypad bar offers quarter hours and half days")
+    @Test("The keypad bar offers quarters for hours only, halves and ones for every counted unit")
     func quickAmounts() {
         #expect(LineUnit.hours.quickAmounts == [dec("0.25"), dec("0.5"), 1])
-        #expect(LineUnit.days.quickAmounts == [dec("0.5"), 1])
-        #expect(LineUnit.each.quickAmounts.isEmpty)
+        for unit in [LineUnit.days, .each, .feet, .squareFeet] {
+            #expect(unit.quickAmounts == [dec("0.5"), 1])
+        }
+        #expect(LineUnit.flat.quickAmounts.isEmpty)
     }
 
     @Test(

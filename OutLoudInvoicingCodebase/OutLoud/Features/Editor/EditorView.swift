@@ -107,7 +107,7 @@ struct EditorView: View {
             }
         }
         .background(Palette.background)
-        .safeAreaInset(edge: .bottom) {
+        .safeAreaBar(edge: .bottom) {
             if focus == nil { bottomBar }
         }
         // Before the title and toolbar, which belong to the document pane and not to the line panel.
@@ -150,7 +150,8 @@ struct EditorView: View {
                 }
             }
         }
-        // onDismiss runs once the sheet has finished sliding away: the tint's clock starts then (EDIT-10).
+        // onDismiss runs once the sheet has finished sliding away: the added line scrolls into view then.
+        // Its tint began to fade as the sheet started to close (EDIT-10).
         .sheet(isPresented: compactLineSheet, onDismiss: lineSheetClosed) {
             LineSheet(model: model, laborWord: laborWord, term: term, contentHeight: $lineSheetContentHeight)
                 .presentationDetents(lineSheetDetents, selection: $lineSheetDetent)
@@ -169,6 +170,7 @@ struct EditorView: View {
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: model.addedLine) { _, added in added != nil }
+        .onChange(of: reduceMotion, initial: true) { _, reduce in model.reduceMotion = reduce }
         .background { BackButtonTitle(title: String(localized: "Edit")) }
         .background {
             ContactPicker(isPresented: $showsContacts) { name, phone, email in
@@ -215,28 +217,31 @@ struct EditorView: View {
         .onDisappear { Task { await model.leave() } }
     }
 
-    /// Preview is the one filled button; Describe the job sits beside it in builds that have it
-    /// (VOICE-01). Both are content, not toolbar items, so they stay at the bottom in every pose.
+    /// Preview is the one tinted button, full width; Describe the job sits beside it in builds
+    /// that have it (VOICE-01). The bar is pinned by the app, not a toolbar, so the buttons keep
+    /// their size and stay under the document in every pose; its glass is the system's, with no
+    /// background or divider of its own (VIS-04).
     private var bottomBar: some View {
         HStack(spacing: 10) {
             #if VOICE
                 // The voice sheet opens from here once it is built (M7a).
                 Button {
                 } label: {
-                    Label("Describe the Job", systemImage: "mic")
+                    Label("Describe the Job", systemImage: "mic").pinnedBarLabel()
                 }
-                .buttonStyle(OutlinedButtonStyle())
+                .barLabelledAction()
             #endif
-            Button("Preview") { Task { await model.preview() } }
-                .buttonStyle(PrimaryButtonStyle())
-                .disabled(model.content.lines.isEmpty)
-                .opacity(model.content.lines.isEmpty ? 0.4 : 1)
-                .accessibilityIdentifier("preview-button")
+            Button {
+                Task { await model.preview() }
+            } label: {
+                Text("Preview").pinnedBarLabel(fills: true)
+            }
+            .barMainAction()
+            .disabled(model.content.lines.isEmpty)
+            .accessibilityIdentifier("preview-button")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(Palette.background)
-        .overlay(alignment: .top) { Divider() }
     }
 
     private func deleteDraft() {
@@ -279,13 +284,16 @@ struct EditorView: View {
         guard model.lineDraft == nil else { return }
         if let added = model.addedLine {
             let amount = added.amount.hasAmount ? model.money(added.amount.amount(in: model.currency).amount) : ""
+            // An unfinished line says what it needs: Line 4 added, needs hours and a price (VAL-04).
+            let note = model.unfinishedNote(added.amount).map { $0.prefix(1).lowercased() + $0.dropFirst() }
+            let detail = note ?? amount
             let words =
-                amount.isEmpty
+                detail.isEmpty
                 ? String(localized: "Line \(added.number) added")
-                : String(localized: "Line \(added.number) added, \(amount)")
+                : String(localized: "Line \(added.number) added, \(detail)")
             AccessibilityNotification.Announcement(words).post()
         }
-        model.sheetDidClose(reduceMotion: reduceMotion)
+        model.sheetDidClose()
     }
 }
 

@@ -4,15 +4,21 @@ import Testing
 
 @Suite("New-line tint (EDIT-10)")
 struct NewLineTintTests {
-    @Test("Full for 2 seconds, then a 0.8 second fade")
+    @Test("No hold, then a fade of about a second")
     func withMotion() {
-        #expect(NewLineTint.clearDelay(reduceMotion: false) == 2.0)
-        #expect(NewLineTint.plainAfter(reduceMotion: false) == 2.8)
+        #expect(NewLineTint.hold == 0)
+        #expect((0.8...1.2).contains(NewLineTint.fade))
+        #expect(NewLineTint.plainAfter(reduceMotion: false) == NewLineTint.fade)
     }
 
-    @Test("With Reduce Motion the tint goes at 2.8 seconds, with no fade")
+    @Test("With Reduce Motion the tint stays for the same second, then goes at once")
     func reduceMotion() {
-        #expect(NewLineTint.clearDelay(reduceMotion: true) == 2.8)
-        #expect(NewLineTint.plainAfter(reduceMotion: true) == 2.8)
+        #expect(NewLineTint.plainAfter(reduceMotion: true) == NewLineTint.fade)
+    }
+
+    @Test("An unfinished line closing is unfinished, never new (VAL-04)")
+    func unfinished() {
+        #expect(NewLineTint.marker(unfinished: true) == .unfinished)
+        #expect(NewLineTint.marker(unfinished: false) == .new)
     }
 }

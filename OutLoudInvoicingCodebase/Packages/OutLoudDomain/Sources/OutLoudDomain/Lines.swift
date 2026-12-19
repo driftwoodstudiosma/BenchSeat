@@ -31,12 +31,13 @@ public enum LineUnit: String, Codable, CaseIterable, Sendable {
         Self.choices(for: category).contains(self) ? self : Self.defaultUnit(for: category)
     }
 
-    /// Amounts the keypad bar adds while a quantity is typed (EDIT-15). Empty for other units.
+    /// Amounts the keypad bar adds while a quantity is typed (LINE-03). Only hours are counted
+    /// in quarters; Flat has no quantity, so it has none.
     public var quickAmounts: [Decimal] {
         switch self {
         case .hours: [Decimal(string: "0.25")!, Decimal(string: "0.5")!, 1]
-        case .days: [Decimal(string: "0.5")!, 1]
-        case .each, .feet, .squareFeet, .flat: []
+        case .days, .each, .feet, .squareFeet: [Decimal(string: "0.5")!, 1]
+        case .flat: []
         }
     }
 }

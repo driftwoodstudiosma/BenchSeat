@@ -69,10 +69,20 @@ struct PreviewView: View {
             }
         }
         .background(Palette.background)
-        .safeAreaInset(edge: .bottom) { finalizeBar }
         .navigationTitle("Preview")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaBar(edge: .bottom) {
+            finalizeButton
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+        }
         .toolbar { moreMenu }
+        .sheet(item: $ask, onDismiss: askClosed) { asked in
+            FinalizeAskSheet(question: asked.question, step: asked.step) { action in
+                askAnswer = AskAnswer(ask: asked, action: action)
+                ask = nil
+            }
+        }
         .task(id: stamp) {
             // What is on screen is what gets finalized: a draft that changed under an open
             // confirmation closes it, and nothing is finalized (SEND-01).
@@ -147,7 +157,9 @@ struct PreviewView: View {
         return "\(template) · \(paper)"
     }
 
-    private var finalizeBar: some View {
+    /// The one tinted button, full width, in a bar the app pins; no background or divider of its
+    /// own (SEND-02, VIS-04).
+    private var finalizeButton: some View {
         Button {
             Task {
                 guard let asked = await app.finalizeQuestion(for: id) else { return }
@@ -158,11 +170,10 @@ struct PreviewView: View {
                 }
             }
         } label: {
-            Label("Finalize", systemImage: "lock")
+            Label("Finalize", systemImage: "lock").pinnedBarLabel(fills: true)
         }
-        .buttonStyle(PrimaryButtonStyle())
+        .barMainAction()
         .disabled(provisional == nil || isFinalizing)
-        .opacity(provisional == nil ? 0.4 : 1)
         .accessibilityIdentifier("finalize-button")
         // On the button, so iOS points the question at it.
         .confirmationDialog(
@@ -177,16 +188,6 @@ struct PreviewView: View {
         } message: { question in
             Text(question.message(today: app.now, calendar: app.calendar, locale: app.locale))
         }
-        .sheet(item: $ask, onDismiss: askClosed) { asked in
-            FinalizeAskSheet(question: asked.question, step: asked.step) { action in
-                askAnswer = AskAnswer(ask: asked, action: action)
-                ask = nil
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Palette.background)
-        .overlay(alignment: .top) { Divider() }
     }
 
     /// After the sheet is gone, so the next question or the company profile can follow it.

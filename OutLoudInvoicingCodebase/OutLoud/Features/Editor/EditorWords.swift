@@ -168,14 +168,17 @@ extension Decimal {
         return "+\(self)"
     }
 
-    /// Read with the unit, since +½ is half an hour on Hours and half a day on Days (LINE-03).
+    /// Read with the unit, since +½ is half an hour on Hours and half a day on Days; Each, Ft and
+    /// Sq Ft are counted things, so theirs name the amount alone (LINE-03).
     func quickAmountSpoken(_ unit: LineUnit) -> String {
-        let days = unit == .days
         if self == Decimal(string: "0.25") { return String(localized: "Add a quarter hour") }
-        if self == Decimal(string: "0.5") {
-            return days ? String(localized: "Add half a day") : String(localized: "Add half an hour")
+        let half = self == Decimal(string: "0.5")
+        switch unit {
+        case .hours: return half ? String(localized: "Add half an hour") : String(localized: "Add one hour")
+        case .days: return half ? String(localized: "Add half a day") : String(localized: "Add one day")
+        case .each, .feet, .squareFeet, .flat:
+            return half ? String(localized: "Add a half") : String(localized: "Add one")
         }
-        return days ? String(localized: "Add one day") : String(localized: "Add one hour")
     }
 
     var quickAmountIdentifier: String {

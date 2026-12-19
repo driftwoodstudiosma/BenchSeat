@@ -152,9 +152,7 @@ struct LineSheet: View {
     private var doneButton: some View {
         let complete = model.openLineIsComplete
         return Button {
-            focus = nil
-            Keyboard.dismiss()
-            model.closeLine()
+            model.finishLine(focus: $focus)
         } label: {
             Image(systemName: "checkmark")
                 .font(.body.weight(.semibold))

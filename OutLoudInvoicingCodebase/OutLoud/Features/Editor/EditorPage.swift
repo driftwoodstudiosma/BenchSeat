@@ -525,7 +525,8 @@ struct EditorPage: View {
         let beingAdded = model.openLineIsNew && model.openLineID == line.id
         let unfinished = reason == nil && !beingAdded ? model.unfinishedNote(values) : nil
         let isOpen = model.openLineID == line.id
-        let tinted = isOpen || model.isNew(line.id)
+        // The open line's blue stays on a line just added until the sheet lets go of it (EDIT-10).
+        let tinted = isOpen || (model.isNew(line.id) && !model.isFading(line.id))
         return Button {
             focus.wrappedValue = nil
             model.openLine(line.id)
@@ -564,11 +565,12 @@ struct EditorPage: View {
             .padding(.horizontal, 12)
             // A rounded row with a hairline, so the line reads as something to pick up (EDIT-07);
             // ochre outline and fill while it has an ochre note (VAL-04). Drawn inside the row, not
-            // as the row's background, which List does not animate: the tint holds, then fades over
-            // the row's own fill (EDIT-10). The open line uses the same blue, outlined.
+            // as the row's background, which List does not animate: the tint fades over the row's
+            // own fill (EDIT-10). The open line uses the same blue, outlined. A line that closes
+            // unfinished shows its ochre at once: no blue first, and nothing fades (VAL-04).
             .background {
                 lineShape(
-                    tinted: tinted && reason == nil,
+                    tinted: tinted && reason == nil, fades: reason == nil && unfinished == nil,
                     look: LineRowLook(problem: reason != nil, open: isOpen, noted: unfinished != nil))
             }
             .contentShape(.rect(cornerRadius: Self.lineCorner))
@@ -581,6 +583,7 @@ struct EditorPage: View {
             Button("Delete", role: .destructive) { model.deleteLine(line.id, undoManager: undoManager) }
         }
         .id(line.id)
+        .onScrollVisibilityChange(threshold: 0.5) { model.lineVisibilityChanged(line.id, visible: $0) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             [values.description, detail, amount, reason ?? unfinished ?? ""].filter { !$0.isEmpty }.joined(
@@ -594,7 +597,7 @@ struct EditorPage: View {
 
     private static let lineCorner: CGFloat = 12
 
-    private func lineShape(tinted: Bool, look: LineRowLook) -> some View {
+    private func lineShape(tinted: Bool, fades: Bool, look: LineRowLook) -> some View {
         let shape = RoundedRectangle(cornerRadius: Self.lineCorner)
         let fill =
             switch look.fill {
@@ -606,7 +609,7 @@ struct EditorPage: View {
             .overlay {
                 shape.fill(Palette.tint)
                     .opacity(tinted ? 1 : 0)
-                    .animation(reduceMotion ? nil : .easeOut(duration: NewLineTint.fade), value: tinted)
+                    .animation(reduceMotion || !fades ? nil : .easeOut(duration: NewLineTint.fade), value: tinted)
             }
             .overlay {
                 switch look.edge {

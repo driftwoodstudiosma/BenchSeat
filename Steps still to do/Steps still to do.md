@@ -337,6 +337,72 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 - [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
+## Round 30 · Fluid editing, Documents title and search (December 18, second part)
+
+Built with tests (Requirements 1.82, Technical Design 1.73, Styling Guidelines 0.63; canvas https://claude.ai/artifact/YKgXKA5fHSFRTSftaHa2JL): Done on the keyboard bar (LINE-14), the large Documents title and scrolled subtitle (LIST-06, LIST-07), the new-line fade and unfinished lines straight to ochre (EDIT-10, VAL-04), the hard scroll edge under Search and New (LIST-08, VIS-04), Add Your Business Details (SEND-10).
+
+- [ ] **Owner: five rows on Documents.** With the large title back, a standard iPhone shows four whole rows and most of the fifth at rest on the `documents` fixture (the fifth's status line is under the bottom bar). Styling Guidelines 2.5 asks for five. Type was not shrunk; the owner decides whether this is close enough or what gives.
+- [ ] **Owner: search.** Option E (the hairline capsule) was turned down in the build and fallback G shipped. If the look of G on a device is not enough, the choice is the owner's again.
+- [ ] **Owner: Done with Hours focused.** On a standard iPhone Done starts behind the fade after +¼ +½ +1 and is reached by scrolling the helpers. It follows the handover (Done scrolls, Add Another Line never does); look at it on a device.
+- [ ] **Device check:** the fade starts within 0.3 s of the sheet starting to close. A UI test cannot time it: a query waits for the app to rest, which is after the 1 s fade. `NewLineTintTests` holds the numbers; the UI test checks the line is plain within 2.5 s and that an unfinished line is never marked.
+- [ ] **Device check:** the hard scroll edge's band matches the bar in Light and Dark mode, and on iPad and iPhone Duo.
+- [ ] **UI test:** the filter's name in the scrolled subtitle is checked in landscape, because the fixture's four invoices do not scroll upright. A longer fixture would check it upright.
+- [ ] **Golden screens to redraw (the owner's design session):** line sheet with a complete line showing Done beside Add Another Line, Labor Hours and a Flat line; Documents at rest, Light and Dark, with the large title and the search field on its band; Documents scrolled on All and on Invoices; the open title menu; the Quote side (01b, 01c); the editor page with an unfinished line just after the sheet closes; 25g with Add Your Business Details.
+- [ ] **Word copies:** the three `.docx` review copies still lag (no pandoc on this Mac).
+
+## Round 29 · Quick amounts and Company's address keyboard (December 18)
+
+Built, with a Domain test (Requirements 1.81, Technical Design 1.72, Styling Guidelines 0.62): +½ and +1 for Each, Ft and Sq Ft (LINE-03); an empty Company Address opens on the numbers keyboard (PROF-02).
+
+- [x] **UI test:** a Materials line and an Other line by Each show +½ and +1 and no +¼, read as Add a half and Add one, and a Flat line none (`testQuickAmountsOnMaterialsAndOther`).
+- [x] **Owner: Job Details' address.** It keeps the letter keyboard with recent addresses (EDIT-05, option C); the owner confirmed on December 18 that only Company's opens on numbers.
+- [ ] **Golden screens:** a line sheet with Each showing +½ and +1; 36c with the numbers keyboard on an empty Address.
+
+## Round 28 · UI modernization (December 18)
+
+Documents first, then the code for the screens that are built (Requirements 1.80, Technical Design 1.71, Styling Guidelines 0.61; handover `Claude outputs/Out Loud Invoicing UI modernization handover.md`; pictures https://claude.ai/artifact/TPKvK52v9dA3pDUNicGsdn). Decisions D1 to D10 are in HANDOFF.md section 3 and the Requirements decision log. No golden screen or canvas board was changed. What is done and what is left:
+
+### Code
+
+- [x] `EditorView`: Describe the Job and Preview as glass buttons in a `safeAreaBar`, with no background or divider; Preview full width and 52 pt, the word alone (D3, D6). Toolbar items were built first and turned down as too small. `preview-button` and the `#if VOICE` flag are kept.
+- [x] `PreviewView`: Finalize as a full-width, 52 pt glass button in a `safeAreaBar`, with no background or divider (D3). The confirmation dialog is still anchored to the button.
+- [ ] Describe the Job sheets: pinned actions as a bar with `.glass` and `.glassProminent`; the system's cancel button (D8). Waits for the sheets, which are not built yet (M7a); `barLabelledAction()` and `barMainAction()` are ready for them.
+- [ ] Keyboard bars: try the helpers as a system keyboard toolbar group with Ink labels; keep today's capsules if it reads worse (D9). Not tried: in the line sheet iOS leaves a `.keyboard` toolbar off when focus is set while the sheet is rising (Technical Design 9.5), so the capsules stay there; the email domain bars are the place to try it, on a device.
+- [x] Documents: try `.glassProminent` for New. In use; it reads well in the simulator in light mode.
+- [x] `Scripts/lint.sh`: add a check for `.background(` or `Divider()` inside a view named for a bar, if a reliable pattern exists. None does: no view is named for a bar, and a search around `.safeAreaInset(edge: .bottom)` also catches the line sheet's own background. No check added.
+- [ ] **Owner: two pinned buttons the handover did not name.** The sample document's Start button (`SampleDocumentView`) and the template preview's Use button with its note (`TemplateViews`) are still content pinned with `.safeAreaInset` and a custom background. Say whether they become glass buttons in a `safeAreaBar` like Preview and Finalize.
+- [ ] Update UI tests and any snapshot that shows a bottom bar.
+
+### Device checks (light and dark, Reduce Transparency, Increase Contrast, Liquid Glass set to Tinted)
+
+- [ ] The action-blue label on glass is readable with a white page under the bar and with the dark background under it.
+- [ ] How iOS draws the top-bar icons with no tint set, and how it draws the sheet's cancel button.
+- [ ] iPad and iPhone Duo: the pinned bar with Describe the Job and Preview, and Finalize, in every pose.
+- [ ] Describe the Job beside Preview in a voice build: the two buttons' widths, and at the largest text sizes.
+
+### Golden screens to redraw from a real build (bars only)
+
+**Owner: a separate design session the owner will start, not Claude Code.** Leave these unticked until then.
+
+- [ ] 05 and its lettered screens, 07 to 09: Search, New and the Top bubble.
+- [ ] 12 to 14 and their lettered screens: the editor's glass bottom buttons, with no strip or divider.
+- [ ] 19 to 23 and their lettered screens: the Describe the Job sheet's bar and cancel button.
+- [ ] 24 and its lettered screens: Finalize.
+- [ ] 15 to 18, 13b, 36c: the keyboard, from a device screenshot.
+- [ ] iPad and iPhone Duo screens that show any of these bars.
+
+### Passages that now disagree, for the owner
+
+The handover did not name these, so they were left as they are. Each conflicts with a decision above.
+
+- [ ] **Owner: `CLAUDE.md` UI rules.** The summary still says "No card inside a card"; the guide now says don't nest containers by default (D10). The handover's `CLAUDE.md` list did not include it.
+- [ ] **Owner: Styling Guidelines 2.5, Actions row.** "Other actions are outlined or text buttons, toolbar symbols or menu items" does not mention glass buttons in bars (Describe the Job, Type Instead, Talk More). The handover said no change to this row.
+- [ ] **Owner: Technical Design 10.2.** It names `PrimaryActionButton` and `SecondaryActionButton`; the code and the new 10.3 use `PrimaryButtonStyle` and `OutlinedButtonStyle`.
+
+### Word copies
+
+- [ ] Rebuild the three `.docx` review copies: pandoc and python-docx were not on this Mac on December 18.
+
 ## Round 27 · Top of Documents and keyboard bars (December 18)
 
 Built, with tests (Requirements 1.78 and 1.79, Technical Design 1.70, Styling Guidelines 0.60; canvases https://claude.ai/artifact/13V1onnGBEYq9js7YzRE8v and https://claude.ai/artifact/4KWA2K1rUqjHR3A3T3sdqS): no large title on Documents, the bar's title names the filter and is its menu, the owed total leads (LIST-06, LIST-07); every keyboard-bar helper is a neutral capsule and Add Another Line the only filled button (LINE-02, LINE-03, EDIT-16). The PDF and page snapshots don't change. Golden screens for the owner to redraw, every device and mode; don't redraw them unless asked. Until then the Requirements win.
@@ -346,7 +412,7 @@ Built, with tests (Requirements 1.78 and 1.79, Technical Design 1.70, Styling Gu
 - [ ] **15, 15b, 16 to 16c, 17, 17b, 18 and 46:** the line sheet's keyboard bar with neutral helper capsules (+¼ +½ +1, Next) and Add Another Line the only filled button.
 - [ ] **13b and 36c:** the email domain helpers as neutral capsules, the fourth cut off under the fade.
 - [ ] **VoiceOver, on a device:** the system title menu reads the filter's name as a button; the handover's "Filter, Invoices, button" wording and the one-sentence owed header ("Owed to you, 1,460 dollars, 2 unpaid invoices, 1 overdue") aren't forced, because the title is iOS's own and the total and count are separate buttons. Say if either should change.
-- [ ] **Owner: glass buttons on the keyboard bars.** The handover offered iOS's `.glass` for the helpers and `.glassProminent` for Add Another Line before the custom capsule; not tried. Set aside for a wider UI discussion (owner, December 18).
+- [x] **Owner: glass buttons on the keyboard bars.** The handover offered iOS's `.glass` for the helpers and `.glassProminent` for Add Another Line before the custom capsule; not tried. Set aside for a wider UI discussion (owner, December 18). Answered by D9 of the UI modernization: the color and order rules stay, and trying the system's keyboard toolbar for the helpers is a step in Round 28.
 - [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
 
 ## Round 26 · Keyboards and the line sheet (December 18)

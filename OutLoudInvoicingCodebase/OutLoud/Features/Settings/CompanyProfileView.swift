@@ -26,6 +26,10 @@ struct CompanyProfileView: View {
     @State private var addressCompleter = AddressCompleter()
     @State private var chosenAddress: String?
     @FocusState private var addressFocused: Bool
+    /// An empty Address opens on the numbers keyboard, because an address starts with a street
+    /// number. Decided before the field takes focus: changing the keyboard under the cursor would
+    /// swap it mid-word (PROF-02).
+    @State private var addressOpensOnNumbers = false
     @FocusState private var emailFocused: Bool
     /// The buttons over the keyboard while Email has no @ (EDIT-16).
     @State private var emailDomains = EmailDomains.defaults
@@ -75,6 +79,7 @@ struct CompanyProfileView: View {
                     TextField("Address", text: $fields.address, prompt: Text("Optional"), axis: .vertical)
                         .lineLimit(1...4)
                         .textContentType(.fullStreetAddress)
+                        .keyboardType(addressOpensOnNumbers ? .numbersAndPunctuation : .default)
                         .textInputAutocapitalization(.words)
                         .focused($addressFocused)
                         .id(addressFieldID)
@@ -172,6 +177,7 @@ struct CompanyProfileView: View {
             guard !loaded else { return }
             loaded = true
             fields = ProfileFields(profile)
+            addressOpensOnNumbers = fields.address.isEmpty
             baseline = fields
             scheduler = SaveScheduler { await save() }
         }
@@ -192,7 +198,10 @@ struct CompanyProfileView: View {
             addressCompleter.update(address)
         }
         .onChange(of: addressFocused) { _, focused in
-            if !focused { addressCompleter.clear() }
+            if !focused {
+                addressCompleter.clear()
+                addressOpensOnNumbers = fields.address.isEmpty
+            }
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { Task { await scheduler.flush() } }

@@ -595,7 +595,7 @@ final class SettingsTests: XCTestCase {
         element(app, "preview-button").tap()
         element(app, "finalize-button").tap()
         XCTAssertTrue(element(app, "name-question").hasLabel("Finalize EST-0019 without your business details?"))
-        XCTAssertTrue(element(app, "name-add").hasLabel("Add Business Details"))
+        XCTAssertTrue(element(app, "name-add").hasLabel("Add Your Business Details"))
         element(app, "name-add").tap()
         XCTAssertTrue(app.navigationBars["Company"].appears())
         type(app, "profile-name", "Brindle Falls Joinery")

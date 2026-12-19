@@ -177,8 +177,10 @@ struct LineKeyboardBar: View {
     var focus: FocusState<LineField?>.Binding
 
     var body: some View {
+        let complete = draft.isComplete(currency: model.currency, locale: model.locale)
         HStack(spacing: 8) {
             if focus.wrappedValue == .quantity, !draft.unit.quickAmounts.isEmpty {
+                // Done is one of the helpers: it scrolls with them under the fade (LINE-14).
                 KeyboardHelperRow {
                     ForEach(draft.unit.quickAmounts, id: \.self) { amount in
                         KeyboardHelper(
@@ -186,11 +188,13 @@ struct LineKeyboardBar: View {
                             identifier: amount.quickAmountIdentifier
                         ) { draft.addToQuantity(amount, locale: model.locale) }
                     }
+                    if complete { done }
                 }
             } else {
                 Spacer(minLength: 0)
+                if complete { done }
             }
-            if draft.isComplete(currency: model.currency, locale: model.locale) {
+            if complete {
                 // Beside the quick amounts on a narrow screen the symbol gives way to the words.
                 ViewThatFits(in: .horizontal) {
                     anotherLine(showsSymbol: true)
@@ -214,6 +218,17 @@ struct LineKeyboardBar: View {
         .overlay(alignment: .top) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
     }
 
+    /// Finish, under the thumb beside keep going: exactly what the sheet's checkmark does, and
+    /// only once the line is complete (LINE-14).
+    private var done: some View {
+        KeyboardHelper(
+            title: String(localized: "Done"), systemImage: "checkmark", spoken: String(localized: "Done"),
+            hint: String(localized: "Closes the line"), identifier: "bar-done"
+        ) {
+            model.finishLine(focus: focus)
+        }
+    }
+
     private func anotherLine(showsSymbol: Bool) -> some View {
         Button {
             model.anotherLine()
@@ -226,6 +241,16 @@ struct LineKeyboardBar: View {
         .buttonStyle(FilledCapsuleStyle())
         .fixedSize()
         .accessibilityIdentifier("keyboard-another-line")
+    }
+}
+
+extension EditorModel {
+    /// Closes the line in one tap, keyboard and all, as a swipe does. The sheet's checkmark and
+    /// the keyboard bar's Done are this one path (LINE-08, LINE-14).
+    func finishLine(focus: FocusState<LineField?>.Binding) {
+        focus.wrappedValue = nil
+        Keyboard.dismiss()
+        closeLine()
     }
 }
 

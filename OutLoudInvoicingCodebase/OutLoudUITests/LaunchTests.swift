@@ -9,11 +9,10 @@ func launchApp(fixture: String) -> XCUIApplication {
     return app
 }
 
-/// The Documents list's bar, whichever filter its title names (LIST-07).
+/// The Documents list's bar: its title is Documents whatever the filter (LIST-07).
 @MainActor
 func documentsBar(_ app: XCUIApplication) -> XCUIElement {
-    let titles = ["All Documents", "Estimates", "Quotes", "Invoices", "Drafts", "Unpaid Invoices"]
-    return app.navigationBars.matching(NSPredicate(format: "identifier IN %@", titles)).firstMatch
+    app.navigationBars["Documents"]
 }
 
 extension XCUIElement {

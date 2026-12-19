@@ -7,6 +7,11 @@ final class DocumentListTests: XCTestCase {
         continueAfterFailure = false
     }
 
+    // A test that turns the device leaves it upright for the next, even when it fails.
+    override func tearDown() async throws {
+        await MainActor.run { XCUIDevice.shared.orientation = .portrait }
+    }
+
     /// True once anything on screen reads exactly this.
     private func shows(_ app: XCUIApplication, _ label: String) -> Bool {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch.appears()
@@ -662,56 +667,91 @@ final class DocumentListTests: XCTestCase {
         .firstMatch.waitForExistence(timeout: timeout)
     }
 
-    // LIST-06, LIST-07: no large title; the bar's title names the filter and is its menu; the owed
-    // total leads, and once scrolled the owed line is the bar's subtitle.
-    func testTopOfDocumentsNamesTheFilter() {
+    // LIST-06, LIST-07: Documents is the large title with the owed total under it; the title's
+    // menu and the segments are one state; scrolled, the subtitle names the filter and what is owed.
+    func testTopOfDocumentsIsTheLargeTitle() {
         let app = launchApp(fixture: "documents")
-        let title = app.navigationBars["All Documents"]
-        XCTAssertTrue(title.appears(), "the bar doesn't read All Documents")
-        XCTAssertFalse(app.navigationBars["Documents"].exists)
-        XCTAssertFalse(app.staticTexts["Documents"].exists, "a large Documents title is still there")
+        let bar = documentsBar(app)
+        XCTAssertTrue(bar.appears(), "the bar doesn't read Documents")
+        let title = bar.staticTexts["Documents"].firstMatch
+        XCTAssertTrue(title.exists, "no Documents title")
+        XCTAssertTrue(title.elementType == .staticText && bar.frame.height > 80, "the title isn't large at rest")
         let total = app.descendants(matching: .any).matching(identifier: "owed-total").firstMatch
-        XCTAssertTrue(total.exists)
-        let jobLine = app.staticTexts["Back stair repair"].firstMatch
-        XCTAssertGreaterThan(total.frame.height, jobLine.frame.height * 1.5, "the owed total isn't the headline")
+        XCTAssertTrue(total.isHittable, "the owed total isn't on screen at rest")
+        XCTAssertGreaterThan(total.frame.minY, title.frame.maxY - 1, "the owed total isn't under the title")
+        XCTAssertFalse(bar.staticTexts["Owed to you $1,460.00 · 1 overdue"].exists, "a subtitle at rest")
 
-        // The segments and the title are one state.
-        app.segmentedControls.buttons["Invoices"].tap()
-        XCTAssertTrue(app.navigationBars["Invoices"].appears())
+        // Scrolled on All: Documents, with the owed line under it.
+        scrollDown(app)
+        XCTAssertTrue(
+            bar.staticTexts["Owed to you $1,460.00 · 1 overdue"].appears(),
+            "no owed line under the title once scrolled")
 
-        // The title's menu: the four filters, the current one checked; Drafts filters the list.
-        app.navigationBars["Invoices"].buttons["Invoices"].tap()
+        // The title's menu: the four filters; Invoices filters the list and checks the segment.
+        bar.buttons["Documents"].firstMatch.tap()
         for item in ["All Documents", "Estimates", "Invoices", "Drafts"] {
             XCTAssertTrue(app.buttons[item].firstMatch.appears(), "\(item) is not in the title menu")
         }
-        app.buttons["Drafts"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["Drafts"].appears())
-        XCTAssertTrue(app.segmentedControls.buttons["Drafts"].isSelected)
-        XCTAssertTrue(row(app, "draft-José Ortega").exists)
-        XCTAssertFalse(row(app, "INV-0042").exists)
-
-        // The owed view is Unpaid Invoices; All Documents from the menu brings the full list back.
-        total.tap()
-        XCTAssertTrue(app.navigationBars["Unpaid Invoices"].appears())
-        app.navigationBars["Unpaid Invoices"].buttons["Unpaid Invoices"].tap()
-        app.buttons["All Documents"].firstMatch.tap()
-        XCTAssertTrue(app.navigationBars["All Documents"].appears())
-        XCTAssertTrue(row(app, "EST-0018").appears())
-
-        // Scrolled past the header, the subtitle carries the owed line.
-        scrollDown(app)
-        XCTAssertTrue(
-            app.navigationBars["All Documents"].staticTexts["Owed to you $1,460.00 · 1 overdue"].appears(),
-            "no owed line under the title once scrolled")
+        app.buttons["Invoices"].firstMatch.tap()
+        XCTAssertTrue(row(app, "INV-0042").appears())
+        XCTAssertFalse(row(app, "EST-0018").exists)
+        XCTAssertTrue(documentsBar(app).exists, "the title changed with the filter")
+        // The fixture's four invoices fit the screen upright, so the list is turned to scroll them.
+        XCUIDevice.shared.orientation = .landscapeLeft
+        XCTAssertTrue(row(app, "INV-0042").appears())
+        let subtitle = app.staticTexts["Invoices · Owed $1,460.00 · 1 overdue"]
+        for _ in 0..<3 where !subtitle.exists {
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
+            from.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)))
+            _ = subtitle.waitForExistence(timeout: 2)
+        }
+        XCTAssertTrue(subtitle.exists, "the subtitle doesn't start with the filter")
     }
 
-    // LIST-07, TERM-07: with Quote chosen the title and its menu say Quotes.
+    // LIST-07: the segments and the title menu are one state, and the owed view counts as Invoices.
+    func testFilterSegmentsAndTitleStayDocuments() {
+        let app = launchApp(fixture: "documents")
+        app.segmentedControls.buttons["Drafts"].tap()
+        XCTAssertTrue(row(app, "draft-José Ortega").appears())
+        XCTAssertFalse(row(app, "INV-0042").exists)
+        XCTAssertTrue(documentsBar(app).exists)
+        app.segmentedControls.buttons["All"].tap()
+        app.descendants(matching: .any).matching(identifier: "owed-total").firstMatch.tap()
+        XCTAssertTrue(app.segmentedControls.buttons["Invoices"].isSelected)
+        XCTAssertTrue(documentsBar(app).exists)
+    }
+
+    // LIST-07, TERM-07: with Quote chosen the title menu says Quotes.
     func testTopOfDocumentsSaysQuotes() {
         let app = launchApp(fixture: "quotes")
-        app.segmentedControls.buttons["Quotes"].tap()
-        XCTAssertTrue(app.navigationBars["Quotes"].appears())
-        app.navigationBars["Quotes"].buttons["Quotes"].tap()
-        XCTAssertTrue(app.buttons["All Documents"].firstMatch.appears())
+        let bar = documentsBar(app)
+        XCTAssertTrue(bar.appears())
+        scrollDown(app)
+        XCTAssertTrue(bar.buttons["Documents"].firstMatch.appears())
+        bar.buttons["Documents"].firstMatch.tap()
+        XCTAssertTrue(app.buttons["Quotes"].firstMatch.appears())
+        XCTAssertTrue(app.buttons["All Documents"].firstMatch.exists)
         XCTAssertFalse(app.buttons["Estimates"].exists)
+    }
+
+    // LIST-06: with nothing owed the bar never carries an owed line.
+    func testNothingOwedNoOwedLine() {
+        let app = launchApp(fixture: "empty")
+        XCTAssertTrue(documentsBar(app).appears())
+        let owed = documentsBar(app).staticTexts.matching(NSPredicate(format: "label CONTAINS 'Owed'"))
+        XCTAssertEqual(owed.count, 0)
+    }
+
+    // LIST-08: the search field opens the keyboard, and a customer's name finds the job.
+    func testSearchFindsTheSampleJob() {
+        let app = launchApp(fixture: "documents")
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.appears())
+        field.tap()
+        XCTAssertTrue(app.keyboards.firstMatch.appears())
+        field.typeText("Rosa")
+        XCTAssertTrue(row(app, "INV-0042").appears())
+        XCTAssertTrue(row(app, "INV-0042").label.contains("Back stair repair"))
+        XCTAssertTrue(row(app, "draft-José Ortega").waitForNonExistence(timeout: 5))
     }
 }

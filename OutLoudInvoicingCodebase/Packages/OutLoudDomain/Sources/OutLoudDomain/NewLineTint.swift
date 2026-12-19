@@ -1,17 +1,23 @@
 import Foundation
 
-/// How long a line just added stays tinted once the sheet has finished closing (EDIT-10):
-/// full for `hold`, then a `fade`. With Reduce Motion there is no fade, so the tint stays the
-/// whole time and goes at once.
+/// How a line looks once the sheet lets go of it (EDIT-10, VAL-04). A complete new line fades
+/// from the open line's blue as the sheet starts to close, with no hold: held, the blue read as
+/// still selected. An unfinished line gets no blue at all, so it never turns from new to warning.
 public enum NewLineTint {
-    public static let hold: Double = 2.0
-    public static let fade: Double = 0.8
+    public static let hold: Double = 0
+    /// Tuned on a device between 0.8 and 1.2.
+    public static let fade: Double = 1.0
 
-    /// When the tinted set is cleared. With motion the fade runs after the clear, as an animation.
-    public static func clearDelay(reduceMotion: Bool) -> Double {
-        reduceMotion ? hold + fade : hold
+    /// When the line looks plain again. With Reduce Motion the tint stays this long, then goes
+    /// at once.
+    public static func plainAfter(reduceMotion: Bool) -> Double { hold + fade }
+
+    public enum Marker: Equatable, Sendable {
+        /// The blue, fading.
+        case new
+        /// The ochre outline, fill and note, at once.
+        case unfinished
     }
 
-    /// When the line looks plain again.
-    public static func plainAfter(reduceMotion: Bool) -> Double { hold + fade }
+    public static func marker(unfinished: Bool) -> Marker { unfinished ? .unfinished : .new }
 }

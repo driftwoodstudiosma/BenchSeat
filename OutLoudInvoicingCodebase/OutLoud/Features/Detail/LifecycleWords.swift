@@ -135,7 +135,7 @@ extension FinalizeQuestion {
                 localized:
                     "Keep \(pickedDate.map { DateWords.short($0, today: today, calendar: calendar, locale: locale) } ?? "") and Finalize"
             )
-        case .addBusinessDetails: String(localized: "Add Business Details")
+        case .addBusinessDetails: String(localized: "Add Your Business Details")
         case .addCustomer: String(localized: "Add Customer")
         case .addBusinessAndCustomer: String(localized: "Add Them First")
         case .fixUnfinishedLines: String(localized: "Fix Them First")

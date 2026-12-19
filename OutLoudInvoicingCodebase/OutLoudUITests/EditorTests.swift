@@ -27,7 +27,7 @@ final class EditorTests: XCTestCase {
     private func dragSecondLineToTop(_ app: XCUIApplication, moving label: String) {
         let second = element(app, "line-2")
         XCTAssertTrue(second.hasLabel(label))
-        // The page has settled once the new line's tint is gone (EDIT-10, 2.8 s).
+        // The page has settled once the new line's tint is gone (EDIT-10).
         let plain = XCTNSPredicateExpectation(
             predicate: NSPredicate(format: "value == nil OR value == ''"), object: second)
         _ = XCTWaiter().wait(for: [plain], timeout: 6)
@@ -695,28 +695,115 @@ final class EditorTests: XCTestCase {
         dragSecondLineToTop(app, moving: "Grout sealing, Labor · Flat rate, Needs a price")
     }
 
-    // EDIT-10: a line just added is tinted, then plain about three seconds after the sheet closes.
-    func testAddedLineIsTintedThenPlain() {
+    /// Seconds until the row's new-line marker is gone, or nil if it is still there after `limit`.
+    private func secondsUntilPlain(_ row: XCUIElement, limit: TimeInterval) -> TimeInterval? {
+        let start = Date()
+        while Date().timeIntervalSince(start) < limit {
+            if (row.value as? String ?? "").isEmpty { return Date().timeIntervalSince(start) }
+        }
+        return nil
+    }
+
+    // EDIT-10: a complete new line starts to fade as the sheet closes, with no hold: it is plain
+    // about a second later, not three. The marker lasts a second and a query waits for the app to
+    // rest, so the test can't catch it mid-fade; NewLineTintTests holds the timing.
+    func testAddedLineFadesAsTheSheetCloses() {
         let app = launchApp(fixture: "empty")
         startNew(app, "New Estimate")
         element(app, "add-line").tap()
         type(app, "line-description", "Cabinet install")
-        // The checkmark closes the sheet as a swipe does (LINE-08). The tint lasts 2.8 s, so the
-        // row is read straight away rather than through an expectation, which polls about once a
-        // second. A first tap dropped after typing (Technical Design 18.5) is tapped again.
+        type(app, "line-quantity", "2")
+        type(app, "line-price", "80")
         let amount = element(app, "line-amount")
         let row = element(app, "line-1")
-        var sawTint = false
-        for _ in 0..<3 where !sawTint {
-            if amount.exists { element(app, "line-done").tap() }
-            for _ in 0..<5 where !sawTint {
-                sawTint = !amount.exists && row.exists && (row.value as? String) == "Just added"
-            }
+        XCTAssertTrue(amount.hasLabel("$160.00"))
+        // A first tap dropped after typing (Technical Design 18.5) is tapped again.
+        for _ in 0..<3 where amount.exists {
+            element(app, "line-done").tap()
+            _ = amount.waitForNonExistence(timeout: 2)
         }
-        XCTAssertTrue(sawTint, "the new line was not tinted after the sheet closed")
-        let plain = XCTNSPredicateExpectation(
-            predicate: NSPredicate(format: "value == nil OR value == ''"), object: row)
-        XCTAssertEqual(XCTWaiter().wait(for: [plain], timeout: 6), .completed)
+        let plain = secondsUntilPlain(row, limit: 2.5)
+        XCTAssertNotNil(plain, "the new line was still marked 2.5 s after the sheet closed")
+        XCTAssertTrue(row.hasLabel("Cabinet install, Labor · 2 hr × $80.00, $160.00"))
+    }
+
+    // EDIT-10, VAL-04: a line that closes unfinished shows what it needs at once and is never
+    // marked as new.
+    func testUnfinishedLineIsNeverMarkedNew() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        type(app, "line-description", "Cabinet install")
+        let amount = element(app, "line-amount")
+        let row = element(app, "line-1")
+        for _ in 0..<3 where amount.exists {
+            element(app, "line-done").tap()
+            _ = amount.waitForNonExistence(timeout: 2)
+        }
+        for _ in 0..<4 {
+            XCTAssertNotEqual(row.value as? String, "Just added", "an unfinished line was marked as new")
+        }
+        XCTAssertTrue(row.label.contains("Needs hours and a price"), "read: \(row.label)")
+    }
+
+    // LINE-14: Done is on the keyboard's bar only once the line is complete, after the quick
+    // amounts, and does what the sheet's checkmark does.
+    func testDoneOnTheKeyboardBar() {
+        let app = launchApp(fixture: "documents")
+        openDraft(app, "José Ortega")
+        element(app, "add-line").tap()
+        type(app, "line-description", "Stair treads")
+        XCTAssertTrue(element(app, "bar-next").appears())
+        XCTAssertFalse(element(app, "bar-done").exists, "Done on an unfinished line")
+        type(app, "line-price", "80")
+        type(app, "line-quantity", "2")
+        let done = element(app, "bar-done")
+        XCTAssertTrue(done.appears(), "no Done on a complete line")
+        XCTAssertEqual(done.label, "Done")
+        XCTAssertTrue(element(app, "keyboard-another-line").isHittable)
+        // With Hours focused the quick amounts lead, then Done.
+        XCTAssertGreaterThan(done.frame.minX, element(app, "quick-one").frame.maxX)
+        // In another field Done sits beside Add Another Line.
+        element(app, "line-description").tap()
+        XCTAssertTrue(done.appears())
+        XCTAssertTrue(done.isHittable)
+        XCTAssertLessThan(done.frame.maxX, element(app, "keyboard-another-line").frame.minX + 1)
+        XCTAssertGreaterThanOrEqual(done.frame.height, 44)
+        let amount = element(app, "line-amount")
+        for _ in 0..<3 where amount.exists {
+            done.tap()
+            _ = amount.waitForNonExistence(timeout: 2)
+        }
+        XCTAssertFalse(amount.exists, "Done did not close the line")
+        XCTAssertFalse(app.keyboards.firstMatch.exists, "Done left the keyboard up")
+        XCTAssertTrue(shows(app, "Stair treads, Labor · 2 hr × $80.00, $160.00"), "the line was not kept")
+    }
+
+    // LINE-03: Materials and Other lines charged by a count get +½ and +1, never +¼; Flat gets none.
+    func testQuickAmountsOnMaterialsAndOther() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        for category in ["Materials", "Other"] {
+            app.buttons[category].tap()
+            app.buttons["Each"].tap()
+            type(app, "line-quantity", "2")
+            for (id, spoken) in [("quick-half", "Add a half"), ("quick-one", "Add one")] {
+                let button = element(app, id)
+                XCTAssertTrue(button.appears(), "\(id) is missing on \(category)")
+                XCTAssertEqual(button.label, spoken)
+                XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+            }
+            XCTAssertFalse(element(app, "quick-quarter").exists, "+¼ on \(category)")
+            element(app, "quick-half").tap()
+            element(app, "quick-one").tap()
+            XCTAssertEqual(element(app, "line-quantity").value as? String, "3.5")
+            element(app, "line-quantity").typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
+        }
+        app.buttons["Flat"].tap()
+        type(app, "line-description", "Delivery")
+        XCTAssertFalse(element(app, "quick-half").exists, "a quick amount on a Flat line")
+        XCTAssertFalse(element(app, "quick-one").exists, "a quick amount on a Flat line")
     }
 
     // LINE-08: one swipe down closes the sheet with the keyboard up, wherever it starts on the sheet.
