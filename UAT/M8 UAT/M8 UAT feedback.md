@@ -1,6 +1,6 @@
-# UAT feedback
+# M8 UAT feedback
 
-Everything simulated users found while trying Out Loud Invoicing. Personas and devices are in `UAT personas.md`; screenshots are in `Screenshots/`.
+Everything simulated users found while trying Out Loud Invoicing. Personas and devices are in `M8 UAT personas.md`; screenshots are in `Screenshots/`.
 
 ## How to read this
 

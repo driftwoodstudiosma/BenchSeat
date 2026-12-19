@@ -1,8 +1,8 @@
-# UAT personas
+# M8 UAT personas
 
-Simulated users who have tried Out Loud Invoicing in the iOS Simulator. Each one is a Claude agent given a persona and a goal, not a script, and not shown the requirements. Findings are in `UAT feedback.md`.
+Simulated users who have tried Out Loud Invoicing in the iOS Simulator. Each one is a Claude agent given a persona and a goal, not a script, and not shown the requirements. Findings are in `M8 UAT feedback.md`.
 
-Personas run one at a time, each on its own simulator, which is shut down before the next one starts. Findings are written to `UAT feedback.md` after each persona.
+Personas run one at a time, each on its own simulator, which is shut down before the next one starts. Findings are written to `M8 UAT feedback.md` after each persona.
 
 What a simulated user cannot test: iCloud sync between devices, real printing, real sending from the share sheet, and how the app feels in the hand.
 
