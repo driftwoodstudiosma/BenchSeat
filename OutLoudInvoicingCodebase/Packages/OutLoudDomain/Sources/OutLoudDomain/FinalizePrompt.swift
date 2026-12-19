@@ -47,6 +47,8 @@ public struct FinalizePrompt: Equatable, Sendable {
         case addBusinessAndCustomer
         /// Back to the editor with the first unfinished line open; nothing is finalized.
         case fixUnfinishedLines
+        /// Finalize, and turn Remind If No Customer off as the button is tapped (SEND-10).
+        case finalizeAndStopAsking
     }
 
     public struct Input: Equatable, Sendable {
@@ -122,7 +124,8 @@ public struct FinalizePrompt: Equatable, Sendable {
             switch missing {
             case .none: []
             case .business: [.finalize, .addBusinessDetails]
-            case .customer: [.finalize, .addCustomer]
+            // Only where the customer alone is missing: the business question is never switched off.
+            case .customer: [.finalize, .addCustomer, .finalizeAndStopAsking]
             case .both: [.finalize, .addBusinessAndCustomer]
             }
         var notes: [Note] = []

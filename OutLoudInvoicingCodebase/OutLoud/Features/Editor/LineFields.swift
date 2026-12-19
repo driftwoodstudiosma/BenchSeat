@@ -184,7 +184,8 @@ struct LineKeyboardBar: View {
         let complete = draft.isComplete(currency: model.currency, locale: model.locale)
         HStack(spacing: 8) {
             if focus.wrappedValue == .quantity, !draft.unit.quickAmounts.isEmpty {
-                // Done is one of the helpers: it scrolls with them under the fade (LINE-14).
+                // Done is one of the helpers: it follows the quick amounts and scrolls with them
+                // under the fade (LINE-14).
                 KeyboardHelperRow {
                     ForEach(draft.unit.quickAmounts, id: \.self) { amount in
                         KeyboardHelper(
@@ -195,8 +196,10 @@ struct LineKeyboardBar: View {
                     if complete { done }
                 }
             } else {
-                Spacer(minLength: 0)
+                // With no quick amounts Done has the leading edge to itself, away from Add
+                // Another Line at the trailing edge (LINE-14; owner, December 19).
                 if complete { done }
+                Spacer(minLength: 0)
             }
             if complete {
                 // Beside the quick amounts on a narrow screen the symbol gives way to the words.
@@ -222,8 +225,7 @@ struct LineKeyboardBar: View {
         .overlay(alignment: .top) { Rectangle().fill(Palette.separator).frame(height: 0.5) }
     }
 
-    /// Finish, under the thumb beside keep going: exactly what the sheet's checkmark does, and
-    /// only once the line is complete (LINE-14).
+    /// Finish: exactly what the sheet's checkmark does, and only once the line is complete (LINE-14).
     private var done: some View {
         KeyboardHelper(
             title: String(localized: "Done"), systemImage: "checkmark", spoken: String(localized: "Done"),

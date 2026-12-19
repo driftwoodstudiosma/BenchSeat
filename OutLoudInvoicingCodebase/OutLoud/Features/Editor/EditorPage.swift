@@ -14,12 +14,19 @@ struct EditorPage: View {
     let term: DocumentTerm
     let laborWord: LaborWord
     let margin: CGFloat
+    /// The editor's height as it is now, keyboard taken off: how much room suggestions have.
+    let visibleHeight: CGFloat
     @Binding var jobDetailsOpen: Bool
     @Binding var showsCalendar: Bool
     @Binding var showsContacts: Bool
     var focus: FocusState<PageField?>.Binding
     @Binding var phoneIsEditing: Bool
     @State private var documentBlockSize: CGSize = .zero
+    /// An empty Address opens on the numbers keyboard, because an address starts with a street number.
+    @State private var addressOpensOnNumbers = false
+    /// The Address label with its box, and one two-line bubble, at the user's text size.
+    @ScaledMetric(relativeTo: .body) private var addressFieldHeight: CGFloat = 76
+    @ScaledMetric(relativeTo: .body) private var addressBubbleHeight: CGFloat = 52
 
     private static let padding: CGFloat = 18
 
@@ -291,10 +298,10 @@ struct EditorPage: View {
     }
 
     /// Past customers only, up to three, one line each, while the name is being typed (EDIT-03).
+    /// Each on its own pale blue bubble, like the addresses from the user's documents (EDIT-05).
     private var customerSuggestions: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(model.customerSuggestions.prefix(3).enumerated()), id: \.element) { index, suggestion in
-                if index > 0 { hairline }
+        VStack(spacing: 6) {
+            ForEach(model.customerSuggestions.prefix(3), id: \.self) { suggestion in
                 Button {
                     model.fillCustomer(name: suggestion.name, phone: suggestion.phone, email: suggestion.email)
                     focus.wrappedValue = nil
@@ -309,12 +316,12 @@ struct EditorPage: View {
                         .truncationMode(.tail)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .padding(.horizontal, 14)
-                        .contentShape(.rect)
+                        .modifier(SuggestionBubble(isOwn: true, surface: .paper))
                 }
+                .accessibilityIdentifier("customer-suggestion")
             }
         }
         .buttonStyle(.plain)
-        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.paperRule, lineWidth: 1) }
     }
 
     // MARK: Job details (EDIT-04, EDIT-05)
@@ -388,10 +395,29 @@ struct EditorPage: View {
         VStack(alignment: .leading, spacing: 6) {
             field("Address", text: $model.content.address, .address)
                 .textContentType(.fullStreetAddress)
+                .keyboardType(addressOpensOnNumbers ? .numbersAndPunctuation : .default)
                 .textInputAutocapitalization(.words)
                 .autocorrectionDisabled()
             if focus.wrappedValue == .address, !model.addressSuggestions.isEmpty { addressSuggestions }
         }
+        // Decided while the field is not being typed in: changing the keyboard under the cursor
+        // would swap it mid-word (EDIT-05, as on Company, PROF-02).
+        .onAppear { addressOpensOnNumbers = addressIsEmpty }
+        .onChange(of: focus.wrappedValue == .address) { _, focused in
+            if !focused { addressOpensOnNumbers = addressIsEmpty }
+        }
+    }
+
+    private var addressIsEmpty: Bool {
+        model.content.address.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Four bubbles, or three where four would not all stay above the keyboard: worked out from
+    /// the room the editor has left, never from the device (EDIT-05, ADAPT-05).
+    private var shownAddressSuggestions: [AddressSuggestion] {
+        let all = model.addressSuggestions
+        let fourNeed = addressFieldHeight + 4 * (addressBubbleHeight + 6)
+        return all.count > 3 && visibleHeight < fourNeed ? Array(all.prefix(3)) : all
     }
 
     private var phone: some View {
@@ -448,14 +474,13 @@ struct EditorPage: View {
     }
 
     private var addressSuggestions: some View {
-        AddressSuggestionCard(
-            heading: model.addressSuggestionsAreRecent ? .recent : .suggested,
-            suggestions: model.addressSuggestions, surface: .paper
+        AddressSuggestionList(
+            isRecent: model.addressSuggestionsAreRecent, suggestions: shownAddressSuggestions, surface: .paper
         ) { suggestion in
             model.chooseAddress(suggestion.address)
             focus.wrappedValue = nil
         }
-        // The same gap as under a field, so the next label doesn't read as part of the card.
+        // The same gap as under a field, so the next label doesn't read as one of the bubbles.
         .padding(.bottom, 12)
     }
 

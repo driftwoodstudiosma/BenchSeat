@@ -230,7 +230,7 @@ The app's labels follow Apple's convention (Styling Guidelines 3.3). Code, tests
 
 SEND-10 now asks one question when a business name or customer is missing (Option B). Code, tests and documents are done. Still open:
 
-- [ ] **Redraw 25d and 25g, and draw 25h**, on iPhone, iPad and iPhone Duo, Light and Dark: 25d Finalize EST-0019 without a customer? with Finalize and Add Customer; 25g Finalize EST-0019 without your business details? with Finalize and Add Business Details; 25h Finalize EST-0019 without your business details or a customer? with Finalize and Add Them First (reworded December 18, Round 23). A sheet, Finalize filled, no Cancel, no message.
+- [ ] **Redraw 25d and 25g, and draw 25h**, on iPhone, iPad and iPhone Duo, Light and Dark: 25d Finalize EST-0019 without a customer? with Finalize, Add Customer and Finalize and Don't Ask Again (a third button, December 19; Round 33); 25g Finalize EST-0019 without your business details? with Finalize and Add Business Details; 25h Finalize EST-0019 without your business details or a customer? with Finalize and Add Them First (reworded December 18, Round 23). A sheet, Finalize filled, no Cancel, no message.
 - [ ] **Rebuild the Requirements Word copy** with tools/docx/build.py and fix.py once pandoc and python-docx are on the Mac (not installed; see the December 14 note).
 - [ ] **Run the Styling Guidelines 2.8 review on the three screens** once they are drawn; the app's sheet was checked in the simulator on December 15.
 
@@ -333,6 +333,19 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 
 - [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
+
+## Round 33 · Bubbles, Don't Ask Again and three fixes (December 19)
+
+Built and documented (Requirements 1.85, Styling Guidelines 0.66, Technical Design 1.76): Finalize and Don't Ask Again (SEND-10, SET-03; https://claude.ai/artifact/Mxx12R6PNyixoFRs353vc7); address and customer-name suggestions as bubbles (EDIT-03, EDIT-05, PROF-02; https://claude.ai/artifact/1KhrV9Hq4KsjyRkvB7nuGp); the editor's empty Address opens on numbers (EDIT-05); Done at the far left of the keyboard bar when only Done and Add Another Line are on it (LINE-14); the scheme builds the UI tests for testing, so Xcode's editor finds XCTest.
+
+- [ ] **Owner: clock on customer-name bubbles?** Built without one (every customer suggestion is the user's own).
+- [ ] **Owner: where three bubbles show instead of four.** The rule is built from the room available. Check on a device at the largest text sizes and on the smallest iPhone, and say whether the result is right.
+- [ ] **Owner, in Xcode:** confirm No such module XCTest is gone after the scheme change (close and reopen the project if it stays).
+- [ ] **Redraw 25d** with three buttons, and **draw 25j**: the finished document with the message Won't ask again. Change it in Settings › Documents. over the Finalized card. Every device, Light and Dark.
+- [ ] **Redraw 12b** (customer-name bubbles), **13c** and **36d** (address bubbles), and **draw 13d**: Address with 803 Sor typed, own bubbles in pale blue with a clock above Apple's white ones, the typed part bold. Every device, Light and Dark.
+- [ ] **Redraw the line sheet screens** that show the keyboard bar with Done and Add Another Line alone: Done at the far left.
+- [ ] Run the full `Scripts/ci.sh`; only targeted tests were run in this round.
+- [ ] Word copies of the three documents are not rebuilt.
 
 ## Round 32 · App-wide edge cases (December 18)
 
@@ -563,10 +576,10 @@ Built, with tests (Requirements 1.78 and 1.79, Technical Design 1.70, Styling Gu
 Built, with tests (Requirements 1.77, Technical Design 1.69, Styling Guidelines 0.58; canvas https://claude.ai/artifact/CmepMYLvN2LUazwW3EER8j): email domain buttons (new EDIT-16), recent addresses before typing (EDIT-05), Company's stacked contact fields and the shared address card (PROF-02), and the line sheet's checkmark and Taxable recorded as they are (LINE-02; no code: the checkmark and Add Another Line already share the 20 pt trailing margin). Golden screens for the owner to redraw, every device and mode; don't redraw them unless asked. Until then the Requirements win.
 
 - [ ] **New 13b:** Customer Email with the domain bar over the keyboard.
-- [ ] **New 13c:** the empty Address with the Recent card (803 Sorrel Ct, Brindle Falls · Rosa Kettering, last job). It shares the card with 36d.
+- [ ] **New 13c:** the empty Address with its recent addresses as pale blue bubbles with a clock and no heading (803 Sorrel Ct, Brindle Falls · Rosa Kettering, last job), on the numbers keyboard. It shares the bubble with 36d (Round 33).
 - [ ] **36:** Company with the contact labels above their values.
 - [ ] **New 36c:** Company's Email with the domain bar.
-- [ ] **New 36d:** Company's Address with the Suggested addresses card.
+- [ ] **New 36d:** Company's Address with Apple's suggestions as white bubbles with a hairline and no heading (Round 33).
 - [ ] **Owner: domains outside the US** (Requirements 27.2), decided with each region's release.
 - [x] **On an iPhone:** at the default text size only three domains fit across an iPhone 17's keyboard bar, so @outlook.com is reached by scrolling the bar sideways, as EDIT-16 allows. Settled December 18: the row scrolls under a fade (Round 27).
 

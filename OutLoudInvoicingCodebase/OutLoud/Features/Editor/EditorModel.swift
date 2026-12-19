@@ -610,7 +610,7 @@ final class EditorModel {
         }
     }
 
-    /// True while the list under Address comes from the empty field, so its heading says Recent.
+    /// True while the list under Address comes from the empty field: VoiceOver says Recent addresses.
     var addressSuggestionsAreRecent: Bool { Self.isBlank(content.address) }
 
     private static func isBlank(_ text: String) -> Bool {
@@ -644,7 +644,7 @@ final class EditorModel {
         if addressSuggestionsAreRecent { return recentAddresses.map(recentSuggestion) }
         let own = ownAddresses.map {
             let parts = AddressParts($0)
-            return AddressSuggestion(title: parts.street, subtitle: parts.town, fills: $0)
+            return AddressSuggestion.own(street: parts.street, subtitle: parts.town, fills: $0, typed: content.address)
         }
         let known = Set(ownAddresses.map { $0.lowercased() })
         let found = addressCompleter.suggestions.filter { !known.contains($0.address.lowercased()) }
@@ -661,7 +661,7 @@ final class EditorModel {
             : String(
                 localized: "used \(usedDate(recent.usedAt))", comment: "When a recent address was last used (EDIT-05)")
         let subtitle = [parts.town, source].filter { !$0.isEmpty }.joined(separator: " · ")
-        return AddressSuggestion(title: parts.street, subtitle: subtitle, fills: recent.address)
+        return AddressSuggestion.own(street: parts.street, subtitle: subtitle, fills: recent.address)
     }
 
     private func usedDate(_ date: Date) -> String {

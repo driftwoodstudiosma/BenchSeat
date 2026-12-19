@@ -261,6 +261,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(question.hasLabel("Finalize EST-0001 without a customer?"))
         XCTAssertTrue(element(app, "name-finalize").hasLabel("Finalize"))
         XCTAssertTrue(element(app, "name-add").hasLabel("Add Customer"))
+        XCTAssertTrue(element(app, "name-stop-asking").hasLabel("Finalize and Don't Ask Again"))
         XCTAssertFalse(app.buttons["Cancel"].exists)
         // Down from the sheet's top edge, where a person takes hold of it.
         let top = question.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: -1.5))
@@ -814,5 +815,87 @@ final class LifecycleTests: XCTestCase {
         app.launch()
         element(app, "store-try-again").tap()
         XCTAssertTrue(row(app, "INV-0042").appears())
+    }
+
+    /// A new estimate with one line and no customer, on Preview.
+    private func previewAnEstimateWithoutACustomer(_ app: XCUIApplication) {
+        app.buttons["New"].firstMatch.tap()
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New Estimate")).firstMatch.tap()
+        element(app, "add-line").tap()
+        app.buttons["Flat"].tap()
+        type(app, "line-description", "Call-out")
+        type(app, "line-price", "90")
+        closeLineSheet(app)
+    }
+
+    private func remindSwitchValue(_ app: XCUIApplication) -> String? {
+        element(app, "settings-button").tap()
+        let row = element(app, "settings-remind")
+        var swipes = 0
+        while !(row.exists && row.isHittable), swipes < 6 {
+            app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        let value = (row.value as? String) ?? (row.switches.firstMatch.value as? String)
+        back(app)
+        return value
+    }
+
+    // SEND-10, SET-03: the third button finalizes and turns the reminder off; the next
+    // document with no customer asks nothing.
+    func testFinalizeAndDontAskAgain() {
+        let app = launchApp(fixture: "empty")
+        previewAnEstimateWithoutACustomer(app)
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(element(app, "name-question").hasLabel("Finalize EST-0001 without a customer?"))
+        element(app, "name-stop-asking").tap()
+        XCTAssertTrue(element(app, "finalized-card").appears())
+        XCTAssertTrue(shows(app, "Won't ask again. Change it in Settings › Documents."))
+        XCTAssertFalse(app.buttons["Undo"].exists)
+        back(app)
+        XCTAssertEqual(remindSwitchValue(app), "0")
+
+        previewAnEstimateWithoutACustomer(app)
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(shows(app, "Finalize EST-0002?"))
+        XCTAssertFalse(element(app, "name-question").exists)
+    }
+
+    // SEND-10: the reminder goes off when the button is tapped, even when a later question is
+    // cancelled and the document stays a draft.
+    func testDontAskAgainHoldsWhenTheDateQuestionIsCancelled() {
+        let app = launchApp(fixture: "empty")
+        previewAnEstimateWithoutACustomer(app)
+        // A valid-until date already past: December 5, a week before the sample's today.
+        element(app, "end-date").tap()
+        // The calendar opens on the default, in January.
+        app.buttons["Previous Month"].firstMatch.tap()
+        let day = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "December 5")).firstMatch
+        XCTAssertTrue(day.appears(), "December 5 is missing from the calendar")
+        day.tap()
+        if app.buttons["No End Date"].exists {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.08)).tap()
+        }
+        XCTAssertTrue(element(app, "end-date").label.contains("Dec 5"), element(app, "end-date").label)
+        element(app, "preview-button").tap()
+        element(app, "finalize-button").tap()
+        element(app, "name-stop-asking").tap()
+        let keep = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Keep Dec 5")).firstMatch
+        XCTAssertTrue(keep.appears(), "the date question did not follow")
+        cancelQuestion(app)
+        XCTAssertTrue(keep.waitForNonExistence(timeout: 5))
+        // Still a draft on Preview, and nothing said about not asking: nothing was finalized.
+        XCTAssertTrue(element(app, "provisional-note").exists)
+        XCTAssertFalse(element(app, "finalized-card").exists)
+        // Asked again, the customer question is gone and the date question comes straight away.
+        element(app, "finalize-button").tap()
+        XCTAssertTrue(keep.appears())
+        XCTAssertFalse(element(app, "name-question").exists)
+        cancelQuestion(app)
+        back(app)
+        back(app)
+        XCTAssertEqual(remindSwitchValue(app), "0")
     }
 }

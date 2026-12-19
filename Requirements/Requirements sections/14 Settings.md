@@ -73,7 +73,7 @@ The Documents group in Settings opens native choice lists with a checkmark on th
 - Estimates Valid For: No end date, 15 days, 30 days (default), 60 days, Custom (a number of days, 1 to 365). Quotes Valid For lists the same. Both lists put the choice that isn't a number of days first and Custom last, in the same group as the others (owner, December 18, option C; https://claude.ai/artifact/6q2PBJJDYcmdJN4ygXCoiv). Footer: You can change the date while editing an estimate.
 - Currency: as in MONEY-03. Footer: Changes apply to new documents. Existing documents keep their currency.
 - Paper Size: US Letter, A4, with the to-scale comparison above the list (PDF-02). Tapping either page in the comparison chooses that size, the same as tapping its row. Footer: Finished documents keep their size.
-- Remind If No Customer: a switch at the end of the group, on by default. Footer: Asks when you finalize a document without a customer. Turned off, finalizing never asks about a missing customer (SEND-10); the business details question still shows.
+- Remind If No Customer: a switch at the end of the group, on by default. Footer: Asks when you finalize a document without a customer. Turned off, finalizing never asks about a missing customer (SEND-10); the business details question still shows. Finalize and Don't Ask Again on the customer question turns it off too (SEND-10; owner, December 19); it is turned back on here.
 
 The lists show no example dates.
 

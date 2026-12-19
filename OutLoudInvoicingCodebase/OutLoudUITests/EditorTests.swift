@@ -443,6 +443,8 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(element(app, "choose-contact").hasLabel("Choose from Contacts"))
         let suggestion = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Rosa Kettering")).firstMatch
         XCTAssertTrue(suggestion.appears())
+        // Each past customer is its own bubble.
+        XCTAssertEqual(suggestion.identifier, "customer-suggestion")
         suggestion.tap()
         XCTAssertEqual(element(app, "customer-name").value as? String, "Rosa Kettering")
         XCTAssertFalse(element(app, "choose-contact").exists)
@@ -746,8 +748,9 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(row.label.contains("Needs hours and a price"), "read: \(row.label)")
     }
 
-    // LINE-14: Done is on the keyboard's bar only once the line is complete, after the quick
-    // amounts, and does what the sheet's checkmark does.
+    // LINE-14: Done is on the keyboard's bar only once the line is complete: after the quick
+    // amounts where there are some, at the far left where there are none. It does what the
+    // sheet's checkmark does.
     func testDoneOnTheKeyboardBar() {
         let app = launchApp(fixture: "documents")
         openDraft(app, "José Ortega")
@@ -763,11 +766,15 @@ final class EditorTests: XCTestCase {
         XCTAssertTrue(element(app, "keyboard-another-line").isHittable)
         // With Hours focused the quick amounts lead, then Done.
         XCTAssertGreaterThan(done.frame.minX, element(app, "quick-one").frame.maxX)
-        // In another field Done sits beside Add Another Line.
+        // In another field the bar holds only Done and Add Another Line: Done at the far left,
+        // Add Another Line at the far right.
         element(app, "line-description").tap()
         XCTAssertTrue(done.appears())
         XCTAssertTrue(done.isHittable)
-        XCTAssertLessThan(done.frame.maxX, element(app, "keyboard-another-line").frame.minX + 1)
+        let another = element(app, "keyboard-another-line")
+        XCTAssertLessThan(done.frame.minX, 40)
+        XCTAssertGreaterThan(another.frame.minX - done.frame.maxX, 40)
+        XCTAssertGreaterThan(another.frame.maxX, app.frame.width - 40)
         XCTAssertGreaterThanOrEqual(done.frame.height, 44)
         let amount = element(app, "line-amount")
         for _ in 0..<3 where amount.exists {
@@ -1048,10 +1055,24 @@ final class EditorTests: XCTestCase {
         address.tap()
         let card = element(app, "address-suggestions")
         XCTAssertTrue(card.appears(), "no recent addresses before typing")
+        // The heading is spoken, never shown; each address is its own bubble.
         XCTAssertTrue(card.label.hasPrefix("Recent addresses"), card.label)
+        XCTAssertFalse(app.staticTexts["Recent"].exists)
+        XCTAssertFalse(app.staticTexts["Recent addresses"].exists)
         let first = element(app, "address-suggestion")
         XCTAssertTrue(first.label.contains("803 Sorrel Ct"), first.label)
         XCTAssertTrue(first.label.contains("Rosa Kettering, last job"), first.label)
+        XCTAssertTrue(first.label.hasSuffix("from your documents"), first.label)
+        let bubbles = app.buttons.matching(identifier: "address-suggestion")
+        XCTAssertGreaterThanOrEqual(bubbles.count, 1)
+        XCTAssertLessThanOrEqual(bubbles.count, 4)
+        // Every bubble is above the keyboard.
+        let keyboardTop = app.keyboards.firstMatch.frame.minY
+        for index in 0..<bubbles.count {
+            XCTAssertLessThanOrEqual(bubbles.element(boundBy: index).frame.maxY, keyboardTop + 1)
+        }
+        // An empty Address opens on the numbers keyboard (EDIT-05).
+        XCTAssertTrue(app.keyboards.keys["8"].exists, "the empty Address did not open on numbers")
 
         // Typing replaces the list with the typed matches: here none.
         address.typeText("2")

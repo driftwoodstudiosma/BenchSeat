@@ -2,7 +2,7 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.65 (working draft)
+- **Document version:** 0.66 (working draft)
 - **Date:** December 18, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This file and the section files it lists. There are no other copies. Golden screens and the mood board are in Golden Screens/iPhone/Light mode/.

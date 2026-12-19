@@ -21,6 +21,7 @@ Use plain working words: job, time, materials, amount due, estimate, invoice. Na
 | Undo an answer | Mark Open Again. Toast: "EST-0018 marked open · Undo" ("QUO-0018 marked open" with Quote) | Reset status? |
 | Delete an estimate | Delete Estimate (Delete Quote), at once. Toast: "EST-0018 deleted · Undo" | Delete EST-0018? Are you sure? |
 | Remove the logo | Remove Logo, at once. Toast: "Logo removed · Undo" | Are you sure you want to remove your logo? |
+| Finalize and stop the customer reminder | Finalize and Don't Ask Again, the third button on the customer-only question. Then a toast with no button: "Won't ask again. Change it in Settings › Documents." | Never ask me again · Reminder disabled successfully · an Undo on a finished document |
 | Just finalized | The card on the finished document: "Finalized as INV-0042" · "Ready to send to Rosa Kettering." ("Ready to send." without a customer). No sheet, no toast, no button on the card | INV-0042 is finalized! · Success · All done |
 | Print a finished document | Print, in the More menu and the row menu. No question, no toast; the system print panel follows | Print INV-0042? · Sent to printer! · Print Document |
 | Save a finished document | Save to Files, under Print in the same menus. No question, no toast; the system save screen follows | Download · Export PDF · Saved! |

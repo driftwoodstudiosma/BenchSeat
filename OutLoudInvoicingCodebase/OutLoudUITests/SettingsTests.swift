@@ -881,7 +881,7 @@ final class SettingsTests: XCTestCase {
         XCTAssertTrue(app.keyboards.buttons[".com"].exists || app.keyboards.keys[".com"].exists, "no .com key")
     }
 
-    // PROF-02, EDIT-05: Apple's suggestions on Company come in the shared card. They need a
+    // PROF-02, EDIT-05: Apple's suggestions on Company come as the shared bubbles. They need a
     // network connection, so with none the test stops rather than fails.
     func testCompanyAddressSuggestionsCard() throws {
         let app = launchApp(fixture: "documents")
@@ -889,8 +889,9 @@ final class SettingsTests: XCTestCase {
         type(app, "profile-address", "65 Mill", replacing: true)
         let card = element(app, "address-suggestions")
         try XCTSkipUnless(card.waitForExistence(timeout: 10), "Apple's address search gave no results here")
+        // Spoken, with no heading on screen.
         XCTAssertTrue(card.label.hasPrefix("Suggested addresses"), card.label)
-        XCTAssertTrue(showsText(app, containing: "Suggested addresses"))
+        XCTAssertFalse(app.staticTexts["Suggested addresses"].exists)
         element(app, "address-suggestion").tap()
         XCTAssertTrue(card.waitForNonExistence(timeout: 3))
         XCTAssertNotEqual(element(app, "profile-address").value as? String, "65 Mill")

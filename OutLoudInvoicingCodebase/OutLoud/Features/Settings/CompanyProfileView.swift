@@ -317,10 +317,10 @@ struct CompanyProfileView: View {
 
     // MARK: Rows
 
-    /// Apple's suggestions in the card the page uses too (EDIT-05), on a row of its own with no
-    /// group background, so it never reads as more fields. Choosing one fills the whole address.
+    /// Apple's suggestions as the bubbles the page uses too (EDIT-05), on a row of its own with no
+    /// group background, so they never read as more fields. Choosing one fills the whole address.
     private var addressSuggestions: some View {
-        AddressSuggestionCard(heading: .suggested, suggestions: addressCompleter.suggestions) { suggestion in
+        AddressSuggestionList(isRecent: false, suggestions: addressCompleter.suggestions) { suggestion in
             chosenAddress = suggestion.address
             fields.address = suggestion.address
             addressCompleter.clear()

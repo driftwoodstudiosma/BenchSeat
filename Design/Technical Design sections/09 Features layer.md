@@ -207,6 +207,7 @@ Notes on an invoice draft and a version draft (December 18). None is part of Pag
 - On iPad (horizontalSizeClass regular), the activity controller's popoverPresentationController is anchored to the tapped Share button.
 - The sample estimate's PreviewView is created with canFinalize: false (SAMPLE-01).
 - VoiceOver focus: the finalized card uses @AccessibilityFocusState, set a moment after it appears because Preview is still sliding away, so VoiceOver starts there; the card is one element (A11Y-02).
+- Finalize and Don't Ask Again (1.76; SEND-10): `FinalizePrompt.Action.finalizeAndStopAsking` is the third name action of the customer-only question alone. `PreviewView` writes `remindMissingCustomer = false` when the sheet closes on it, before any later question, then goes on as Finalize; the message is a `Toast` with no action, shown only after the finalize succeeds. No schema change.
 - remindMissingCustomer is a synced Bool on CompanyProfile, default true, shown as the Remind If No Customer switch at the end of Settings › Documents (SET-03).
 
 ### 9.7 Issued document view

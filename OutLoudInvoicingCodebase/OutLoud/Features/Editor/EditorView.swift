@@ -63,7 +63,8 @@ struct EditorView: View {
                     }
                     EditorPage(
                         model: model, profile: profile, term: term, laborWord: laborWord, margin: margin,
-                        jobDetailsOpen: $jobDetailsOpen, showsCalendar: $showsCalendar, showsContacts: $showsContacts,
+                        visibleHeight: geometry.size.height, jobDetailsOpen: $jobDetailsOpen,
+                        showsCalendar: $showsCalendar, showsContacts: $showsContacts,
                         focus: $focus, phoneIsEditing: $phoneIsEditing)
                     // Room under the last line, so any line can sit above the open sheet (LINE-01).
                     // A row, because a List's content margins give it nothing more to scroll.

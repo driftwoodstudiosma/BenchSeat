@@ -114,12 +114,13 @@ None of these blocks finalizing.
 | --- | --- | --- |
 | Both | Finalize EST-0019 without your business details or a customer? | Finalize, Add Them First |
 | Sender only | Finalize EST-0019 without your business details? | Finalize, Add Your Business Details |
-| Customer only | Finalize EST-0019 without a customer? | Finalize, Add Customer |
+| Customer only | Finalize EST-0019 without a customer? | Finalize, Add Customer, Finalize and Don't Ask Again |
 
 - The word and number come from the document: a quote reads Finalize QUO-0019 without a customer? (with the user's prefix), an invoice Finalize INV-0042 without a customer?. The word estimate is never hard-coded.
 - The question is a sheet, by the owner's decision of December 15, not the standard confirmation (ADAPT-05 still governs the confirmation and its other notes). Finalize is its filled primary button and finalizes. There is no Cancel: swiping the sheet down returns to the preview and finalizes nothing.
 - **Add Your Business Details** (your, so it is not taken for Job Details; owner, December 18) opens the company profile editor (EDIT-06); when it closes, the user is back on the preview. **Add Customer** returns to the editor with the cursor in the customer name and the keyboard up. **Add Them First** opens the company profile editor and, when it closes, the editor with the cursor in the customer name. None of them finalizes.
 - The sender is identified when the company profile has a business name (not blank), a logo, an address, a phone number or an email address (owner, December 18). A website alone, ID numbers alone and payment instructions don't count: they rarely say who you are. The question about the business shows only when nothing identifies the sender, so people who bill under their own name, or no name, with a phone, email or address on the page are not asked at every finalize. EDIT-06's placeholder follows the same rule. No customer means the customer name is empty, even when an address or other customer details are filled in.
+- **Finalize and Don't Ask Again** (owner, December 19, board A · Button on the sheet; https://claude.ai/artifact/Mxx12R6PNyixoFRs353vc7) is the third button, on the customer-only question alone: a plain text button in action blue under Add Customer, at least 44 points tall, with no fill or outline, so Finalize stays the one filled button. It does exactly what Finalize does, the date and confirmation questions that follow included, and turns Remind If No Customer off (SET-03) at the tap: the setting stays off even when a later question is cancelled and the document stays a draft. The question about business details and the one about both have no such button; that reminder cannot be turned off. Once the document is finalized, a message with no button shows over the finished document: Won't ask again. Change it in Settings › Documents. It has no Undo, which on a finished document could be read as undoing the finalize; the Finalized card (SEND-09) shows as usual.
 - With Remind If No Customer off (SET-03), the customer is never asked about: a document missing both gets the business details question, and a document missing only the customer gets no question.
 - The empty field gets no colored mark; on the editor, ochre marks only unfinished lines (VAL-04), Check this email, and Check this number in Describe the job.
 
@@ -145,6 +146,10 @@ Whichever question comes last, confirming it opens the finished document with th
 - [ ] Add Your Business Details opens the company profile and returns to the preview; nothing is finalized.
 - [ ] Add Customer opens the editor with the cursor in the customer name field; nothing is finalized.
 - [ ] Swiping the sheet down finalizes nothing.
+- [ ] The customer-only question shows three buttons in this order: Finalize, Add Customer, Finalize and Don't Ask Again; the business details question and the both-missing question show two.
+- [ ] Finalize and Don't Ask Again finalizes the document, shows Won't ask again. Change it in Settings › Documents. with no button, and Settings shows Remind If No Customer off.
+- [ ] After it, a second document with no customer finalizes with no customer question.
+- [ ] With a passed date, Finalize and Don't Ask Again leads to the date question; cancelling that leaves a draft, shows no message, and Remind If No Customer is off.
 - [ ] With Remind If No Customer off, a document missing only the customer shows no question, and one missing both shows "Finalize EST-0019 without your business details?".
 - [ ] With a missing customer and a passed date, Finalize on the first question leads to the date question; the document is finalized only after the date answer.
 - [ ] A quote reads "Finalize QUO-0019 without a customer?" (with whatever the Quote numbering prefix is), never "estimate".

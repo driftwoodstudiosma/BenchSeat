@@ -2,7 +2,7 @@
 
 _Out Loud Invoicing 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.75 (draft)
+- **Document version:** 1.76 (draft)
 - **Date:** December 18, 2026
 - **Status:** Draft for review
 - **Implements:** [Out Loud Invoicing Requirements v2](../Requirements/Out%20Loud%20Invoicing%20Requirements%20v2.md)

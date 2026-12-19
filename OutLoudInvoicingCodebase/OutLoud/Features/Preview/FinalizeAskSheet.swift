@@ -51,6 +51,13 @@ struct FinalizeAskSheet: View {
                         .buttonStyle(PrimaryButtonStyle())
                         .accessibilityIdentifier("\(idPrefix)-finalize")
                         .padding(.top, 8)
+                } else if action == .finalizeAndStopAsking {
+                    // Plain words in action blue: Finalize stays the one filled button (SEND-10).
+                    Button(label) { choose(action) }
+                        .font(.body)
+                        .foregroundStyle(Palette.accent)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .accessibilityIdentifier("name-stop-asking")
                 } else {
                     Button(label) { choose(action) }
                         .font(.headline)

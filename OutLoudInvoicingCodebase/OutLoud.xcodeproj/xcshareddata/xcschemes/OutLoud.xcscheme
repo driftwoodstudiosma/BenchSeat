@@ -20,6 +20,20 @@
                ReferencedContainer = "container:OutLoud.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "NO"
+            buildForProfiling = "NO"
+            buildForArchiving = "NO"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "0A0000000000000000000302"
+               BuildableName = "OutLoudUITests.xctest"
+               BlueprintName = "OutLoudUITests"
+               ReferencedContainer = "container:OutLoud.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
       </BuildActionEntries>
    </BuildAction>
    <TestAction

@@ -8,11 +8,44 @@ public struct AddressSuggestion: Hashable, Identifiable, Sendable {
     /// The address as it was stored, for one from the user's own documents; its subtitle may
     /// also say where it came from, which is not part of the address.
     public var fills: String?
+    /// From the user's own documents, not from Apple's search.
+    public var isOwn: Bool
+    /// The parts of the title that match what was typed, as UTF-16 offsets into it: Apple's
+    /// own highlight ranges, or the typed start of one of the user's addresses.
+    public var titleHighlights: [Range<Int>]
 
-    public init(title: String, subtitle: String, fills: String? = nil) {
+    public init(
+        title: String, subtitle: String, fills: String? = nil, isOwn: Bool = false,
+        titleHighlights: [Range<Int>] = []
+    ) {
         self.title = title
         self.subtitle = subtitle
         self.fills = fills
+        self.isOwn = isOwn
+        self.titleHighlights = titleHighlights
+    }
+
+    /// One of the user's own addresses, with the typed text marked where the street starts
+    /// with it, whatever the letter case. Nothing is marked when it matches somewhere else.
+    public static func own(street: String, subtitle: String, fills: String, typed: String = "") -> AddressSuggestion {
+        let query = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        var highlights: [Range<Int>] = []
+        if !query.isEmpty, let match = street.range(of: query, options: [.caseInsensitive, .anchored]) {
+            highlights = [0..<street[match].utf16.count]
+        }
+        return AddressSuggestion(
+            title: street, subtitle: subtitle, fills: fills, isOwn: true, titleHighlights: highlights)
+    }
+
+    /// Apple's highlight ranges, kept only where they lie inside the title.
+    static func highlights(_ ranges: [NSValue], in title: String) -> [Range<Int>] {
+        let length = title.utf16.count
+        return ranges.map(\.rangeValue).compactMap { range in
+            guard range.location != NSNotFound, range.length > 0, range.location + range.length <= length else {
+                return nil
+            }
+            return range.location..<(range.location + range.length)
+        }
     }
 
     public var id: String { fills ?? "\(title)|\(subtitle)" }
@@ -53,7 +86,9 @@ public final class AddressCompleter: NSObject, @MainActor MKLocalSearchCompleter
 
     public func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
         suggestions = completer.results.prefix(Self.limit).map {
-            AddressSuggestion(title: $0.title, subtitle: $0.subtitle)
+            AddressSuggestion(
+                title: $0.title, subtitle: $0.subtitle,
+                titleHighlights: AddressSuggestion.highlights($0.titleHighlightRanges, in: $0.title))
         }
     }
 

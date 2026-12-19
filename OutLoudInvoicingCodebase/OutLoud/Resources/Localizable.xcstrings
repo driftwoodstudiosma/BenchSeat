@@ -4,52 +4,6 @@
     "" : {
 
     },
-    "%@ has a newer version, v%lld." : {
-      "comment" : "Sentence-style. On an invoice draft whose estimate was replaced: EST-0019 has a newer version, v2.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ has a newer version, v%2$lld."
-          }
-        }
-      }
-    },
-    "%@ is already used. The next free number is %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ is already used. The next free number is %2$@."
-          }
-        }
-      }
-    },
-    "%@ was %@ with %@ (%@)." : {
-      "comment" : "Sentence-style. EST-0019 was $820.00 with Sales tax (6%).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ was %2$@ with %3$@ (%4$@)."
-          }
-        }
-      }
-    },
-    "%@ was %@ with no tax." : {
-      "comment" : "Sentence-style. EST-0019 was $820.00 with no tax.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ was %2$@ with no tax."
-          }
-        }
-      }
-    },
-    "%@ was finalized." : {
-      "comment" : "Sentence-style message when an open draft was finalized elsewhere."
-    },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
@@ -66,6 +20,16 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "%1$@ · by %2$@ on %3$@"
+          }
+        }
+      }
+    },
+    "%@ · Owed %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Owed %2$@"
           }
         }
       }
@@ -116,6 +80,27 @@
     },
     "%@ finalized and accepted" : {
 
+    },
+    "%@ has a newer version, v%lld." : {
+      "comment" : "Sentence-style. On an invoice draft whose estimate was replaced: EST-0019 has a newer version, v2.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has a newer version, v%2$lld."
+          }
+        }
+      }
+    },
+    "%@ is already used. The next free number is %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is already used. The next free number is %2$@."
+          }
+        }
+      }
     },
     "%@ is in Recently Deleted too. Restore %@ first." : {
 
@@ -204,8 +189,33 @@
     "%@ stays Paid until you finalize %@. %@ then starts as Unpaid. Any copy you've already shared stays as it was." : {
 
     },
+    "%@ was %@ with %@ (%@)." : {
+      "comment" : "Sentence-style. EST-0019 was $820.00 with Sales tax (6%).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was %2$@ with %3$@ (%4$@)."
+          }
+        }
+      }
+    },
+    "%@ was %@ with no tax." : {
+      "comment" : "Sentence-style. EST-0019 was $820.00 with no tax.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was %2$@ with no tax."
+          }
+        }
+      }
+    },
     "%@ was declined. Start an invoice anyway?" : {
 
+    },
+    "%@ was finalized." : {
+      "comment" : "Sentence-style message when an open draft was finalized elsewhere."
     },
     "%@ was marked paid on %@. Void it anyway?" : {
       "localizations" : {
@@ -232,16 +242,6 @@
     },
     "%@ was voided, so it can't have a new version." : {
 
-    },
-    "%@ · Owed %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ · Owed %2$@"
-          }
-        }
-      }
     },
     "%@, %@" : {
       "localizations" : {
@@ -275,6 +275,9 @@
           }
         }
       }
+    },
+    "%@, from your documents" : {
+      "comment" : "VoiceOver label of an address from the user's own documents (EDIT-05)."
     },
     "%@, last job" : {
       "comment" : "Where a recent address came from (EDIT-05)"
@@ -473,9 +476,6 @@
     "Add at %@" : {
       "comment" : "Title-style. VoiceOver label of a domain button over the email keyboard, for example Add at gmail.com (EDIT-16)."
     },
-    "Add Your Business Details" : {
-      "comment" : "Title-style alert button."
-    },
     "Add Customer" : {
       "comment" : "Title-style button."
     },
@@ -508,6 +508,9 @@
     },
     "Add them one at a time." : {
 
+    },
+    "Add Your Business Details" : {
+      "comment" : "Title-style alert button."
     },
     "Add Your Business Name" : {
       "comment" : "Title-style button."
@@ -607,6 +610,9 @@
     },
     "Classic" : {
 
+    },
+    "Closes the line" : {
+      "comment" : "Sentence-style. VoiceOver hint of Done on the line sheet's keyboard bar (LINE-14)."
     },
     "Collapsed" : {
 
@@ -734,9 +740,6 @@
     "Documents are set in Arimo, used under the SIL Open Font License." : {
 
     },
-    "Closes the line" : {
-      "comment" : "Sentence-style. VoiceOver hint of Done on the line sheet's keyboard bar (LINE-14)."
-    },
     "Done" : {
 
     },
@@ -833,22 +836,6 @@
     "Enter square feet greater than 0" : {
 
     },
-    "Erase 1 document on this %@?" : {
-
-    },
-    "Erase all %lld documents on this %@?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Erase all %1$lld documents on this %2$@?"
-          }
-        }
-      }
-    },
-    "Erase Documents" : {
-      "comment" : "Title-style button. Tester builds only."
-    },
     "Estimate" : {
 
     },
@@ -939,6 +926,9 @@
     "Finalize and accept this quote?" : {
 
     },
+    "Finalize and Don't Ask Again" : {
+      "comment" : "Title-style button on the customer-only finalize question (SEND-10)."
+    },
     "Finalize, Accept and Start Invoice" : {
       "comment" : "Title-style alert button."
     },
@@ -995,9 +985,6 @@
     },
     "ID Numbers" : {
       "comment" : "Title-style section header."
-    },
-    "invoice" : {
-
     },
     "Invoice" : {
 
@@ -1244,11 +1231,11 @@
     "Next" : {
       "comment" : "Title-style button."
     },
-    "Next Estimate" : {
-      "comment" : "Title-style settings row."
-    },
     "Next estimate" : {
 
+    },
+    "Next Estimate" : {
+      "comment" : "Title-style settings row."
     },
     "Next estimate is %@." : {
 
@@ -1259,11 +1246,11 @@
     "Next field" : {
       "comment" : "Sentence-style. VoiceOver label of the keyboard bar's Next (LINE-02)."
     },
-    "Next Invoice" : {
-      "comment" : "Title-style settings row."
-    },
     "Next invoice" : {
 
+    },
+    "Next Invoice" : {
+      "comment" : "Title-style settings row."
     },
     "Next invoice is %@." : {
 
@@ -1274,11 +1261,11 @@
     "Next Number" : {
       "comment" : "Title-style field label."
     },
-    "Next Quote" : {
-      "comment" : "Title-style settings row."
-    },
     "Next quote" : {
 
+    },
+    "Next Quote" : {
+      "comment" : "Title-style settings row."
     },
     "Next quote is %@." : {
 
@@ -1354,9 +1341,6 @@
     },
     "Numbering" : {
       "comment" : "Title-style screen title."
-    },
-    "Numbering starts again at 0001. Your business details and settings stay." : {
-
     },
     "Numbers are given when you finalize, never to drafts. A number is never used twice." : {
 
@@ -1567,9 +1551,6 @@
     "Ready to send." : {
 
     },
-    "Recent" : {
-      "comment" : "Heading of the address card while the Address field is empty: addresses from the user's own documents (EDIT-05)."
-    },
     "Recent addresses" : {
       "comment" : "VoiceOver name of the address card before typing (EDIT-05)."
     },
@@ -1593,9 +1574,6 @@
     },
     "Replaced" : {
 
-    },
-    "Reset Test Data" : {
-      "comment" : "Title-style settings row. Tester builds only."
     },
     "Reset to %@" : {
       "comment" : "Title-style button. Calendar footer, when the default has no end date."
@@ -2058,6 +2036,9 @@
     },
     "Wide" : {
 
+    },
+    "Won't ask again. Change it in Settings › Documents." : {
+      "comment" : "Sentence-style message after Finalize and Don't Ask Again (SEND-10)."
     },
     "Yesterday" : {
 

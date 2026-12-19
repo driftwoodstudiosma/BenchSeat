@@ -21,6 +21,10 @@ struct PreviewView: View {
     @State private var askAnswer: AskAnswer?
     @State private var failed: FinalizePrompt.Action?
     @State private var isFinalizing = false
+    /// Finalize and Don't Ask Again was tapped: the message shows once the document is finalized.
+    @State private var stoppedAsking = false
+    /// The setting it turns off is one the page's stamp follows; the question that comes next stays up.
+    @State private var keepsQuestionOnce = false
 
     init(id: UUID) {
         self.id = id
@@ -87,9 +91,13 @@ struct PreviewView: View {
         .task(id: stamp) {
             // What is on screen is what gets finalized: a draft that changed under an open
             // confirmation closes it, and nothing is finalized (SEND-01).
-            question = nil
-            ask = nil
-            askAnswer = nil
+            if keepsQuestionOnce {
+                keepsQuestionOnce = false
+            } else {
+                question = nil
+                ask = nil
+                askAnswer = nil
+            }
             pdf = await app.pagePDF(for: id)
             let next = await app.provisional(for: id)
             provisional = next?.number
@@ -201,6 +209,14 @@ struct PreviewView: View {
         case .addBusinessDetails: app.router.askForBusinessDetails()
         case .addCustomer: app.router.askForCustomerName(of: id)
         case .addBusinessAndCustomer: app.router.askForBusinessDetails(thenCustomerOf: id)
+        case .finalizeAndStopAsking:
+            // Off at the tap, whatever a later question's answer is (SEND-10; owner, December 19).
+            stoppedAsking = true
+            keepsQuestionOnce = true
+            Task {
+                await app.update(.remindMissingCustomer(false))
+                proceed(after: answer.ask.step, question)
+            }
         default: proceed(after: answer.ask.step, question)
         }
     }
@@ -234,10 +250,14 @@ struct PreviewView: View {
 
     private func run(_ action: FinalizePrompt.Action, for question: FinalizeQuestion) {
         isFinalizing = true
+        keepsQuestionOnce = false
         Task {
             if await !app.finalize(question, action) {
                 isFinalizing = false
                 failed = action
+            } else if stoppedAsking {
+                // No Undo: on a finished document it could be read as undoing the finalize.
+                app.toast = Toast(message: String(localized: "Won't ask again. Change it in Settings › Documents."))
             }
         }
     }

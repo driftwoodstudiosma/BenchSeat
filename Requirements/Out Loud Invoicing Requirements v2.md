@@ -2,7 +2,7 @@
 
 _Version 2.0 · iPhone, iPad and iPhone Duo_
 
-- **Document version:** 1.84 (draft)
+- **Document version:** 1.85 (draft)
 - **Date:** December 18, 2026
 - **Status:** Draft for review
 - **Replaces:** Blue Collar Billing requirements baseline 1.0 and design guide 1.0

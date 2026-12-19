@@ -139,6 +139,7 @@ extension FinalizeQuestion {
         case .addCustomer: String(localized: "Add Customer")
         case .addBusinessAndCustomer: String(localized: "Add Them First")
         case .fixUnfinishedLines: String(localized: "Fix Them First")
+        case .finalizeAndStopAsking: String(localized: "Finalize and Don't Ask Again")
         }
     }
 
