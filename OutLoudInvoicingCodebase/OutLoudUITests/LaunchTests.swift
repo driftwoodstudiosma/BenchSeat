@@ -9,6 +9,13 @@ func launchApp(fixture: String) -> XCUIApplication {
     return app
 }
 
+/// The Documents list's bar, whichever filter its title names (LIST-07).
+@MainActor
+func documentsBar(_ app: XCUIApplication) -> XCUIElement {
+    let titles = ["All Documents", "Estimates", "Quotes", "Invoices", "Drafts", "Unpaid Invoices"]
+    return app.navigationBars.matching(NSPredicate(format: "identifier IN %@", titles)).firstMatch
+}
+
 extension XCUIElement {
     @MainActor
     func appears(_ timeout: TimeInterval = 10) -> Bool { waitForExistence(timeout: timeout) }
@@ -83,6 +90,6 @@ final class LaunchTests: XCTestCase {
     @MainActor
     func testLaunchShowsDocuments() {
         let app = launchApp(fixture: "empty")
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
     }
 }

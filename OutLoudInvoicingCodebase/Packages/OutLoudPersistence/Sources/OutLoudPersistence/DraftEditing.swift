@@ -299,6 +299,32 @@ extension DocumentStore {
         return addresses
     }
 
+    /// Addresses on the user's own documents with the customer and the time each was last used,
+    /// most recent first, for the empty Address field (EDIT-05). Only the device's documents are
+    /// read; nothing goes to Apple before typing (PRIV-01).
+    public func addressUses(excluding id: UUID) throws -> [AddressUse] {
+        let deleted = DocumentState.deleted.rawValue
+        var descriptor = FetchDescriptor<Document>(
+            predicate: #Predicate { $0.stateRaw != deleted && $0.id != id && $0.address != "" },
+            sortBy: [SortDescriptor(\.modifiedAt, order: .reverse)])
+        descriptor.fetchLimit = 200
+        return try modelContext.fetch(descriptor).map {
+            AddressUse(address: $0.address, customerName: $0.customerName, usedAt: $0.modifiedAt)
+        }
+    }
+
+    /// The domains of the customer emails on the user's own documents, most recently used first,
+    /// for the buttons over the keyboard (EDIT-16). Repeats are left for EmailDomains to drop.
+    public func recentEmailDomains(excluding id: UUID?) throws -> [String] {
+        let deleted = DocumentState.deleted.rawValue
+        let excluded = id ?? UUID()
+        var descriptor = FetchDescriptor<Document>(
+            predicate: #Predicate { $0.stateRaw != deleted && $0.id != excluded && $0.customerEmail.contains("@") },
+            sortBy: [SortDescriptor(\.modifiedAt, order: .reverse)])
+        descriptor.fetchLimit = 200
+        return try modelContext.fetch(descriptor).compactMap { EmailDomains.domain(of: $0.customerEmail) }
+    }
+
     private static let suggestionLimit = 3
 
     private func recentDocuments(containing folded: String, excluding id: UUID) throws -> [Document] {

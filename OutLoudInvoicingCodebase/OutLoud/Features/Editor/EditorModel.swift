@@ -54,6 +54,10 @@ final class EditorModel {
 
     private(set) var customerSuggestions: [CustomerSuggestion] = []
     private(set) var ownAddresses: [String] = []
+    /// Offered while the Address field is empty and has the cursor (EDIT-05).
+    private(set) var recentAddresses: [RecentAddress] = []
+    /// The buttons over the keyboard while Customer Email has no @ (EDIT-16).
+    private(set) var emailDomains = EmailDomains.defaults
     let addressCompleter = AddressCompleter()
 
     @ObservationIgnored unowned let app: AppModel
@@ -63,6 +67,7 @@ final class EditorModel {
     @ObservationIgnored private var chosenAddress: String?
     @ObservationIgnored private var customerLookup: Task<Void, Never>?
     @ObservationIgnored private var addressLookup: Task<Void, Never>?
+    @ObservationIgnored private var addressHasFocus = false
     @ObservationIgnored private var scheduler: SaveScheduler
 
     init(_ draft: DraftSnapshot, taxSettings: TaxSettings, app: AppModel) {
@@ -460,11 +465,49 @@ final class EditorModel {
             return
         }
         chosenAddress = nil
+        guard !Self.isBlank(text) else {
+            ownAddresses = []
+            addressCompleter.clear()
+            if addressHasFocus { loadRecentAddresses() }
+            return
+        }
+        recentAddresses = []
         addressCompleter.update(text)
         addressLookup = Task {
             let found = await app.addressSuggestions(matching: text, excluding: id)
             if !Task.isCancelled { ownAddresses = found }
         }
+    }
+
+    /// The empty field offers recent addresses at once, before any typing, from the user's own
+    /// documents only: nothing goes to Apple until something is typed (EDIT-05, PRIV-01).
+    func addressFocusChanged(_ focused: Bool) {
+        addressHasFocus = focused
+        if focused, Self.isBlank(content.address) { loadRecentAddresses() }
+    }
+
+    private func loadRecentAddresses() {
+        addressLookup?.cancel()
+        let customer = content.customerName
+        addressLookup = Task {
+            let uses = await app.addressUses(excluding: id)
+            if !Task.isCancelled { recentAddresses = RecentAddresses.ranked(uses, customer: customer) }
+        }
+    }
+
+    /// True while the list under Address comes from the empty field, so its heading says Recent.
+    var addressSuggestionsAreRecent: Bool { Self.isBlank(content.address) }
+
+    private static func isBlank(_ text: String) -> Bool {
+        text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    func emailFocused() {
+        Task { emailDomains = EmailDomains.choices(recent: await app.recentEmailDomains(excluding: id)) }
+    }
+
+    func chooseEmailDomain(_ domain: String) {
+        content.customerEmail = EmailDomains.completing(content.customerEmail, with: domain)
     }
 
     func chooseAddress(_ address: String) {
@@ -476,16 +519,40 @@ final class EditorModel {
     func clearAddressSuggestions() {
         addressLookup?.cancel()
         ownAddresses = []
+        recentAddresses = []
         addressCompleter.clear()
     }
 
-    /// The user's own addresses first, then Apple's, without repeating one (EDIT-05). Four at
-    /// most, so the list stays above the keyboard.
+    /// Before typing, recent addresses (EDIT-05). Then the user's own addresses first, then
+    /// Apple's, without repeating one; four at most, so the list stays above the keyboard.
     var addressSuggestions: [AddressSuggestion] {
-        let own = ownAddresses.map { AddressSuggestion(title: $0, subtitle: "") }
+        if addressSuggestionsAreRecent { return recentAddresses.map(recentSuggestion) }
+        let own = ownAddresses.map {
+            let parts = AddressParts($0)
+            return AddressSuggestion(title: parts.street, subtitle: parts.town, fills: $0)
+        }
         let known = Set(ownAddresses.map { $0.lowercased() })
         let found = addressCompleter.suggestions.filter { !known.contains($0.address.lowercased()) }
         return Array((own + found).prefix(4))
+    }
+
+    /// The town, then where the address came from: this customer's last job, or when it was used.
+    private func recentSuggestion(_ recent: RecentAddress) -> AddressSuggestion {
+        let parts = recent.parts
+        let customer = content.customerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let source =
+            recent.isThisCustomers
+            ? String(localized: "\(customer), last job", comment: "Where a recent address came from (EDIT-05)")
+            : String(
+                localized: "used \(usedDate(recent.usedAt))", comment: "When a recent address was last used (EDIT-05)")
+        let subtitle = [parts.town, source].filter { !$0.isEmpty }.joined(separator: " · ")
+        return AddressSuggestion(title: parts.street, subtitle: subtitle, fills: recent.address)
+    }
+
+    private func usedDate(_ date: Date) -> String {
+        let sameYear = app.calendar.isDate(date, equalTo: app.now, toGranularity: .year)
+        let style = Date.FormatStyle(locale: locale, calendar: app.calendar).month(.abbreviated).day()
+        return date.formatted(sameYear ? style : style.year())
     }
 }
 

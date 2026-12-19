@@ -178,13 +178,18 @@ struct LineKeyboardBar: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if focus.wrappedValue == .quantity {
-                ForEach(draft.unit.quickAmounts, id: \.self) { amount in
-                    Button(amount.quickAmountTitle) { draft.addToQuantity(amount, locale: model.locale) }
-                        .accessibilityLabel(amount.quickAmountSpoken)
+            if focus.wrappedValue == .quantity, !draft.unit.quickAmounts.isEmpty {
+                KeyboardHelperRow {
+                    ForEach(draft.unit.quickAmounts, id: \.self) { amount in
+                        KeyboardHelper(
+                            title: amount.quickAmountTitle, spoken: amount.quickAmountSpoken(draft.unit),
+                            identifier: amount.quickAmountIdentifier
+                        ) { draft.addToQuantity(amount, locale: model.locale) }
+                    }
                 }
+            } else {
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
             if draft.isComplete(currency: model.currency, locale: model.locale) {
                 // Beside the quick amounts on a narrow screen the symbol gives way to the words.
                 ViewThatFits(in: .horizontal) {
@@ -194,14 +199,14 @@ struct LineKeyboardBar: View {
             } else if let next = draft.nextEmptyField(
                 after: focus.wrappedValue, currency: model.currency, locale: model.locale)
             {
-                Button("Next") { focus.wrappedValue = next }
-                    .fontWeight(.semibold)
-                    .accessibilityIdentifier("keyboard-next")
+                // A helper too: the one filled shape on a bar only ever means the line is done (LINE-02).
+                KeyboardHelper(
+                    title: String(localized: "Next"), spoken: String(localized: "Next field"), identifier: "bar-next"
+                ) {
+                    focus.wrappedValue = next
+                }
             }
         }
-        .font(.body)
-        .foregroundStyle(Palette.accent)
-        .buttonStyle(KeyboardBarButtonStyle())
         .frame(minHeight: 44)
         .padding(.horizontal, 16)
         .padding(.vertical, 2)
@@ -237,15 +242,5 @@ struct FilledCapsuleStyle: ButtonStyle {
             .frame(minHeight: minHeight)
             .background(Palette.accent.opacity(configuration.isPressed ? 0.8 : 1), in: .capsule)
             .contentShape(.capsule)
-    }
-}
-
-// The bar's words are short; each still needs a 44 by 44 target (A11Y-03).
-private struct KeyboardBarButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(.rect)
-            .opacity(configuration.isPressed ? 0.5 : 1)
     }
 }

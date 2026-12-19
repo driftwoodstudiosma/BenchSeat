@@ -111,7 +111,14 @@ struct DocumentListView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Palette.background)
-        .navigationTitle("Documents")
+        // No large title: at rest the owed total is the headline. The small title names the filter,
+        // so it still says what the list holds once the control has scrolled away, and its menu
+        // changes the filter from anywhere in the list (LIST-06, LIST-07).
+        .navigationTitle(filter.title(owedOnly: showsOwedOnly).words(term))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarTitleMenu {
+            Picker("Filter", selection: menuBinding) { filterChoices }
+        }
         .navigationSubtitle(headerIsOffScreen ? foldedSummary(summary) : "")
         .onScrollGeometryChange(for: Bool.self) { geometry in
             geometry.contentOffset.y + geometry.contentInsets.top > TopBubble.foldedOffset
@@ -169,6 +176,20 @@ struct DocumentListView: View {
         }
         .pickerStyle(.segmented)
         .labelsHidden()
+    }
+
+    /// The title menu's items: the segments' order, with All named in full as the title names it.
+    @ViewBuilder private var filterChoices: some View {
+        ForEach(ListFilter.allCases, id: \.self) { choice in
+            Text(choice.title(owedOnly: false).words(term)).tag(choice)
+        }
+    }
+
+    /// The same state as the segments; the owed view checks Invoices, and any choice leaves it.
+    private var menuBinding: Binding<ListFilter> {
+        Binding(
+            get: { filter.checked(owedOnly: showsOwedOnly) },
+            set: { filterBinding.wrappedValue = $0 })
     }
 
     /// Choosing any filter leaves the owed view.

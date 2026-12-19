@@ -69,6 +69,11 @@ struct EditorView: View {
                 .listStyle(.plain)
                 .scrollContentBackground(.hidden)
                 .scrollDismissesKeyboard(.interactively)
+                // The domain bar floats over the page; keyboard avoidance counts only the keyboard,
+                // so this keeps Customer Email above the bar too (EDIT-16).
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    if focus == .email { Color.clear.frame(height: 60).accessibilityHidden(true) }
+                }
                 .environment(\.defaultMinListRowHeight, 1)
                 .onChange(of: model.scrollTarget) { _, target in
                     guard let target else { return }
@@ -132,8 +137,9 @@ struct EditorView: View {
                     Label("More", systemImage: "ellipsis")
                 }
             }
-            // No bar over the keyboard for the page's fields: the checkmark, return, a tap on the
-            // page or a scroll ends editing (EDIT-02). The line sheet has its own (LINE-02).
+            // No Done bar over the keyboard for the page's fields: the checkmark, return, a tap on
+            // the page or a scroll ends editing (EDIT-02). The line sheet has its own (LINE-02).
+            // The one bar is Customer Email's domain buttons, until an @ is typed (EDIT-16; EditorPage).
             if focus != nil || phoneIsEditing {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done", systemImage: "checkmark", role: .confirm) {
@@ -172,7 +178,9 @@ struct EditorView: View {
         .onChange(of: model.content.customerName) { model.customerNameChanged() }
         .onChange(of: model.content.address) { model.addressChanged() }
         .onChange(of: focus) { _, field in
+            model.addressFocusChanged(field == .address)
             if field != .address { model.clearAddressSuggestions() }
+            if field == .email { model.emailFocused() }
             if field == .customer || field == .address { model.scrollTarget = field.map(ScrollTarget.field) }
         }
         // Add Customer and Add Them First at finalize (SEND-10).

@@ -168,10 +168,20 @@ extension Decimal {
         return "+\(self)"
     }
 
-    var quickAmountSpoken: String {
-        if self == Decimal(string: "0.25") { return String(localized: "Add a quarter") }
-        if self == Decimal(string: "0.5") { return String(localized: "Add a half") }
-        return String(localized: "Add one")
+    /// Read with the unit, since +½ is half an hour on Hours and half a day on Days (LINE-03).
+    func quickAmountSpoken(_ unit: LineUnit) -> String {
+        let days = unit == .days
+        if self == Decimal(string: "0.25") { return String(localized: "Add a quarter hour") }
+        if self == Decimal(string: "0.5") {
+            return days ? String(localized: "Add half a day") : String(localized: "Add half an hour")
+        }
+        return days ? String(localized: "Add one day") : String(localized: "Add one hour")
+    }
+
+    var quickAmountIdentifier: String {
+        if self == Decimal(string: "0.25") { return "quick-quarter" }
+        if self == Decimal(string: "0.5") { return "quick-half" }
+        return "quick-one"
     }
 }
 

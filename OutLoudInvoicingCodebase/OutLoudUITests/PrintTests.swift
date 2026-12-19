@@ -109,7 +109,7 @@ final class PrintTests: XCTestCase {
 
     func testTheSampleHasNoPrint() {
         let app = launchApp(fixture: "empty")
-        app.buttons["Invoices"].tap()
+        app.segmentedControls.buttons["Invoices"].tap()
         app.buttons["View Sample Invoice"].tap()
         XCTAssertTrue(app.navigationBars["Sample Invoice"].appears())
         XCTAssertFalse(button(app, "Save to Files").exists)

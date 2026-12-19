@@ -4,6 +4,26 @@ import SwiftData
 
 public enum ListFilter: String, CaseIterable, Sendable {
     case all, estimates, invoices, drafts
+
+    /// What the Documents bar's title names (LIST-07). The owed view is a narrowing of Invoices
+    /// with its own words; the words themselves, Estimates or Quotes among them, are the app's.
+    public func title(owedOnly: Bool) -> ListTitle {
+        if owedOnly { return .unpaidInvoices }
+        return switch self {
+        case .all: .allDocuments
+        case .estimates: .estimates
+        case .invoices: .invoices
+        case .drafts: .drafts
+        }
+    }
+
+    /// The filter the title menu checks: the owed view counts as Invoices (LIST-06).
+    public func checked(owedOnly: Bool) -> ListFilter { owedOnly ? .invoices : self }
+}
+
+/// The Documents bar's title (LIST-07).
+public enum ListTitle: Sendable, Equatable {
+    case allDocuments, estimates, invoices, drafts, unpaidInvoices
 }
 
 public enum DocumentQueries {

@@ -77,6 +77,8 @@ The owner reviews options on separate pages first, then picks. These are all dec
 | Replace with New Version: every message | https://claude.ai/artifact/TmvTnVnUDfWDbR7eYYFfh8 | A; confirmation trimmed; one phrase; earlier-version note adds printed (owner, December 16) |
 | Unfinished line bubbles: outline or not | https://claude.ai/artifact/FohMTJC9wusVzsCb13G4iH | Option C, ochre outline and fill (owner, December 18). Round 2 (B+, C+, Fix Them First) not chosen. |
 | No business name: when to ask and what to call it | https://claude.ai/artifact/SGn6WxC6um9psMwwLoT4Qy | 1 B, 2 B, with suggestions (owner, December 18) |
+| The top of Documents | https://claude.ai/artifact/13V1onnGBEYq9js7YzRE8v | C and D with all suggestions (owner, December 18). B and E rejected. |
+| Keyboard bar buttons | https://claude.ai/artifact/4KWA2K1rUqjHR3A3T3sdqS | D with all suggestions (owner, December 18). A, B, C and E rejected. |
 
 ---
 
@@ -347,6 +349,22 @@ Decided on the page "Finalize flow" (https://claude.ai/artifact/7MB1CNm4rhyNdiDv
 - **The confirmation stays**, with its notes and the unfinished-lines and missing-name sheets.
 - **The Finalized sheet is gone** (SEND-08 retired, screen 25b), with its iPad card and its Print button. The finished document opens directly; no pop-up and no toast.
 - **The Finalized card has no button** (SEND-09, option A). The screen's buttons never change: one filled, Share outlined beside it. The card goes after a share sheet closes or on leaving, never returns, and stays after printing.
+
+### Top of Documents and keyboard bars (December 18, Requirements 1.78 and 1.79, Technical Design 1.70, Styling Guidelines 0.60)
+
+Decided on the canvases "The top of Documents" (https://claude.ai/artifact/13V1onnGBEYq9js7YzRE8v, options C and D) and "Keyboard bar buttons" (https://claude.ai/artifact/4KWA2K1rUqjHR3A3T3sdqS, option D), with every suggestion.
+
+- **Documents has no large title (LIST-06, LIST-07).** The bar's small title names the filter (All Documents, Estimates or Quotes, Invoices, Drafts, Unpaid Invoices) and is iOS's own title menu over the same state as the segmented control. At rest the owed total is the largest text (about 40 pt, scaled with Dynamic Type); scrolled, the owed line stays as the subtitle. Why: scrolled, the bar repeated Documents and never said which filter was on, and at rest the biggest thing on screen was a word, not the money owed. Which title shows is `ListFilter.title(owedOnly:)` in OutLoudPersistence; the words are the app's.
+- **Keyboard bars (LINE-02, LINE-03, EDIT-16).** Every helper (quick amounts, Next, email domains) is a neutral capsule with ink text, 44 pt, drawn by one `KeyboardHelperStyle` in one scrolling `KeyboardHelperRow` with a trailing fade; Add Another Line is the only filled button. Why: plain words didn't read as buttons and +¼ was under 44 pt, while blue helpers would crowd the one action.
+
+### Keyboards and the line sheet (December 18, Requirements 1.77, Technical Design 1.69, Styling Guidelines 0.58)
+
+Decided on the canvas "Keyboards and the line sheet" (https://claude.ai/artifact/CmepMYLvN2LUazwW3EER8j), every recommendation with every suggestion.
+
+- **Email domains (new EDIT-16, option B):** up to four domain buttons on the keyboard's own bar while Customer Email or Company's Email has no @; recent customer domains first (on Company the business's own first), then gmail.com, icloud.com, yahoo.com, outlook.com. The order rule is `EmailDomains` in OutLoudDomain. On the page the bar is attached to the email field itself, because a keyboard item in the editor screen's own toolbar never showed for the page's rows; and the page adds 60 pt of bottom room while the field has the cursor, because keyboard avoidance doesn't count the floating bar.
+- **Address before typing (EDIT-05, option C):** the letter keyboard stays; the empty Address shows up to three recent addresses, this customer's last first. The rule is `RecentAddresses` in OutLoudDomain; nothing goes to Apple before typing.
+- **Line sheet (LINE-02, option A):** no change. The checkmark stays at the trailing confirm position, on Add Another Line's margin, and Taxable under the price.
+- **Company (PROF-02, option C):** the contact group has its labels above the values, and Job Details and Company share `AddressSuggestionCard`.
 
 ### Round of six (December 18, Requirements 1.76, Technical Design 1.68, Styling Guidelines 0.57)
 

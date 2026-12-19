@@ -1,95 +1,73 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Example with your settings" : {
-      "comment" : "Section header in Sales Tax, read not tapped (TAX-07)."
+    "All Documents" : {
+      "comment" : "Title-style. The Documents bar's title and menu item for the All filter (LIST-07)."
     },
-    "A made-up job, so you can see how your switches work." : {
-      "comment" : "Footer under the Sales Tax example (TAX-07)."
+    "Unpaid Invoices" : {
+      "comment" : "Title-style. The Documents bar's title while only what is owed shows (LIST-06, LIST-07)."
     },
-    "taxed" : {
-      "comment" : "After a category in the Sales Tax example: Labor · taxed (TAX-07)."
+    "Filter" : {
+      "comment" : "The Documents title menu's picker, read by VoiceOver (LIST-07)."
     },
-    "not taxed" : {
-      "comment" : "After a category in the Sales Tax example: Labor · not taxed (TAX-07)."
+    "Add a quarter hour" : {
+      "comment" : "Sentence-style. VoiceOver label of the +¼ keyboard-bar helper (LINE-03)."
     },
-    "%@ %@, %@" : {
-      "comment" : "VoiceOver, one line of the Sales Tax example: labor not taxed, $280.00 (TAX-07)."
+    "Add half an hour" : {
+      "comment" : "Sentence-style. VoiceOver label of +½ with Hours (LINE-03)."
     },
-    "Example, %@; total %@" : {
-      "comment" : "VoiceOver, the whole Sales Tax example (TAX-07)."
+    "Add one hour" : {
+      "comment" : "Sentence-style. VoiceOver label of +1 with Hours (LINE-03)."
     },
-    "For %@" : {
-      "comment" : "Title-style button. Duplicate for the original's customer, by name (NEW-07)."
+    "Add half a day" : {
+      "comment" : "Sentence-style. VoiceOver label of +½ with Days (LINE-03)."
     },
-    "For a New Customer" : {
-      "comment" : "Title-style button. Duplicate with the job and lines, without the customer (NEW-07)."
+    "Add one day" : {
+      "comment" : "Sentence-style. VoiceOver label of +1 with Days (LINE-03)."
     },
-    "%@ restored" : {
-      "comment" : "Message after Restore in Recently Deleted: EST-0017 restored (LIFE-08)."
+    "Next field" : {
+      "comment" : "Sentence-style. VoiceOver label of the keyboard bar's Next (LINE-02)."
     },
-    "Draft restored" : {
-      "comment" : "Message after Restore of a draft with no number (LIFE-08)."
+    "Recent" : {
+      "comment" : "Heading of the address card while the Address field is empty: addresses from the user's own documents (EDIT-05)."
     },
-    "Finished invoices can't be deleted, only voided." : {
-      "comment" : "Footer under the Recently Deleted list (LIFE-08)."
+    "Suggested addresses" : {
+      "comment" : "Sentence-style heading of the address card while typing (EDIT-05, PROF-02)."
     },
-    "Deleted %@ · %@" : {
-      "comment" : "In the Recently Deleted sheet: Deleted Nov 29 · Deletes in 19 days (LIFE-08)."
+    "Recent addresses" : {
+      "comment" : "VoiceOver name of the address card before typing (EDIT-05)."
     },
-    "%@ can't be restored" : {
-
+    "%@, %lld suggestions" : {
+      "comment" : "VoiceOver, when the address card appears: its heading and how many choices (EDIT-05, PROF-02).",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld suggestion"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%@, %lld suggestions"
+                }
+              }
+            }
+          }
+        }
+      }
     },
-    "%@ already has a new version in progress. Keep working on that one, or delete this one." : {
-
+    "Add at %@" : {
+      "comment" : "Title-style. VoiceOver label of a domain button over the email keyboard, for example Add at gmail.com (EDIT-16)."
     },
-    "%@ was voided, so it can't have a new version." : {
-
+    "%@, last job" : {
+      "comment" : "Second line of a recent address: it is on this customer's last document, for example Rosa Kettering, last job (EDIT-05)."
     },
-    "%@ was replaced by a newer version, so this one can't be finished." : {
-
-    },
-    "%@ is in Recently Deleted too. Restore %@ first." : {
-
-    },
-    "%@ can't have a new version any more." : {
-
-    },
-    "On the estimate" : {
-      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
-    },
-    "On the invoice" : {
-      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
-    },
-    "On the quote" : {
-      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
-    },
-    "Or your own name" : {
-      "comment" : "Sentence-style hint in the empty Business Name field."
-    },
-    "Updates the estimate as you type" : {
-      "comment" : "Sentence-style status under the line sheet label."
-    },
-    "Updates the invoice as you type" : {
-      "comment" : "Sentence-style status under the line sheet label."
-    },
-    "Updates the quote as you type" : {
-      "comment" : "Sentence-style status under the line sheet label."
-    },
-    "%@ stays Paid until you finalize %@. %@ then starts as Unpaid. Any copy you've already shared stays as it was." : {
-
-    },
-    "%@ stays Accepted until you finalize %@. %@ then starts as Open. Any copy you've already shared stays as it was." : {
-
-    },
-    "%@ stays Declined until you finalize %@. %@ then starts as Open. Any copy you've already shared stays as it was." : {
-
-    },
-    "%@ stays as it is until you finalize %@. Any copy you've already shared stays as it was." : {
-
-    },
-    "This is an earlier version. It can be shared, printed or duplicated, but not changed." : {
-
+    "used %@" : {
+      "comment" : "Second line of a recent address: when it was last used, for example used Dec 2 (EDIT-05)."
     },
     "" : {
 
@@ -127,6 +105,9 @@
     "%@ (your default)" : {
 
     },
+    "%@ %@, %@" : {
+      "comment" : "VoiceOver, one line of the Sales Tax example: labor not taxed, $280.00 (TAX-07)."
+    },
     "%@ already has %@" : {
       "localizations" : {
         "en" : {
@@ -137,7 +118,16 @@
         }
       }
     },
+    "%@ already has a new version in progress. Keep working on that one, or delete this one." : {
+
+    },
     "%@ already has an invoice draft" : {
+
+    },
+    "%@ can't be restored" : {
+
+    },
+    "%@ can't have a new version any more." : {
 
     },
     "%@ deleted" : {
@@ -158,6 +148,9 @@
           }
         }
       }
+    },
+    "%@ is in Recently Deleted too. Restore %@ first." : {
+
     },
     "%@ is Overdue, %@." : {
       "localizations" : {
@@ -228,6 +221,21 @@
     "%@ per sq ft" : {
 
     },
+    "%@ restored" : {
+      "comment" : "Message after Restore in Recently Deleted: EST-0017 restored (LIFE-08)."
+    },
+    "%@ stays Accepted until you finalize %@. %@ then starts as Open. Any copy you've already shared stays as it was." : {
+
+    },
+    "%@ stays as it is until you finalize %@. Any copy you've already shared stays as it was." : {
+
+    },
+    "%@ stays Declined until you finalize %@. %@ then starts as Open. Any copy you've already shared stays as it was." : {
+
+    },
+    "%@ stays Paid until you finalize %@. %@ then starts as Unpaid. Any copy you've already shared stays as it was." : {
+
+    },
     "%@ was declined. Start an invoice anyway?" : {
 
     },
@@ -250,6 +258,12 @@
           }
         }
       }
+    },
+    "%@ was replaced by a newer version, so this one can't be finished." : {
+
+    },
+    "%@ was voided, so it can't have a new version." : {
+
     },
     "%@, %@" : {
       "localizations" : {
@@ -394,6 +408,9 @@
     "210 × 297 mm" : {
 
     },
+    "A made-up job, so you can see how your switches work." : {
+      "comment" : "Footer under the Sales Tax example (TAX-07)."
+    },
     "A prefix can have up to %lld letters and numbers." : {
 
     },
@@ -407,6 +424,9 @@
 
     },
     "a quote" : {
+
+    },
+    "A sample invoice, drawn with the details on Company." : {
 
     },
     "A4" : {
@@ -434,19 +454,13 @@
         }
       }
     },
-    "Add a half" : {
-
-    },
-    "Add a quarter" : {
-
+    "Add Another Line" : {
+      "comment" : "Title-style button."
     },
     "Add Business Details" : {
       "comment" : "Title-style alert button."
     },
     "Add Customer" : {
-      "comment" : "Title-style button."
-    },
-    "Add Another Line" : {
       "comment" : "Title-style button."
     },
     "Add Job Details" : {
@@ -457,9 +471,6 @@
     },
     "Add Logo" : {
       "comment" : "Title-style button."
-    },
-    "Add one" : {
-
     },
     "Add Them First" : {
       "comment" : "Title-style button."
@@ -501,6 +512,9 @@
 
     },
     "Another invoice would bill your customer a second time for this job." : {
+
+    },
+    "As it prints. Tap for the full page." : {
 
     },
     "Asks when you finalize a document without a customer." : {
@@ -571,33 +585,6 @@
     },
     "Company Profile" : {
       "comment" : "Title-style settings row."
-    },
-    "Draft copied" : {
-
-    },
-    "New draft copied from %@" : {
-
-    },
-    "This looks like a Social Security number. It prints on every document." : {
-
-    },
-    "Your latest invoice, drawn with the details on Company. Finished documents keep their original look." : {
-
-    },
-    "Your latest estimate, drawn with the details on Company. Finished documents keep their original look." : {
-
-    },
-    "Your latest quote, drawn with the details on Company. Finished documents keep their original look." : {
-
-    },
-    "A sample invoice, drawn with the details on Company." : {
-
-    },
-    "As it prints. Tap for the full page." : {
-
-    },
-    "Opens the full page" : {
-
     },
     "Copy a quote's lines into a new invoice." : {
 
@@ -677,6 +664,9 @@
     "Deleted" : {
 
     },
+    "Deleted %@ · %@" : {
+      "comment" : "In the Recently Deleted sheet: Deleted Nov 29 · Deletes in 19 days (LIFE-08)."
+    },
     "Deleted drafts and estimates stay here for 30 days, then they're removed from all your devices. Tap one to restore it or delete it now." : {
 
     },
@@ -710,8 +700,14 @@
     "Draft" : {
 
     },
+    "Draft copied" : {
+
+    },
     "Draft deleted" : {
 
+    },
+    "Draft restored" : {
+      "comment" : "Message after Restore of a draft with no number (LIFE-08)."
     },
     "Draft, edited %@" : {
 
@@ -746,10 +742,10 @@
     "Duplicate as New Estimate" : {
       "comment" : "Title-style button."
     },
-    "Duplicate as New Quote" : {
+    "Duplicate as New Invoice" : {
       "comment" : "Title-style button."
     },
-    "Duplicate as New Invoice" : {
+    "Duplicate as New Quote" : {
       "comment" : "Title-style button."
     },
     "Duplicate number" : {
@@ -824,8 +820,11 @@
     "Estimates you haven't invoiced appear here." : {
 
     },
-    "Example" : {
-
+    "Example with your settings" : {
+      "comment" : "Section header in Sales Tax, read not tapped (TAX-07)."
+    },
+    "Example, %@; total %@" : {
+      "comment" : "VoiceOver, the whole Sales Tax example (TAX-07)."
     },
     "Expanded" : {
 
@@ -854,13 +853,13 @@
     "Finalize %@ with 1 unfinished line?" : {
 
     },
+    "Finalize %@ without a customer?" : {
+
+    },
     "Finalize %@ without your business details or a customer?" : {
 
     },
     "Finalize %@ without your business details?" : {
-
-    },
-    "Finalize %@ without a customer?" : {
 
     },
     "Finalize %@?" : {
@@ -881,6 +880,9 @@
     "Finished documents keep their size." : {
 
     },
+    "Finished invoices can't be deleted, only voided." : {
+      "comment" : "Footer under the Recently Deleted list (LIFE-08)."
+    },
     "Fit" : {
 
     },
@@ -892,6 +894,12 @@
     },
     "Flat rate" : {
 
+    },
+    "For %@" : {
+      "comment" : "Title-style button. Duplicate for the original's customer, by name (NEW-07)."
+    },
+    "For a New Customer" : {
+      "comment" : "Title-style button. Duplicate with the job and lines, without the customer (NEW-07)."
     },
     "For example, checks payable to your business" : {
 
@@ -1088,6 +1096,9 @@
     "New Blank Invoice" : {
       "comment" : "Title-style button."
     },
+    "New draft copied from %@" : {
+
+    },
     "New Estimate" : {
       "comment" : "Title-style button."
     },
@@ -1217,6 +1228,9 @@
     "Not counted as owed" : {
 
     },
+    "not taxed" : {
+      "comment" : "After a category in the Sales Tax example: Labor · not taxed (TAX-07)."
+    },
     "Notes" : {
 
     },
@@ -1247,6 +1261,15 @@
     "OK" : {
 
     },
+    "On the estimate" : {
+      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
+    },
+    "On the invoice" : {
+      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
+    },
+    "On the quote" : {
+      "comment" : "Sentence-style status under the line sheet label, once the line is complete."
+    },
     "Open" : {
 
     },
@@ -1265,6 +1288,9 @@
     "Opens the current version" : {
 
     },
+    "Opens the full page" : {
+
+    },
     "Opens the line to change it" : {
 
     },
@@ -1273,6 +1299,9 @@
     },
     "Optional" : {
 
+    },
+    "Or your own name" : {
+      "comment" : "Sentence-style hint in the empty Business Name field."
     },
     "Original" : {
 
@@ -1360,15 +1389,6 @@
     },
     "Print" : {
       "comment" : "Title-style menu item and button."
-    },
-    "Save to Files" : {
-      "comment" : "Title-style button."
-    },
-    "Zoom In" : {
-      "comment" : "Title-style VoiceOver action."
-    },
-    "Zoom Out" : {
-      "comment" : "Title-style VoiceOver action."
     },
     "Printed on every invoice, not on %@." : {
 
@@ -1494,6 +1514,9 @@
     },
     "Save" : {
 
+    },
+    "Save to Files" : {
+      "comment" : "Title-style button."
     },
     "Save your logo as a PNG or JPEG and choose it again." : {
 
@@ -1635,6 +1658,9 @@
     "Taxable by Default" : {
       "comment" : "Title-style section header."
     },
+    "taxed" : {
+      "comment" : "After a category in the Sales Tax example: Labor · taxed (TAX-07)."
+    },
     "Template" : {
       "comment" : "Title-style settings row."
     },
@@ -1668,10 +1694,16 @@
     "This invoice totals %@." : {
 
     },
+    "This is an earlier version. It can be shared, printed or duplicated, but not changed." : {
+
+    },
     "This is an example. It isn't saved to your documents and never gets a number." : {
 
     },
     "This locks this version and gives it its number. You can make a new version of it later." : {
+
+    },
+    "This looks like a Social Security number. It prints on every document." : {
 
     },
     "This quote totals %@." : {
@@ -1729,6 +1761,15 @@
     },
     "Unpaid, due on receipt" : {
 
+    },
+    "Updates the estimate as you type" : {
+      "comment" : "Sentence-style status under the line sheet label."
+    },
+    "Updates the invoice as you type" : {
+      "comment" : "Sentence-style status under the line sheet label."
+    },
+    "Updates the quote as you type" : {
+      "comment" : "Sentence-style status under the line sheet label."
     },
     "US Letter" : {
 
@@ -1844,6 +1885,15 @@
     "Your finished quote keeps its %@ number and its PDF." : {
 
     },
+    "Your latest estimate, drawn with the details on Company. Finished documents keep their original look." : {
+
+    },
+    "Your latest invoice, drawn with the details on Company. Finished documents keep their original look." : {
+
+    },
+    "Your latest quote, drawn with the details on Company. Finished documents keep their original look." : {
+
+    },
     "Your logo" : {
 
     },
@@ -1852,6 +1902,12 @@
     },
     "Zoom %lld percent" : {
 
+    },
+    "Zoom In" : {
+      "comment" : "Title-style VoiceOver action."
+    },
+    "Zoom Out" : {
+      "comment" : "Title-style VoiceOver action."
     }
   },
   "version" : "1.0"

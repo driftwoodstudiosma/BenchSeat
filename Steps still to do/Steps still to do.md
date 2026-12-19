@@ -337,6 +337,31 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 - [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
+## Round 27 · Top of Documents and keyboard bars (December 18)
+
+Built, with tests (Requirements 1.78 and 1.79, Technical Design 1.70, Styling Guidelines 0.60; canvases https://claude.ai/artifact/13V1onnGBEYq9js7YzRE8v and https://claude.ai/artifact/4KWA2K1rUqjHR3A3T3sdqS): no large title on Documents, the bar's title names the filter and is its menu, the owed total leads (LIST-06, LIST-07); every keyboard-bar helper is a neutral capsule and Add Another Line the only filled button (LINE-02, LINE-03, EDIT-16). The PDF and page snapshots don't change. Golden screens for the owner to redraw, every device and mode; don't redraw them unless asked. Until then the Requirements win.
+
+- [ ] **05, 05b, 05c, 05d, 05e, 05f, 05h, 43, 46 and 46b:** no large Documents title; the bar's small title with its chevron (All Documents, or the filter shown; Unpaid Invoices on 05e) and the gear; the owed total as the largest text. Screens that show the list behind a sheet go in the same pass.
+- [ ] **New 05i:** the title menu open, with All Documents, Estimates, Invoices and Drafts and a checkmark on the current one.
+- [ ] **15, 15b, 16 to 16c, 17, 17b, 18 and 46:** the line sheet's keyboard bar with neutral helper capsules (+¼ +½ +1, Next) and Add Another Line the only filled button.
+- [ ] **13b and 36c:** the email domain helpers as neutral capsules, the fourth cut off under the fade.
+- [ ] **VoiceOver, on a device:** the system title menu reads the filter's name as a button; the handover's "Filter, Invoices, button" wording and the one-sentence owed header ("Owed to you, 1,460 dollars, 2 unpaid invoices, 1 overdue") aren't forced, because the title is iOS's own and the total and count are separate buttons. Say if either should change.
+- [ ] **Owner: glass buttons on the keyboard bars.** The handover offered iOS's `.glass` for the helpers and `.glassProminent` for Add Another Line before the custom capsule; not tried. Set aside for a wider UI discussion (owner, December 18).
+- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
+
+## Round 26 · Keyboards and the line sheet (December 18)
+
+Built, with tests (Requirements 1.77, Technical Design 1.69, Styling Guidelines 0.58; canvas https://claude.ai/artifact/CmepMYLvN2LUazwW3EER8j): email domain buttons (new EDIT-16), recent addresses before typing (EDIT-05), Company's stacked contact fields and the shared address card (PROF-02), and the line sheet's checkmark and Taxable recorded as they are (LINE-02; no code: the checkmark and Add Another Line already share the 20 pt trailing margin). Golden screens for the owner to redraw, every device and mode; don't redraw them unless asked. Until then the Requirements win.
+
+- [ ] **New 13b:** Customer Email with the domain bar over the keyboard.
+- [ ] **New 13c:** the empty Address with the Recent card (803 Sorrel Ct, Brindle Falls · Rosa Kettering, last job). It shares the card with 36d.
+- [ ] **36:** Company with the contact labels above their values.
+- [ ] **New 36c:** Company's Email with the domain bar.
+- [ ] **New 36d:** Company's Address with the Suggested addresses card.
+- [ ] **Owner: domains outside the US** (Requirements 27.2), decided with each region's release.
+- [x] **On an iPhone:** at the default text size only three domains fit across an iPhone 17's keyboard bar, so @outlook.com is reached by scrolling the bar sideways, as EDIT-16 allows. Settled December 18: the row scrolls under a fade (Round 27).
+- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
+
 ## Round 25 · Round of six (December 18)
 
 Built, with tests (Requirements 1.76, Technical Design 1.68, Styling Guidelines 0.57; canvas https://claude.ai/artifact/6q2PBJJDYcmdJN4ygXCoiv): Duplicate for the same customer or a new one (NEW-07), About's order (SET-04), the Top bubble leaving 1.5 seconds after the list rests (LIST-13), the Sales Tax example with its lines (TAX-07), Valid For's order (SET-03), and Recently Deleted's sheet and swipes (LIFE-08). Golden screens for the owner to redraw, every device and mode; don't redraw them unless asked. Until then the Requirements win.

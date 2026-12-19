@@ -5,15 +5,19 @@ import Observation
 public struct AddressSuggestion: Hashable, Identifiable, Sendable {
     public var title: String
     public var subtitle: String
+    /// The address as it was stored, for one from the user's own documents; its subtitle may
+    /// also say where it came from, which is not part of the address.
+    public var fills: String?
 
-    public init(title: String, subtitle: String) {
+    public init(title: String, subtitle: String, fills: String? = nil) {
         self.title = title
         self.subtitle = subtitle
+        self.fills = fills
     }
 
-    public var id: String { "\(title)|\(subtitle)" }
+    public var id: String { fills ?? "\(title)|\(subtitle)" }
     /// What choosing the suggestion puts in the field.
-    public var address: String { subtitle.isEmpty ? title : "\(title), \(subtitle)" }
+    public var address: String { fills ?? (subtitle.isEmpty ? title : "\(title), \(subtitle)") }
 }
 
 /// Apple's address search as the user types. It asks for no location permission, and a failure

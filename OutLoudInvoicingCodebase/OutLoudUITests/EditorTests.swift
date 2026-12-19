@@ -152,7 +152,7 @@ final class EditorTests: XCTestCase {
         startNew(app, "New Estimate")
         element(app, "add-line").tap()
         XCTAssertTrue(element(app, "line-description").hasFocus())
-        XCTAssertTrue(element(app, "keyboard-next").exists)
+        XCTAssertTrue(element(app, "bar-next").exists)
         XCTAssertFalse(element(app, "keyboard-hide").exists)
         XCTAssertFalse(element(app, "keyboard-another-line").exists)
         XCTAssertTrue(element(app, "line-done").hasLabel("Done"))
@@ -160,19 +160,19 @@ final class EditorTests: XCTestCase {
         // Description filled: Next skips to the hours, then the rate. The first tap after typeText
         // can be dropped (Technical Design 18.5), so Next is tapped again only while it is still there.
         for _ in 0..<3 where !element(app, "line-quantity").hasFocus(timeout: 2) {
-            element(app, "keyboard-next").tap()
+            element(app, "bar-next").tap()
         }
         XCTAssertTrue(element(app, "line-quantity").hasFocus())
         app.typeText("3")
-        element(app, "keyboard-next").tap()
+        element(app, "bar-next").tap()
         XCTAssertTrue(element(app, "line-price").hasFocus())
         // The only gap has the cursor: no Next, and nothing to add yet.
-        XCTAssertFalse(element(app, "keyboard-next").exists)
+        XCTAssertFalse(element(app, "bar-next").exists)
         XCTAssertFalse(element(app, "keyboard-another-line").exists)
         app.typeText("85")
         XCTAssertTrue(element(app, "keyboard-another-line").appears())
         XCTAssertTrue(element(app, "keyboard-another-line").hasLabel("Add Another Line"))
-        XCTAssertFalse(element(app, "keyboard-next").exists)
+        XCTAssertFalse(element(app, "bar-next").exists)
         // In every field once complete, not only the last.
         element(app, "line-description").tap()
         XCTAssertTrue(element(app, "line-description").hasFocus())
@@ -197,10 +197,10 @@ final class EditorTests: XCTestCase {
         element(app, "add-line").tap()
         XCTAssertTrue(element(app, "line-description").hasFocus())
         type(app, "line-price", "85")
-        element(app, "keyboard-next").tap()
+        element(app, "bar-next").tap()
         XCTAssertTrue(element(app, "line-description").hasFocus())
         app.typeText("Stair treads")
-        element(app, "keyboard-next").tap()
+        element(app, "bar-next").tap()
         XCTAssertTrue(element(app, "line-quantity").hasFocus())
         app.typeText("3")
         XCTAssertTrue(element(app, "line-amount").hasLabel("$255.00"))
@@ -368,7 +368,7 @@ final class EditorTests: XCTestCase {
         let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(keyboard.appears())
         let window = app.windows.firstMatch.frame
-        let bar = element(app, "keyboard-next").frame
+        let bar = element(app, "bar-next").frame
         XCTAssertLessThanOrEqual(bar.maxY, keyboard.frame.minY + 1, "the bar is under the keyboard")
         for id in ["line-amount", "line-description", "line-done", "line-status"] {
             let frame = element(app, id).frame
@@ -381,11 +381,11 @@ final class EditorTests: XCTestCase {
             let field = element(app, id)
             // The first tap after typeText can be dropped (Technical Design 18.5).
             for _ in 0..<3 where !field.hasFocus(timeout: 2) {
-                element(app, "keyboard-next").tap()
+                element(app, "bar-next").tap()
             }
             XCTAssertTrue(field.hasFocus())
             app.typeText(text)
-            let next = app.descendants(matching: .any).matching(identifier: "keyboard-next").firstMatch
+            let next = app.descendants(matching: .any).matching(identifier: "bar-next").firstMatch
             let top = (next.exists ? next : element(app, "keyboard-another-line")).frame.minY
             XCTAssertLessThanOrEqual(field.frame.maxY, top - 4, "\(id) is under the keyboard bar")
         }
@@ -603,20 +603,20 @@ final class EditorTests: XCTestCase {
         element(app, "add-line").tap()
         // Next, as a person would: on the smallest iPhone the bar covers Hours until then.
         XCTAssertTrue(element(app, "line-description").hasFocus())
-        element(app, "keyboard-next").tap()
+        element(app, "bar-next").tap()
         XCTAssertTrue(element(app, "line-quantity").hasFocus())
         element(app, "line-quantity").typeText("2")
-        app.buttons["Add a half"].tap()
+        app.buttons["Add half an hour"].tap()
         XCTAssertEqual(element(app, "line-quantity").value as? String, "2.5")
         // Only in the quantity field. Under a loaded full run a tap can be dropped; a person
         // would tap Next again.
         for _ in 0..<3 where !element(app, "line-price").hasFocus(timeout: 2) {
-            element(app, "keyboard-next").tap()
+            element(app, "bar-next").tap()
         }
         // The price field's bar: Next back to the empty description, and no quick amount to tap.
-        XCTAssertTrue(element(app, "keyboard-next").appears())
+        XCTAssertTrue(element(app, "bar-next").appears())
         XCTAssertFalse(element(app, "keyboard-another-line").exists)
-        XCTAssertFalse(app.buttons["Add a half"].exists && app.buttons["Add a half"].isHittable)
+        XCTAssertFalse(app.buttons["Add half an hour"].exists && app.buttons["Add half an hour"].isHittable)
         app.buttons["Flat"].tap()
         XCTAssertFalse(element(app, "line-quantity").exists)
     }
@@ -788,12 +788,12 @@ final class EditorTests: XCTestCase {
         openDraft(app, "José Ortega")
         app.buttons["More"].tap()
         app.buttons["Delete Draft"].tap()
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
         XCTAssertTrue(shows(app, "Draft deleted"))
         XCTAssertFalse(element(app, "row-draft-José Ortega").exists)
         app.buttons["Undo"].tap()
         XCTAssertTrue(element(app, "row-draft-José Ortega").appears())
-        XCTAssertTrue(app.navigationBars["Documents"].exists)
+        XCTAssertTrue(documentsBar(app).exists)
     }
 
     // EDIT-02: Preview, then Delete Draft in a section of its own, and nothing else.
@@ -893,5 +893,152 @@ final class EditorTests: XCTestCase {
     private func hasValue(_ element: XCUIElement, _ value: String) -> Bool {
         let reads = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: element)
         return XCTWaiter().wait(for: [reads], timeout: 5) == .completed
+    }
+
+    // EDIT-16: domain buttons over the keyboard on Customer Email until an @ is typed, and the
+    // domain of a customer email on another document comes first.
+    func testEmailDomainButtons() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "job-details").tap()
+        type(app, "field-email", "rosa.k")
+        let bar = element(app, "email-domains")
+        XCTAssertTrue(bar.appears(), "no domain buttons over the keyboard")
+        let buttons = ["gmail.com", "icloud.com", "yahoo.com", "outlook.com"].map { element(app, "domain-\($0)") }
+        XCTAssertTrue(buttons.allSatisfy(\.exists))
+        XCTAssertEqual(buttons.map(\.frame.minX), buttons.map(\.frame.minX).sorted(), "not in order")
+        XCTAssertEqual(
+            app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'domain-'"))
+                .count, 4)
+        XCTAssertEqual(buttons[0].label, "Add at gmail.com")
+        buttons[0].tap()
+        XCTAssertEqual(element(app, "field-email").value as? String, "rosa.k@gmail.com")
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 3), "the bar stayed after the @")
+        XCTAssertTrue(element(app, "field-email").hasFocus(), "the cursor left the field")
+
+        // Typing the @ by hand hides it too. Then this address's domain is offered on the next document.
+        element(app, "keyboard-done").tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(documentsBar(app).appears())
+        startNew(app, "New Invoice")
+        element(app, "job-details").tap()
+        type(app, "field-email", "pat")
+        XCTAssertTrue(element(app, "domain-gmail.com").appears())
+        XCTAssertLessThan(
+            element(app, "domain-gmail.com").frame.minX, element(app, "domain-icloud.com").frame.minX)
+        element(app, "field-email").typeText("@")
+        XCTAssertTrue(bar.waitForNonExistence(timeout: 3), "the bar stayed after typing @")
+    }
+
+    // EDIT-16: a domain used on another document is the first button.
+    func testEmailDomainFromAnEarlierDocumentComesFirst() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        type(app, "customer-name", "Rosa Kettering")
+        element(app, "job-details").tap()
+        type(app, "field-email", "rosa@brindlefalls.example")
+        element(app, "keyboard-done").tap()
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(documentsBar(app).appears())
+        startNew(app, "New Invoice")
+        element(app, "job-details").tap()
+        type(app, "field-email", "pat")
+        let first = element(app, "domain-brindlefalls.example")
+        XCTAssertTrue(first.appears(), "the earlier domain is not offered")
+        XCTAssertLessThan(first.frame.minX, element(app, "domain-gmail.com").frame.minX)
+        XCTAssertFalse(element(app, "domain-outlook.com").exists, "more than four buttons")
+    }
+
+    // EDIT-05: the empty Address offers this customer's last address first, before typing.
+    func testRecentAddressesBeforeTyping() {
+        let app = launchApp(fixture: "documents")
+        startNew(app, "New Estimate")
+        type(app, "customer-name", "Rosa Kettering")
+        element(app, "keyboard-done").tap()
+        element(app, "job-details").tap()
+        let address = element(app, "field-address")
+        XCTAssertTrue(address.appears())
+        address.tap()
+        let card = element(app, "address-suggestions")
+        XCTAssertTrue(card.appears(), "no recent addresses before typing")
+        XCTAssertTrue(card.label.hasPrefix("Recent addresses"), card.label)
+        let first = element(app, "address-suggestion")
+        XCTAssertTrue(first.label.contains("803 Sorrel Ct"), first.label)
+        XCTAssertTrue(first.label.contains("Rosa Kettering, last job"), first.label)
+
+        // Typing replaces the list with the typed matches: here none.
+        address.typeText("2")
+        XCTAssertTrue(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'last job'")).firstMatch
+                .waitForNonExistence(timeout: 3))
+
+        // Choosing one fills the field.
+        address.typeText(XCUIKeyboardKey.delete.rawValue)
+        XCTAssertTrue(element(app, "address-suggestion").appears())
+        element(app, "address-suggestion").tap()
+        XCTAssertEqual(address.value as? String, "803 Sorrel Ct, Brindle Falls")
+    }
+
+    // EDIT-05: a first document has no addresses to offer before typing.
+    func testNoRecentAddressesOnAFirstDocument() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "job-details").tap()
+        element(app, "field-address").tap()
+        XCTAssertTrue(app.keyboards.firstMatch.appears())
+        XCTAssertFalse(element(app, "address-suggestions").waitForExistence(timeout: 2))
+    }
+
+    // LINE-02, LINE-03: the bar's helpers are neutral capsules at least 44 by 44, +½ adds at once,
+    // Next is a helper on an unfinished line, and Add Another Line the one action on a complete one.
+    func testKeyboardBarHelpers() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "add-line").tap()
+        type(app, "line-description", "Stair treads")
+        XCTAssertTrue(element(app, "bar-next").appears(), "no Next on an unfinished line")
+        XCTAssertEqual(element(app, "bar-next").label, "Next field")
+        type(app, "line-quantity", "2")
+        let helpers = [
+            ("quick-quarter", "Add a quarter hour"), ("quick-half", "Add half an hour"), ("quick-one", "Add one hour"),
+        ]
+        for (id, spoken) in helpers {
+            let button = element(app, id)
+            XCTAssertTrue(button.appears(), "\(id) is missing")
+            XCTAssertTrue(button.isHittable, "\(id) can't be tapped")
+            XCTAssertEqual(button.label, spoken)
+            XCTAssertGreaterThanOrEqual(button.frame.width, 44, "\(id) is narrower than 44")
+            XCTAssertGreaterThanOrEqual(button.frame.height, 44, "\(id) is shorter than 44")
+        }
+        element(app, "quick-half").tap()
+        XCTAssertEqual(element(app, "line-quantity").value as? String, "2.5")
+        type(app, "line-price", "80")
+        XCTAssertTrue(element(app, "keyboard-another-line").appears(), "no Add Another Line on a complete line")
+        XCTAssertFalse(element(app, "bar-next").exists, "Next and Add Another Line together")
+    }
+
+    // EDIT-16: the domain helpers in Customer Email; the fourth is reached by scrolling the row.
+    func testEmailDomainsScrollToTheFourth() {
+        let app = launchApp(fixture: "empty")
+        startNew(app, "New Estimate")
+        element(app, "job-details").tap()
+        type(app, "field-email", "rosa.k")
+        let first = element(app, "domain-gmail.com")
+        XCTAssertTrue(first.appears())
+        XCTAssertEqual(first.label, "Add at gmail.com")
+        XCTAssertGreaterThanOrEqual(first.frame.height, 44)
+        // The keyboard's bar gives its buttons no visible frame to swipe on, so the drag is by
+        // screen position, from the first domain leftwards.
+        let fourth = element(app, "domain-outlook.com")
+        let width = app.frame.width
+        if fourth.frame.maxX > width {
+            let origin = app.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(CGVector(dx: width * 0.8, dy: first.frame.midY))
+            let end = origin.withOffset(CGVector(dx: width * 0.1, dy: first.frame.midY))
+            start.press(forDuration: 0.05, thenDragTo: end)
+        }
+        XCTAssertLessThanOrEqual(fourth.frame.maxX, width, "the fourth domain can't be reached")
+        fourth.tap()
+        XCTAssertEqual(element(app, "field-email").value as? String, "rosa.k@outlook.com")
     }
 }

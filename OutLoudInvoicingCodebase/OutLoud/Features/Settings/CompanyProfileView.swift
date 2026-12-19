@@ -26,6 +26,9 @@ struct CompanyProfileView: View {
     @State private var addressCompleter = AddressCompleter()
     @State private var chosenAddress: String?
     @FocusState private var addressFocused: Bool
+    @FocusState private var emailFocused: Bool
+    /// The buttons over the keyboard while Email has no @ (EDIT-16).
+    @State private var emailDomains = EmailDomains.defaults
     /// A multi-line field filled from outside keeps its scroll position and can show only the last
     /// line; a new identity draws the chosen address from its first line.
     @State private var addressFieldID = 0
@@ -58,16 +61,19 @@ struct CompanyProfileView: View {
                     .listRowInsets(EdgeInsets(top: 14, leading: 8, bottom: 0, trailing: 8))
                     .listRowSeparator(.hidden)
             }
+            // The one Settings group with labels above the values, like Job Details: names,
+            // addresses and emails are long, and a label at the left leaves them little room (PROF-02).
             Section {
-                field(
-                    "Business Name", \.name, id: "profile-name", content: .organizationName, capitalization: .words,
-                    prompt: "Or your own name")
-                // Not LabeledContent: its value keeps to one line, and an address needs several.
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text("Address").foregroundStyle(Palette.ink)
+                stacked("Business Name") {
+                    TextField("Business Name", text: $fields.name, prompt: Text("Or your own name"))
+                        .textContentType(.organizationName)
+                        .textInputAutocapitalization(.words)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("profile-name")
+                }
+                stacked("Address") {
                     TextField("Address", text: $fields.address, prompt: Text("Optional"), axis: .vertical)
                         .lineLimit(1...4)
-                        .multilineTextAlignment(.trailing)
                         .textContentType(.fullStreetAddress)
                         .textInputAutocapitalization(.words)
                         .focused($addressFocused)
@@ -75,16 +81,31 @@ struct CompanyProfileView: View {
                         .accessibilityIdentifier("profile-address")
                 }
                 .id(Self.addressRow)
-                if addressFocused { addressSuggestions }
-                LabeledContent("Phone") {
+                if addressFocused, !addressCompleter.suggestions.isEmpty { addressSuggestions }
+                stacked("Phone") {
                     PhoneField(
                         text: $fields.phone, isEditing: .constant(false), prompt: String(localized: "Optional"),
                         label: String(localized: "Phone"),
                         format: { PhoneFormatter.format($0, region: app.locale.region?.identifier) },
-                        textColor: .label, alignment: .right, identifier: "profile-phone")
+                        textColor: .label, alignment: .natural, identifier: "profile-phone")
                 }
-                field("Email", \.email, id: "profile-email", content: .emailAddress, keyboard: .emailAddress)
-                field("Website", \.website, id: "profile-website", content: .URL, keyboard: .URL)
+                stacked("Email") {
+                    TextField("Email", text: $fields.email, prompt: Text("Optional"))
+                        .textContentType(.emailAddress)
+                        .keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .focused($emailFocused)
+                        .accessibilityIdentifier("profile-email")
+                }
+                stacked("Website") {
+                    TextField("Website", text: $fields.website, prompt: Text("Optional"))
+                        .textContentType(.URL)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .accessibilityIdentifier("profile-website")
+                }
             } footer: {
                 VStack(alignment: .leading, spacing: 6) {
                     // The same quiet check as the customer email (EDIT-04); it never blocks.
@@ -132,6 +153,21 @@ struct CompanyProfileView: View {
         }
         .settingsScreen(String(localized: "Company"))
         .scrollDismissesKeyboard(.interactively)
+        .toolbar {
+            ToolbarItem(placement: .keyboard) {
+                if emailFocused, EmailDomains.showsChoices(for: fields.email) {
+                    EmailDomainBar(domains: emailDomains) {
+                        fields.email = EmailDomains.completing(fields.email, with: $0)
+                    }
+                }
+            }
+        }
+        .onChange(of: emailFocused) { _, focused in
+            guard focused else { return }
+            // The business's own domain first, from the email last saved, then its customers'.
+            let own = EmailDomains.domain(of: profile.email).map { [$0] } ?? []
+            Task { emailDomains = EmailDomains.choices(recent: own + (await app.recentEmailDomains(excluding: nil))) }
+        }
         .onAppear {
             guard !loaded else { return }
             loaded = true
@@ -267,44 +303,29 @@ struct CompanyProfileView: View {
 
     // MARK: Rows
 
-    /// Rows under the Address field, as on the page (EDIT-05); choosing one fills the whole address.
-    @ViewBuilder private var addressSuggestions: some View {
-        ForEach(addressCompleter.suggestions) { suggestion in
-            Button {
-                chosenAddress = suggestion.address
-                fields.address = suggestion.address
-                addressCompleter.clear()
-                addressFocused = false
-                addressFieldID += 1
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(suggestion.title).foregroundStyle(Palette.ink)
-                    if !suggestion.subtitle.isEmpty {
-                        Text(suggestion.subtitle).font(.subheadline).foregroundStyle(Palette.secondary)
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("profile-address-suggestion")
+    /// Apple's suggestions in the card the page uses too (EDIT-05), on a row of its own with no
+    /// group background, so it never reads as more fields. Choosing one fills the whole address.
+    private var addressSuggestions: some View {
+        AddressSuggestionCard(heading: .suggested, suggestions: addressCompleter.suggestions) { suggestion in
+            chosenAddress = suggestion.address
+            fields.address = suggestion.address
+            addressCompleter.clear()
+            addressFocused = false
+            addressFieldID += 1
         }
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0))
+        .listRowSeparator(.hidden)
     }
 
-    private func field(
-        _ title: LocalizedStringKey, _ keyPath: WritableKeyPath<ProfileFields, String>, id: String,
-        content: UITextContentType, keyboard: UIKeyboardType = .default,
-        capitalization: TextInputAutocapitalization = .never, prompt: LocalizedStringKey = "Optional"
-    ) -> some View {
-        LabeledContent(title) {
-            TextField(title, text: $fields[dynamicMember: keyPath], prompt: Text(prompt))
-                .multilineTextAlignment(.trailing)
-                .textContentType(content)
-                .keyboardType(keyboard)
-                .textInputAutocapitalization(capitalization)
-                .autocorrectionDisabled()
-                .accessibilityIdentifier(id)
+    /// The label above a full-width value, as in Job Details (PROF-02). The field reads the label.
+    private func stacked(_ title: LocalizedStringKey, @ViewBuilder field: () -> some View) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.subheadline).foregroundStyle(Palette.secondary).accessibilityHidden(true)
+            field().frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.vertical, 4)
+        .frame(minHeight: 52)
     }
 
     /// A label the user can change (Lic., RFC, VAT) and its number.

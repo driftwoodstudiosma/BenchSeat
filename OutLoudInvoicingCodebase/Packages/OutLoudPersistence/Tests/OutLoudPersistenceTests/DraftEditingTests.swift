@@ -175,4 +175,37 @@ struct DraftEditingTests {
                 == ["803 Sorghum Rd", "803 Sorrel Ct"])
         #expect(try await h.store.addressSuggestions(matching: "803 sorrel ct", excluding: own).isEmpty)
     }
+
+    @Test("Before typing, the addresses on other documents come most recent first, never a deleted one")
+    func addressUses() async throws {
+        let h = try Harness()
+        let own = try h.seedDraft(.estimate) { $0.address = "41 Wren St" }
+        try h.seedDraft(.invoice, created: day(2026, 12, 2)) { $0.address = "803 Sorrel Ct, Brindle Falls" }
+        try h.seedDraft(.invoice, customer: "Pat Lindqvist", created: day(2026, 12, 3)) {
+            $0.address = "88 Elder Row"
+        }
+        try h.seedDraft(.invoice, customer: "Dana Whitfield", created: day(2026, 12, 4))
+        let gone = try h.seedDraft(.invoice, created: day(2026, 12, 5)) { $0.address = "9 Gone Way" }
+        try await h.store.softDelete(gone, now: day(2026, 12, 6))
+
+        let uses = try await h.store.addressUses(excluding: own)
+        #expect(uses.map(\.address) == ["88 Elder Row", "803 Sorrel Ct, Brindle Falls"])
+        #expect(uses.map(\.customerName) == ["Pat Lindqvist", "Rosa Kettering"])
+        #expect(
+            RecentAddresses.ranked(uses, customer: "Rosa Kettering").map(\.address)
+                == ["803 Sorrel Ct, Brindle Falls", "88 Elder Row"])
+    }
+
+    @Test("Email domains from other documents, most recent first, only from addresses that pass the check")
+    func recentEmailDomains() async throws {
+        let h = try Harness()
+        let own = try h.seedDraft(.estimate) { $0.customerEmail = "rosa@own.example" }
+        try h.seedDraft(.invoice, created: day(2026, 12, 2)) { $0.customerEmail = "rosa@kettering.example" }
+        try h.seedDraft(.invoice, created: day(2026, 12, 3)) { $0.customerEmail = "Pat@BrindleFalls.example" }
+        try h.seedDraft(.invoice, created: day(2026, 12, 4)) { $0.customerEmail = "dana@nodot" }
+
+        #expect(
+            try await h.store.recentEmailDomains(excluding: own) == ["brindlefalls.example", "kettering.example"])
+        #expect(try await h.store.recentEmailDomains(excluding: nil).first == "own.example")
+    }
 }

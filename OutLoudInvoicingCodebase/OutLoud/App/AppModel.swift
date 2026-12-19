@@ -167,6 +167,16 @@ final class AppModel {
         return (try? await store.addressSuggestions(matching: text, excluding: id)) ?? []
     }
 
+    func addressUses(excluding id: UUID) async -> [AddressUse] {
+        guard let store else { return [] }
+        return (try? await store.addressUses(excluding: id)) ?? []
+    }
+
+    func recentEmailDomains(excluding id: UUID?) async -> [String] {
+        guard let store else { return [] }
+        return (try? await store.recentEmailDomains(excluding: id)) ?? []
+    }
+
     // MARK: Pages (TD-08, TD-09)
 
     /// The miniature for a list row, made off the main thread and kept in memory. A finished

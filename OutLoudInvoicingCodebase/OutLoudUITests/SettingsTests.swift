@@ -97,11 +97,11 @@ final class SettingsTests: XCTestCase {
     /// Back to the document list from anywhere in Settings.
     private func closeSettings(_ app: XCUIApplication) {
         var steps = 0
-        while !app.navigationBars["Documents"].exists, steps < 5 {
+        while !documentsBar(app).exists, steps < 5 {
             back(app)
             steps += 1
         }
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
     }
 
     /// The company profile over a document closes with Done.
@@ -354,7 +354,7 @@ final class SettingsTests: XCTestCase {
         reveal(app, "settings-next-estimate")
         XCTAssertTrue(reads(app, "settings-next-estimate", "QUO-0019"))
         closeSettings(app)
-        XCTAssertTrue(app.buttons["Quotes"].appears())
+        XCTAssertTrue(app.segmentedControls.buttons["Quotes"].appears())
     }
 
     // SET-03: the choice that is not a number of days first and Custom last, in both lists.
@@ -704,5 +704,55 @@ final class SettingsTests: XCTestCase {
         back(app)
         open(app, "settings-diagnostics")
         XCTAssertTrue(showsText(app, containing: "Out Loud Invoicing diagnostics"))
+    }
+
+    // PROF-02: the contact fields have their labels above full-width values.
+    func testCompanyContactFieldsAreStacked() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-profile")
+        for (label, id) in [
+            ("Business Name", "profile-name"), ("Address", "profile-address"), ("Phone", "profile-phone"),
+            ("Email", "profile-email"), ("Website", "profile-website"),
+        ] {
+            let field = element(app, id)
+            XCTAssertTrue(field.appears(), "\(id) is missing")
+            let title = app.staticTexts.matching(NSPredicate(format: "label == %@", label)).firstMatch
+            XCTAssertTrue(title.exists, "\(label) is missing")
+            XCTAssertLessThanOrEqual(title.frame.maxY, field.frame.minY + 1, "\(label) is not above its field")
+            XCTAssertEqual(title.frame.minX, field.frame.minX, accuracy: 6, "\(label) and its value don't line up")
+            XCTAssertGreaterThan(field.frame.width, app.windows.firstMatch.frame.width * 0.6, "\(id) is not full width")
+        }
+    }
+
+    // EDIT-16 on Company: the business's own domain first; an @ hides the bar; Website keeps .com.
+    func testCompanyEmailDomainButtons() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-profile")
+        type(app, "profile-email", "stairs", replacing: true)
+        XCTAssertTrue(element(app, "email-domains").appears(), "no domain buttons over the keyboard")
+        let own = element(app, "domain-brindlefalls.example")
+        XCTAssertTrue(own.exists)
+        XCTAssertLessThan(own.frame.minX, element(app, "domain-gmail.com").frame.minX)
+        own.tap()
+        XCTAssertEqual(element(app, "profile-email").value as? String, "stairs@brindlefalls.example")
+        XCTAssertTrue(element(app, "email-domains").waitForNonExistence(timeout: 3))
+        type(app, "profile-website", "")
+        XCTAssertFalse(element(app, "email-domains").exists)
+        XCTAssertTrue(app.keyboards.buttons[".com"].exists || app.keyboards.keys[".com"].exists, "no .com key")
+    }
+
+    // PROF-02, EDIT-05: Apple's suggestions on Company come in the shared card. They need a
+    // network connection, so with none the test stops rather than fails.
+    func testCompanyAddressSuggestionsCard() throws {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-profile")
+        type(app, "profile-address", "65 Mill", replacing: true)
+        let card = element(app, "address-suggestions")
+        try XCTSkipUnless(card.waitForExistence(timeout: 10), "Apple's address search gave no results here")
+        XCTAssertTrue(card.label.hasPrefix("Suggested addresses"), card.label)
+        XCTAssertTrue(showsText(app, containing: "Suggested addresses"))
+        element(app, "address-suggestion").tap()
+        XCTAssertTrue(card.waitForNonExistence(timeout: 3))
+        XCTAssertNotEqual(element(app, "profile-address").value as? String, "65 Mill")
     }
 }

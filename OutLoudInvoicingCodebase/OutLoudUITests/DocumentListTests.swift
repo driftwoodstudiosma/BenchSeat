@@ -103,18 +103,18 @@ final class DocumentListTests: XCTestCase {
         let app = launchApp(fixture: "documents")
         XCTAssertTrue(row(app, "INV-0042").appears())
 
-        app.buttons["Estimates"].tap()
+        app.segmentedControls.buttons["Estimates"].tap()
         XCTAssertTrue(row(app, "EST-0018").appears())
         XCTAssertTrue(row(app, "INV-0042").waitForNonExistence(timeout: 5))
         // An estimate draft shows under Estimates as well as under Drafts (LIST-07).
         XCTAssertTrue(row(app, "draft-José Ortega").appears())
 
-        app.buttons["Invoices"].tap()
+        app.segmentedControls.buttons["Invoices"].tap()
         XCTAssertTrue(row(app, "INV-0042").appears())
         XCTAssertTrue(row(app, "EST-0018").waitForNonExistence(timeout: 5))
         XCTAssertTrue(row(app, "draft-José Ortega").waitForNonExistence(timeout: 5))
 
-        app.buttons["Drafts"].tap()
+        app.segmentedControls.buttons["Drafts"].tap()
         XCTAssertTrue(row(app, "draft-José Ortega").appears())
         XCTAssertTrue(row(app, "INV-0042").waitForNonExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["Drafts get a number when you finalize them."].exists)
@@ -206,9 +206,9 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(gear.appears())
         XCTAssertFalse(top.exists)
 
-        app.buttons["Invoices"].tap()
+        app.segmentedControls.buttons["Invoices"].tap()
         XCTAssertTrue(row(app, "INV-0042").appears())
-        app.buttons["All"].tap()
+        app.segmentedControls.buttons["All"].tap()
         scrollDown(app)
         XCTAssertTrue(gear.waitForNonExistence(timeout: 5))
         XCTAssertFalse(top.exists)
@@ -229,7 +229,7 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(gear.appears())
         XCTAssertTrue(app.staticTexts["owed-total"].isHittable)
         // Only the scroll changed.
-        XCTAssertTrue(app.buttons["All"].isSelected)
+        XCTAssertTrue(app.segmentedControls.buttons["All"].isSelected)
         XCTAssertFalse(top.exists)
     }
 
@@ -329,13 +329,13 @@ final class DocumentListTests: XCTestCase {
     // LIST-11
     func testEmptyStatesOnEachFilter() {
         let app = launchApp(fixture: "empty")
-        app.buttons["Estimates"].tap()
+        app.segmentedControls.buttons["Estimates"].tap()
         XCTAssertTrue(shows(app, "No estimates yet"))
         XCTAssertTrue(shows(app, "Estimates appear here."))
         XCTAssertTrue(app.buttons["empty-new-estimate"].hasLabel("New Estimate"))
         XCTAssertTrue(app.buttons["View Sample Estimate"].exists)
 
-        app.buttons["Invoices"].tap()
+        app.segmentedControls.buttons["Invoices"].tap()
         XCTAssertTrue(shows(app, "Invoices appear here."))
         XCTAssertTrue(app.buttons["empty-new-invoice"].hasLabel("New Invoice"))
         // SAMPLE-01: the same job as an invoice.
@@ -345,13 +345,13 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(app.buttons["Start Your First Invoice"].exists)
         app.buttons["Done"].tap()
 
-        app.buttons["Drafts"].tap()
+        app.segmentedControls.buttons["Drafts"].tap()
         XCTAssertTrue(shows(app, "No drafts"))
         XCTAssertTrue(app.buttons["New Estimate"].exists && app.buttons["New Invoice"].exists)
         XCTAssertFalse(app.buttons["View Sample Estimate"].exists)
         XCTAssertFalse(app.buttons["View Sample Invoice"].exists)
 
-        app.buttons["Invoices"].tap()
+        app.segmentedControls.buttons["Invoices"].tap()
         app.buttons["empty-new-invoice"].tap()
         XCTAssertTrue(app.navigationBars["New Invoice"].appears())
     }
@@ -465,7 +465,7 @@ final class DocumentListTests: XCTestCase {
         XCTAssertTrue(app.navigationBars["Invoice"].appears())
         app.navigationBars.firstMatch.buttons.firstMatch.tap()
 
-        app.buttons["Drafts"].tap()
+        app.segmentedControls.buttons["Drafts"].tap()
         let drafts = app.descendants(matching: .any).matching(identifier: "row-draft-Dana Whitfield")
         XCTAssertTrue(drafts.firstMatch.appears())
         XCTAssertEqual(drafts.count, 1)
@@ -541,7 +541,7 @@ final class DocumentListTests: XCTestCase {
     // TERM-06: after switching to Quote, the list and the New sheet use the word.
     func testQuoteWording() {
         let app = launchApp(fixture: "quotes")
-        XCTAssertTrue(app.buttons["Quotes"].appears())
+        XCTAssertTrue(app.segmentedControls.buttons["Quotes"].appears())
         XCTAssertTrue(
             row(app, "draft-José Ortega").hasLabel(
                 "Quote draft, José Ortega, Bathroom tile, $2,950.00, Draft, edited Today"))
@@ -562,7 +562,7 @@ final class DocumentListTests: XCTestCase {
         app.buttons["For José Ortega"].tap()
         XCTAssertTrue(says(app, "Draft copied"))
         app.buttons["Undo"].tap()
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
         duplicateMenu(app, "row-INV-0042", "Duplicate as New Invoice")
         app.buttons["For Rosa Kettering"].tap()
         XCTAssertTrue(says(app, "New draft copied from INV-0042"))
@@ -588,14 +588,14 @@ final class DocumentListTests: XCTestCase {
         XCTAssertEqual(name.value as? String, "Rosa Kettering")
         XCTAssertTrue(showsText(app, "803 Sorrel Ct"))
         app.buttons["Undo"].tap()
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
 
         // Undo straight away removes the copy and returns to the list.
         duplicateMenu(app, "row-INV-0042", "Duplicate as New Invoice")
         app.buttons["For a New Customer"].tap()
         XCTAssertTrue(says(app, "New draft copied from INV-0042"))
         app.buttons["Undo"].tap()
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
         XCTAssertFalse(
             app.descendants(matching: .any).matching(identifier: "row-draft-No customer yet").firstMatch
                 .waitForExistence(timeout: 2))
@@ -660,5 +660,58 @@ final class DocumentListTests: XCTestCase {
             NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", text, text)
         )
         .firstMatch.waitForExistence(timeout: timeout)
+    }
+
+    // LIST-06, LIST-07: no large title; the bar's title names the filter and is its menu; the owed
+    // total leads, and once scrolled the owed line is the bar's subtitle.
+    func testTopOfDocumentsNamesTheFilter() {
+        let app = launchApp(fixture: "documents")
+        let title = app.navigationBars["All Documents"]
+        XCTAssertTrue(title.appears(), "the bar doesn't read All Documents")
+        XCTAssertFalse(app.navigationBars["Documents"].exists)
+        XCTAssertFalse(app.staticTexts["Documents"].exists, "a large Documents title is still there")
+        let total = app.descendants(matching: .any).matching(identifier: "owed-total").firstMatch
+        XCTAssertTrue(total.exists)
+        let jobLine = app.staticTexts["Back stair repair"].firstMatch
+        XCTAssertGreaterThan(total.frame.height, jobLine.frame.height * 1.5, "the owed total isn't the headline")
+
+        // The segments and the title are one state.
+        app.segmentedControls.buttons["Invoices"].tap()
+        XCTAssertTrue(app.navigationBars["Invoices"].appears())
+
+        // The title's menu: the four filters, the current one checked; Drafts filters the list.
+        app.navigationBars["Invoices"].buttons["Invoices"].tap()
+        for item in ["All Documents", "Estimates", "Invoices", "Drafts"] {
+            XCTAssertTrue(app.buttons[item].firstMatch.appears(), "\(item) is not in the title menu")
+        }
+        app.buttons["Drafts"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["Drafts"].appears())
+        XCTAssertTrue(app.segmentedControls.buttons["Drafts"].isSelected)
+        XCTAssertTrue(row(app, "draft-José Ortega").exists)
+        XCTAssertFalse(row(app, "INV-0042").exists)
+
+        // The owed view is Unpaid Invoices; All Documents from the menu brings the full list back.
+        total.tap()
+        XCTAssertTrue(app.navigationBars["Unpaid Invoices"].appears())
+        app.navigationBars["Unpaid Invoices"].buttons["Unpaid Invoices"].tap()
+        app.buttons["All Documents"].firstMatch.tap()
+        XCTAssertTrue(app.navigationBars["All Documents"].appears())
+        XCTAssertTrue(row(app, "EST-0018").appears())
+
+        // Scrolled past the header, the subtitle carries the owed line.
+        scrollDown(app)
+        XCTAssertTrue(
+            app.navigationBars["All Documents"].staticTexts["Owed to you $1,460.00 · 1 overdue"].appears(),
+            "no owed line under the title once scrolled")
+    }
+
+    // LIST-07, TERM-07: with Quote chosen the title and its menu say Quotes.
+    func testTopOfDocumentsSaysQuotes() {
+        let app = launchApp(fixture: "quotes")
+        app.segmentedControls.buttons["Quotes"].tap()
+        XCTAssertTrue(app.navigationBars["Quotes"].appears())
+        app.navigationBars["Quotes"].buttons["Quotes"].tap()
+        XCTAssertTrue(app.buttons["All Documents"].firstMatch.appears())
+        XCTAssertFalse(app.buttons["Estimates"].exists)
     }
 }

@@ -202,6 +202,8 @@ final class LifecycleTests: XCTestCase {
     func testVoidAnOverdueInvoice() {
         let app = launchApp(fixture: "documents")
         XCTAssertTrue(element(app, "owed-total").hasLabel("Owed to you, $1,460.00"))
+        // The sixth row starts under the bottom bar, which would take the tap.
+        app.swipeUp(velocity: .slow)
         row(app, "INV-0039").tap()
         XCTAssertTrue(showsText(app, containing: "Overdue · "))
         XCTAssertTrue(element(app, "mark-paid").exists)
@@ -455,7 +457,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(shows(app, "EST-0016 was declined. Start an invoice anyway?"))
         XCTAssertTrue(shows(app, "When you finalize the invoice, EST-0016 is marked Accepted."))
         cancelQuestion(app)
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
     }
 
     // LIFE-03, LIST-09: Mark Open Again shows Undo, which puts back Declined with its date.
@@ -547,7 +549,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(showsText(app, containing: "INV-0042 Rosa Kettering"))
         XCTAssertFalse(app.navigationBars["Invoice"].exists)
         app.swipeDown(velocity: .fast)
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
     }
 
     // NEW-04, LIFE-10: a draft estimate is finalized and accepted on the way, with Undo.
@@ -605,7 +607,7 @@ final class LifecycleTests: XCTestCase {
         confirm(app, "Start New Version")
         XCTAssertTrue(element(app, "version-banner").appears())
         back(app)
-        XCTAssertTrue(app.navigationBars["Documents"].appears())
+        XCTAssertTrue(documentsBar(app).appears())
 
         element(app, "settings-button").tap()
         let recentlyDeleted = element(app, "recently-deleted")

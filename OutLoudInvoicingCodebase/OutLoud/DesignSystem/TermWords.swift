@@ -1,5 +1,6 @@
 import Foundation
 import OutLoudDomain
+import OutLoudPersistence
 
 /// Every phrase that carries the user's word for estimates (TERM-07, Styling Guidelines 3.2).
 /// Whole phrases, not a word dropped into a sentence, so each can be translated with its article.
@@ -179,6 +180,19 @@ extension LineUnit {
         case .feet: String(localized: "ft")
         case .squareFeet: String(localized: "sq ft")
         case .flat: String(localized: "Flat rate")
+        }
+    }
+}
+
+extension ListTitle {
+    /// Title-style, as the bar shows it; the plural follows Estimate or Quote (TERM-07).
+    func words(_ term: DocumentTerm) -> String {
+        switch self {
+        case .allDocuments: String(localized: "All Documents")
+        case .estimates: term.pluralTitle
+        case .invoices: String(localized: "Invoices")
+        case .drafts: String(localized: "Drafts")
+        case .unpaidInvoices: String(localized: "Unpaid Invoices")
         }
     }
 }

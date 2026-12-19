@@ -400,6 +400,15 @@ struct EditorPage: View {
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
+                // On the field: a keyboard bar from the screen's own toolbar never shows for the page's
+                // rows. The one bar over the page's keyboard, until an @ is typed (EDIT-02, EDIT-16).
+                .toolbar {
+                    ToolbarItem(placement: .keyboard) {
+                        if focus.wrappedValue == .email, EmailDomains.showsChoices(for: model.content.customerEmail) {
+                            EmailDomainBar(domains: model.emailDomains) { model.chooseEmailDomain($0) }
+                        }
+                    }
+                }
             if !EmailCheck.looksValid(model.content.customerEmail) {
                 Text("Check this email").font(.footnote.weight(.semibold)).foregroundStyle(Palette.due)
             }
@@ -426,27 +435,15 @@ struct EditorPage: View {
     }
 
     private var addressSuggestions: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(model.addressSuggestions.enumerated()), id: \.element.id) { index, suggestion in
-                if index > 0 { hairline }
-                Button {
-                    model.chooseAddress(suggestion.address)
-                    focus.wrappedValue = nil
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(suggestion.title).font(.headline).foregroundStyle(Palette.paperInk)
-                        if !suggestion.subtitle.isEmpty {
-                            Text(suggestion.subtitle).font(.subheadline).foregroundStyle(Palette.paperSecondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                    .padding(.horizontal, 14)
-                    .contentShape(.rect)
-                }
-            }
+        AddressSuggestionCard(
+            heading: model.addressSuggestionsAreRecent ? .recent : .suggested,
+            suggestions: model.addressSuggestions, surface: .paper
+        ) { suggestion in
+            model.chooseAddress(suggestion.address)
+            focus.wrappedValue = nil
         }
-        .buttonStyle(.plain)
-        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Palette.paperRule, lineWidth: 1) }
+        // The same gap as under a field, so the next label doesn't read as part of the card.
+        .padding(.bottom, 12)
     }
 
     // MARK: End date (DATE-02, DATE-04)
