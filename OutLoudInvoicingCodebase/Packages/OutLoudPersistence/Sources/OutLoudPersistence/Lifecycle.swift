@@ -81,15 +81,15 @@ extension DocumentStore {
 
     // MARK: The paid date (LIFE-11)
 
-    /// Paid On…: the day the money came, from the issue day through today. Mark Paid itself
-    /// still stamps today.
+    /// Paid On…: the day the money came, any day up to today. It may be before the issue day:
+    /// an invoice is often written after the money arrived. Mark Paid itself still stamps today.
     public func setPaidDay(_ id: UUID, to day: CalendarDay, today: CalendarDay, now: Date) throws -> PaidDayReceipt {
         try transaction {
             let document = try require(id)
             guard document.kind == .invoice, document.state == .paid else {
                 throw StoreError.notAllowed(.markPaid, document.state)
             }
-            guard day <= today, day >= document.issueDay ?? day else {
+            guard day <= today else {
                 throw StoreError.notAllowed(.markPaid, document.state)
             }
             let receipt = PaidDayReceipt(

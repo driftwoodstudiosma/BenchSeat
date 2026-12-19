@@ -307,7 +307,7 @@ Added or changed December 18 (app-wide edge cases), in `Lifecycle.swift` and `Dr
 
 | Operation | Steps | Requirement |
 | --- | --- | --- |
-| setPaidDay(id, to:today:now:) | A paid invoice only. Refuses a day before the issue day or after today (`notAllowed`); writes the paid day; returns a `PaidDayReceipt` with the earlier day | LIFE-11 |
+| setPaidDay(id, to:today:now:) | A paid invoice only. Refuses a day after today (`notAllowed`); a day before the issue day is allowed (owner, December 19); writes the paid day; returns a `PaidDayReceipt` with the earlier day | LIFE-11 |
 | undoPaidDay(receipt) | Only while the invoice is still paid on the day the change set; otherwise `undoNoLongerPossible` | LIFE-11, ERR-01 |
 | resetEndDateToDefault, restoreEndDate | Use the default date and finalize is still two steps. `resetEndDateToDefault` now returns the `PickedEndDate` it replaced, and when the finalize that follows throws, the app calls `restoreEndDate`, so a failed finalize leaves the picked date | SEND-10, ERR-01 |
 | useSourceTax(for:now:profileDefaults:) | An invoice draft takes its estimate's rate and label and sets `taxFromOriginal` and `sourceTaxSettled`, so totals and finalize use the path a version draft uses. `useCurrentTax(for:)` goes back to the setting | NEW-05 |

@@ -228,7 +228,7 @@ struct EdgeCaseTests {
 
     // MARK: The paid date (M4)
 
-    @Test("M4: Paid On changes a paid invoice's day within the issue day and today, with Undo")
+    @Test("M4: Paid On changes a paid invoice's day to any day up to today, with Undo")
     func paidOn() async throws {
         let h = try Harness()
         let id = try await h.seedFinalized(.invoice, on: day(2026, 12, 1))
@@ -239,12 +239,14 @@ struct EdgeCaseTests {
         try await h.store.transition(id, .markPaid, now: day(2026, 12, 12), calendar: chicago)
         let receipt = try await h.store.setPaidDay(id, to: cday(2026, 12, 5), today: today, now: day(2026, 12, 12))
         #expect(try h.document(id).paidDay == cday(2026, 12, 5) && h.document(id).state == .paid)
-        for outside in [cday(2026, 11, 30), cday(2026, 12, 13)] {
-            await #expect(throws: StoreError.self) {
-                try await h.store.setPaidDay(id, to: outside, today: today, now: day(2026, 12, 12))
-            }
+        await #expect(throws: StoreError.self) {
+            try await h.store.setPaidDay(id, to: cday(2026, 12, 13), today: today, now: day(2026, 12, 12))
         }
         try await h.store.undoPaidDay(receipt)
+        // Before the issue day is allowed: the invoice may have been written after the money came.
+        let early = try await h.store.setPaidDay(id, to: cday(2026, 11, 24), today: today, now: day(2026, 12, 12))
+        #expect(try h.document(id).paidDay == cday(2026, 11, 24))
+        try await h.store.undoPaidDay(early)
         #expect(try h.document(id).paidDay == cday(2026, 12, 12))
         await #expect(throws: StoreError.undoNoLongerPossible) { try await h.store.undoPaidDay(receipt) }
     }

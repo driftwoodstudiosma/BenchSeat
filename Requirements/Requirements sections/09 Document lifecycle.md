@@ -114,7 +114,7 @@ Finalizing an invoice created from an estimate (NEW-04 to NEW-06) marks that est
 
 **Priority:** Must
 
-Mark Paid records today (LIST-05), and the money often came earlier. A paid invoice's More menu and its row's long-press menu offer Paid On…, directly after Mark Unpaid (owner, December 18; App-wide edge cases; https://claude.ai/artifact/AurW68BzL6xjjvkZBRMNUj). It opens a sheet titled Paid On, with a calendar limited to the issue day through today that opens on the paid day now recorded, and Cancel. Choosing a day saves it, closes the sheet and shows Paid date changed with Undo; Undo puts the earlier day back. Choosing the day already recorded changes nothing, and Cancel or a swipe down changes nothing. A day before the issue day or after today is never accepted.
+Mark Paid records today (LIST-05), and the money often came earlier. A paid invoice's More menu and its row's long-press menu offer Paid On…, directly after Mark Unpaid (owner, December 18; App-wide edge cases; https://claude.ai/artifact/AurW68BzL6xjjvkZBRMNUj). It opens a sheet titled Paid On, with a calendar of any day up to today that opens on the paid day now recorded, and Cancel. A day before the invoice's own date can be chosen, because an invoice is often written after the money came (owner, December 19; this replaces the limit to the issue day, which left an invoice dated today with one day to choose). Choosing a day saves it, closes the sheet and shows Paid date changed with Undo; Undo puts the earlier day back. Choosing the day already recorded changes nothing, and Cancel or a swipe down changes nothing. A day after today is never accepted.
 
 The invoice's own screen shows Paid · (date) with the new day, and rows still read Paid with no date (LIST-04). Mark Paid itself is unchanged: one tap, today, with no calendar. Only an invoice that is Paid offers Paid On…: not an unpaid, void or replaced one, and not a draft. The stored PDF is not changed (LIFE-02), and the paid day is a calendar day (DATE-05). Undo is refused once the invoice is no longer paid on the day the change set (ERR-01). Paid On… is an Undo action in Undo or ask first (section 9.2). The menu's name and its place after Mark Unpaid come from the handover and wait for the owner's confirmation (Items waiting for the owner).
 
@@ -123,7 +123,9 @@ The invoice's own screen shows Paid · (date) with the new day, and rows still r
 - [ ] On December 12, INV-0041 (Paid · Dec 1, 2026) offers Paid On… in its More menu; it opens Paid On with a calendar that offers December 5 and not December 13.
 - [ ] Choosing December 5 closes the sheet, shows "Paid date changed" with Undo, and the status line reads Paid · Dec 5, 2026; Undo shows Paid · Dec 1, 2026 again.
 - [ ] An unpaid invoice's menus have no Paid On….
-- [ ] A day before the issue day, or after today, is refused however it arrives.
+- [ ] A day after today is refused however it arrives.
+- [ ] INV-0041, dated November 20, can be set to Paid · Nov 13, 2026.
+- [ ] An invoice finalized and marked paid today offers every earlier day in Paid On.
 - [ ] Mark Paid still marks the invoice paid today with one tap.
 
 #### LIFE-04 · Replace with New Version

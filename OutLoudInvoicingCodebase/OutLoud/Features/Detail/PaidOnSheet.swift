@@ -2,14 +2,15 @@ import OutLoudDomain
 import SwiftUI
 
 /// Paid On… (LIFE-11): the day the money came, when it was not the day Mark Paid was tapped.
-/// A calendar limited to the issue day through today, opening on the paid day now set.
+/// A calendar of any day up to today, opening on the paid day now set. Days before the issue
+/// day are allowed: an invoice is often written after the money came.
 /// Choosing a day saves it and closes; the message has Undo.
 struct PaidOnSheet: View {
     @Environment(AppModel.self) private var app
     @Environment(\.dismiss) private var dismiss
     let id: UUID
 
-    @State private var range: ClosedRange<Date>?
+    @State private var range: PartialRangeThrough<Date>?
     @State private var current: CalendarDay?
     @State private var selection = Date()
 
@@ -46,10 +47,9 @@ struct PaidOnSheet: View {
                 if range == nil { dismiss() }
                 return
             }
-            let first = min(facts.issued, app.today)
             current = facts.paid
-            selection = min(max(facts.paid, first), app.today).date(in: calendar)
-            range = first.date(in: calendar)...app.today.date(in: calendar)
+            selection = min(facts.paid, app.today).date(in: calendar)
+            range = ...app.today.date(in: calendar)
         }
     }
 

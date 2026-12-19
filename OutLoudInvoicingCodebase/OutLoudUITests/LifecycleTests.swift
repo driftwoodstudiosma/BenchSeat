@@ -746,7 +746,7 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(showsText(app, containing: "INV-0042 Rosa Kettering"))
     }
 
-    // LIFE-11: Paid On… changes the paid day, between the issue day and today, with Undo.
+    // LIFE-11: Paid On… changes the paid day to any day up to today, with Undo.
     func testPaidOnChangesThePaidDayWithUndo() {
         let app = launchApp(fixture: "documents")
         reveal(app, "INV-0041").tap()
@@ -763,6 +763,13 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 5, 2026 · Was due Dec 5"))
         app.buttons["Undo"].tap()
         XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 1, 2026 · Was due Dec 5"))
+        // A day before the invoice's own date (November 20) can be chosen too.
+        menu(app, "Paid On…")
+        app.buttons["Previous Month"].firstMatch.tap()
+        let early = app.buttons.matching(NSPredicate(format: "label ENDSWITH %@", "November 13")).firstMatch
+        XCTAssertTrue(early.appears(), "November 13 is missing from the calendar")
+        early.tap()
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Nov 13, 2026 · Was due Dec 5"))
         // An unpaid invoice has no paid day to change.
         back(app)
         reveal(app, "INV-0042").tap()

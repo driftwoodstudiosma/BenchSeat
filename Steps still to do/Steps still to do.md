@@ -338,7 +338,7 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 
 Built and documented (Requirements 1.85, Styling Guidelines 0.66, Technical Design 1.76): Finalize and Don't Ask Again (SEND-10, SET-03; https://claude.ai/artifact/Mxx12R6PNyixoFRs353vc7); address and customer-name suggestions as bubbles (EDIT-03, EDIT-05, PROF-02; https://claude.ai/artifact/1KhrV9Hq4KsjyRkvB7nuGp); the editor's empty Address opens on numbers (EDIT-05); Done at the far left of the keyboard bar when only Done and Add Another Line are on it (LINE-14); the scheme builds the UI tests for testing, so Xcode's editor finds XCTest.
 
-- [ ] **Owner: clock on customer-name bubbles?** Built without one (every customer suggestion is the user's own).
+- [x] **Clock on customer-name bubbles:** none (owner, December 19).
 - [ ] **Owner: where three bubbles show instead of four.** The rule is built from the room available. Check on a device at the largest text sizes and on the smallest iPhone, and say whether the result is right.
 - [ ] **Owner, in Xcode:** confirm No such module XCTest is gone after the scheme change (close and reopen the project if it stays).
 - [ ] **Redraw 25d** with three buttons, and **draw 25j**: the finished document with the message Won't ask again. Change it in Settings › Documents. over the Finalized card. Every device, Light and Dark.

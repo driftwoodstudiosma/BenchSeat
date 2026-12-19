@@ -362,7 +362,7 @@ extension AppModel {
 
     // MARK: The paid date (LIFE-11)
 
-    /// What Paid On… opens with: the days it can choose between and the one set now.
+    /// What Paid On… opens with: the paid day set now.
     func paidOnFacts(for id: UUID) async -> (issued: CalendarDay, paid: CalendarDay)? {
         guard let store else { return nil }
         let today = today
