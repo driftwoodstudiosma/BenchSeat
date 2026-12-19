@@ -61,7 +61,7 @@ These five were settled first, because they affect data or what the customer rec
 4. **VIS-01 status colors** do not list Replaced. It should use secondary text, like Draft and Void. **Fixed:** Replaced uses secondary text (VIS-01, Styling Guidelines).
 5. **NUM-05 now reads "New version with next number"** after the revision rename. That action gives a document a new number, but versions always keep theirs, so it needs its own name, for example Renumber. **Fixed:** the action is Reissue with a new number, which voids the duplicate and finalizes a copy (NUM-05, screen 39c).
 6. **Change history numbering.** The December 12 changes were appended to the 1.5 entry in both the Requirements and the Technical Design. They should be a new 1.6 entry. **Fixed:** the earlier December 12 work is now 1.6, and the two gap rounds are 1.7 and 1.8.
-7. **The Word copies are stale.** Every .docx is behind its Markdown file and needs rebuilding. **Later:** rebuild at the end of the round.
+7. **The Word copies are stale.** **Closed December 19:** the Word copies were removed. The Markdown files are the only copies.
 8. **Screen 23 contradicts VOICE-03.** (Since December 13, Describe the job is specified in Requirements 1.24 section 12, and screen 23 is redrawn as `23 Describe the job - missing value`.) Screen 23 (basic reader) shows a line with no price unticked, but VOICE-03 now says every line starts checked, with Needs a price in amber. This one was found after the Claude Doc was written. **Fixed:** VOICE-03 now matches screen 23: a line with a missing value starts unchecked, with the problem in red.
 
 ## December 18 update: Numbering

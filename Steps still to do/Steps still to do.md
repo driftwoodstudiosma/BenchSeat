@@ -4,6 +4,8 @@ Work that a milestone called for but that could not be finished when the milesto
 
 _Last updated December 13, 2026._
 
+_December 19, 2026: the Word review copies were removed, so the "rebuild the Word copies" step was dropped from every round. Open only the round you are working on; there is no need to read this file whole._
+
 ---
 
 ## Round 1 · The M1 spikes that could not be run
@@ -196,7 +198,6 @@ For the owner to settle:
 - [x] Redraw screen 05b with the Top button: superseded by the Top bubble (Round 16). Was: (LIST-13), iPhone light and dark, and the iPad and iPhone Duo scrolled lists. Boards `S05bListScrolled` and `DarkS05bListScrolled`. For the owner, on the design canvas.
 - [ ] **Top bubble while the list is still moving** has no UI test: the test tool waits for the list to settle before it taps. Checked by hand in the simulator after the December 14 fix.
 - [ ] **Top bubble: check by hand** that a status bar tap still scrolls the list to the top on a phone (the simulator and UI tests cannot tap the status bar), and try it with VoiceOver, Voice Control ("Top") and Reduce Motion. After Top, the large Documents title stays small until the list is pulled down; say if that should be fixed.
-- [ ] **The Word copies were not rebuilt** after the December 14 changes: `tools/docx/` needs pandoc and python-docx, which are not installed on this Mac.
 - [ ] **Draw an editor line with the ochre Needs hours and a price note** (VAL-04, decided December 14). No golden screen shows it; screen 18 shows only the red state after Preview.
 - [ ] **Redraw screen 03 with View sample invoice** (LIST-11, decided December 14), with its dark, iPad and iPhone Duo copies.
 - [ ] **Redraw the list screens with paid rows as Paid, no date** (LIST-04, decided December 14): 05, 05b to 05f, 06, 06b, 09, 43, 46, 46b and their copies. Screen 31 keeps Paid · Dec 1.
@@ -242,7 +243,6 @@ Sections 3, 5, 6 and 7 of the handoff are built, with tests and documents. Still
 - [ ] **Redraw 35 Settings - full scroll** (and the folded form) without View Sample Document in About.
 - [ ] **Draw 07b Documents - draft deleted** with the Draft deleted · Undo message.
 - [ ] **Run the Styling Guidelines 2.8 review** on those screens once drawn.
-- [ ] **Rebuild the Word copies** of the Requirements, Styling Guidelines, Technical Design, go live plan and milestones plan (tools/docx needs pandoc and python-docx, not installed).
 - [x] **Owner: deleting a finalized estimate** (Requirements still undefined, 25). Decided December 16: delete at once with Undo (Round 13).
 
 ## Round 11 · Invoice from an estimate, option F (December 15)
@@ -252,7 +252,6 @@ The picker, its tests and the documents are done. Still open:
 - [ ] **Draw 11 and 11b again, and new 11d, 11e and 11f**, every device and mode (Golden Screens README). Check Tom Alvarez and Priya Nair are not real businesses, and pick an invoice number for Priya Nair other than INV-0039, which is Pat Lindqvist's.
 - [ ] **Run the Styling Guidelines 2.8 review** on screens 11 to 11f once drawn.
 - [x] **UI tests for the two cases the fixtures couldn't reach:** new fixtures `invoiced`, `invoicedQuotes` and `emptyQuotes`; tests for "No estimates without invoices" and the Quote wording of both empty states (December 15). Both buttons now share the card's width.
-- [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
 
 
 ## Round 12 · Editor fixes (December 16)
@@ -268,7 +267,6 @@ The code, tests and documents for the owner's editor decisions are done (Require
 - [x] **Owner to decide whether the PDF's customer name grows.** It prints at 10.5 pt bold, the same size as a line, while the editor page now shows 16 pt against 15 pt lines. Changing it is a PDF-03 change and needs the owner's OK. Owner, December 16: leave it as is for now; the owner may ask for a change later.
 - [x] **Fit check on the smallest iPhone** (iPhone SE 3rd generation, iOS 27.2, UI test `testLineSheetFitsAboveTheKeyboard`, December 16): it fits, with one catch for the owner. With the keyboard up, the label, live amount, Description and the keyboard bar sit above the keyboard. The Hours and Rate fields are behind the bar while the description is being typed; Next scrolls each one into view above the bar, so they are reached in order. With the keyboard hidden, everything shows and the bottom row has 52 pt targets. On the iPhone 17 everything is above the bar from the start. As on every iPhone, iOS raises the sheet to full height while the keyboard is up.
 - [x] **Owner to decide whether the SE needs a tighter line sheet** so Hours and Rate also show while the description is being typed (for example less space between the rows at small heights). Not changed without the owner's OK. Owner, December 16: leave it for now; the owner will test on the device and ask for changes if needed.
-- [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
 - [ ] **iPad editor layout and tests (found December 16).** The editor UI tests were run once on the iPad Pro 11-inch simulator (iOS 27.2); ci.sh still runs them on iPhone only. The owner judged the iPad editor does not look right; to be reviewed against the iPad golden screens (46, 46b) before more iPad testing. What the run showed:
   - With the Documents list showing, the line panel opens over the page, which is dimmed, instead of beside it.
   - Tapping the dimmed page closes the panel in most tests, but not after Job Details has been opened and filled in (`testWriteAnEstimateUpToPreview`, 2 of 2 runs); the cause is not found.
@@ -285,7 +283,6 @@ The six changes, their tests and the documents are done (Requirements 1.55, Styl
 - [ ] **Redraw 35 Settings - full scroll** (and the folded form) without the Require Face ID footer under About (PRIV-05, December 16), along with Round 10's redraw of 35.
 - [ ] **Run the Styling Guidelines 2.8 review** on 11b and 31d once drawn.
 - [ ] **ci.sh may not run the Services tests (found December 16).** In the December 16 run its Services step printed "Supported platforms for the buildables in the current scheme is empty", said Testing started and moved on after about 8 seconds, with no test results. Check the Services step's command and confirm the snapshot and PDF tests really run.
-- [ ] **Rebuild the Word copies** (tools/docx needs pandoc and python-docx, not installed).
 
 ## Round 14 · Print (December 16)
 
@@ -427,7 +424,6 @@ The handover did not name these, so they were left as they are.
 
 ### Word copies
 
-- [ ] The three `.docx` review copies were not rebuilt.
 
 ## Round 31 · Numbering (December 18)
 
@@ -486,7 +482,6 @@ The handover did not name these, so they were left as they are.
 
 ### Word copies
 
-- [ ] The three `.docx` review copies were not rebuilt (the owner has said not to rebuild them unless asked).
 
 ## Round 30 · Fluid editing, Documents title and search (December 18, second part)
 
@@ -499,7 +494,6 @@ Built with tests (Requirements 1.82, Technical Design 1.73, Styling Guidelines 0
 - [ ] **Device check:** the hard scroll edge's band matches the bar in Light and Dark mode, and on iPad and iPhone Duo.
 - [ ] **UI test:** the filter's name in the scrolled subtitle is checked in landscape, because the fixture's four invoices do not scroll upright. A longer fixture would check it upright.
 - [ ] **Golden screens to redraw (the owner's design session):** line sheet with a complete line showing Done beside Add Another Line, Labor Hours and a Flat line; Documents at rest, Light and Dark, with the large title and the search field on its band; Documents scrolled on All and on Invoices; the open title menu; the Quote side (01b, 01c); the editor page with an unfinished line just after the sheet closes; 25g with Add Your Business Details.
-- [ ] **Word copies:** the three `.docx` review copies still lag (no pandoc on this Mac).
 
 ## Round 29 · Quick amounts and Company's address keyboard (December 18)
 
@@ -552,7 +546,6 @@ The handover did not name these, so they were left as they are. Each conflicts w
 
 ### Word copies
 
-- [ ] Rebuild the three `.docx` review copies: pandoc and python-docx were not on this Mac on December 18.
 
 ## Round 27 · Top of Documents and keyboard bars (December 18)
 
@@ -564,7 +557,6 @@ Built, with tests (Requirements 1.78 and 1.79, Technical Design 1.70, Styling Gu
 - [ ] **13b and 36c:** the email domain helpers as neutral capsules, the fourth cut off under the fade.
 - [ ] **VoiceOver, on a device:** the system title menu reads the filter's name as a button; the handover's "Filter, Invoices, button" wording and the one-sentence owed header ("Owed to you, 1,460 dollars, 2 unpaid invoices, 1 overdue") aren't forced, because the title is iOS's own and the total and count are separate buttons. Say if either should change.
 - [x] **Owner: glass buttons on the keyboard bars.** The handover offered iOS's `.glass` for the helpers and `.glassProminent` for Add Another Line before the custom capsule; not tried. Set aside for a wider UI discussion (owner, December 18). Answered by D9 of the UI modernization: the color and order rules stay, and trying the system's keyboard toolbar for the helpers is a step in Round 28.
-- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
 
 ## Round 26 · Keyboards and the line sheet (December 18)
 
@@ -577,7 +569,6 @@ Built, with tests (Requirements 1.77, Technical Design 1.69, Styling Guidelines 
 - [ ] **New 36d:** Company's Address with the Suggested addresses card.
 - [ ] **Owner: domains outside the US** (Requirements 27.2), decided with each region's release.
 - [x] **On an iPhone:** at the default text size only three domains fit across an iPhone 17's keyboard bar, so @outlook.com is reached by scrolling the bar sideways, as EDIT-16 allows. Settled December 18: the row scrolls under a fade (Round 27).
-- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
 
 ## Round 25 · Round of six (December 18)
 
@@ -590,7 +581,6 @@ Built, with tests (Requirements 1.76, Technical Design 1.68, Styling Guidelines 
 - [ ] **42:** the new intro and footer; **new 42b** (swipe right, Restore) and **42c** (the sheet).
 - [ ] **Owner: tune the Top bubble's wait on a real iPhone** between 1 and 2 seconds (`TopBubble.idleSeconds`, 1.5 now). If it lands elsewhere, write the value into LIST-13.
 - [x] **Owner: the tax row's wording in the example.** Decided December 18: keep the parentheses, Sales tax (6.625%) on $500.00, as on the document (PDF-03).
-- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
 
 ## Round 24 · Running total in the line sheet (December 18)
 
@@ -599,7 +589,6 @@ Built, with UI tests (Requirements 1.75, Technical Design 1.67, Styling Guidelin
 - [ ] **Golden screens to redraw** (owner; don't redraw unless asked): 15, 15b, 16 to 16c, 17, 17b, 18 and the iPad line panel on 46, in all four folders, with Estimate total under the line amount. Added to the Round 20 entry for these screens rather than listed twice.
 - [x] **Owner: Add Another Line on a one-line document.** The new empty row counts as a line, so the total appears the moment the row opens. Decided December 18: show it at once.
 - [ ] **Model test:** `showsDocumentTotalInSheet` lives in `EditorModel`, in the app target, which has no unit-test target (only UI tests). It is covered by the UI tests; a Swift Testing test needs a unit-test target for the app first.
-- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
 
 ## Round 23 · No business name (December 18)
 
@@ -607,7 +596,6 @@ Built, with tests (Requirements 1.74, Technical Design 1.66, Styling Guidelines 
 
 - [ ] **Setup step 2, Your business (PROF-06):** not in the codebase yet. When it is built, its name field is Business Name with the hint Or your own name, as on Company.
 - [ ] **Golden screens to redraw** (owner; don't redraw unless asked; until then the Requirements win): 25g (new title and Add Business Details; already listed December 15), 25h (without your business details or a customer, to be drawn), 01 and 01f (setup step 2) and 36 (Company): Business Name with the hint. 12c is unchanged for an empty profile; a phone-only profile shows no placeholder. Their dark, iPad and iPhone Duo copies too.
-- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
 
 ## Round 22 · Unfinished line outline and fill (December 18)
 
@@ -617,7 +605,6 @@ Built, with tests (Requirements 1.73, Styling Guidelines 0.54; page https://clau
 - [ ] **Check this number**: Describe the Job isn't in the codebase yet (VOICE-25). When the mark is built in the editor, pass it as `noted` to `LineRowLook` so it gets the same outline and fill.
 - [ ] **M11, colour blindness:** check the editor with a colour-blind tester or iOS Color Filters (Accessibility › Display & Text Size › Color Filters). Ochre and red are almost the same lightness, so an unfinished and a too-large line may look alike apart from their words.
 - [ ] **Golden screens to redraw** (owner; don't redraw unless asked; until then the Requirements win): 18 (already waiting for the ochre note), 21 (lines from Describe the Job), 44 (editor in dark mode), the 46 iPad editor, and any other editor screen with a line missing a value. Screens 12 to 14f only if they show an unfinished line once redrawn with rounded rows.
-- [ ] **Word copies:** rebuild the `.docx` review copies when pandoc and python-docx are available.
 
 ## Round 21 · Replace with New Version wording (December 18)
 
@@ -625,7 +612,6 @@ Built, with tests (Requirements 1.72, Styling Guidelines 0.53; page https://clau
 
 - [ ] **31d: redraw** in every device and mode that has it: the confirmation over the paid INV-0041 reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was."
 - [ ] **Any other board that draws the Replace with New Version question**: find it on the canvas by the old wording ("needs to be sent", "You'll edit a copy") and redraw it with the message for its state.
-- [ ] **Word copies:** rebuild the `.docx` review copies of the Requirements and Styling Guidelines when pandoc and python-docx are available (not on this Mac).
 
 ## Round 20 · Editor fixes 2 (December 17)
 
@@ -642,7 +628,6 @@ All five approved changes are built, with tests (Requirements 1.71, Technical De
 - [ ] **Owner: decide whether Sales Tax in Settings loses its Done bar too.** The company profile has none. Numbering is settled (December 18, Round 31): its fields moved to the numbering sheet, which has no Done bar (NUM-07).
 - [ ] **Check on a real iPad and iPhone Duo**: the line panel (the inspector) with the status line and checkmark; the content-height sheet does not apply there.
 - [ ] **Listen with VoiceOver on a device**: the status line read with the header, On the estimate said once, the checkmarks read as Done.
-- [ ] **Word copies**: rebuild the .docx review copies with `tools/docx/` on a Mac with pandoc and python-docx; neither is installed on this one (December 17).
 
 ## Round 19 · M8 questions (December 17)
 
