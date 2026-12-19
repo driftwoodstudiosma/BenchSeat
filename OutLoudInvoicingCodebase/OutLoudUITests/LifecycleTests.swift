@@ -576,6 +576,11 @@ final class LifecycleTests: XCTestCase {
         app.buttons["Undo"].tap()
         XCTAssertTrue(app.navigationBars["Choose an Estimate"].appears())
         XCTAssertTrue(row(app, "draft-José Ortega").appears())
+
+        // Undo freed the number and put Next Number back: asked again, it is still EST-0019 (NUM-06).
+        let again = app.buttons.matching(identifier: "row-draft-José Ortega").firstMatch.frame
+        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: again.midX, dy: again.midY)).tap()
+        XCTAssertTrue(showsText(app, containing: "finalizes José Ortega's estimate as EST-0019"))
     }
 
     // LIFE-07, LIST-09: a finalized estimate goes at once, with no question; Undo puts its row back.
@@ -738,5 +743,76 @@ final class LifecycleTests: XCTestCase {
         XCTAssertTrue(shows(app, "Nothing was changed. Check that your iPhone has free space, then try again."))
         confirm(app, "Try Again")
         XCTAssertTrue(showsText(app, containing: "INV-0042 Rosa Kettering"))
+    }
+
+    // LIFE-11: Paid On… changes the paid day, between the issue day and today, with Undo.
+    func testPaidOnChangesThePaidDayWithUndo() {
+        let app = launchApp(fixture: "documents")
+        reveal(app, "INV-0041").tap()
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 1, 2026 · Was due Dec 5"))
+        menu(app, "Paid On…")
+        XCTAssertTrue(app.navigationBars["Paid On"].appears())
+        let day = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "December 5")).firstMatch
+        XCTAssertTrue(day.appears(), "December 5 is missing from the calendar")
+        // Tomorrow is past today, so the calendar does not offer it.
+        let tomorrow = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "December 13")).firstMatch
+        XCTAssertFalse(tomorrow.exists && tomorrow.isEnabled)
+        day.tap()
+        XCTAssertTrue(shows(app, "Paid date changed"))
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 5, 2026 · Was due Dec 5"))
+        app.buttons["Undo"].tap()
+        XCTAssertTrue(element(app, "issued-status").hasLabel("Paid · Dec 1, 2026 · Was due Dec 5"))
+        // An unpaid invoice has no paid day to change.
+        back(app)
+        reveal(app, "INV-0042").tap()
+        element(app, "more-menu").tap()
+        XCTAssertTrue(app.buttons["Print"].appears())
+        XCTAssertFalse(app.buttons["Paid On…"].exists)
+    }
+
+    // LIFE-02, ERR-05: a finished document whose PDF is not here says so; nothing offers a retry.
+    func testFinishedDocumentWithoutItsPDF() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixture", "documents", "-withoutPDFs"]
+        app.launch()
+        row(app, "INV-0042").tap()
+        XCTAssertTrue(element(app, "pdf-missing").hasLabel("This document's PDF isn't on this iPhone yet."))
+        XCTAssertFalse(element(app, "document-page").exists)
+        XCTAssertFalse(element(app, "share-button").isEnabled)
+        XCTAssertFalse(element(app, "toolbar-share").isEnabled)
+        XCTAssertTrue(element(app, "mark-paid").isEnabled)
+        element(app, "more-menu").tap()
+        XCTAssertTrue(app.buttons["Save to Files"].appears())
+        XCTAssertFalse(app.buttons["Save to Files"].isEnabled)
+        XCTAssertFalse(app.buttons["Print"].isEnabled)
+    }
+
+    // SYNC-06: a draft deleted behind the open editor closes it and says so.
+    func testEditorClosesWhenItsDraftIsDeleted() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixture", "documents", "-loseDraft"]
+        app.launch()
+        element(app, "row-draft-José Ortega").tap()
+        type(app, "customer-name", " Jr")
+        XCTAssertTrue(shows(app, "This draft was deleted."))
+        XCTAssertTrue(documentsBar(app).appears())
+        XCTAssertFalse(element(app, "row-draft-José Ortega").exists)
+    }
+
+    // ERR-06: Try Again makes the store again and the app carries on.
+    func testStoreThatDidNotOpenThenTryAgain() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-fixture", "documents", "-failStoreOpen"]
+        app.launch()
+        XCTAssertTrue(shows(app, "Couldn't Open Your Documents"))
+        element(app, "store-more-menu").tap()
+        XCTAssertTrue(app.buttons["Share Diagnostics"].appears())
+        app.buttons["Share Diagnostics"].tap()
+        XCTAssertTrue(
+            app.otherElements["ActivityListView"].appears() || app.navigationBars["UIActivityContentView"].appears())
+        app.terminate()
+        app.launch()
+        element(app, "store-try-again").tap()
+        XCTAssertTrue(row(app, "INV-0042").appears())
     }
 }

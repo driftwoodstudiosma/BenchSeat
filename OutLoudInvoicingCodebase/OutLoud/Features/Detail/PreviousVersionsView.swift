@@ -60,7 +60,7 @@ struct PreviousVersionsView: View {
             snapshot.jobLine = String(localized: "Current version")
         } else {
             snapshot.jobLine = version.version == 1 ? String(localized: "Original") : "v\(version.version)"
-            let date = version.issueDate.map {
+            let date = version.issueDay.map {
                 DateWords.short($0, today: app.now, calendar: app.calendar, locale: app.locale)
             }
             let word = String(localized: "Replaced")

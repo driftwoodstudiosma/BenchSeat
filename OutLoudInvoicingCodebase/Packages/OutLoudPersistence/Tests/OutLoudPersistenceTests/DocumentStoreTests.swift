@@ -14,8 +14,53 @@ struct FinalizeTests {
         #expect(try await h.finalize(h.seedDraft(.invoice)).display == "INV-0001")
         #expect(try await h.finalize(h.seedDraft(.invoice)).display == "INV-0002")
         let profile = try h.profile()
-        #expect(profile.highestInvoiceNumberUsed == 2 && profile.nextInvoiceNumber == 3)
-        #expect(profile.highestEstimateNumberUsed == 1)
+        #expect(profile.nextInvoiceNumber == 3 && profile.nextEstimateNumber == 2)
+        #expect(profile.nextInvoiceNumberEditedAt == day(2026, 12, 8))
+    }
+
+    @Test("NUM-02: used numbers are stepped over without a question: 0099, then 0121")
+    func skipsUsed() async throws {
+        let h = try Harness()
+        try h.editProfile { $0.nextInvoiceNumber = 100 }
+        for _ in 100...120 { try await h.seedFinalized(.invoice) }
+        try h.editProfile { $0.nextInvoiceNumber = 99 }
+        #expect(try await h.finalize(h.seedDraft(.invoice)).display == "INV-0099")
+        #expect(try h.profile().nextInvoiceNumber == 100)
+        #expect(try await h.store.nextNumber(for: .invoice, profileDefaults: h.defaults).display == "INV-0121")
+        #expect(try await h.finalize(h.seedDraft(.invoice)).display == "INV-0121")
+        #expect(try h.profile().nextInvoiceNumber == 122)
+    }
+
+    @Test("NUM-04: a new prefix set to 1 gives 0001 while the old prefix's 0001 exists")
+    func newPrefixFromOne() async throws {
+        let h = try Harness()
+        let first = try await h.seedFinalized(.invoice)
+        try h.editProfile {
+            $0.invoicePrefix = "FAC"
+            $0.nextInvoiceNumber = 1
+        }
+        #expect(try await h.finalize(h.seedDraft(.invoice)).display == "FAC-0001")
+        #expect(try h.document(first).number?.display == "INV-0001")
+        try await h.store.detectDuplicateNumbers()
+        #expect(try !h.document(first).duplicateNumberFlag)
+    }
+
+    @Test("NUM-06: void, replaced and Recently Deleted documents still hold their numbers")
+    func stillUsed() async throws {
+        let h = try Harness()
+        let voided = try await h.seedFinalized(.invoice)
+        try await h.store.transition(voided, .void, now: day(2026, 12, 9), calendar: chicago)
+        let replaced = try await h.seedFinalized(.invoice)
+        let v2 = try await h.store.newVersion(of: replaced, now: day(2026, 12, 9))
+        try await h.finalize(v2, on: day(2026, 12, 9))
+        let deleted = try await h.seedFinalized(.estimate)
+        try await h.store.softDelete(deleted, now: day(2026, 12, 9))
+        try h.editProfile {
+            $0.nextInvoiceNumber = 1
+            $0.nextEstimateNumber = 1
+        }
+        #expect(try await h.finalize(h.seedDraft(.invoice)).display == "INV-0003")
+        #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0002")
     }
 
     @Test("Finalize freezes the document: state, date, amounts, snapshot, template and the exact bytes")
@@ -32,8 +77,8 @@ struct FinalizeTests {
 
         let invoice = try h.document(id)
         #expect(invoice.state == .unpaid && invoice.number?.display == "INV-0001")
-        #expect(invoice.issueDate == day(2026, 12, 3) && invoice.finalizedAt == day(2026, 12, 3))
-        #expect(invoice.dueDate == chicago.startOfDay(for: day(2026, 12, 18)))
+        #expect(invoice.issueDay == cday(2026, 12, 3) && invoice.finalizedAt == day(2026, 12, 3))
+        #expect(invoice.dueDay == cday(2026, 12, 18))
         #expect(invoice.subtotalAmount == 820 && invoice.taxAmount == 0 && invoice.totalAmount == 820)
         #expect(invoice.companySnapshot?.name == "Brindle Falls Woodworks")
         #expect(invoice.companySnapshot?.idNumber1 == "104-2231")
@@ -48,26 +93,26 @@ struct FinalizeTests {
         let id = try h.seedDraft(.estimate, created: day(2026, 12, 8))
         try await h.finalize(id, on: day(2026, 12, 15))
         let estimate = try h.document(id)
-        #expect(estimate.issueDate == day(2026, 12, 15))
-        #expect(estimate.validUntil == chicago.startOfDay(for: day(2027, 1, 14)))
+        #expect(estimate.issueDay == cday(2026, 12, 15))
+        #expect(estimate.validUntilDay == cday(2027, 1, 14))
     }
 
     @Test("A date the user picked is kept; Due on receipt and No end date store no date")
     func pickedDates() async throws {
         let h = try Harness()
         let picked = try h.seedDraft(.estimate) {
-            $0.validUntil = day(2027, 1, 7)
+            $0.validUntilDay = cday(2027, 1, 7)
             $0.endDatePickedByUser = true
         }
         try await h.finalize(picked, on: day(2026, 12, 15))
-        #expect(try h.document(picked).validUntil == day(2027, 1, 7))
+        #expect(try h.document(picked).validUntilDay == cday(2027, 1, 7))
 
         let onReceipt = try h.seedDraft(.invoice) {
             $0.paymentTerms = .dueOnReceipt
             $0.endDatePickedByUser = true
         }
         try await h.finalize(onReceipt)
-        #expect(try h.document(onReceipt).dueDate == nil)
+        #expect(try h.document(onReceipt).dueDay == nil)
     }
 
     @Test("A configured next number is used: 215 gives INV-0215, and a new prefix leaves old numbers alone")
@@ -210,13 +255,13 @@ struct TransitionTests {
         let h = try Harness()
         let older = try await h.seedFinalized(.invoice, customer: "Pat Lindqvist", on: day(2026, 12, 1))
         let newer = try await h.seedFinalized(.invoice, customer: "Rosa Kettering", on: day(2026, 12, 3))
-        let receipt = try await h.store.transition(older, .markPaid, now: day(2026, 12, 8))
-        #expect(try h.document(older).state == .paid && h.document(older).paidAt == day(2026, 12, 8))
+        let receipt = try await h.store.transition(older, .markPaid, now: day(2026, 12, 8), calendar: chicago)
+        #expect(try h.document(older).state == .paid && h.document(older).paidDay == cday(2026, 12, 8))
         #expect(try h.list(.all).map(\.id) == [older, newer])
         #expect(try h.document(older).pdfData == stubPage.pdf)
 
         try await h.store.undo(receipt)
-        #expect(try h.document(older).state == .unpaid && h.document(older).paidAt == nil)
+        #expect(try h.document(older).state == .unpaid && h.document(older).paidDay == nil)
         #expect(try h.list(.all).map(\.id) == [newer, older])
     }
 
@@ -224,29 +269,29 @@ struct TransitionTests {
     func markUnpaid() async throws {
         let h = try Harness()
         let id = try await h.seedFinalized(.invoice, on: day(2026, 11, 20))
-        try await h.store.transition(id, .markPaid, now: day(2026, 12, 1))
-        let receipt = try await h.store.transition(id, .markUnpaid, now: day(2026, 12, 12))
+        try await h.store.transition(id, .markPaid, now: day(2026, 12, 1), calendar: chicago)
+        let receipt = try await h.store.transition(id, .markUnpaid, now: day(2026, 12, 12), calendar: chicago)
         let unpaid = try h.document(id)
-        #expect(unpaid.state == .unpaid && unpaid.paidAt == nil)
+        #expect(unpaid.state == .unpaid && unpaid.paidDay == nil)
         #expect(
-            StatusCalculator.status(for: unpaid.statusInput, today: day(2026, 12, 12), calendar: chicago)
+            StatusCalculator.status(for: unpaid.statusInput, today: cday(2026, 12, 12))
                 == .overdue(daysPastDue: 7))
         try await h.store.undo(receipt)
-        #expect(try h.document(id).state == .paid && h.document(id).paidAt == day(2026, 12, 1))
+        #expect(try h.document(id).state == .paid && h.document(id).paidDay == cday(2026, 12, 1))
     }
 
     @Test("Accepted, declined and open again; Undo restores Open")
     func estimateStatus() async throws {
         let h = try Harness()
         let id = try await h.seedFinalized(.estimate)
-        let receipt = try await h.store.transition(id, .markAccepted, now: day(2026, 12, 9))
-        #expect(try h.document(id).state == .accepted && h.document(id).acceptedAt == day(2026, 12, 9))
+        let receipt = try await h.store.transition(id, .markAccepted, now: day(2026, 12, 9), calendar: chicago)
+        #expect(try h.document(id).state == .accepted && h.document(id).acceptedDay == cday(2026, 12, 9))
         try await h.store.undo(receipt)
-        #expect(try h.document(id).state == .open && h.document(id).acceptedAt == nil)
+        #expect(try h.document(id).state == .open && h.document(id).acceptedDay == nil)
 
-        try await h.store.transition(id, .markDeclined, now: day(2026, 12, 9))
-        try await h.store.transition(id, .reopen, now: day(2026, 12, 10))
-        #expect(try h.document(id).state == .open && h.document(id).declinedAt == nil)
+        try await h.store.transition(id, .markDeclined, now: day(2026, 12, 9), calendar: chicago)
+        try await h.store.transition(id, .reopen, now: day(2026, 12, 10), calendar: chicago)
+        #expect(try h.document(id).state == .open && h.document(id).declinedDay == nil)
     }
 
     @Test(
@@ -255,13 +300,13 @@ struct TransitionTests {
     func undoReopen(answer: Transition) async throws {
         let h = try Harness()
         let id = try await h.seedFinalized(.estimate)
-        try await h.store.transition(id, answer, now: day(2026, 12, 9))
-        let receipt = try await h.store.transition(id, .reopen, now: day(2026, 12, 10))
+        try await h.store.transition(id, answer, now: day(2026, 12, 9), calendar: chicago)
+        let receipt = try await h.store.transition(id, .reopen, now: day(2026, 12, 10), calendar: chicago)
         #expect(try h.document(id).lastActivityAt == day(2026, 12, 10))
         try await h.store.undo(receipt)
         let estimate = try h.document(id)
         #expect(estimate.state == (answer == .markAccepted ? .accepted : .declined))
-        #expect((answer == .markAccepted ? estimate.acceptedAt : estimate.declinedAt) == day(2026, 12, 9))
+        #expect((answer == .markAccepted ? estimate.acceptedDay : estimate.declinedDay) == cday(2026, 12, 9))
         #expect(estimate.lastActivityAt == day(2026, 12, 9))
     }
 
@@ -270,13 +315,13 @@ struct TransitionTests {
         let h = try Harness()
         let id = try await h.seedFinalized(.invoice)
         let v2 = try await h.store.newVersion(of: id, now: day(2026, 12, 9))
-        let paidReceipt = try await h.store.transition(id, .markPaid, now: day(2026, 12, 9))
-        try await h.store.transition(id, .void, now: day(2026, 12, 10))
+        let paidReceipt = try await h.store.transition(id, .markPaid, now: day(2026, 12, 9), calendar: chicago)
+        try await h.store.transition(id, .void, now: day(2026, 12, 10), calendar: chicago)
         #expect(try h.document(id).state == .void && h.document(id).voidedAt == day(2026, 12, 10))
         #expect(try !h.exists(v2))
         #expect(try h.list(.invoices).map(\.id) == [id])
         await #expect(throws: StoreError.notAllowed(.markPaid, .void)) {
-            try await h.store.transition(id, .markPaid, now: day(2026, 12, 11))
+            try await h.store.transition(id, .markPaid, now: day(2026, 12, 11), calendar: chicago)
         }
         await #expect(throws: StoreError.undoNoLongerPossible) { try await h.store.undo(paidReceipt) }
         await #expect(throws: StoreError.self) { try await h.store.softDelete(id, now: day(2026, 12, 11)) }
@@ -288,13 +333,15 @@ struct TransitionTests {
         let h = try Harness()
         let estimate = try await h.seedFinalized(.estimate)
         await #expect(throws: StoreError.notAllowed(.markPaid, .open)) {
-            try await h.store.transition(estimate, .markPaid, now: day(2026, 12, 9))
+            try await h.store.transition(estimate, .markPaid, now: day(2026, 12, 9), calendar: chicago)
         }
         await #expect(throws: StoreError.notAllowed(.finalize, .open)) {
-            try await h.store.transition(estimate, .finalize, now: day(2026, 12, 9))
+            try await h.store.transition(estimate, .finalize, now: day(2026, 12, 9), calendar: chicago)
         }
         #expect(try h.document(estimate).state == .open && h.document(estimate).lastActivityAt == day(2026, 12, 8))
-        await #expect(throws: StoreError.self) { try await h.store.transition(UUID(), .markPaid, now: .now) }
+        await #expect(throws: StoreError.self) {
+            try await h.store.transition(UUID(), .markPaid, now: .now, calendar: chicago)
+        }
     }
 }
 
@@ -326,7 +373,7 @@ struct VersionTests {
         #expect(try h.document(v2).state == .unpaid && h.document(v2).totalAmount == 880)
         #expect(try h.list(.all).map(\.id) == [v2])
         #expect(try h.list(.all, query: "rosa").map(\.id) == [v2])
-        #expect(try h.profile().highestInvoiceNumberUsed == 1)
+        #expect(try h.profile().nextInvoiceNumber == 2)
         #expect(try await h.finalize(h.seedDraft(.invoice)).display == "INV-0002")
         await #expect(throws: StoreError.notAllowed(.newVersion, .replaced)) {
             try await h.store.newVersion(of: original, now: day(2026, 12, 10))
@@ -337,14 +384,14 @@ struct VersionTests {
     func startsFresh() async throws {
         let h = try Harness()
         let invoice = try await h.seedFinalized(.invoice)
-        try await h.store.transition(invoice, .markPaid, now: day(2026, 12, 8))
+        try await h.store.transition(invoice, .markPaid, now: day(2026, 12, 8), calendar: chicago)
         let invoiceV2 = try await h.store.newVersion(of: invoice, now: day(2026, 12, 9))
         #expect(try h.document(invoice).state == .paid)
         try await h.finalize(invoiceV2, on: day(2026, 12, 9))
-        #expect(try h.document(invoiceV2).state == .unpaid && h.document(invoiceV2).paidAt == nil)
+        #expect(try h.document(invoiceV2).state == .unpaid && h.document(invoiceV2).paidDay == nil)
 
         let estimate = try await h.seedFinalized(.estimate)
-        try await h.store.transition(estimate, .markAccepted, now: day(2026, 12, 8))
+        try await h.store.transition(estimate, .markAccepted, now: day(2026, 12, 8), calendar: chicago)
         let estimateV2 = try await h.store.newVersion(of: estimate, now: day(2026, 12, 9))
         try await h.finalize(estimateV2, on: day(2026, 12, 9))
         #expect(try h.document(estimateV2).state == .open)
@@ -398,9 +445,9 @@ struct CopyTests {
         let h = try Harness()
         let open = try await h.seedFinalized(.estimate, customer: "Dana Whitfield")
         let accepted = try await h.seedFinalized(.estimate, customer: "Ray Okafor")
-        try await h.store.transition(accepted, .markAccepted, now: day(2026, 12, 1))
+        try await h.store.transition(accepted, .markAccepted, now: day(2026, 12, 1), calendar: chicago)
         let declined = try await h.seedFinalized(.estimate, customer: "Pat Lindqvist")
-        try await h.store.transition(declined, .markDeclined, now: day(2026, 12, 2))
+        try await h.store.transition(declined, .markDeclined, now: day(2026, 12, 2), calendar: chicago)
 
         for estimate in [open, accepted, declined] {
             let invoice = try await h.store.convertToInvoice(
@@ -408,9 +455,9 @@ struct CopyTests {
             ).invoiceID
             try await h.finalize(invoice, on: day(2026, 12, 9))
         }
-        #expect(try h.document(open).state == .accepted && h.document(open).acceptedAt == day(2026, 12, 9))
-        #expect(try h.document(accepted).acceptedAt == day(2026, 12, 1))
-        #expect(try h.document(declined).state == .accepted && h.document(declined).acceptedAt == day(2026, 12, 9))
+        #expect(try h.document(open).state == .accepted && h.document(open).acceptedDay == cday(2026, 12, 9))
+        #expect(try h.document(accepted).acceptedDay == cday(2026, 12, 1))
+        #expect(try h.document(declined).state == .accepted && h.document(declined).acceptedDay == cday(2026, 12, 9))
     }
 
     @Test("When the estimate has a newer version, the current version is the one accepted")
@@ -426,7 +473,7 @@ struct CopyTests {
         #expect(try h.document(v2).state == .accepted && h.document(estimate).state == .replaced)
     }
 
-    @Test("A draft estimate is finalized and accepted on the way; Undo makes it a draft again and skips the number")
+    @Test("A draft estimate is finalized and accepted on the way; Undo makes it a draft again and frees the number")
     func draftSource() async throws {
         let h = try Harness()
         try h.editProfile { $0.nextEstimateNumber = 19 }
@@ -438,16 +485,36 @@ struct CopyTests {
             estimateID: estimate, finalizingDraft: (plan, stubPage), now: day(2026, 12, 9), calendar: chicago,
             profileDefaults: h.defaults)
         #expect(try h.document(estimate).state == .accepted && h.document(estimate).number?.display == "EST-0019")
-        #expect(try h.document(estimate).acceptedAt == day(2026, 12, 9))
+        #expect(try h.document(estimate).acceptedDay == cday(2026, 12, 9))
         #expect(try h.document(result.invoiceID).sourceEstimateNumberDisplay == "EST-0019")
 
-        try await h.store.undoDraftConversion(try #require(result.undo))
+        #expect(try h.profile().nextEstimateNumber == 20)
+        try await h.store.undoDraftConversion(try #require(result.undo), profileDefaults: h.defaults)
         let restored = try h.document(estimate)
         #expect(restored.state == .draft && restored.number == nil && restored.pdfData == nil)
-        #expect(restored.acceptedAt == nil && restored.issueDate == nil && restored.lastActivityAt == before)
-        #expect(restored.totalAmount == 820 && restored.validUntil == nil)
+        #expect(restored.acceptedDay == nil && restored.issueDay == nil && restored.lastActivityAt == before)
+        #expect(restored.totalAmount == 820 && restored.validUntilDay == nil)
         #expect(try !h.exists(result.invoiceID))
+        #expect(try h.profile().nextEstimateNumber == 19)
+        #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0019")
+    }
+
+    @Test("NEW-04: with another estimate finalized before Undo, the number is free and Next Number is left alone")
+    func draftSourceUndoAfterAnotherFinalize() async throws {
+        let h = try Harness()
+        try h.editProfile { $0.nextEstimateNumber = 19 }
+        let estimate = try h.seedDraft(.estimate, customer: "José Ortega")
+        let plan = try await h.store.finalizePlan(
+            for: estimate, now: day(2026, 12, 9), calendar: chicago, profileDefaults: h.defaults)
+        let result = try await h.store.convertToInvoice(
+            estimateID: estimate, finalizingDraft: (plan, stubPage), now: day(2026, 12, 9), calendar: chicago,
+            profileDefaults: h.defaults)
         #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0020")
+        try await h.store.undoDraftConversion(try #require(result.undo), profileDefaults: h.defaults)
+        #expect(try h.profile().nextEstimateNumber == 21)
+        #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0021")
+        try h.editProfile { $0.nextEstimateNumber = 19 }
+        #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0019")
     }
 
     @Test("Undo is refused once the invoice draft has been edited, and a draft source needs its rendered page")
@@ -465,7 +532,7 @@ struct CopyTests {
             profileDefaults: h.defaults)
         try h.edit(result.invoiceID) { $0.modifiedAt = day(2026, 12, 9, hour: 13) }
         await #expect(throws: StoreError.undoNoLongerPossible) {
-            try await h.store.undoDraftConversion(try #require(result.undo))
+            try await h.store.undoDraftConversion(try #require(result.undo), profileDefaults: h.defaults)
         }
         #expect(try h.document(estimate).state == .accepted)
     }
@@ -486,17 +553,17 @@ struct CopyTests {
         // The question reads the stored total, in the invoice's own currency (NEW-06, SYNC-06).
         let stored = try h.document(first)
         #expect(finalized.total == Money(amount: stored.totalAmount, currency: stored.currency))
-        #expect(finalized.issueDate == stored.issueDate && finalized.dueDate == stored.dueDate)
-        try await h.store.transition(first, .markPaid, now: day(2026, 12, 9, hour: 15))
-        #expect(try await h.store.existingInvoice(for: estimate)?.paidAt == day(2026, 12, 9, hour: 15))
-        try await h.store.transition(first, .markUnpaid, now: day(2026, 12, 9, hour: 16))
+        #expect(finalized.issueDay == stored.issueDay && finalized.dueDay == stored.dueDay)
+        try await h.store.transition(first, .markPaid, now: day(2026, 12, 9, hour: 15), calendar: chicago)
+        #expect(try await h.store.existingInvoice(for: estimate)?.paidDay == cday(2026, 12, 9))
+        try await h.store.transition(first, .markUnpaid, now: day(2026, 12, 9, hour: 16), calendar: chicago)
 
         let second = try await h.store.convertToInvoice(
             estimateID: estimate, now: day(2026, 12, 10), calendar: chicago, profileDefaults: h.defaults
         ).invoiceID
         #expect(try await h.store.existingInvoice(for: estimate)?.id == second)
         try await h.store.softDelete(second, now: day(2026, 12, 10))
-        try await h.store.transition(first, .void, now: day(2026, 12, 11))
+        try await h.store.transition(first, .void, now: day(2026, 12, 11), calendar: chicago)
         #expect(try await h.store.existingInvoice(for: estimate) == nil)
         #expect(try h.document(estimate).state == .accepted)
     }
@@ -508,7 +575,7 @@ struct CopyTests {
         let h = try Harness()
         let original = try h.seedDraft(.invoice) {
             $0.currencyCode = "MXN"
-            $0.dueDate = day(2026, 12, 18)
+            $0.dueDay = cday(2026, 12, 18)
             $0.endDatePickedByUser = true
             $0.notes = "Thank you."
         }
@@ -520,7 +587,7 @@ struct CopyTests {
         let copy = try h.document(copyID)
         #expect(copy.kind == .invoice && copy.state == .draft && copy.number == nil && copy.version == 1)
         #expect(copy.lineValues == sampleLines && copy.notes == "Thank you." && copy.currencyCode == "MXN")
-        #expect(copy.dueDate == nil && !copy.endDatePickedByUser && copy.paymentTerms == .days(15))
+        #expect(copy.dueDay == nil && !copy.endDatePickedByUser && copy.paymentTerms == .days(15))
         #expect(copy.previousVersion == nil && copy.sourceEstimate == nil && copy.createdAt == day(2026, 12, 12))
         #expect(try h.list(.all).first?.id == copyID)
 
@@ -579,7 +646,7 @@ struct DeleteTests {
         let original = try await h.seedFinalized(.estimate, customer: "Dana Whitfield")
         let v2 = try await h.store.newVersion(of: original, now: day(2026, 12, 9))
         try await h.finalize(v2, on: day(2026, 12, 9))
-        try await h.store.transition(v2, .markAccepted, now: day(2026, 12, 9))
+        try await h.store.transition(v2, .markAccepted, now: day(2026, 12, 9), calendar: chicago)
         let invoice = try await h.store.convertToInvoice(
             estimateID: v2, now: day(2026, 12, 9), calendar: chicago, profileDefaults: h.defaults
         ).invoiceID
@@ -622,10 +689,12 @@ struct DeleteTests {
         await #expect(throws: StoreError.notAllowed(.delete, .unpaid)) {
             try await h.store.softDelete(id, now: day(2026, 12, 9))
         }
-        await #expect(throws: StoreError.notAllowed(.delete, .unpaid)) { try await h.store.deleteNow(id) }
+        await #expect(throws: StoreError.notAllowed(.delete, .unpaid)) {
+            try await h.store.deleteNow(id, profileDefaults: h.defaults)
+        }
     }
 
-    @Test("After 30 days a deleted document is removed for good, and its number is still never reused")
+    @Test("After 30 days a deleted document is removed for good, and its number is never issued again")
     func purge() async throws {
         let h = try Harness()
         try h.editProfile { $0.nextEstimateNumber = 19 }
@@ -634,11 +703,65 @@ struct DeleteTests {
         try await h.store.softDelete(old, now: day(2026, 11, 1))
         try await h.store.softDelete(recent, now: day(2026, 11, 25))
 
-        #expect(try await h.store.purgeExpired(now: day(2026, 12, 1, hour: 11), calendar: chicago) == 0)
-        #expect(try await h.store.purgeExpired(now: day(2026, 12, 2), calendar: chicago) == 1)
+        #expect(
+            try await h.store.purgeExpired(
+                now: day(2026, 12, 1, hour: 11), calendar: chicago, profileDefaults: h.defaults) == 0)
+        #expect(
+            try await h.store.purgeExpired(now: day(2026, 12, 2), calendar: chicago, profileDefaults: h.defaults)
+                == 1)
         #expect(try !h.exists(old) && h.exists(recent))
         #expect(try h.context().fetchCount(FetchDescriptor<LineItem>()) == sampleLines.count)
+        #expect(try h.profile().retiredNumbers == [RetiredNumber(kind: .estimate, prefix: "EST", value: 19)])
+        try h.editProfile { $0.nextEstimateNumber = 19 }
         #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0020")
+    }
+
+    @Test("NUM-06: Delete Now retires the number, once for a whole version chain, and lower numbers stay free")
+    func deleteNowRetires() async throws {
+        let h = try Harness()
+        try h.editProfile { $0.nextEstimateNumber = 19 }
+        let original = try await h.seedFinalized(.estimate)
+        let v2 = try await h.store.newVersion(of: original, now: day(2026, 12, 9))
+        try await h.finalize(v2, on: day(2026, 12, 9))
+        try await h.store.softDelete(v2, now: day(2026, 12, 10))
+        try await h.store.deleteNow(v2, profileDefaults: h.defaults)
+        #expect(try !h.exists(original) && !h.exists(v2))
+        #expect(try h.profile().retiredNumbers == [RetiredNumber(kind: .estimate, prefix: "EST", value: 19)])
+        try h.editProfile { $0.nextEstimateNumber = 18 }
+        #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0018")
+        #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0020")
+    }
+
+    @Test("NUM-06: a version draft removed for good retires nothing while its original carries the number")
+    func versionDraftRetiresNothing() async throws {
+        let h = try Harness()
+        let original = try await h.seedFinalized(.estimate)
+        let draft = try await h.store.newVersion(of: original, now: day(2026, 12, 9))
+        try await h.store.softDelete(draft, now: day(2026, 12, 9))
+        try await h.store.deleteNow(draft, profileDefaults: h.defaults)
+        #expect(try h.profile().retiredNumbers.isEmpty && h.exists(original))
+    }
+
+    @Test("Reset Test Data: no documents, nothing retired, both sequences at 1, the profile intact")
+    func resetTestData() async throws {
+        let h = try Harness()
+        try h.editProfile {
+            $0.name = "Brindle Falls Woodworks"
+            $0.invoicePrefix = "FAC"
+        }
+        let estimate = try await h.seedFinalized(.estimate)
+        try await h.seedFinalized(.invoice)
+        try h.seedDraft(.invoice)
+        try await h.store.softDelete(estimate, now: day(2026, 12, 9))
+        try await h.store.deleteNow(estimate, profileDefaults: h.defaults)
+        #expect(try await h.store.documentCount() == 2)
+        #expect(try await h.store.resetTestData(now: day(2026, 12, 10), profileDefaults: h.defaults) == 2)
+        let profile = try h.profile()
+        #expect(try h.context().fetchCount(FetchDescriptor<Document>()) == 0)
+        #expect(try h.context().fetchCount(FetchDescriptor<LineItem>()) == 0)
+        #expect(profile.retiredNumbers.isEmpty && profile.nextInvoiceNumber == 1 && profile.nextEstimateNumber == 1)
+        #expect(profile.name == "Brindle Falls Woodworks" && profile.invoicePrefix == "FAC")
+        #expect(try await h.finalize(h.seedDraft(.estimate)).display == "EST-0001")
     }
 
     @Test("LIFE-08: a discarded version draft is its own row; Delete Now on the estimate leaves it")
@@ -654,7 +777,7 @@ struct DeleteTests {
         await #expect(throws: StoreError.cannotRestore(.originalDeleted("EST-0001"))) {
             try await h.store.restore(draft, now: day(2026, 12, 11))
         }
-        try await h.store.deleteNow(original)
+        try await h.store.deleteNow(original, profileDefaults: h.defaults)
         #expect(try !h.exists(original) && h.exists(draft))
         #expect(try h.context().fetch(DocumentQueries.deleted()).map(\.id) == [draft])
     }
@@ -693,7 +816,7 @@ struct DeleteTests {
         let invoice = try await h.seedFinalized(.invoice, customer: "Rosa Kettering")
         let draft = try await h.store.newVersion(of: invoice, now: day(2026, 12, 9))
         try await h.store.softDelete(draft, now: day(2026, 12, 9))
-        try await h.store.transition(invoice, .void, now: day(2026, 12, 10))
+        try await h.store.transition(invoice, .void, now: day(2026, 12, 10), calendar: chicago)
         await #expect(throws: StoreError.cannotRestore(.originalVoided("INV-0001"))) {
             try await h.store.restore(draft, now: day(2026, 12, 11))
         }
@@ -713,7 +836,7 @@ struct DeleteTests {
         let h = try Harness()
         let id = try h.seedDraft(.invoice)
         try await h.store.softDelete(id, now: day(2026, 12, 9))
-        try await h.store.deleteNow(id)
+        try await h.store.deleteNow(id, profileDefaults: h.defaults)
         #expect(try !h.exists(id))
         #expect(try h.context().fetchCount(FetchDescriptor<LineItem>()) == 0)
     }
@@ -731,7 +854,6 @@ struct DuplicateNumberTests {
         let later = try await h.seedFinalized(kind, customer: "Lena Park", on: day(2026, 12, 9))
         try h.edit(later) {
             $0.numberValue = 7
-            $0.numberPrefix = kind == .invoice ? "FAC" : "QUO"
             $0.rebuildSearchText()
         }
         try await h.store.detectDuplicateNumbers()
@@ -739,7 +861,7 @@ struct DuplicateNumberTests {
     }
 
     @Test(
-        "Both documents are flagged, whatever their prefixes, neither number changes, and the later one offers Reissue")
+        "Both documents are flagged, neither number changes, and the later one offers Reissue")
     func flagged() async throws {
         let h = try Harness()
         let (earlier, later) = try await seedClash(h, kind: .invoice)
@@ -772,6 +894,21 @@ struct DuplicateNumberTests {
         let copy = try await h.store.reissue(later, now: day(2026, 12, 10), profileDefaults: h.defaults)
         #expect(try h.document(later).state == .deleted && h.document(copy).state == .draft)
         #expect(try !h.document(earlier).duplicateNumberFlag)
+    }
+
+    @Test("NUM-05: the same type and number under two prefixes is not a duplicate: INV-0043 and FAC-0043")
+    func prefixesDiffer() async throws {
+        let h = try Harness()
+        try h.editProfile { $0.nextInvoiceNumber = 43 }
+        let inv = try await h.seedFinalized(.invoice)
+        try h.editProfile {
+            $0.invoicePrefix = "FAC"
+            $0.nextInvoiceNumber = 43
+        }
+        let fac = try await h.seedFinalized(.invoice)
+        #expect(try h.document(fac).number?.display == "FAC-0043")
+        try await h.store.detectDuplicateNumbers()
+        #expect(try !h.document(inv).duplicateNumberFlag && !h.document(fac).duplicateNumberFlag)
     }
 
     @Test("A replaced version sharing its successor's number is not a duplicate")
@@ -816,17 +953,17 @@ struct DraftTests {
         let h = try Harness()
         let draft = Document.draft(kind: .invoice, profile: try h.profile(), now: day(2027, 3, 1))
         #expect(
-            draft.resolvedEndDate(issueDate: day(2027, 3, 1), calendar: chicago)
-                == chicago.startOfDay(for: day(2027, 3, 16)))
+            draft.resolvedEndDay(issueDay: cday(2027, 3, 1))
+                == cday(2027, 3, 16))
         #expect(
-            draft.resolvedEndDate(issueDate: day(2027, 3, 5), calendar: chicago)
-                == chicago.startOfDay(for: day(2027, 3, 20)))
-        draft.dueDate = day(2027, 3, 31)
+            draft.resolvedEndDay(issueDay: cday(2027, 3, 5))
+                == cday(2027, 3, 20))
+        draft.dueDay = cday(2027, 3, 31)
         draft.endDatePickedByUser = true
-        #expect(draft.resolvedEndDate(issueDate: day(2027, 3, 5), calendar: chicago) == day(2027, 3, 31))
+        #expect(draft.resolvedEndDay(issueDay: cday(2027, 3, 5)) == cday(2027, 3, 31))
         draft.applyDefaultTerms(from: try h.profile())
         #expect(
-            draft.resolvedEndDate(issueDate: day(2027, 3, 5), calendar: chicago)
-                == chicago.startOfDay(for: day(2027, 3, 20)))
+            draft.resolvedEndDay(issueDay: cday(2027, 3, 5))
+                == cday(2027, 3, 20))
     }
 }

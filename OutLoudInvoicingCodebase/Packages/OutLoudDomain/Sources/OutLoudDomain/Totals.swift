@@ -19,9 +19,16 @@ public struct TaxSettings: Hashable, Codable, Sendable {
         TaxSettings(isEnabled: false, rate: 0, label: label, taxableByDefault: [.materials])
     }
 
-    /// The rate a draft computes with: nil while tax is off, which is how turning tax off
+    /// Tax applies only when it is switched on and has a rate above 0: switched on with no rate
+    /// yet, documents carry no tax row, never a row of 0% (TAX-01).
+    public var applies: Bool { isEnabled && rate > 0 }
+
+    /// The rate a draft computes with: nil while tax does not apply, which is how turning tax off
     /// removes it from every draft without rewriting any of them (TAX-01).
-    public var rateForDrafts: Decimal? { isEnabled ? rate : nil }
+    public var rateForDrafts: Decimal? { applies ? rate : nil }
+
+    /// The label a draft prints, with the same rule as its rate.
+    public var labelForDrafts: String? { applies ? label : nil }
 
     public func isTaxableByDefault(_ category: LineCategory) -> Bool {
         isEnabled && taxableByDefault.contains(category)

@@ -142,7 +142,7 @@ private struct PageBuilder {
     func rateText(_ line: LineValues) -> String {
         guard line.unit.usesQuantity else { return Labels.flatRate }
         guard let price = line.price else { return "" }
-        return input.money(Money(amount: price, currency: input.totals.total.currency))
+        return RateFormatter.string(price, currency: input.totals.total.currency, locale: input.locale)
     }
 
     func amountText(_ line: LineValues) -> String {
@@ -232,7 +232,7 @@ private struct PageBuilder {
 
         var rows: [(label: String, value: String)] = [
             (Labels.numberLabel(input.kind, input.term), numberText),
-            (Labels.date, input.date(input.issueDate)),
+            (Labels.date, input.date(input.issueDay)),
         ]
         switch input.dueOrValid {
         case .due(let date): rows.append((Labels.due, input.date(date)))
@@ -283,7 +283,7 @@ private struct PageBuilder {
             place(
                 "\(title) \(numberText)", nameStyle.aligned(.trailing), x: documentX, y: documentY,
                 width: documentWidth, role: .title) + 2
-        let dates = [input.date(input.issueDate), endText].compactMap { $0 }.joined(separator: " | ")
+        let dates = [input.date(input.issueDay), endText].compactMap { $0 }.joined(separator: " | ")
         documentY += place(
             dates, small.aligned(.trailing), x: documentX, y: documentY, width: documentWidth, role: .metaValue)
         provisionalNote(at: documentY, width: documentWidth)

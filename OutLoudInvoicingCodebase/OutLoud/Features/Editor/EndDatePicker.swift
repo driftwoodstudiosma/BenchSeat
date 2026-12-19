@@ -10,6 +10,7 @@ struct EndDatePicker: View {
         VStack(spacing: 0) {
             DatePicker(model.endDateLabel, selection: date, displayedComponents: .date)
                 .datePickerStyle(.graphical)
+                .environment(\.calendar, model.pickerCalendar)
                 .labelsHidden()
                 .tint(Palette.accent)
             Divider()
@@ -39,6 +40,6 @@ struct EndDatePicker: View {
     }
 
     private var date: Binding<Date> {
-        Binding(get: { model.calendarDate }, set: { model.pickEndDate($0) })
+        Binding(get: { model.calendarDate }, set: { model.pickEndDate(fromPicker: $0) })
     }
 }

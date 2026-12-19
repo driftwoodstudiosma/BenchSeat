@@ -19,6 +19,9 @@ extension XCUIElement {
     @MainActor
     func appears(_ timeout: TimeInterval = 10) -> Bool { waitForExistence(timeout: timeout) }
 
+    @MainActor
+    func disappears(_ timeout: TimeInterval = 10) -> Bool { waitForNonExistence(timeout: timeout) }
+
     /// Waits for the cursor to be in this field.
     @MainActor
     func hasFocus(timeout: TimeInterval = 5) -> Bool {

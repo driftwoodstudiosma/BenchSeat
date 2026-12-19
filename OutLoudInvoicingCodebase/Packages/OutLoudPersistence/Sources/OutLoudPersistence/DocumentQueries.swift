@@ -37,7 +37,13 @@ public enum DocumentQueries {
     /// The Documents list (LIST-07, LIST-08). Replaced versions and deleted documents never appear.
     /// Estimates and Invoices show finished documents of that type; drafts of both are under Drafts.
     public static func list(filter: ListFilter, query: String = "") -> FetchDescriptor<Document> {
-        let folded = Search.fold(query)
+        // The store narrows by up to three words; `matching` checks any others on the rows
+        // returned, since a predicate cannot take a list of words of any length. One word alone
+        // left every row with a common word to be loaded (measured at 5,000 documents).
+        let terms = Search.Terms(query)
+        let folded = terms.anchor
+        let digits = terms.digits ?? folded
+        let (second, third) = terms.alsoNarrowBy
         let deleted = DocumentState.deleted.rawValue
         let replaced = DocumentState.replaced.rawValue
         let draft = DocumentState.draft.rawValue
@@ -46,18 +52,25 @@ public enum DocumentQueries {
         case .all:
             predicate = #Predicate {
                 $0.stateRaw != deleted && $0.stateRaw != replaced
-                    && (folded.isEmpty || $0.searchText.contains(folded))
+                    && (folded.isEmpty || $0.searchText.contains(folded) || $0.searchText.contains(digits))
+                    && (second.isEmpty || $0.searchText.contains(second))
+                    && (third.isEmpty || $0.searchText.contains(third))
             }
         case .estimates, .invoices:
             // Drafts show under their kind as well as under Drafts (owner, December 14).
             let kind = (filter == .estimates ? DocumentKind.estimate : .invoice).rawValue
             predicate = #Predicate {
                 $0.kindRaw == kind && $0.stateRaw != deleted && $0.stateRaw != replaced
-                    && (folded.isEmpty || $0.searchText.contains(folded))
+                    && (folded.isEmpty || $0.searchText.contains(folded) || $0.searchText.contains(digits))
+                    && (second.isEmpty || $0.searchText.contains(second))
+                    && (third.isEmpty || $0.searchText.contains(third))
             }
         case .drafts:
             predicate = #Predicate {
-                $0.stateRaw == draft && (folded.isEmpty || $0.searchText.contains(folded))
+                $0.stateRaw == draft
+                    && (folded.isEmpty || $0.searchText.contains(folded) || $0.searchText.contains(digits))
+                    && (second.isEmpty || $0.searchText.contains(second))
+                    && (third.isEmpty || $0.searchText.contains(third))
             }
         }
         return FetchDescriptor(predicate: predicate, sortBy: listSort)
@@ -70,19 +83,24 @@ public enum DocumentQueries {
         let unpaid = DocumentState.unpaid.rawValue
         return FetchDescriptor(
             predicate: #Predicate { $0.kindRaw == invoice && $0.stateRaw == unpaid },
-            sortBy: [SortDescriptor(\.dueDate), SortDescriptor(\.issueDate), SortDescriptor(\.numberValue)])
+            sortBy: [SortDescriptor(\.dueDayRaw), SortDescriptor(\.issueDayRaw), SortDescriptor(\.numberValue)])
     }
 
     /// Choose an estimate (NEW-04): every estimate that is not deleted or replaced, drafts included.
     public static func estimatePicker(query: String = "") -> FetchDescriptor<Document> {
-        let folded = Search.fold(query)
+        let terms = Search.Terms(query)
+        let folded = terms.anchor
+        let digits = terms.digits ?? folded
+        let (second, third) = terms.alsoNarrowBy
         let estimate = DocumentKind.estimate.rawValue
         let deleted = DocumentState.deleted.rawValue
         let replaced = DocumentState.replaced.rawValue
         return FetchDescriptor(
             predicate: #Predicate {
                 $0.kindRaw == estimate && $0.stateRaw != deleted && $0.stateRaw != replaced
-                    && (folded.isEmpty || $0.searchText.contains(folded))
+                    && (folded.isEmpty || $0.searchText.contains(folded) || $0.searchText.contains(digits))
+                    && (second.isEmpty || $0.searchText.contains(second))
+                    && (third.isEmpty || $0.searchText.contains(third))
             }, sortBy: listSort)
     }
 
@@ -98,10 +116,14 @@ public enum DocumentQueries {
         return descriptor
     }
 
-    /// Puts primary matches first and keeps the list order within each group (LIST-08).
-    public static func primaryMatchesFirst(_ documents: [Document], query: String) -> [Document] {
-        guard !Search.fold(query).isEmpty else { return documents }
-        return documents.filter { $0.isPrimaryMatch(for: query) } + documents.filter { !$0.isPrimaryMatch(for: query) }
+    /// The rows of a search: those holding every word, primary matches first, in list order
+    /// within each group (LIST-07, LIST-08).
+    public static func matching(_ documents: [Document], query: String) -> [Document] {
+        let terms = Search.Terms(query)
+        guard !terms.isEmpty else { return documents }
+        let found = documents.filter { $0.matches(terms) }
+        return found.filter { terms.found(in: $0.primarySearchText) }
+            + found.filter { !terms.found(in: $0.primarySearchText) }
     }
 
     /// Recently Deleted shows each deletion as one item (LIFE-07, LIFE-08): a chain deleted

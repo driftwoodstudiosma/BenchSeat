@@ -3,9 +3,9 @@ import OutLoudDomain
 import OutLoudPersistence
 
 public enum DueLine: Hashable, Sendable {
-    case due(Date)
+    case due(CalendarDay)
     case onReceipt
-    case validUntil(Date)
+    case validUntil(CalendarDay)
 }
 
 /// Only the filled fields are printed (PDF-03).
@@ -42,7 +42,7 @@ public struct LayoutInput: Equatable, Sendable {
     /// nil for a draft that cannot be numbered yet; the page then reads Draft.
     public var number: DocumentNumber?
     public var provisional: Bool
-    public var issueDate: Date
+    public var issueDay: CalendarDay
     public var dueOrValid: DueLine?
     public var company: CompanySnapshot
     public var logo: LogoImage?
@@ -56,22 +56,21 @@ public struct LayoutInput: Equatable, Sendable {
     public var notes: String
     public var paper: PaperSize
     public var locale: Locale
-    public var timeZone: TimeZone
     /// Set when the document's currency is not the one this business normally bills in (MONEY-03).
     public var showsCurrencyCode: Bool
 
     public init(
         kind: DocumentKind, term: DocumentTerm = .estimate, number: DocumentNumber?, provisional: Bool = false,
-        issueDate: Date, dueOrValid: DueLine?, company: CompanySnapshot, logo: LogoImage? = nil,
+        issueDay: CalendarDay, dueOrValid: DueLine?, company: CompanySnapshot, logo: LogoImage? = nil,
         customer: CustomerBlock, jobName: String = "", sourceEstimate: String? = nil, lines: [LineValues],
         totals: Totals, taxLabel: String? = nil, taxRate: Decimal? = nil, notes: String = "",
-        paper: PaperSize = .letter, locale: Locale, timeZone: TimeZone, showsCurrencyCode: Bool = false
+        paper: PaperSize = .letter, locale: Locale, showsCurrencyCode: Bool = false
     ) {
         self.kind = kind
         self.term = term
         self.number = number
         self.provisional = provisional
-        self.issueDate = issueDate
+        self.issueDay = issueDay
         self.dueOrValid = dueOrValid
         self.company = company
         self.logo = logo
@@ -85,7 +84,6 @@ public struct LayoutInput: Equatable, Sendable {
         self.notes = notes
         self.paper = paper
         self.locale = locale
-        self.timeZone = timeZone
         self.showsCurrencyCode = showsCurrencyCode
     }
 }
@@ -95,10 +93,9 @@ extension LayoutInput {
         money.amount.formatted(.currency(code: money.currency.identifier).locale(locale))
     }
 
-    func date(_ date: Date) -> String {
-        var style = Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale)
-        style.timeZone = timeZone
-        return date.formatted(style)
+    /// A document's dates are days, written the one way the app writes them (`DayWords`).
+    func date(_ day: CalendarDay) -> String {
+        DayWords.string(day, locale: locale)
     }
 
     func percent(_ rate: Decimal) -> String {

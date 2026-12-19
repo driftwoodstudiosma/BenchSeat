@@ -13,9 +13,9 @@ struct SampleJob {
     let number: DocumentNumber
     let currency: CurrencyCode
     let term: DocumentTerm
-    let issueDate: Date
+    let issueDay: CalendarDay
     /// Valid until for the estimate, due for the invoice: the defaults in Settings (SET-03).
-    let endDate: Date
+    let endDay: CalendarDay
 
     let company = CompanySnapshot(
         name: "Brindle Falls Woodworks", address: "65 Millrace Ln, Brindle Falls, IA 51734",
@@ -39,8 +39,8 @@ struct SampleJob {
         self.term = term
         self.currency = currency
         number = DocumentNumber(prefix: kind == .invoice ? "INV" : term.defaultPrefix, value: 17)
-        issueDate = calendar.date(from: DateComponents(year: 2026, month: 12, day: 8)) ?? Date()
-        endDate = calendar.date(byAdding: .day, value: kind == .invoice ? 15 : 30, to: issueDate) ?? issueDate
+        issueDay = CalendarDay(rawValue: 20_261_208) ?? CalendarDay(Date(), calendar: calendar)
+        endDay = issueDay.adding(days: kind == .invoice ? 15 : 30)
     }
 
     var totals: Totals { Totals.compute(lines, currency: currency, taxRate: nil) }
@@ -48,13 +48,12 @@ struct SampleJob {
     /// The sample as a page, in the user's own template and paper size.
     func renderSource(templateID: String, paper: PaperSize, locale: Locale, calendar: Calendar) -> RenderSource {
         let input = LayoutInput(
-            kind: kind, term: term, number: number, issueDate: issueDate,
-            dueOrValid: kind == .invoice ? .due(endDate) : .validUntil(endDate),
+            kind: kind, term: term, number: number, issueDay: issueDay,
+            dueOrValid: kind == .invoice ? .due(endDay) : .validUntil(endDay),
             company: company,
             customer: CustomerBlock(name: customer, address: "803 Sorrel Ct\nBrindle Falls, IA 51734"),
             jobName: job, lines: lines, totals: totals,
-            notes: "Use the side gate. Treads are matched to the existing stringers.", paper: paper, locale: locale,
-            timeZone: calendar.timeZone)
+            notes: "Use the side gate. Treads are matched to the existing stringers.", paper: paper, locale: locale)
         return RenderSource(input: input, template: .named(templateID))
     }
 }

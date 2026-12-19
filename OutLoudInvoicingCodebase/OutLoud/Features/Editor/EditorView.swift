@@ -44,8 +44,17 @@ struct EditorView: View {
             let margin = max(14, (geometry.size.width - paperWidth) / 2)
             ScrollViewReader { proxy in
                 List {
+                    if let note = model.newerSourceNote {
+                        Text(note)
+                            .font(.footnote)
+                            .foregroundStyle(Palette.secondary)
+                            .accessibilityIdentifier("newer-source-note")
+                            .listRowInsets(EdgeInsets(top: 8, leading: margin, bottom: 4, trailing: margin))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                    }
                     if let original = model.original {
-                        VersionBanner(original: original) {
+                        VersionBanner(original: original, detailsChanged: model.businessDetailsChanged) {
                             Task { await app.discardVersion(model.id, returningTo: original.id) }
                         }
                         .listRowInsets(EdgeInsets(top: 8, leading: margin, bottom: 4, trailing: margin))
@@ -177,8 +186,7 @@ struct EditorView: View {
                 model.fillCustomer(name: name, phone: phone, email: email)
             }
         }
-        .onChange(of: model.content.customerName) { model.customerNameChanged() }
-        .onChange(of: model.content.address) { model.addressChanged() }
+        .onChange(of: model.content) { old, _ in model.contentChanged(from: old) }
         .onChange(of: focus) { _, field in
             model.addressFocusChanged(field == .address)
             if field != .address { model.clearAddressSuggestions() }
@@ -211,10 +219,13 @@ struct EditorView: View {
         .onChange(of: profile?.taxSettingsData) {
             if let profile { model.taxSettings = profile.taxSettings }
         }
-        .onChange(of: scenePhase) { _, phase in
-            if phase != .active { Task { await model.leave() } }
-        }
+        .onChange(of: scenePhase) { _, phase in leftScreen(phase) }
         .onDisappear { Task { await model.leave() } }
+    }
+
+    private func leftScreen(_ phase: ScenePhase) {
+        guard phase != .active else { return }
+        BackgroundSave.run { [model] in await model.leave() }
     }
 
     /// Preview is the one tinted button, full width; Describe the job sits beside it in builds
@@ -323,11 +334,20 @@ struct EditorScreen: View {
 /// and Discard, which deletes the draft as Delete Draft does.
 private struct VersionBanner: View {
     let original: VersionOriginal
+    /// The business details differ from the ones the original printed: the new version prints today's.
+    let detailsChanged: Bool
     let discard: () -> Void
+
+    private var words: String {
+        let banner = LifecycleWords.versionBanner(
+            original.number, OriginalUntilFinalized(originalState: original.state))
+        guard detailsChanged else { return banner }
+        return "\(banner) \(String(localized: "Prints your business details as they are now."))"
+    }
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(LifecycleWords.versionBanner(original.number, OriginalUntilFinalized(originalState: original.state)))
+            Text(words)
                 .font(.subheadline)
                 .foregroundStyle(Palette.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)

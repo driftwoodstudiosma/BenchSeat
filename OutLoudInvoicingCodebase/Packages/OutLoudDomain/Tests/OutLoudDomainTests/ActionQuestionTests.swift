@@ -49,22 +49,22 @@ struct ActionQuestionTests {
     }
 
     private let total = Money(amount: dec("820"), currency: usd)
-    private let today = day(2026, 12, 12)
+    private let today = cday(2026, 12, 12)
 
     private func again(
-        _ state: DocumentState, due: Date? = day(2026, 12, 18), paidAt: Date? = nil, total: Money? = nil,
+        _ state: DocumentState, due: CalendarDay? = cday(2026, 12, 18), paidAt: CalendarDay? = nil, total: Money? = nil,
         customer: String = "Rosa Kettering"
     ) -> InvoiceAgainQuestion {
         InvoiceAgainQuestion(
-            invoiceState: state, issueDate: day(2026, 12, 3), dueDate: due, paidAt: paidAt, total: total ?? self.total,
-            customerName: customer, today: today, calendar: calendar())
+            invoiceState: state, issueDay: cday(2026, 12, 3), dueDay: due, paidDay: paidAt, total: total ?? self.total,
+            customerName: customer, today: today)
     }
 
     @Test("Start Another Invoice names the invoice's status and stored amount")
     func invoiceAgain() {
         #expect(again(.unpaid).invoice == .unpaid(total))
-        #expect(again(.unpaid, due: day(2026, 12, 5)).invoice == .overdue(total))
-        #expect(again(.paid, paidAt: day(2026, 12, 1)).invoice == .paid(on: day(2026, 12, 1), total))
+        #expect(again(.unpaid, due: cday(2026, 12, 5)).invoice == .overdue(total))
+        #expect(again(.paid, paidAt: cday(2026, 12, 1)).invoice == .paid(on: cday(2026, 12, 1), total))
         #expect(again(.draft, due: nil).invoice == .draft)
         #expect(again(.unpaid).customer == "Rosa Kettering")
         #expect(again(.unpaid, customer: "").customer == nil)

@@ -41,7 +41,7 @@ public struct InvoiceAgainQuestion: Equatable, Sendable {
         case unpaid(Money)
         case overdue(Money)
         /// `on` is nil only for a paid invoice with no recorded date, which then reads by its amount.
-        case paid(on: Date?, Money)
+        case paid(on: CalendarDay?, Money)
         /// The invoice is still a draft: there is nothing billed yet.
         case draft
     }
@@ -52,12 +52,12 @@ public struct InvoiceAgainQuestion: Equatable, Sendable {
 
     /// `total` is the invoice's stored total in its own currency (MONEY-03, SYNC-06), never its lines.
     public init(
-        invoiceState: DocumentState, issueDate: Date?, dueDate: Date?, paidAt: Date?, total: Money,
-        customerName: String, today: Date, calendar: Calendar
+        invoiceState: DocumentState, issueDay: CalendarDay?, dueDay: CalendarDay?, paidDay: CalendarDay?,
+        total: Money, customerName: String, today: CalendarDay
     ) {
         let status = StatusCalculator.status(
-            for: StatusInput(state: invoiceState, issueDate: issueDate, endDate: dueDate, paidAt: paidAt),
-            today: today, calendar: calendar)
+            for: StatusInput(state: invoiceState, issueDay: issueDay, endDay: dueDay, paidDay: paidDay),
+            today: today)
         invoice =
             switch status {
             case .overdue: .overdue(total)

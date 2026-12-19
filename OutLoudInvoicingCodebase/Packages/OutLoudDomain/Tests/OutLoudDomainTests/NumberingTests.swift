@@ -7,7 +7,7 @@ import Testing
 struct NumberingTests {
     @Test("The first numbers are EST-0001 and INV-0001")
     func first() {
-        let value = NumberAllocator.next(highestUsed: 0, configuredNext: 1)
+        let value = NumberAllocator.firstUnused(from: 1, used: [])
         #expect(DocumentNumber(prefix: "EST", value: value).display == "EST-0001")
         #expect(DocumentNumber(prefix: "INV", value: value).display == "INV-0001")
     }
@@ -27,42 +27,63 @@ struct NumberingTests {
         #expect(DocumentNumber(prefix: "INV", value: 42, version: 3).base == "INV-0042")
     }
 
-    @Test("Two finalizes in a row are consecutive")
-    func consecutive() {
-        let first = NumberAllocator.next(highestUsed: 41, configuredNext: 42)
-        let second = NumberAllocator.next(highestUsed: first, configuredNext: first + 1)
-        #expect(first == 42 && second == 43)
+    @Test("The first unused number at or above the setting; used numbers are stepped over (NUM-02)")
+    func firstUnused() {
+        let run = Set(100...120)
+        #expect(NumberAllocator.firstUnused(from: 99, used: run) == 99)
+        #expect(NumberAllocator.firstUnused(from: 100, used: run) == 121)
+        #expect(NumberAllocator.firstUnused(from: 110, used: run) == 121)
+        #expect(NumberAllocator.firstUnused(from: 215, used: run) == 215)
+        #expect(NumberAllocator.firstUnused(from: 0, used: []) == 1)
     }
 
-    @Test("A configured next number is used when higher: 215 gives INV-0215")
-    func configured() {
-        #expect(NumberAllocator.next(highestUsed: 41, configuredNext: 215) == 215)
-    }
-
-    @Test("A number is never reused: with 19 used and purged, the next is 20 whatever is configured")
-    func neverReused() {
-        #expect(NumberAllocator.next(highestUsed: 19, configuredNext: 1) == 20)
-        #expect(NumberAllocator.lowestAllowedNext(highestUsed: 19) == 20)
-    }
-
-    @Test("Two devices' highest numbers merge by maximum")
-    func merge() {
-        #expect(NumberAllocator.mergedHighestUsed(42, 37) == 42)
-        #expect(NumberAllocator.mergedHighestUsed(37, 42) == 42)
+    @Test("Next Number is not a limit: it goes below numbers already used (NUM-06)")
+    func lowerIsFree() {
+        #expect(NumberAllocator.firstUnused(from: 43, used: [500]) == 43)
+        #expect(NumberAllocator.firstUnused(from: 19, used: [19]) == 20)
     }
 
     @Test(
-        "Next number takes 1 to 9 digits and nothing else",
-        arguments: [("215", 215), ("0043", 43), ("999999999", 999_999_999)])
+        "Next Number takes 1 to 7 digits in any script, leading zeros ignored",
+        arguments: [
+            ("215", 215), ("0043", 43), ("0011", 11), ("9999999", 9_999_999), ("٤٣", 43), ("４３", 43),
+        ])
     func nextNumberAccepted(text: String, expected: Int) {
         #expect(NumberAllocator.parseNextNumber(text) == expected)
     }
 
     @Test(
-        "Next number refuses letters, zero, signs and 10 digits",
-        arguments: ["", "0", "12a", "-5", "1.5", "1234567890", " 12"])
+        "Next Number refuses empty, zero, letters, signs and an eighth digit",
+        arguments: ["", "0", "0000", "12a", "-5", "1.5", "12345678", " 12", "INV-0043", "1,234"])
     func nextNumberRefused(text: String) {
         #expect(NumberAllocator.parseNextNumber(text) == nil)
+    }
+
+    @Test("A saved value longer than 7 digits can still be edited: the limit is its own length")
+    func longSavedValue() {
+        #expect(NumberAllocator.digitLimit(saved: 555_555_555) == 9)
+        #expect(NumberAllocator.parseNextNumber("555555556", saved: 555_555_555) == 555_555_556)
+        #expect(NumberAllocator.parseNextNumber("5555555567", saved: 555_555_555) == nil)
+        #expect(NumberAllocator.typedNextNumber("123456789", saved: 555_555_555).overflowed == false)
+    }
+
+    @Test("The field keeps only digits of what is typed or pasted, and says when one did not fit")
+    func typedNextNumber() {
+        #expect(NumberAllocator.typedNextNumber("INV-0043").text == "0043")
+        #expect(NumberAllocator.typedNextNumber("1,234").text == "1234")
+        #expect(NumberAllocator.typedNextNumber("-12a").text == "12")
+        #expect(NumberAllocator.typedNextNumber("٤٣").text == "43")
+        let eight = NumberAllocator.typedNextNumber("12345678")
+        #expect(eight.text == "1234567" && eight.overflowed)
+        #expect(NumberAllocator.typedNextNumber("1234567").overflowed == false)
+    }
+
+    @Test("Digits in other scripts read as 0 to 9 in every number field")
+    func digitScripts() {
+        #expect(DigitInput.western("١٢٫٥") == "12٫5")
+        #expect(DigitInput.western("１２.５") == "12.5")
+        #expect(DigitInput.western("12 ft") == "12 ft")
+        #expect(DigitInput.digitsOnly("½ ٣ x") == "3")
     }
 
     @Test("A prefix is saved in capitals")
@@ -76,10 +97,28 @@ struct NumberingTests {
         "Refused prefixes",
         arguments: [
             ("", PrefixIssue.empty), ("ABCDEFG", .tooLong), ("IN V", .invalidCharacters), ("IN-V", .invalidCharacters),
-            ("FÁC", .invalidCharacters), ("est", .sameAsOtherKind),
+            ("FÁC", .invalidCharacters), ("F🙂", .invalidCharacters), ("est", .sameAsOtherKind),
+            ("66666", .digitsTooLong), ("draft", .reserved), ("VOID", .reserved), ("Paid", .reserved),
+            ("quo", .usedByOtherKind),
         ])
     func prefixRefused(text: String, issue: PrefixIssue) {
-        #expect(PrefixValidator.issue(for: text, otherKindPrefix: "EST") == issue)
+        #expect(PrefixValidator.issue(for: text, otherKindPrefix: "EST", otherKindUsed: ["QUO"]) == issue)
+    }
+
+    @Test("Accepted prefixes: a year, a prefix ending in a digit, one this type used before")
+    func prefixAccepted() {
+        for text in ["2026", "INV2", "FAC", "A"] {
+            #expect(PrefixValidator.issue(for: text, otherKindPrefix: "EST", otherKindUsed: ["QUO"]) == nil)
+        }
+    }
+
+    @Test("The Prefix field filters as typed: capitals, letters and digits, six characters")
+    func prefixTyped() {
+        #expect(PrefixValidator.typed("fac") == "FAC")
+        #expect(PrefixValidator.typed("in-v 2/.#") == "INV2")
+        #expect(PrefixValidator.typed("abcdefgh") == "ABCDEF")
+        #expect(PrefixValidator.typed("fác🙂\nx") == "FCX")
+        #expect(PrefixValidator.typed("счет") == "")
     }
 
     @Test("The default prefix follows Estimate or Quote; a prefix the user set is kept")
@@ -104,12 +143,16 @@ struct NumberingTests {
                 == "QUO")
     }
 
-    @Test("One sequence across a switch: EST-0019, then QUO-0020, then EST-0023 after QUO-0022")
-    func oneSequence() {
-        let afterSwitch = NumberAllocator.next(highestUsed: 19, configuredNext: 20)
-        #expect(DocumentNumber(prefix: DocumentTerm.quote.defaultPrefix, value: afterSwitch).display == "QUO-0020")
-        let afterSwitchBack = NumberAllocator.next(highestUsed: 22, configuredNext: 23)
+    @Test("A switch never moves the estimate prefix onto one invoices used before (TERM-04)")
+    func termPrefixNeverOntoUsed() {
         #expect(
-            DocumentNumber(prefix: DocumentTerm.estimate.defaultPrefix, value: afterSwitchBack).display == "EST-0023")
+            PrefixValidator.estimatePrefix(
+                current: "EST", isDefault: true, term: .quote, invoicePrefix: "INV", invoiceUsed: ["QUO"]) == "EST")
+    }
+
+    @Test("One sequence across a switch: EST-0019, then QUO-0020, because a switch leaves Next Number alone")
+    func oneSequence() {
+        let afterSwitch = NumberAllocator.firstUnused(from: 20, used: [])
+        #expect(DocumentNumber(prefix: DocumentTerm.quote.defaultPrefix, value: afterSwitch).display == "QUO-0020")
     }
 }

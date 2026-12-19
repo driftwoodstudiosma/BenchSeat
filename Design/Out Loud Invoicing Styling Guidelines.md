@@ -2,7 +2,7 @@
 
 _How Out Loud Invoicing looks, feels and reads_
 
-- **Document version:** 0.63 (working draft)
+- **Document version:** 0.65 (working draft)
 - **Date:** December 18, 2026
 - **Status:** Sections 2 to 9 and 11 are in force; sections marked TO DO are still to be designed.
 - **Source of truth:** This Markdown file. The .docx next to it is a review copy. Golden screens and the mood board are in Golden Screens/iPhone/Light mode/.
@@ -167,6 +167,8 @@ Use plain working words: job, time, materials, amount due, estimate, invoice. Na
 | Record a payment | Mark Paid | Celebrate getting paid! |
 | Change a finished document | Replace with New Version, which asks first: "Replace INV-0041 with a new version?" with a message that states what will change and what stays ("INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was."; for any other status, "INV-0042 stays as it is until you finalize v2. Any copy you've already shared stays as it was."), Start New Version and Cancel. An existing version draft opens with no question. The version draft's banner: "New version of INV-0041. INV-0041 stays Paid until you finalize this one." (Accepted or Declined for an answered estimate; "stays as it is" for any other status), ending with Discard. After Discard: "New version discarded" with Undo. | New version (reads like Duplicate), Revise, Edit invoice |
 | Undo a payment | Mark Unpaid. Toast: "INV-0041 marked unpaid · Undo" | Are you sure you want to revert this payment? |
+| Change the day an invoice was paid | Paid On…, after Mark Unpaid, with a sheet titled Paid On. Toast: "Paid date changed · Undo" | Edit payment date · Payment updated successfully |
+| An Undo that no longer applies | A toast with no button: "That Undo is no longer available." | Couldn't Save That Change · Try Again, for something that cannot be tried again |
 | Undo an answer | Mark Open Again. Toast: "EST-0018 marked open · Undo" ("QUO-0018 marked open" with Quote) | Reset status? |
 | Delete an estimate | Delete Estimate (Delete Quote), at once. Toast: "EST-0018 deleted · Undo" | Delete EST-0018? Are you sure? |
 | Remove the logo | Remove Logo, at once. Toast: "Logo removed · Undo" | Are you sure you want to remove your logo? |
@@ -180,6 +182,18 @@ Use plain working words: job, time, materials, amount due, estimate, invoice. Na
 | Print a draft | Not offered: a draft never prints; finalize it, then Print | Print Draft · Print Preview · Print Proof |
 | Bill an estimate a second time | "EST-0017 already has INV-0042" · "INV-0042 is Unpaid, $820.00. Another invoice would bill Rosa Kettering a second time for this job." · Open INV-0042 · Start Another Invoice. For a declined estimate: "EST-0016 was declined. Start an invoice anyway?" · "When you finalize the invoice, EST-0016 is marked Accepted." · Start Invoice | Duplicate invoice detected! · Yes · Continue |
 | Cancel an invoice | Void Invoice. "INV-0042 stays in your records, marked Void, and won't count as owed." | This action cannot be undone. Proceed? |
+| A next number already used | "INV-0012 is already used. The next free number is 0044." under the field, with Use 0044; the typed number stays | Invalid number · The number was changed to 0044 |
+| An invoice taxed differently from its estimate | Under the totals: "EST-0019 was $820.00 with Sales tax (6%). This invoice uses 7%." · Use 6% (Remove Tax, Add Sales tax (6%)). After choosing: "Tax rate from EST-0019, 6%." · Use 7% | Tax mismatch detected · Fix tax |
+| The estimate has a newer version | Above the page of the invoice draft: "EST-0019 has a newer version, v2." No button | Update your invoice to match |
+| A draft in another currency | Under the total: "This draft is in MXN." | Currency mismatch |
+| A new version after the business details changed | The version banner adds: "Prints your business details as they are now." | Check your company details before finalizing |
+| The device's date looks wrong at finalize | Added to the finalize question: "This iPhone's date is Dec 1, 2025, which is before INV-0042 (Dec 18, 2026)." The buttons stay | Warning: check your date and time settings |
+| The open draft was finalized or deleted elsewhere | The editor closes with "EST-0019 was finalized." or "This draft was deleted." | This document can no longer be edited |
+| Tax switched on with no rate | Footer under the rate: "Tax is added to documents once a rate is entered." | Enter a tax rate to continue |
+| A negative price | "Prices can't be negative. Discounts aren't supported yet." | Invalid price |
+| A save fails for lack of space | Couldn't Save That Change · "There's no space left on this iPhone." · Try Again | Error: disk full |
+| A finished document's PDF is not on the device | In place of the page: "This document's PDF isn't on this iPhone yet." Share, Print and Save to Files are disabled; no question | Couldn't Prepare the PDF · Try Again |
+| The documents cannot be opened | Couldn't Open Your Documents · Try Again; Share Diagnostics in the More menu | Database error · Reset App |
 | PDF creation fails | "Couldn't create the PDF. Your invoice is saved. Try again." | Oops! Something went wrong. |
 | Voice not available | "Voice isn't available on this iPhone. You can type the job instead." | Unsupported device detected. |
 
@@ -302,6 +316,8 @@ Every screen has a clear title, a clear primary action and a consistent place fo
 **One address suggestion card** (Requirements EDIT-05, PROF-02). Address choices on the page and on Company appear in one card under the field: its own rounded rectangle (12 pt corners) with a hairline border and a small footnote-weight heading with its symbol, Suggested addresses with mappin.and.ellipse while typing, Recent with clock before typing. Each row has the street in semibold body text and the rest in secondary subheadline text under it, with hairlines between rows. On the page it is drawn in the paper's ink and rule colors with no fill; on Company it sits on the grouped background outside the white group, with the pale blue tint as its fill, so it never reads as more form rows. No shadow: it isn't paper.
 
 **Company's contact group stacks its labels** (Requirements PROF-02). Business Name, Address, Phone, Email and Website show the label in secondary subheadline text above a full-width, left-aligned value, rows at least 52 pt tall, still inside the grouped list with its thin dividers, like Job Details. It is the one exception in Settings, because these values are long; every other Settings screen keeps the label at the left and the value at the right.
+
+**A setting that numbers records is edited in a sheet with Cancel and Save** (Requirements NUM-07; owner, December 18; Numbering; https://claude.ai/artifact/KvUH6P1naUag2AzhsAPL8T). Every other Settings screen saves when a field is left; a prefix and a Next Number decide what prints on the next document, so nothing is kept until Save. Numbering shows read-only rows with the full next number, and a row opens the system's sheet: Cancel and Save in its bar, the next number as it would print at the top in large tabular figures, then the fields in one group. A note about the typed number (Lower than INV-0120, which keeps its number. · Skips 387 numbers.) is ochre, the check-this color; a value that is not accepted is explained under the fields in the rust error color, with no symbol and no alert, and stays in its field.
 
 **The keyboard is the system's.** The app never styles, tints or replaces the iOS keyboard; it uses the system keyboard and gets its dark appearance from iOS. Golden screens and mockups show the keyboard from a screenshot of a real device. What the app owns is above the keyboard (the search bar, and the keyboard bars with their helpers, 4.4.1) and follows section 5.
 
@@ -514,7 +530,7 @@ Standard iOS navigation, sheet and keyboard transitions. For custom behavior, mo
 - A line from a description keeps a pale blue background until the user reviews it.
 - While listening, a small live waveform shows the microphone level. No pulsing orb.
 - A checkmark confirms that a PDF was saved. No confetti.
-- Quick, reversible actions (Mark Paid, Mark Unpaid, Mark Open Again, Delete Draft, Delete Estimate, Remove Logo, adding voice lines) confirm with a dark toast and Undo for about five seconds instead of a dialog (section 8.1).
+- Quick, reversible actions (Mark Paid, Mark Unpaid, Paid On…, Mark Open Again, Delete Draft, Delete Estimate, Remove Logo, adding voice lines) confirm with a dark toast and Undo for about five seconds instead of a dialog (section 8.1).
 - With Reduce Motion on, custom state changes appear immediately.
 
 ### 8.1 Undo or ask first
@@ -523,14 +539,16 @@ Decided by the owner, December 16. Every action that changes something gets exac
 
 | Treatment | When | What the user sees |
 | --- | --- | --- |
-| Undo | The result is on screen and fully reversible | The action happens at once, with the dark toast: message · Undo, for about five seconds. The toast shows above sheets too, so its Undo is always reachable. Restore in Recently Deleted uses the same toast with Show in place of Undo, which opens what came back (Requirements LIFE-08) |
+| Undo | The result is on screen and fully reversible | The action happens at once, with the dark toast: message · Undo, for about five seconds. The toast shows above sheets too, so its Undo is always reachable. Restore in Recently Deleted uses the same toast with Show in place of Undo, which opens what came back (Requirements LIFE-08). Paid On… is here: "Paid date changed · Undo" (Requirements LIFE-11). With VoiceOver or Switch Control the toast stays 15 seconds and does not leave while it has accessibility focus (Requirements A11Y-02) |
 | Explain | Reversible, but it makes another document or changes a status later, which the button doesn't show | A standard confirmation (Requirements ADAPT-05) with a title, a message that says what will happen, buttons that name the result, and Cancel. Nothing destructive in style |
-| Warn | No way back | A confirmation with the destructive button and the words "This can't be undone." Only Void Invoice, Delete Now and Reissue with a New Number |
-| Nothing | The next screen or the control itself is the way back | No question and no toast. Print is here: the system print panel is where people choose, and cancelling it changes nothing |
+| Warn | No way back | A confirmation with the destructive button and the words "This can't be undone." Only Void Invoice, Delete Now, Reissue with a New Number, Discard Changes? when the numbering sheet is cancelled with changes (Requirements NUM-07) and Reset Test Data in tester builds (Requirements VOICE-92) |
+| Nothing | The next screen or the control itself is the way back | No question and no toast. Print is here: the system print panel is where people choose, and cancelling it changes nothing. Save in the numbering sheet is here too: Next Number can be changed again at any time |
 
 Finalizing is an Explain: one confirmation, then the finished document. No toast follows, because the Finalized card on the document says what happened.
 
 Two wording rules for every question: the message says what happens (never a title alone), and the buttons name the result (Start New Version, Start Another Invoice), never Yes, OK or Continue. Requirements section 9.2 lists which actions take which treatment.
+
+Only a failed save offers Try Again. An Undo that no longer applies, because the document changed again or is gone, shows the toast with no button, "That Undo is no longer available."; any other action that can no longer be done ends quietly, and the screen shows the document as it now is (owner, December 18; App-wide edge cases; Requirements ERR-01).
 
 In a flow of several steps, say each fact once, at the step where it matters; a banner that stays on screen may restate where the person is. Replace with New Version is the model: the confirmation says what will change, the banner says where you are, and the finalize note says what happens now (owner, December 16).
 

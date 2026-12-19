@@ -14,23 +14,6 @@ extension AppModel {
         }
     }
 
-    /// nil when the prefix was saved; otherwise why it was refused (NUM-04).
-    func setPrefix(_ text: String, for kind: DocumentKind) async -> PrefixIssue? {
-        var issue: PrefixIssue?
-        await attempt { [self] store in
-            issue = try await store.setPrefix(text, for: kind, now: now, profileDefaults: profileDefaults)
-        }
-        return issue
-    }
-
-    func setNextNumber(_ value: Int, for kind: DocumentKind) async -> NextNumberOutcome? {
-        var outcome: NextNumberOutcome?
-        await attempt { [self] store in
-            outcome = try await store.setNextNumber(value, for: kind, now: now, profileDefaults: profileDefaults)
-        }
-        return outcome
-    }
-
     func estimateCounts() async -> EstimateCounts? {
         guard let store else { return nil }
         return try? await store.estimateCounts()
@@ -120,8 +103,9 @@ extension AppModel {
 
     /// Writes the diagnostics text and opens the share sheet with it. Nothing is sent unless the user sends it.
     func shareDiagnostics() async {
-        guard let store else { return }
-        let counts = (try? await store.countsByState()) ?? [:]
+        // With no store there is nothing to count, and the report says why it did not open.
+        let counts = try? await store?.countsByState()
+        let failure = storeOpenFailure
         let info = Bundle.main.infoDictionary
         let (model, system) = (
             UIDevice.current.model, "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)"
@@ -132,7 +116,7 @@ extension AppModel {
                 appVersion: info?["CFBundleShortVersionString"] as? String ?? "",
                 build: info?["CFBundleVersion"] as? String ?? "", system: system, deviceModel: model,
                 // iCloud arrives with M9; until then every copy is on the device only.
-                storage: "Only on this device", counts: counts,
+                storage: "Only on this device", counts: counts, storeFailure: failure,
                 logLines: DiagnosticsReport.recentLogLines(subsystem: "OutLoudInvoicing"), date: date)
             return try? SharePreparer.write(Data(report.text.utf8), named: "Out Loud Invoicing diagnostics.txt")
         }.value

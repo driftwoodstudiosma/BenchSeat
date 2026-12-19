@@ -153,7 +153,8 @@ extension ValidationIssue {
     func message(for unit: LineUnit) -> String {
         switch self {
         case .missingDescription: String(localized: "Enter a description")
-        case .missingPrice, .invalidPrice: String(localized: "Enter a price. Use 0 if free.")
+        case .missingPrice: String(localized: "Enter a price. Use 0 if free.")
+        case .invalidPrice: String(localized: "Prices can't be negative. Discounts aren't supported yet.")
         case .quantityNotPositive: unit.quantityProblem
         case .amountTooLarge: String(localized: "This amount is too large")
         }
@@ -198,10 +199,10 @@ extension EditorModel {
         case .flat: return "\(category) · \(unit.shortLabel)"
         case .quantityAndRate(let quantity, let price):
             return
-                "\(category) · \(QuantityFormatter.string(quantity, locale: locale)) \(unit.shortLabel) × \(money(price))"
+                "\(category) · \(QuantityFormatter.string(quantity, locale: locale)) \(unit.shortLabel) × \(rate(price))"
         case .quantityOnly(let quantity):
             return "\(category) · \(QuantityFormatter.string(quantity, locale: locale)) \(unit.shortLabel)"
-        case .rateOnly(let price): return "\(category) · \(unit.perUnit(money(price)))"
+        case .rateOnly(let price): return "\(category) · \(unit.perUnit(rate(price)))"
         case .categoryOnly: return category
         }
     }
@@ -217,9 +218,8 @@ extension EditorModel {
         kind == .invoice ? String(localized: "Invoice total") : term.totalLabel
     }
 
-    func longDate(_ date: Date) -> String {
-        let style = Date.FormatStyle(locale: app.locale, calendar: app.calendar, timeZone: app.calendar.timeZone)
-        return date.formatted(style.month(.abbreviated).day().year())
+    func longDate(_ day: CalendarDay) -> String {
+        DateWords.full(day, locale: app.locale)
     }
 
     var endDateLabel: String {
@@ -250,5 +250,47 @@ extension EditorModel {
     /// Reset to 30 days, once the user has picked something else.
     var resetTitle: String {
         defaultDays.map { String(localized: "Reset to \($0) Days") } ?? String(localized: "Reset to \(noEndDateButton)")
+    }
+}
+
+extension EditorModel {
+    /// EST-0019 was $820.00 with Sales tax (6%). This invoice uses 7%. With the button that
+    /// takes the estimate's tax: the same three forms a version draft has, in reverse.
+    func sourceTaxWords(_ offer: SourceTaxOffer) -> (note: String, action: String) {
+        let estimate = offer.estimate
+        let total = estimate.total.amount.formatted(.currency(code: estimate.total.currency.identifier).locale(locale))
+        let was: String =
+            estimate.taxRate.map {
+                String(localized: "\(estimate.number) was \(total) with \(estimate.taxLabel ?? "") (\(percent($0))).")
+            } ?? String(localized: "\(estimate.number) was \(total) with no tax.")
+        let sameLabel = (estimate.taxLabel ?? "") == (offer.currentLabel ?? "")
+        let now: String =
+            offer.currentRate.map {
+                estimate.taxRate != nil && sameLabel
+                    ? String(localized: "This invoice uses \(percent($0)).")
+                    : String(localized: "This invoice uses \(offer.currentLabel ?? "") (\(percent($0))).")
+            } ?? String(localized: "This invoice has no tax.")
+        let action: String =
+            switch offer.action {
+            case .useRate(let rate):
+                sameLabel
+                    ? String(localized: "Use \(percent(rate))")
+                    : String(localized: "Use \(estimate.taxLabel ?? "") (\(percent(rate)))")
+            case .removeTax: String(localized: "Remove Tax")
+            case .addTax(let label, let rate): String(localized: "Add \(label) (\(percent(rate)))")
+            }
+        return ("\(was) \(now)", action)
+    }
+
+    /// EST-0019 has a newer version, v2. The lines are the user's to change, so there is no button.
+    var newerSourceNote: String? {
+        guard let version = newerSourceVersion, let source = sourceEstimate else { return nil }
+        return String(localized: "\(source) has a newer version, v\(version).")
+    }
+
+    /// This draft is in MXN: a draft keeps the currency it was started with (MONEY-03).
+    func currencyNote(settings: CurrencyCode?) -> String? {
+        guard let settings, settings != currency else { return nil }
+        return String(localized: "This draft is in \(currency.identifier).")
     }
 }

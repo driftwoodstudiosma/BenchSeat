@@ -96,63 +96,148 @@ struct ProfileEditingTests {
         #expect(try h.document(draft).totalAmount == dec("815.00"))
     }
 
-    @Test("NUM-03: the next number can be raised, and a lower one returns to the lowest allowed")
-    func nextNumber() async throws {
-        let h = try Harness()
-        try h.editProfile {
-            $0.highestInvoiceNumberUsed = 42
-            $0.nextInvoiceNumber = 43
-        }
-        let low = try await h.store.setNextNumber(12, for: .invoice, now: today, profileDefaults: h.defaults)
-        #expect(low == .raisedToLowest(43, highestUsed: 42))
-        #expect(try h.profile().nextNumber(for: .invoice) == 43)
+    func save(_ h: Harness, _ kind: DocumentKind, _ prefix: String, _ next: String) async throws
+        -> NumberingSaveOutcome
+    {
+        try await h.store.saveNumbering(
+            for: kind, prefixText: prefix, nextText: next, now: today, profileDefaults: h.defaults)
+    }
 
-        let raised = try await h.store.setNextNumber(215, for: .invoice, now: today, profileDefaults: h.defaults)
-        #expect(raised == .saved(215))
-        let id = try h.seedDraft(.invoice)
-        #expect(try await h.finalize(id).display == "INV-0215")
+    @Test("NUM-03, NUM-07: one save writes both fields and the edit time, and returns the true next number")
+    func numberingSave() async throws {
+        let h = try Harness()
+        #expect(try await save(h, .invoice, "fac", "215") == .saved(DocumentNumber(prefix: "FAC", value: 215)))
+        let profile = try h.profile()
+        #expect(profile.invoicePrefix == "FAC" && profile.nextInvoiceNumber == 215)
+        #expect(profile.nextInvoiceNumberEditedAt == today && profile.editedAt == today)
+        #expect(profile.nextEstimateNumberEditedAt == nil)
+        #expect(try await h.finalize(h.seedDraft(.invoice)).display == "FAC-0215")
+    }
+
+    @Test("NUM-03: the typed value is never replaced: 42 is refused with the next free number, 43 is saved")
+    func refusedKeepsNothing() async throws {
+        let h = try Harness()
+        try h.editProfile { $0.nextInvoiceNumber = 42 }
+        try await h.seedFinalized(.invoice)
+        try h.editProfile { $0.nextInvoiceNumber = 500 }
+        try await h.seedFinalized(.invoice)
+
+        guard case .refused(let sheet) = try await save(h, .invoice, "INV", "42") else {
+            Issue.record("INV-0042 is used")
+            return
+        }
+        #expect(
+            sheet.evaluate(prefixText: "INV", nextText: "42").nextIssue
+                == .used(DocumentNumber(prefix: "INV", value: 42), nextFree: 43))
+        #expect(try h.profile().nextInvoiceNumber == 501)
+
+        #expect(try await save(h, .invoice, "INV", "43") == .saved(DocumentNumber(prefix: "INV", value: 43)))
+        #expect(try h.profile().nextInvoiceNumber == 43)
+        #expect(try await h.finalize(h.seedDraft(.invoice)).display == "INV-0043")
+        // Counting reaches the used 500 later and steps over it.
+        try h.editProfile { $0.nextInvoiceNumber = 500 }
+        #expect(try await h.store.nextNumber(for: .invoice, profileDefaults: h.defaults).value == 501)
+    }
+
+    @Test("NUM-07: the facts are read fresh inside the save: a number taken meanwhile is refused")
+    func takenMeanwhile() async throws {
+        let h = try Harness()
+        let sheet = try await h.store.numberingSheet(for: .invoice, profileDefaults: h.defaults)
+        #expect(sheet.evaluate(prefixText: "INV", nextText: "5").canSave)
+        try h.editProfile { $0.nextInvoiceNumber = 5 }
+        try await h.seedFinalized(.invoice)
+        guard case .refused(let fresh) = try await save(h, .invoice, "INV", "5") else {
+            Issue.record("INV-0005 was taken while the sheet was open")
+            return
+        }
+        #expect(
+            fresh.evaluate(prefixText: "INV", nextText: "5").nextIssue
+                == .used(DocumentNumber(prefix: "INV", value: 5), nextFree: 6))
     }
 
     @Test("NUM-04: a prefix is saved in capitals, and a bad or shared one is refused")
     func prefixes() async throws {
         let h = try Harness()
-        #expect(try await h.store.setPrefix("fac", for: .invoice, now: today, profileDefaults: h.defaults) == nil)
+        #expect(try await save(h, .invoice, "fac", "1") == .saved(DocumentNumber(prefix: "FAC", value: 1)))
         #expect(try h.profile().invoicePrefix == "FAC")
-        #expect(try await h.store.setPrefix("", for: .invoice, now: today, profileDefaults: h.defaults) == .empty)
-        #expect(
-            try await h.store.setPrefix("ABCDEFG", for: .invoice, now: today, profileDefaults: h.defaults) == .tooLong)
-        #expect(
-            try await h.store.setPrefix("A-B", for: .invoice, now: today, profileDefaults: h.defaults)
-                == .invalidCharacters)
-        #expect(
-            try await h.store.setPrefix("est", for: .invoice, now: today, profileDefaults: h.defaults)
-                == .sameAsOtherKind)
+        for bad in ["", "ABCDEFG", "A-B", "est", "66666", "void"] {
+            guard case .refused = try await save(h, .invoice, bad, "1") else {
+                Issue.record("\(bad) is not a prefix invoices can use")
+                continue
+            }
+        }
         #expect(try h.profile().invoicePrefix == "FAC")
     }
 
-    @Test("TERM-04: the estimate prefix follows the word until the user sets their own")
+    @Test("NUM-04: with QUO-0001 an estimate, invoices cannot take QUO, even after estimates moved on")
+    func otherTypesPastPrefix() async throws {
+        let h = try Harness()
+        try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
+        try await h.seedFinalized(.estimate)
+        try await h.store.updateProfile(.term(.estimate), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().estimatePrefix == "EST")
+        guard case .refused(let sheet) = try await save(h, .invoice, "QUO", "1") else {
+            Issue.record("Estimates already used QUO")
+            return
+        }
+        #expect(sheet.evaluate(prefixText: "QUO", nextText: "1").prefixIssue == .usedByOtherKind)
+        // And the default never moves onto a prefix invoices used before (TERM-04).
+        #expect(try await save(h, .invoice, "COT", "1") == .saved(DocumentNumber(prefix: "COT", value: 1)))
+        try await h.seedFinalized(.invoice)
+        #expect(try await save(h, .invoice, "INV", "1") == .saved(DocumentNumber(prefix: "INV", value: 1)))
+        try h.editProfile {
+            $0.estimatePrefix = "ABC"
+            $0.estimatePrefixIsDefault = true
+        }
+        try h.editProfile { $0.documentTermRaw = DocumentTerm.quote.rawValue }
+        try await h.store.updateProfile(.term(.estimate), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().estimatePrefix == "EST")
+    }
+
+    @Test("NUM-07: an old saved value the rules now refuse does not block saving the other field")
+    func oldValueDoesNotBlock() async throws {
+        let h = try Harness()
+        try h.editProfile { $0.estimatePrefix = "66666" }
+        #expect(try await save(h, .estimate, "66666", "44") == .saved(DocumentNumber(prefix: "66666", value: 44)))
+    }
+
+    @Test("TERM-04: the estimate prefix follows the word until the user sets their own, and again once typed back")
     func termAndPrefix() async throws {
         let h = try Harness()
         try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
         #expect(try h.profile().estimatePrefix == "QUO")
-        // Saving the prefix it already has does not make it the user's own.
-        #expect(try await h.store.setPrefix("QUO", for: .estimate, now: today, profileDefaults: h.defaults) == nil)
         try await h.store.updateProfile(.term(.estimate), now: today, profileDefaults: h.defaults)
         #expect(try h.profile().estimatePrefix == "EST")
 
-        #expect(try await h.store.setPrefix("cot", for: .estimate, now: today, profileDefaults: h.defaults) == nil)
+        _ = try await save(h, .estimate, "cot", "1")
+        #expect(try !h.profile().estimatePrefixIsDefault)
         try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
         #expect(try h.profile().estimatePrefix == "COT")
+
+        _ = try await save(h, .estimate, "quo", "1")
+        #expect(try h.profile().estimatePrefixIsDefault)
+        try await h.store.updateProfile(.term(.estimate), now: today, profileDefaults: h.defaults)
+        #expect(try h.profile().estimatePrefix == "EST")
+    }
+
+    @Test("The Estimate or Quote screens name each choice's own next number")
+    func choiceNumbers() async throws {
+        let h = try Harness()
+        try h.editProfile { $0.nextEstimateNumber = 20 }
+        #expect(
+            try await h.store.nextEstimateNumber(ifTerm: .quote, profileDefaults: h.defaults).display == "QUO-0020")
+        #expect(
+            try await h.store.nextEstimateNumber(ifTerm: .estimate, profileDefaults: h.defaults).display == "EST-0020")
     }
 
     @Test("NUM-04, TERM-04: with invoices using QUO, a switch to Quote keeps EST, and follows the word again once free")
     func termPrefixClash() async throws {
         let h = try Harness()
-        #expect(try await h.store.setPrefix("QUO", for: .invoice, now: today, profileDefaults: h.defaults) == nil)
+        _ = try await save(h, .invoice, "QUO", "1")
         try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
         #expect(try h.profile().estimatePrefix == "EST")
         #expect(try h.profile().estimatePrefixIsDefault)
-        #expect(try await h.store.setPrefix("INV", for: .invoice, now: today, profileDefaults: h.defaults) == nil)
+        _ = try await save(h, .invoice, "INV", "1")
         try await h.store.updateProfile(.term(.estimate), now: today, profileDefaults: h.defaults)
         try await h.store.updateProfile(.term(.quote), now: today, profileDefaults: h.defaults)
         #expect(try h.profile().estimatePrefix == "QUO")

@@ -8,8 +8,11 @@ import SwiftData
 public struct FinalizePlan: Equatable, Sendable {
     public var documentID: UUID
     public var number: DocumentNumber
+    /// The moment of the finalize, for the record's own times.
     public var issueDate: Date
-    public var endDate: Date?
+    /// The day printed as the issue date: that moment's day on the device (DATE-01).
+    public var issueDay: CalendarDay
+    public var endDay: CalendarDay?
     public var issuedTerm: DocumentTerm?
     public var taxRate: Decimal?
     public var taxLabel: String?
@@ -34,11 +37,13 @@ public struct RenderedDocument: Sendable {
 public struct TransitionReceipt: Equatable, Sendable {
     public var documentID: UUID
     public var previousState: DocumentState
-    public var previousPaidAt: Date?
-    public var previousAcceptedAt: Date?
-    public var previousDeclinedAt: Date?
+    public var previousPaidDay: CalendarDay?
+    public var previousAcceptedDay: CalendarDay?
+    public var previousDeclinedDay: CalendarDay?
     public var previousModifiedAt: Date
     public var previousLastActivityAt: Date
+    /// The state the change produced. Undo applies only while the document is still in it.
+    public var resultingState: DocumentState
 }
 
 /// What Undo needs after an invoice was started from a draft estimate (NEW-04).
@@ -46,7 +51,10 @@ public struct DraftConversionUndo: Equatable, Sendable {
     public var invoiceID: UUID
     public var estimateID: UUID
     public var allocatedNumber: DocumentNumber
-    var previousValidUntil: Date?
+    /// Next Number before the conversion took one, so Undo leaves no gap (NUM-06).
+    var previousNext: Int
+    var previousNextEditedAt: Date?
+    var previousValidUntil: CalendarDay?
     var previousModifiedAt: Date
     var previousLastActivityAt: Date
     var previousSubtotal: Decimal
@@ -66,9 +74,9 @@ public struct ExistingInvoice: Equatable, Sendable {
     /// nil while the invoice is still a draft.
     public var number: DocumentNumber?
     public var state: DocumentState
-    public var issueDate: Date?
-    public var dueDate: Date?
-    public var paidAt: Date?
+    public var issueDay: CalendarDay?
+    public var dueDay: CalendarDay?
+    public var paidDay: CalendarDay?
     /// The stored total in the invoice's own currency (MONEY-03, SYNC-06), never worked out from its lines.
     public var total: Money
 
@@ -77,9 +85,9 @@ public struct ExistingInvoice: Equatable, Sendable {
         id = invoice.id
         number = invoice.number
         state = invoice.state
-        issueDate = invoice.issueDate
-        dueDate = invoice.dueDate
-        paidAt = invoice.paidAt
+        issueDay = invoice.issueDay
+        dueDay = invoice.dueDay
+        paidDay = invoice.paidDay
         total = Money(amount: invoice.totalAmount, currency: invoice.currency)
     }
 }
@@ -128,13 +136,13 @@ public actor DocumentStore {
             number = kept
             term = original.issuedTerm
         } else {
-            number = DocumentNumber(
-                prefix: profile.prefix(for: document.kind), value: profile.nextNumber(for: document.kind))
+            number = try NumberingQueries.nextNumber(for: document.kind, profile: profile, in: modelContext)
             term = document.kind == .estimate ? profile.documentTerm : nil
         }
+        let issueDay = CalendarDay(now, calendar: calendar)
         return FinalizePlan(
-            documentID: document.id, number: number, issueDate: now,
-            endDate: document.resolvedEndDate(issueDate: now, calendar: calendar),
+            documentID: document.id, number: number, issueDate: now, issueDay: issueDay,
+            endDay: document.resolvedEndDay(issueDay: issueDay),
             issuedTerm: term, taxRate: tax.rate, taxLabel: tax.label,
             totals: document.totals(settings: settings), company: profile.snapshot,
             templateID: profile.templateID, paperSize: profile.paperSize)
@@ -156,8 +164,8 @@ public actor DocumentStore {
         document.state = try StateMachine.apply(.finalize, kind: document.kind, state: document.state)
         document.number = plan.number
         document.issuedTerm = plan.issuedTerm
-        document.issueDate = plan.issueDate
-        document.endDate = plan.endDate
+        document.issueDay = plan.issueDay
+        document.endDay = plan.endDay
         document.finalizedAt = plan.issueDate
         document.taxRate = plan.taxRate
         document.taxLabel = plan.taxLabel
@@ -178,7 +186,9 @@ public actor DocumentStore {
             original.state = try StateMachine.apply(.replace, kind: original.kind, state: original.state)
             original.modifiedAt = plan.issueDate
         } else {
-            profile.recordUsed(plan.number.value, for: document.kind)
+            // Counting goes on from the number taken; used numbers ahead are stepped over when
+            // they are reached, so Next Number never has to know about them (NUM-02).
+            profile.setConfiguredNext(plan.number.value + 1, for: document.kind, at: plan.issueDate)
             profile.editedAt = plan.issueDate
         }
 
@@ -187,7 +197,7 @@ public actor DocumentStore {
             let estimate = currentVersion(of: source)
             if let accepted = StateMachine.estimateStateAfterInvoicing(estimate.state) {
                 estimate.state = accepted
-                estimate.acceptedAt = plan.issueDate
+                estimate.acceptedDay = plan.issueDay
                 estimate.modifiedAt = plan.issueDate
             }
         }
@@ -221,8 +231,12 @@ public actor DocumentStore {
     /// Mark accepted, declined, open again, paid, unpaid, and Void. Each bumps the row to the top
     /// of the list and returns what Undo needs.
     @discardableResult
-    public func transition(_ id: UUID, _ transition: Transition, now: Date) throws -> TransitionReceipt {
-        try self.transaction {
+    public func transition(
+        _ id: UUID, _ transition: Transition, now: Date, calendar: Calendar
+    ) throws -> TransitionReceipt {
+        // The day a status is dated: today on the device where it was changed.
+        let today = CalendarDay(now, calendar: calendar)
+        return try self.transaction {
             let document = try require(id)
             switch transition {
             case .markAccepted, .markDeclined, .reopen, .markPaid, .markUnpaid, .void: break
@@ -232,19 +246,21 @@ public actor DocumentStore {
             guard StateMachine.canApply(transition, kind: document.kind, state: document.state) else {
                 throw StoreError.notAllowed(transition, document.state)
             }
+            let result = try StateMachine.apply(transition, kind: document.kind, state: document.state)
             let receipt = TransitionReceipt(
-                documentID: id, previousState: document.state, previousPaidAt: document.paidAt,
-                previousAcceptedAt: document.acceptedAt, previousDeclinedAt: document.declinedAt,
-                previousModifiedAt: document.modifiedAt, previousLastActivityAt: document.lastActivityAt)
-            document.state = try StateMachine.apply(transition, kind: document.kind, state: document.state)
+                documentID: id, previousState: document.state, previousPaidDay: document.paidDay,
+                previousAcceptedDay: document.acceptedDay, previousDeclinedDay: document.declinedDay,
+                previousModifiedAt: document.modifiedAt, previousLastActivityAt: document.lastActivityAt,
+                resultingState: result)
+            document.state = result
             switch transition {
-            case .markAccepted: document.acceptedAt = now
-            case .markDeclined: document.declinedAt = now
+            case .markAccepted: document.acceptedDay = today
+            case .markDeclined: document.declinedDay = today
             case .reopen:
-                document.acceptedAt = nil
-                document.declinedAt = nil
-            case .markPaid: document.paidAt = now
-            case .markUnpaid: document.paidAt = nil
+                document.acceptedDay = nil
+                document.declinedDay = nil
+            case .markPaid: document.paidDay = today
+            case .markUnpaid: document.paidDay = nil
             case .void:
                 document.voidedAt = now
                 // A version draft of a void invoice has nothing left to replace (LIFE-06).
@@ -258,17 +274,17 @@ public actor DocumentStore {
     }
 
     /// Puts a status change back exactly: the state, its original date and the row's place.
-    /// Void has no Undo.
+    /// Void has no Undo. Only while the document is still as the change left it: after another
+    /// change, from this device or another, the earlier Undo would overwrite it.
     public func undo(_ receipt: TransitionReceipt) throws {
         try transaction {
-            let document = try require(receipt.documentID)
-            guard document.state != .void, document.state != .replaced, document.state != .deleted else {
-                throw StoreError.undoNoLongerPossible
-            }
+            guard let document = try modelContext.fetch(DocumentQueries.byID(receipt.documentID)).first,
+                document.state == receipt.resultingState, receipt.resultingState != .void
+            else { throw StoreError.undoNoLongerPossible }
             document.state = receipt.previousState
-            document.paidAt = receipt.previousPaidAt
-            document.acceptedAt = receipt.previousAcceptedAt
-            document.declinedAt = receipt.previousDeclinedAt
+            document.paidDay = receipt.previousPaidDay
+            document.acceptedDay = receipt.previousAcceptedDay
+            document.declinedDay = receipt.previousDeclinedDay
             document.modifiedAt = receipt.previousModifiedAt
             document.lastActivityAt = receipt.previousLastActivityAt
         }
@@ -292,14 +308,16 @@ public actor DocumentStore {
                 guard let finalizingDraft else { throw StoreError.notAllowed(.finalize, .draft) }
                 var token = DraftConversionUndo(
                     invoiceID: UUID(), estimateID: estimateID, allocatedNumber: finalizingDraft.plan.number,
-                    previousValidUntil: estimate.validUntil, previousModifiedAt: estimate.modifiedAt,
+                    previousNext: profile.configuredNext(for: .estimate),
+                    previousNextEditedAt: profile.nextNumberEditedAt(for: .estimate),
+                    previousValidUntil: estimate.validUntilDay, previousModifiedAt: estimate.modifiedAt,
                     previousLastActivityAt: estimate.lastActivityAt, previousSubtotal: estimate.subtotalAmount,
                     previousTax: estimate.taxAmount, previousTotal: estimate.totalAmount)
                 try applyFinalize(
                     estimate, plan: finalizingDraft.plan, rendered: finalizingDraft.rendered, profile: profile,
                     calendar: calendar)
                 estimate.state = .accepted
-                estimate.acceptedAt = now
+                estimate.acceptedDay = CalendarDay(now, calendar: calendar)
                 let invoice = copy(estimate, as: .invoice, profile: profile, now: now)
                 link(invoice, to: estimate)
                 token.invoiceID = invoice.id
@@ -311,10 +329,15 @@ public actor DocumentStore {
         }
     }
 
-    /// Only while the message shows and the invoice is untouched. The number stays used, so it
-    /// is skipped (NUM-06).
-    public func undoDraftConversion(_ token: DraftConversionUndo) throws {
+    /// Only while the message shows and the invoice is untouched. The estimate is a draft again, so
+    /// its number is free, and Next Number goes back unless another estimate was finalized since:
+    /// then it is left alone and the free number waits to be chosen (NEW-04, NUM-06).
+    public func undoDraftConversion(_ token: DraftConversionUndo, profileDefaults: ProfileStore.Defaults) throws {
         try transaction {
+            let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
+            if profile.configuredNext(for: .estimate) == token.allocatedNumber.value + 1 {
+                profile.setConfiguredNext(token.previousNext, for: .estimate, at: token.previousNextEditedAt)
+            }
             let invoice = try require(token.invoiceID)
             let estimate = try require(token.estimateID)
             guard invoice.state == .draft, invoice.modifiedAt == invoice.createdAt, estimate.state == .accepted,
@@ -324,10 +347,10 @@ public actor DocumentStore {
             estimate.state = .draft
             estimate.number = nil
             estimate.issuedTerm = nil
-            estimate.issueDate = nil
+            estimate.issueDay = nil
             estimate.finalizedAt = nil
-            estimate.acceptedAt = nil
-            estimate.validUntil = token.previousValidUntil
+            estimate.acceptedDay = nil
+            estimate.validUntilDay = token.previousValidUntil
             estimate.taxRate = nil
             estimate.taxLabel = nil
             estimate.companySnapshotData = nil
@@ -392,8 +415,8 @@ public actor DocumentStore {
             draft.currencyCode = original.currencyCode
             draft.termsData = original.termsData
             draft.endDatePickedByUser = original.endDatePickedByUser
-            draft.dueDate = original.endDatePickedByUser ? original.dueDate : nil
-            draft.validUntil = original.endDatePickedByUser ? original.validUntil : nil
+            draft.dueDay = original.endDatePickedByUser ? original.dueDay : nil
+            draft.validUntilDay = original.endDatePickedByUser ? original.validUntilDay : nil
             // The one draft that does not follow the current tax setting: it corrects a document
             // the customer has already seen.
             draft.taxRate = original.taxRate
@@ -471,21 +494,21 @@ public actor DocumentStore {
     }
 
     /// Delete Now in Recently Deleted: removes one row for good, the versions deleted with it and no others.
-    public func deleteNow(_ id: UUID) throws {
+    public func deleteNow(_ id: UUID, profileDefaults: ProfileStore.Defaults) throws {
         try transaction {
             let document = try require(id)
             guard document.state == .deleted else { throw StoreError.notAllowed(.delete, document.state) }
-            for member in deletedTogether(with: document) { modelContext.delete(member) }
+            try removeForGood(deletedTogether(with: document), profileDefaults: profileDefaults)
         }
     }
 
     /// Removes documents deleted more than 30 days ago (LIFE-08). Returns how many were removed.
     @discardableResult
-    public func purgeExpired(now: Date, calendar: Calendar) throws -> Int {
+    public func purgeExpired(now: Date, calendar: Calendar, profileDefaults: ProfileStore.Defaults) throws -> Int {
         try transaction {
             guard let cutoff = calendar.date(byAdding: .day, value: -PurgeJob.retentionDays, to: now) else { return 0 }
             let expired = try modelContext.fetch(DocumentQueries.deleted()).filter { ($0.deletedAt ?? now) < cutoff }
-            for document in expired { modelContext.delete(document) }
+            try removeForGood(expired, profileDefaults: profileDefaults)
             return expired.count
         }
     }
@@ -560,6 +583,26 @@ public actor DocumentStore {
         return nil
     }
 
+    /// Deletes documents for good. A number no remaining document carries is remembered with the
+    /// settings first, so it is never issued again (NUM-06). Versions share one number, which is
+    /// remembered once, when the last of them goes.
+    private func removeForGood(_ documents: [Document], profileDefaults: ProfileStore.Defaults) throws {
+        let leaving = Set(documents.map(\.id))
+        var retired: Set<RetiredNumber> = []
+        for document in documents {
+            guard let number = document.number else { continue }
+            let entry = RetiredNumber(kind: document.kind, prefix: number.prefix, value: number.value)
+            guard !retired.contains(entry) else { continue }
+            let carriers = try NumberingQueries.carriers(of: entry, in: modelContext)
+            if carriers.allSatisfy({ leaving.contains($0.id) }) { retired.insert(entry) }
+        }
+        if !retired.isEmpty {
+            let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
+            profile.retiredNumbers = profile.retiredNumbers.union(retired)
+        }
+        for document in documents { modelContext.delete(document) }
+    }
+
     private func markDeleted(_ document: Document, now: Date) {
         guard document.state != .deleted else { return }
         document.stateBeforeDeletion = document.state
@@ -622,17 +665,17 @@ public enum PurgeJob {
 /// NUM-05: two devices can finalize the same number offline. Nothing is renumbered; both are
 /// flagged, and the later one can be reissued.
 public enum DuplicateNumberDetector {
-    /// Groups by type and number, ignoring the prefix (TERM-04). Replaced versions, deleted
+    /// Groups by type, prefix and number: the printed number (NUM-05). Replaced versions, deleted
     /// documents and ones already reissued do not count.
     public static func run(in context: ModelContext) throws {
         let candidates = try context.fetch(FetchDescriptor<Document>(predicate: #Predicate { $0.numberValue != nil }))
         var groups: [String: [Document]] = [:]
         for document in candidates {
-            guard let value = document.numberValue else { continue }
+            guard let value = document.numberValue, let prefix = document.numberPrefix else { continue }
             let counts =
                 document.state.isFinalized && document.state != .replaced && document.reissuedAs == nil
             if counts {
-                groups["\(document.kindRaw)-\(value)", default: []].append(document)
+                groups["\(document.kindRaw)-\(prefix)-\(value)", default: []].append(document)
             } else if document.duplicateNumberFlag {
                 document.duplicateNumberFlag = false
             }

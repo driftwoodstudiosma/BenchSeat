@@ -39,7 +39,7 @@ public enum ProfileStore {
         }
         // Latest edit first; the remaining order is fixed so every device picks the same winner.
         let ordered = found.sorted {
-            ($0.editedAt, $0.name, $0.highestInvoiceNumberUsed) > ($1.editedAt, $1.name, $1.highestInvoiceNumberUsed)
+            ($0.editedAt, $0.name, $0.nextInvoiceNumber) > ($1.editedAt, $1.name, $1.nextInvoiceNumber)
         }
         let winner = ordered[0]
         guard ordered.count > 1 else { return winner }
@@ -51,8 +51,9 @@ public enum ProfileStore {
         return winner
     }
 
-    /// The winner keeps its own values; an empty field takes the other record's. Numbering merges
-    /// by maximum whatever the edit times, so a number is never handed out twice (NUM-06).
+    /// The winner keeps its own values; an empty field takes the other record's. Each Next Number
+    /// is the one changed later, whichever record holds it, and the numbers of removed documents
+    /// are combined, so a number retired on one device is retired on both (NUM-06).
     static func merge(_ other: CompanyProfile, into winner: CompanyProfile) {
         func fill(_ keyPath: ReferenceWritableKeyPath<CompanyProfile, String>) {
             if winner[keyPath: keyPath].isEmpty { winner[keyPath: keyPath] = other[keyPath: keyPath] }
@@ -73,11 +74,13 @@ public enum ProfileStore {
         if winner.invoiceTermsData == nil { winner.invoiceTermsData = other.invoiceTermsData }
         if winner.estimateValidityData == nil { winner.estimateValidityData = other.estimateValidityData }
         if winner.taxSettingsData == nil { winner.taxSettingsData = other.taxSettingsData }
-        winner.highestEstimateNumberUsed = NumberAllocator.mergedHighestUsed(
-            winner.highestEstimateNumberUsed, other.highestEstimateNumberUsed)
-        winner.highestInvoiceNumberUsed = NumberAllocator.mergedHighestUsed(
-            winner.highestInvoiceNumberUsed, other.highestInvoiceNumberUsed)
-        winner.nextEstimateNumber = max(winner.nextEstimateNumber, other.nextEstimateNumber)
-        winner.nextInvoiceNumber = max(winner.nextInvoiceNumber, other.nextInvoiceNumber)
+        for kind in DocumentKind.allCases {
+            // A missing time loses: it is a value nobody changed.
+            guard let theirs = other.nextNumberEditedAt(for: kind) else { continue }
+            if let mine = winner.nextNumberEditedAt(for: kind), mine >= theirs { continue }
+            winner.setConfiguredNext(other.configuredNext(for: kind), for: kind, at: theirs)
+        }
+        let retired = winner.retiredNumbers.union(other.retiredNumbers)
+        if retired != winner.retiredNumbers { winner.retiredNumbers = retired }
     }
 }

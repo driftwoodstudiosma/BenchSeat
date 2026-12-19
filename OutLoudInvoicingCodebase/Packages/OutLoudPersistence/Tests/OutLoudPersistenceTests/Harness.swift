@@ -16,6 +16,11 @@ func day(_ year: Int, _ month: Int, _ day: Int, hour: Int = 12) -> Date {
     chicago.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
 }
 
+/// A calendar day.
+func cday(_ year: Int, _ month: Int, _ day: Int) -> CalendarDay {
+    CalendarDay(year: year, month: month, day: day)!
+}
+
 func line(
     _ description: String, _ category: LineCategory = .labor, _ unit: LineUnit = .hours,
     qty: String? = "1", price: String? = "1", taxable: Bool = false
@@ -110,6 +115,7 @@ final class Harness {
     }
 
     /// A finalized document in one step.
+    @discardableResult
     func seedFinalized(
         _ kind: DocumentKind, customer: String = "Rosa Kettering", lines: [LineValues] = sampleLines,
         on date: Date = day(2026, 12, 8)
@@ -120,6 +126,7 @@ final class Harness {
     }
 
     func list(_ filter: ListFilter, query: String = "") throws -> [Document] {
-        try context().fetch(DocumentQueries.list(filter: filter, query: query))
+        let terms = Search.Terms(query)
+        return try context().fetch(DocumentQueries.list(filter: filter, query: query)).filter { $0.matches(terms) }
     }
 }

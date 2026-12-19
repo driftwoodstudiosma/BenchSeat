@@ -45,7 +45,7 @@ extension AppModel {
                 documentID: id, data: data,
                 jobName: FileNamer.printJobName(number: document.number?.display, customer: document.customerName))
         }
-        hand(item ?? nil, id, .print)
+        if let item = item ?? nil { printItem = item } else { await pdfNotPrepared(id, .print) }
     }
 
     /// nil when the document cannot be read.
@@ -53,8 +53,17 @@ extension AppModel {
         try? await store?.read(id, profileDefaults: profileDefaults) { document, _ in document.state == .draft }
     }
 
-    private func hand(_ item: PrintItem?, _ id: UUID, _ action: PDFFailure.Action) {
-        if let item { printItem = item } else { pdfFailure = PDFFailure(documentID: id, action: action) }
+    /// Trying again helps when the file could not be written, never when the stored PDF is not
+    /// on this device: that is said plainly, with nothing to retry (ERR-05, LIFE-02).
+    func pdfNotPrepared(_ id: UUID, _ action: PDFFailure.Action) async {
+        let missing = try? await store?.read(id, profileDefaults: profileDefaults) { document, _ in
+            document.state.isFinalized && document.pdfData == nil
+        }
+        if missing == true {
+            toast = Toast(message: String(localized: "This document's PDF isn't on this \(DeviceWords.name) yet."))
+        } else {
+            pdfFailure = PDFFailure(documentID: id, action: action)
+        }
     }
 
     /// The print panel closed, printed or not.
@@ -78,7 +87,7 @@ extension AppModel {
         if let item = item ?? nil {
             saveItem = item
         } else {
-            pdfFailure = PDFFailure(documentID: id, action: .save)
+            await pdfNotPrepared(id, .save)
         }
     }
 

@@ -24,6 +24,37 @@ struct DecimalInputTests {
         #expect(DecimalInput.parse(text, locale: enUS) == nil)
     }
 
+    @Test(
+        "A grouping separator counts only before exactly three digits: 1,5 is refused, never read as 15",
+        arguments: ["1,5", "1,50", "1,2345", ",500", "1,", "12,34,567", "1,234,5"])
+    func misplacedGrouping(text: String) {
+        #expect(DecimalInput.parse(text, locale: enUS) == nil)
+    }
+
+    @Test(
+        "Grouping where it groups still reads",
+        arguments: [("1,234", "1234"), ("1,234.5", "1234.5"), ("12,345,678", "12345678")])
+    func grouping(text: String, expected: String) {
+        #expect(DecimalInput.parse(text, locale: enUS) == dec(expected))
+    }
+
+    @Test("Where the comma is the decimal separator the roles are swapped: 1.5 is refused, 1,5 is one and a half")
+    func swappedRoles() {
+        let deDE = Locale(identifier: "de_DE")
+        #expect(DecimalInput.parse("1,5", locale: deDE) == dec("1.5"))
+        #expect(DecimalInput.parse("1.5", locale: deDE) == nil)
+        #expect(DecimalInput.parse("1.234", locale: deDE) == 1234)
+        #expect(DecimalInput.parse("1.234,5", locale: deDE) == dec("1234.5"))
+        #expect(DecimalInput.parse("1,234.5", locale: deDE) == nil)
+    }
+
+    @Test("Digits in other scripts read as their values in every number field")
+    func otherScripts() {
+        #expect(DecimalInput.parse("١٢", locale: enUS) == 12)
+        #expect(DecimalInput.parse("６２.５０", locale: enUS) == dec("62.5"))
+        #expect(DecimalInput.parse("१५", locale: enUS) == 15)
+    }
+
     @Test("The decimal separator comes from the locale")
     func commaDecimal() {
         #expect(DecimalInput.parse("2,5", locale: esES) == dec("2.5"))

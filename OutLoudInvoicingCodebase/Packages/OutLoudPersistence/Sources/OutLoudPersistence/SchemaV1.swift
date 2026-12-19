@@ -37,15 +37,25 @@ public enum SchemaV1: VersionedSchema {
         public var createdAt: Date = Date()
         public var modifiedAt: Date = Date()
         public var lastActivityAt: Date = Date()
-        public var issueDate: Date?
-        public var dueDate: Date?
-        public var validUntil: Date?
+        /// The document's own dates are calendar days, stored as 20261218 (`CalendarDay`).
+        public var issueDayRaw: Int?
+        public var dueDayRaw: Int?
+        public var validUntilDayRaw: Int?
+        public var paidDayRaw: Int?
+        public var acceptedDayRaw: Int?
+        public var declinedDayRaw: Int?
+        /// Retired December 18: the same six dates as moments, kept only so a store from an
+        /// earlier test build keeps its dates (`LegacyDates`). Removed at the schema review
+        /// before the production CloudKit schema is deployed.
+        var issueDate: Date?
+        var dueDate: Date?
+        var validUntil: Date?
         public var termsData: Data?
         public var endDatePickedByUser: Bool = false
         public var finalizedAt: Date?
-        public var paidAt: Date?
-        public var acceptedAt: Date?
-        public var declinedAt: Date?
+        var paidAt: Date?
+        var acceptedAt: Date?
+        var declinedAt: Date?
         public var voidedAt: Date?
         public var deletedAt: Date?
 
@@ -55,6 +65,9 @@ public enum SchemaV1: VersionedSchema {
         public var taxRate: Decimal?
         public var taxLabel: String?
         public var taxFromOriginal: Bool = false
+        /// An invoice draft from an estimate has answered whether it uses the estimate's tax or
+        /// the current setting, so the question is not asked again.
+        public var sourceTaxSettled: Bool = false
         public var reissuedAs: UUID?
         public var companySnapshotData: Data?
 
@@ -120,8 +133,12 @@ public enum SchemaV1: VersionedSchema {
         public var remindMissingCustomer: Bool = true
         public var nextEstimateNumber: Int = 1
         public var nextInvoiceNumber: Int = 1
-        public var highestEstimateNumberUsed: Int = 0
-        public var highestInvoiceNumberUsed: Int = 0
+        /// When each Next Number last changed, by Settings or by a finalize: in sync the later
+        /// change wins (NUM-06).
+        public var nextEstimateNumberEditedAt: Date?
+        public var nextInvoiceNumberEditedAt: Date?
+        /// The numbers of documents removed for good, encoded as one value (NUM-06).
+        public var retiredNumbersData: Data?
         public var editedAt: Date = Date()
 
         public init() {}

@@ -145,16 +145,16 @@ struct PDFTests {
         #expect(preview.input.paper == .a4)
         #expect(preview.input.term == .quote)
         #expect(preview.input.number == nil)
-        #expect(preview.input.issueDate == Samples.day(2026, 12, 12))
-        #expect(preview.input.dueOrValid == .validUntil(Samples.calendar.startOfDay(for: Samples.day(2027, 1, 11))))
+        #expect(preview.input.issueDay == Samples.cday(2026, 12, 12))
+        #expect(preview.input.dueOrValid == .validUntil(Samples.cday(2027, 1, 11)))
         #expect(preview.input.company.name == "Brindle Falls Woodworks")
 
         let finished = Document()
         finished.kind = .invoice
         finished.state = .unpaid
         finished.number = DocumentNumber(prefix: "INV", value: 42)
-        finished.issueDate = Samples.day(2026, 12, 3)
-        finished.dueDate = nil
+        finished.issueDay = Samples.cday(2026, 12, 3)
+        finished.dueDay = nil
         finished.templateID = "statement"
         finished.paperSize = .letter
         finished.companySnapshot = CompanySnapshot(name: "Kettering Carpentry")
@@ -166,7 +166,7 @@ struct PDFTests {
         #expect(stored.template == .statement)
         #expect(stored.input.paper == .letter)
         #expect(stored.input.company.name == "Kettering Carpentry")
-        #expect(stored.input.issueDate == Samples.day(2026, 12, 3))
+        #expect(stored.input.issueDay == Samples.cday(2026, 12, 3))
         #expect(stored.input.dueOrValid == .onReceipt)
         #expect(stored.input.sourceEstimate == "EST-0017")
         #expect(stored.input.showsCurrencyCode)

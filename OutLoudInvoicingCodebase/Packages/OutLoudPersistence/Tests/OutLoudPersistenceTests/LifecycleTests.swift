@@ -11,14 +11,14 @@ struct LifecycleTests {
         let harness = try Harness()
         let id = try harness.seedDraft(.estimate) {
             $0.endDatePickedByUser = true
-            $0.validUntil = day(2026, 12, 1)
+            $0.validUntilDay = cday(2026, 12, 1)
         }
         try await harness.store.resetEndDateToDefault(id, now: day(2026, 12, 8), profileDefaults: harness.defaults)
         try await harness.finalize(id, on: day(2026, 12, 8))
 
         let estimate = try harness.document(id)
         #expect(estimate.endDatePickedByUser == false)
-        #expect(estimate.validUntil == chicago.startOfDay(for: day(2027, 1, 7)))
+        #expect(estimate.validUntilDay == cday(2027, 1, 7))
     }
 
     @Test("SEND-10: keeping a passed date issues the estimate with it")
@@ -26,10 +26,10 @@ struct LifecycleTests {
         let harness = try Harness()
         let id = try harness.seedDraft(.estimate) {
             $0.endDatePickedByUser = true
-            $0.validUntil = day(2026, 12, 1)
+            $0.validUntilDay = cday(2026, 12, 1)
         }
         try await harness.finalize(id, on: day(2026, 12, 8))
-        #expect(try harness.document(id).validUntil == day(2026, 12, 1))
+        #expect(try harness.document(id).validUntilDay == cday(2026, 12, 1))
     }
 
     @Test("LIFE-05: a version draft's snapshot names the original it replaces")
@@ -60,7 +60,7 @@ struct LifecycleTests {
         let invoiced = try harness.document(estimate).pickerPlacement
         #expect(invoiced.group == .alreadyInvoiced && invoiced.invoiceNumber == number.display)
 
-        try await harness.store.transition(invoice, .void, now: day(2026, 12, 10))
+        try await harness.store.transition(invoice, .void, now: day(2026, 12, 10), calendar: chicago)
         let voided = try harness.document(estimate).pickerPlacement
         #expect(voided.group == .main && voided.tap == .startInvoice)
     }

@@ -70,11 +70,41 @@ extension Document {
         set { companySnapshotData = newValue.flatMap(Coding.encode) }
     }
 
-    /// Due date on an invoice, valid-until on an estimate.
-    public var endDate: Date? {
-        get { kind == .invoice ? dueDate : validUntil }
+    public var issueDay: CalendarDay? {
+        get { issueDayRaw.flatMap(CalendarDay.init(rawValue:)) }
+        set { issueDayRaw = newValue?.rawValue }
+    }
+
+    public var dueDay: CalendarDay? {
+        get { dueDayRaw.flatMap(CalendarDay.init(rawValue:)) }
+        set { dueDayRaw = newValue?.rawValue }
+    }
+
+    public var validUntilDay: CalendarDay? {
+        get { validUntilDayRaw.flatMap(CalendarDay.init(rawValue:)) }
+        set { validUntilDayRaw = newValue?.rawValue }
+    }
+
+    public var paidDay: CalendarDay? {
+        get { paidDayRaw.flatMap(CalendarDay.init(rawValue:)) }
+        set { paidDayRaw = newValue?.rawValue }
+    }
+
+    public var acceptedDay: CalendarDay? {
+        get { acceptedDayRaw.flatMap(CalendarDay.init(rawValue:)) }
+        set { acceptedDayRaw = newValue?.rawValue }
+    }
+
+    public var declinedDay: CalendarDay? {
+        get { declinedDayRaw.flatMap(CalendarDay.init(rawValue:)) }
+        set { declinedDayRaw = newValue?.rawValue }
+    }
+
+    /// Due day on an invoice, valid-until on an estimate.
+    public var endDay: CalendarDay? {
+        get { kind == .invoice ? dueDay : validUntilDay }
         set {
-            if kind == .invoice { dueDate = newValue } else { validUntil = newValue }
+            if kind == .invoice { dueDay = newValue } else { validUntilDay = newValue }
         }
     }
 
@@ -83,7 +113,7 @@ extension Document {
     /// current setting, which is how turning tax off reaches every draft at once (TAX-01, LIFE-04).
     public func effectiveTax(settings: TaxSettings) -> (rate: Decimal?, label: String?) {
         if state != .draft || taxFromOriginal { return (taxRate, taxLabel) }
-        return (settings.rateForDrafts, settings.isEnabled ? settings.label : nil)
+        return (settings.rateForDrafts, settings.labelForDrafts)
     }
 
     public func totals(settings: TaxSettings) -> Totals {
@@ -110,8 +140,8 @@ extension Document {
 
     public var statusInput: StatusInput {
         StatusInput(
-            state: state, issueDate: issueDate, endDate: endDate,
-            acceptedAt: acceptedAt, declinedAt: declinedAt, paidAt: paidAt)
+            state: state, issueDay: issueDay, endDay: endDay,
+            acceptedDay: acceptedDay, declinedDay: declinedDay, paidDay: paidDay)
     }
 
     /// An uninserted draft with the profile's defaults. The caller inserts it once it has
@@ -134,18 +164,17 @@ extension Document {
         case .estimate: validityPeriod = profile.estimateValidity
         }
         endDatePickedByUser = false
-        dueDate = nil
-        validUntil = nil
+        dueDay = nil
+        validUntilDay = nil
     }
 
     /// The date shown and printed for a draft whose end date still follows its terms, worked out
-    /// from `issueDate` (today on a draft, the finalize date at finalize). A picked date is returned as picked.
-    public func resolvedEndDate(issueDate: Date, calendar: Calendar) -> Date? {
-        if endDatePickedByUser { return endDate }
+    /// from `issueDay` (today on a draft, the issue day at finalize). A picked day is returned as picked.
+    public func resolvedEndDay(issueDay: CalendarDay) -> CalendarDay? {
+        if endDatePickedByUser { return endDay }
         switch kind {
-        case .invoice: return EndDateResolver.dueDate(issueDate: issueDate, terms: paymentTerms, calendar: calendar)
-        case .estimate:
-            return EndDateResolver.validUntil(issueDate: issueDate, period: validityPeriod, calendar: calendar)
+        case .invoice: return EndDateResolver.dueDay(issueDay: issueDay, terms: paymentTerms)
+        case .estimate: return EndDateResolver.validUntil(issueDay: issueDay, period: validityPeriod)
         }
     }
 
@@ -179,7 +208,7 @@ extension Document {
         let invoices = versionChain.flatMap { $0.invoicesFromThis ?? [] }.map {
             PickerPlacement.LinkedInvoice(
                 id: $0.id, state: $0.state, number: $0.number?.display, isVersionDraft: $0.isVersionDraft,
-                createdAt: $0.createdAt, issueDate: $0.issueDate)
+                createdAt: $0.createdAt, issueDate: $0.issueDay?.date(in: CalendarDay.utc))
         }
         return PickerPlacement(estimateState: state, isVersionDraft: isVersionDraft, invoices: invoices)
     }
@@ -230,12 +259,16 @@ extension LineItem {
 extension CompanyProfile {
     public var documentTerm: DocumentTerm {
         get { DocumentTerm(rawValue: documentTermRaw) ?? .estimate }
-        set {
-            documentTermRaw = newValue.rawValue
-            estimatePrefix = PrefixValidator.estimatePrefix(
-                current: estimatePrefix, isDefault: estimatePrefixIsDefault, term: newValue,
-                invoicePrefix: invoicePrefix)
-        }
+        set { setDocumentTerm(newValue, invoiceUsed: retiredPrefixes(for: .invoice)) }
+    }
+
+    /// `invoiceUsed` is every prefix invoices have finalized a document with: the default estimate
+    /// prefix never moves onto one of them (TERM-04).
+    public func setDocumentTerm(_ term: DocumentTerm, invoiceUsed: Set<String>) {
+        documentTermRaw = term.rawValue
+        estimatePrefix = PrefixValidator.estimatePrefix(
+            current: estimatePrefix, isDefault: estimatePrefixIsDefault, term: term,
+            invoicePrefix: invoicePrefix, invoiceUsed: invoiceUsed)
     }
 
     public var laborWord: LaborWord {
@@ -269,36 +302,54 @@ extension CompanyProfile {
         set { taxSettingsData = Coding.encode(newValue) }
     }
 
-    /// A prefix the user typed is theirs from then on and no longer follows Estimate or Quote (TERM-04).
+    /// A prefix the user typed is theirs and no longer follows Estimate or Quote, unless it is the
+    /// current word's own default: then it follows the word again (TERM-04).
     public func setEstimatePrefix(_ text: String) {
         estimatePrefix = PrefixValidator.normalized(text)
-        estimatePrefixIsDefault = false
+        estimatePrefixIsDefault = estimatePrefix == documentTerm.defaultPrefix
     }
 
     public func prefix(for kind: DocumentKind) -> String {
         kind == .estimate ? estimatePrefix : invoicePrefix
     }
 
-    public func highestNumberUsed(for kind: DocumentKind) -> Int {
-        kind == .estimate ? highestEstimateNumberUsed : highestInvoiceNumberUsed
+    /// The Next Number setting as saved. It is where counting starts, not the number the next
+    /// document gets: for that, ask `NumberingQueries.nextNumber`, which steps over used numbers.
+    public func configuredNext(for kind: DocumentKind) -> Int {
+        kind == .estimate ? nextEstimateNumber : nextInvoiceNumber
     }
 
-    public func nextNumber(for kind: DocumentKind) -> Int {
-        NumberAllocator.next(
-            highestUsed: highestNumberUsed(for: kind),
-            configuredNext: kind == .estimate ? nextEstimateNumber : nextInvoiceNumber)
-    }
-
-    /// After a finalize: the number is used for good, and Settings shows the true next number (NUM-06).
-    func recordUsed(_ value: Int, for kind: DocumentKind) {
+    /// Every change to a Next Number carries its time, a finalize's included, so two devices
+    /// keep the later one (NUM-06).
+    func setConfiguredNext(_ value: Int, for kind: DocumentKind, at date: Date?) {
         switch kind {
         case .estimate:
-            highestEstimateNumberUsed = max(highestEstimateNumberUsed, value)
-            nextEstimateNumber = max(nextEstimateNumber, value + 1)
+            nextEstimateNumber = value
+            nextEstimateNumberEditedAt = date
         case .invoice:
-            highestInvoiceNumberUsed = max(highestInvoiceNumberUsed, value)
-            nextInvoiceNumber = max(nextInvoiceNumber, value + 1)
+            nextInvoiceNumber = value
+            nextInvoiceNumberEditedAt = date
         }
+    }
+
+    func nextNumberEditedAt(for kind: DocumentKind) -> Date? {
+        kind == .estimate ? nextEstimateNumberEditedAt : nextInvoiceNumberEditedAt
+    }
+
+    /// Numbers whose last document was removed for good; they stay used (NUM-06).
+    public var retiredNumbers: Set<RetiredNumber> {
+        get { Coding.decode(Set<RetiredNumber>.self, from: retiredNumbersData) ?? [] }
+        set {
+            // Sorted, so two devices holding the same numbers store the same bytes.
+            let sorted = newValue.sorted {
+                ($0.kind.rawValue, $0.prefix, $0.value) < ($1.kind.rawValue, $1.prefix, $1.value)
+            }
+            retiredNumbersData = newValue.isEmpty ? nil : Coding.encode(sorted)
+        }
+    }
+
+    func retiredPrefixes(for kind: DocumentKind) -> Set<String> {
+        Set(retiredNumbers.filter { $0.kind == kind }.map(\.prefix))
     }
 
     public var snapshot: CompanySnapshot {

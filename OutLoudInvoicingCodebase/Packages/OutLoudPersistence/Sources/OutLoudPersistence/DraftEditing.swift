@@ -32,8 +32,8 @@ public enum DraftTerms: Hashable, Sendable {
 public enum EndDateChoice: Hashable, Sendable {
     /// Worked out from today's date and the document's terms until finalize fixes it.
     case followsTerms
-    /// A date the user picked. nil is Due on receipt or No end date.
-    case picked(Date?)
+    /// A day the user picked. nil is Due on receipt or No end date.
+    case picked(CalendarDay?)
 }
 
 /// Everything the user can change on a draft, as plain values. The editor works on this and
@@ -51,6 +51,37 @@ public struct DraftContent: Hashable, Sendable {
 
     public init(terms: DraftTerms) {
         self.terms = terms
+    }
+
+    /// The content as it is stored: one-line fields on one line, no blank lines around the longer
+    /// ones, and every field within its limit. Saving compares and writes this, so text from any
+    /// route is held to the same rules as text typed in a field.
+    public var cleaned: DraftContent {
+        var result = self
+        result.customerName = TextRules.oneLine(customerName, limit: TextLimit.name)
+        result.jobName = TextRules.oneLine(jobName, limit: TextLimit.name)
+        result.address = TextRules.block(address, limit: TextLimit.address)
+        result.customerPhone = TextRules.oneLine(customerPhone, limit: TextLimit.contact)
+        result.customerEmail = TextRules.oneLine(customerEmail, limit: TextLimit.contact)
+        result.notes = TextRules.block(notes, limit: TextLimit.notes)
+        for index in result.lines.indices {
+            result.lines[index].values.description = TextRules.block(
+                result.lines[index].values.description, limit: TextLimit.lineDescription)
+        }
+        return result
+    }
+
+    /// The content with each field cut to its limit and nothing else changed: what a field holds
+    /// while it is typed in, so text stops going in and the cursor never moves.
+    public var limitedAsTyped: DraftContent {
+        var result = self
+        result.customerName = TextRules.limited(customerName, to: TextLimit.name)
+        result.jobName = TextRules.limited(jobName, to: TextLimit.name)
+        result.address = TextRules.limited(address, to: TextLimit.address)
+        result.customerPhone = TextRules.limited(customerPhone, to: TextLimit.contact)
+        result.customerEmail = TextRules.limited(customerEmail, to: TextLimit.contact)
+        result.notes = TextRules.limited(notes, to: TextLimit.notes)
+        return result
     }
 
     /// What NEW-03 calls something meaningful: a customer, a job detail, a note or a line with content.
@@ -87,6 +118,13 @@ public struct DraftSnapshot: Equatable, Sendable {
     public var original: VersionOriginal? = nil
     /// A version draft's word, its original's (TERM-05); nil follows Settings.
     public var fixedTerm: DocumentTerm? = nil
+    /// An invoice draft's finalized estimate as it was accepted, until the draft has answered
+    /// which tax it uses; nil for every other draft.
+    public var sourceEstimateFacts: SourceEstimateFacts? = nil
+    /// The estimate this invoice draft came from has a newer finalized version: its number.
+    public var newerSourceVersion: Int? = nil
+    /// A version draft whose business details now differ from the ones its original printed.
+    public var businessDetailsChanged = false
 }
 
 /// What the banner on a version draft names (LIFE-05).
@@ -131,7 +169,7 @@ extension Document {
         content.customerPhone = customerPhone
         content.customerEmail = customerEmail
         content.notes = notes
-        content.endDate = endDatePickedByUser ? .picked(endDate) : .followsTerms
+        content.endDate = endDatePickedByUser ? .picked(endDay) : .followsTerms
         content.lines = orderedLines.map { DraftLine(id: $0.id, values: $0.values) }
         return content
     }
@@ -158,7 +196,25 @@ extension DocumentStore {
             defaultTerms: profile.defaultTerms(for: document.kind), isStored: true, content: document.draftContent,
             original: document.previousVersion.flatMap { original in
                 original.number.map { VersionOriginal(id: original.id, number: $0.display, state: original.state) }
-            }, fixedTerm: document.fixedTerm)
+            }, fixedTerm: document.fixedTerm, sourceEstimateFacts: sourceFacts(for: document),
+            newerSourceVersion: newerSourceVersion(for: document),
+            businessDetailsChanged: document.previousVersion?.companySnapshot.map { $0 != profile.snapshot } ?? false)
+    }
+
+    private func sourceFacts(for draft: Document) -> SourceEstimateFacts? {
+        guard draft.kind == .invoice, draft.state == .draft, !draft.sourceTaxSettled, !draft.taxFromOriginal,
+            let source = draft.sourceEstimate, source.state.isFinalized, let number = source.number
+        else { return nil }
+        return SourceEstimateFacts(
+            number: number.display, total: Money(amount: source.totalAmount, currency: source.currency),
+            taxRate: source.taxRate, taxLabel: source.taxLabel, lines: source.lineValues)
+    }
+
+    private func newerSourceVersion(for draft: Document) -> Int? {
+        guard draft.kind == .invoice, draft.state == .draft, let source = draft.sourceEstimate else { return nil }
+        let newest = source.versionChain.last { $0.state.isFinalized }
+        guard let newest, newest.id != source.id, newest.version > source.version else { return nil }
+        return newest.version
     }
 
     /// A new document that exists only in the editor until something meaningful is saved (NEW-03).
@@ -181,6 +237,7 @@ extension DocumentStore {
         id: UUID, kind: DocumentKind, content: DraftContent, now: Date, profileDefaults: ProfileStore.Defaults
     ) throws -> DraftSaveOutcome {
         try transaction {
+            let content = content.cleaned
             let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
             let existing = try modelContext.fetch(DocumentQueries.byID(id)).first
             if let existing {
@@ -228,11 +285,11 @@ extension DocumentStore {
         switch content.endDate {
         case .followsTerms:
             document.endDatePickedByUser = false
-            document.dueDate = nil
-            document.validUntil = nil
+            document.dueDay = nil
+            document.validUntilDay = nil
         case .picked(let date):
             document.endDatePickedByUser = true
-            document.endDate = date
+            document.endDay = date
         }
 
         var stored: [UUID: LineItem] = [:]

@@ -25,27 +25,27 @@ extension StatusText {
     ///   - edited: when a draft was last changed.
     ///   - reference: replaces the detail, as the picker does with an estimate's invoice.
     init(
-        _ status: DisplayStatus, endDate: Date?, edited: Date, voidedAt: Date?, duplicateNumber: Bool = false,
+        _ status: DisplayStatus, endDate: CalendarDay?, edited: Date, voidedAt: Date?, duplicateNumber: Bool = false,
         reference: String? = nil, today: Date, calendar: Calendar, locale: Locale
     ) {
-        func short(_ date: Date?) -> String? {
-            guard let date else { return nil }
-            let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: today)
-            let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
-            return date.formatted(sameYear ? style.month(.abbreviated).day() : style.month(.abbreviated).day().year())
+        // Moments (edited, voided) are written as the day they fall on here; the document's own
+        // days are written as stored.
+        let todayDay = CalendarDay(today, calendar: calendar)
+        let editedDay = CalendarDay(edited, calendar: calendar)
+        let voidedDay = voidedAt.map { CalendarDay($0, calendar: calendar) }
+        func short(_ day: CalendarDay?) -> String? {
+            day.map { DateWords.short($0, today: today, calendar: calendar, locale: locale) }
         }
-        func long(_ date: Date?) -> String {
-            guard let date else { return "" }
-            let style = Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
-            return date.formatted(style.month(.wide).day().year())
+        func long(_ day: CalendarDay?) -> String {
+            day.map { DayWords.string($0, style: .long, locale: locale) } ?? ""
         }
 
         switch status {
         case .draft:
-            let days = StatusCalculator.days(from: edited, to: today, calendar: calendar)
+            let days = editedDay.days(to: todayDay)
             let when =
                 days <= 0
-                ? String(localized: "Today") : days == 1 ? String(localized: "Yesterday") : short(edited) ?? ""
+                ? String(localized: "Today") : days == 1 ? String(localized: "Yesterday") : short(editedDay) ?? ""
             self.init(
                 word: String(localized: "Draft"), detail: when, spoken: String(localized: "Draft, edited \(when)"))
         case .open:
@@ -85,8 +85,8 @@ extension StatusText {
             self.init(word: String(localized: "Paid"), detail: nil, tone: .paid, spoken: String(localized: "Paid"))
         case .void:
             self.init(
-                word: String(localized: "Void"), detail: short(voidedAt),
-                spoken: String(localized: "Void since \(long(voidedAt))"))
+                word: String(localized: "Void"), detail: short(voidedDay),
+                spoken: String(localized: "Void since \(long(voidedDay))"))
         case .replaced:
             self.init(word: String(localized: "Replaced"), detail: nil, spoken: String(localized: "Replaced"))
         case .deleted:

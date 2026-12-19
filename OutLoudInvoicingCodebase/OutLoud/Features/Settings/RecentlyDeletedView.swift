@@ -136,7 +136,7 @@ struct RecentlyDeletedView: View {
             let customer = document.customerName.trimmingCharacters(in: .whitespacesAndNewlines)
             snapshot.title = customer.isEmpty ? String(localized: "No customer yet") : customer
         }
-        let passed = StatusCalculator.days(from: document.deletedAt ?? app.now, to: app.now, calendar: app.calendar)
+        let passed = CalendarDay(document.deletedAt ?? app.now, calendar: app.calendar).days(to: app.today)
         let left = max(0, PurgeJob.retentionDays - passed)
         let detail =
             left == 0

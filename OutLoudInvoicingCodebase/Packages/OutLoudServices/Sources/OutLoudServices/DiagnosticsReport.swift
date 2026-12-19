@@ -10,13 +10,16 @@ public struct DiagnosticsReport: Sendable {
     public var system: String
     public var deviceModel: String
     public var storage: String
-    public var counts: [DocumentState: Int]
+    /// nil when the store did not open, so there is nothing to count.
+    public var counts: [DocumentState: Int]?
+    /// Why the store did not open: the error's type, domain and code, never anything of the user's.
+    public var storeFailure: String?
     public var logLines: [String]
     public var date: Date
 
     public init(
         appVersion: String, build: String, system: String, deviceModel: String, storage: String,
-        counts: [DocumentState: Int], logLines: [String], date: Date
+        counts: [DocumentState: Int]?, storeFailure: String? = nil, logLines: [String], date: Date
     ) {
         self.appVersion = appVersion
         self.build = build
@@ -24,6 +27,7 @@ public struct DiagnosticsReport: Sendable {
         self.deviceModel = deviceModel
         self.storage = storage
         self.counts = counts
+        self.storeFailure = storeFailure
         self.logLines = logLines
         self.date = date
     }
@@ -37,11 +41,16 @@ public struct DiagnosticsReport: Sendable {
             "System: \(system)",
             "Device: \(deviceModel)",
             "Storage: \(storage)",
-            "",
-            "Documents by state",
         ]
-        for state in DocumentState.allCases {
-            lines.append("  \(state.rawValue): \(counts[state, default: 0])")
+        if let storeFailure { lines.append("Store: did not open (\(storeFailure))") }
+        lines.append("")
+        lines.append("Documents by state")
+        if let counts {
+            for state in DocumentState.allCases {
+                lines.append("  \(state.rawValue): \(counts[state, default: 0])")
+            }
+        } else {
+            lines.append("  (not read: the store did not open)")
         }
         lines.append("")
         lines.append("Recent log entries")

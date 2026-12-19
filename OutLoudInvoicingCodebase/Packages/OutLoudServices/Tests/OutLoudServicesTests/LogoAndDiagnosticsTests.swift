@@ -144,4 +144,15 @@ struct LogoAndDiagnosticsTests {
         #expect(text.contains("  paid: 0"))
         #expect(text.contains("Store operation failed: StoreError"))
     }
+
+    @Test("R1, R3: with no store the report still writes, and carries why the store did not open")
+    func withoutAStore() {
+        let report = DiagnosticsReport(
+            appVersion: "2.0.0", build: "1", system: "iOS 27.0", deviceModel: "iPhone", storage: "Only on this device",
+            counts: nil, storeFailure: "CocoaError NSCocoaErrorDomain 259", logLines: [],
+            date: Samples.day(2026, 12, 12))
+        #expect(report.text.contains("Store: did not open (CocoaError NSCocoaErrorDomain 259)"))
+        #expect(report.text.contains("(not read: the store did not open)"))
+        #expect(!report.text.contains("Rosa") && !report.text.contains("Brindle"))
+    }
 }

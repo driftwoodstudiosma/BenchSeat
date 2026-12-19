@@ -163,6 +163,27 @@ final class SettingsTests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
     }
 
+    // TAX-02: on with no rate adds no tax and says so; the label stops at 24 characters.
+    func testTaxOnWithNoRateAddsNoTax() {
+        let app = launchApp(fixture: "empty")
+        openSettings(app, "settings-tax")
+        element(app, "tax-switch").switches.firstMatch.tap()
+        XCTAssertTrue(showsText(app, containing: "Tax is added to documents once a rate is entered."))
+        type(app, "tax-label", "State and county sales tax combined")
+        XCTAssertEqual((element(app, "tax-label").value as? String)?.count, 24)
+        app.buttons["Done"].firstMatch.tap()
+        closeSettings(app)
+
+        startInvoice(app, for: "Rosa Kettering")
+        element(app, "add-line").tap()
+        addMaterials(app)
+        XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $500.00"))
+        XCTAssertFalse(showsNow(app, "Subtotal, $500.00"))
+        XCTAssertFalse(
+            app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS[c] %@", "sales tax"))
+                .firstMatch.exists)
+    }
+
     // TAX-07: the example shows its two lines, taxed or not as the switches say, and reads as one element.
     func testTaxExampleShowsItsLines() {
         let app = launchApp(fixture: "empty")
@@ -288,39 +309,158 @@ final class SettingsTests: XCTestCase {
         XCTAssertFalse(showsText(app, containing: "finished quotes"))
     }
 
-    // NUM-03, NUM-04, NUM-06 (scenario G, the part in Settings)
+    // MARK: Numbering (NUM-03, NUM-04, NUM-06, NUM-07; scenario G, the part in Settings)
+
+    /// Settings › Numbering, with both rows on screen.
+    private func openNumbering(_ app: XCUIApplication) {
+        openSettings(app)
+        reveal(app, "settings-next-invoice")
+        open(app, "settings-next-invoice")
+        XCTAssertTrue(element(app, "numbering-row-invoice").appears())
+    }
+
+    private func saveNumbering(_ app: XCUIApplication) {
+        let save = element(app, "numbering-save")
+        XCTAssertTrue(save.isEnabled, "Save is disabled")
+        save.tap()
+        XCTAssertTrue(element(app, "numbering-save").disappears())
+    }
+
     func testNumbering() {
         let app = launchApp(fixture: "documents")
         openSettings(app)
         reveal(app, "settings-next-invoice")
         XCTAssertTrue(reads(app, "settings-next-invoice", "INV-0043"))
+        XCTAssertTrue(reads(app, "settings-next-estimate", "EST-0019"))
         open(app, "settings-next-invoice")
-        XCTAssertTrue(reads(app, "numbering-next-invoice", "Next invoice will be INV-0043."))
+        XCTAssertTrue(reads(app, "numbering-row-invoice", "INV-0043"))
+        XCTAssertTrue(reads(app, "numbering-row-estimate", "EST-0019"))
 
-        // A number never used still names the one that is (NUM-03).
-        type(app, "next-invoice", "12", replacing: true)
-        app.buttons["Done"].firstMatch.tap()
-        XCTAssertTrue(
-            reads(
-                app, "numbering-problem-invoice",
-                "INV-0042 is already used. The next invoice can't be lower than INV-0043."))
+        // A good save: the row shows what was saved, here and on Settings.
+        element(app, "numbering-row-invoice").tap()
+        XCTAssertTrue(app.navigationBars["Invoice Numbering"].appears())
+        XCTAssertTrue(reads(app, "numbering-preview-invoice", "INV-0043"))
         XCTAssertEqual(element(app, "next-invoice").value as? String, "0043")
-
+        XCTAssertFalse(element(app, "numbering-save").isEnabled)
         type(app, "next-invoice", "100", replacing: true)
-        app.buttons["Done"].firstMatch.tap()
-        XCTAssertTrue(reads(app, "numbering-next-invoice", "Next invoice will be INV-0100."))
+        XCTAssertTrue(reads(app, "numbering-preview-invoice", "INV-0100"))
+        XCTAssertTrue(reads(app, "numbering-note-invoice", "Skips 57 numbers."))
+        saveNumbering(app)
+        XCTAssertTrue(reads(app, "numbering-row-invoice", "INV-0100"))
 
-        type(app, "prefix-invoice", "est", replacing: true)
-        app.buttons["Done"].firstMatch.tap()
-        XCTAssertTrue(reads(app, "numbering-problem-invoice", "Invoices need a different prefix from estimates."))
-        XCTAssertEqual(element(app, "prefix-invoice").value as? String, "INV")
+        // A used number is turned away and stays in the field; the free one is offered.
+        element(app, "numbering-row-invoice").tap()
+        type(app, "next-invoice", "42", replacing: true)
+        XCTAssertTrue(
+            reads(app, "numbering-problem-next-invoice", "INV-0042 is already used. The next free number is 0043."))
+        XCTAssertFalse(element(app, "numbering-save").isEnabled)
+        XCTAssertEqual(element(app, "next-invoice").value as? String, "42")
+        XCTAssertTrue(reads(app, "numbering-preview-invoice", "INV-0100"))
+        element(app, "numbering-use-invoice").tap()
+        XCTAssertEqual(element(app, "next-invoice").value as? String, "0043")
+        saveNumbering(app)
+        XCTAssertTrue(reads(app, "numbering-row-invoice", "INV-0043"))
 
-        type(app, "prefix-invoice", "fac", replacing: true)
-        app.buttons["Done"].firstMatch.tap()
-        XCTAssertTrue(reads(app, "numbering-next-invoice", "Next invoice will be FAC-0100."))
+        // Lower than numbers already used, to one that is free: saved, with the note.
+        element(app, "numbering-row-invoice").tap()
+        type(app, "next-invoice", "12", replacing: true)
+        XCTAssertTrue(reads(app, "numbering-note-invoice", "Lower than INV-0042, which keeps its number."))
+        saveNumbering(app)
+        XCTAssertTrue(reads(app, "numbering-row-invoice", "INV-0012"))
         back(app)
         reveal(app, "settings-next-invoice")
-        XCTAssertTrue(reads(app, "settings-next-invoice", "FAC-0100"))
+        XCTAssertTrue(reads(app, "settings-next-invoice", "INV-0012"))
+    }
+
+    func testNumberingCancelAndBack() {
+        let app = launchApp(fixture: "documents")
+        openNumbering(app)
+        element(app, "numbering-row-invoice").tap()
+        // Nothing typed: Cancel closes at once.
+        element(app, "numbering-cancel").tap()
+        XCTAssertTrue(element(app, "numbering-save").disappears())
+
+        element(app, "numbering-row-invoice").tap()
+        type(app, "next-invoice", "100", replacing: true)
+        element(app, "numbering-cancel").tap()
+        XCTAssertTrue(app.buttons["Keep Editing"].appears() || app.buttons["Discard Changes"].appears())
+        // iOS shows the question without its cancel button where a tap outside closes it.
+        if app.buttons["Keep Editing"].exists {
+            app.buttons["Keep Editing"].tap()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1)).tap()
+        }
+        XCTAssertEqual(element(app, "next-invoice").value as? String, "100")
+
+        // A value typed back is not a change.
+        type(app, "next-invoice", "43", replacing: true)
+        XCTAssertFalse(element(app, "numbering-save").isEnabled)
+        type(app, "next-invoice", "100", replacing: true)
+        element(app, "numbering-cancel").tap()
+        app.buttons["Discard Changes"].tap()
+        XCTAssertTrue(element(app, "numbering-save").disappears())
+        XCTAssertTrue(reads(app, "numbering-row-invoice", "INV-0043"))
+
+        // The screen holds no edits, so Back changes nothing.
+        back(app)
+        reveal(app, "settings-next-invoice")
+        XCTAssertTrue(reads(app, "settings-next-invoice", "INV-0043"))
+        XCTAssertTrue(reads(app, "settings-next-estimate", "EST-0019"))
+    }
+
+    func testNumberingPrefix() {
+        let app = launchApp(fixture: "documents")
+        openNumbering(app)
+        element(app, "numbering-row-invoice").tap()
+
+        // Capitals as typed; a hyphen and a seventh character never go in.
+        type(app, "prefix-invoice", "fa-cturas", replacing: true)
+        XCTAssertEqual(element(app, "prefix-invoice").value as? String, "FACTUR")
+        XCTAssertTrue(reads(app, "numbering-preview-invoice", "FACTUR-0043"))
+
+        type(app, "prefix-invoice", "est", replacing: true)
+        XCTAssertTrue(
+            reads(app, "numbering-problem-prefix-invoice", "Invoices need a different prefix from estimates."))
+        XCTAssertEqual(element(app, "prefix-invoice").value as? String, "EST")
+        XCTAssertFalse(element(app, "numbering-save").isEnabled)
+        XCTAssertTrue(reads(app, "numbering-preview-invoice", "INV-0043"))
+
+        // An eighth digit does not go in, and the field says so.
+        type(app, "next-invoice", "12345678", replacing: true)
+        XCTAssertEqual(element(app, "next-invoice").value as? String, "1234567")
+        XCTAssertTrue(reads(app, "numbering-problem-next-invoice", "A number can have up to 7 digits."))
+        type(app, "next-invoice", "43", replacing: true)
+
+        type(app, "prefix-invoice", "fac", replacing: true)
+        XCTAssertEqual(element(app, "prefix-invoice").value as? String, "FAC")
+        XCTAssertTrue(reads(app, "numbering-preview-invoice", "FAC-0043"))
+        saveNumbering(app)
+        XCTAssertTrue(reads(app, "numbering-row-invoice", "FAC-0043"))
+        back(app)
+        reveal(app, "settings-next-invoice")
+        XCTAssertTrue(reads(app, "settings-next-invoice", "FAC-0043"))
+    }
+
+    func testNumberingSaysQuotes() {
+        let app = launchApp(fixture: "quotes")
+        openNumbering(app)
+        XCTAssertTrue(reads(app, "numbering-row-estimate", "QUO-0019"))
+        element(app, "numbering-row-estimate").tap()
+        XCTAssertTrue(app.navigationBars["Quote Numbering"].appears())
+        XCTAssertTrue(shows(app, "Next quote"))
+        type(app, "prefix-estimate", "inv", replacing: true)
+        XCTAssertTrue(
+            reads(app, "numbering-problem-prefix-estimate", "Quotes need a different prefix from invoices."))
+        type(app, "prefix-estimate", "quo", replacing: true)
+        element(app, "numbering-cancel").tap()
+        XCTAssertTrue(element(app, "numbering-save").disappears())
+
+        // Quotes were finalized as EST before the switch, so invoices can never take EST or QUO.
+        element(app, "numbering-row-invoice").tap()
+        type(app, "prefix-invoice", "quo", replacing: true)
+        XCTAssertTrue(reads(app, "numbering-problem-prefix-invoice", "Invoices need a different prefix from quotes."))
+        type(app, "prefix-invoice", "est", replacing: true)
+        XCTAssertTrue(reads(app, "numbering-problem-prefix-invoice", "Quotes already used EST, so invoices can't."))
     }
 
     // TERM-02 to TERM-04, TERM-10, TERM-12
@@ -754,5 +894,40 @@ final class SettingsTests: XCTestCase {
         element(app, "address-suggestion").tap()
         XCTAssertTrue(card.waitForNonExistence(timeout: 3))
         XCTAssertNotEqual(element(app, "profile-address").value as? String, "65 Mill")
+    }
+
+    // TAX-01: an invoice from a finalized estimate says when its tax differs from the estimate's,
+    // and one button takes the estimate's.
+    func testInvoiceTaxAgainstItsEstimate() {
+        let app = launchApp(fixture: "documents")
+        openSettings(app, "settings-tax")
+        element(app, "tax-switch").switches.firstMatch.tap()
+        setRate(app, "7")
+        closeSettings(app)
+
+        reveal(app, "row-EST-0017").press(forDuration: 1.2)
+        app.buttons["Start Invoice"].tap()
+        app.buttons["Start Another Invoice"].tap()
+        XCTAssertTrue(
+            element(app, "use-source-tax-note").hasLabel(
+                "EST-0017 was $820.00 with no tax. This invoice uses Sales tax (7%)."))
+        XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $841.70"))
+        app.buttons["Remove Tax"].tap()
+        XCTAssertTrue(element(app, "document-total").hasLabel("Invoice total, $820.00"))
+        XCTAssertTrue(element(app, "use-source-tax").disappears())
+        // The draft says where its tax came from and still offers the setting's.
+        XCTAssertTrue(element(app, "use-current-tax-note").hasLabel("No tax, as on EST-0017."))
+        XCTAssertTrue(app.buttons["Add Sales tax (7%)"].exists)
+    }
+
+    // TAX-02: Back while the rate still has the cursor keeps the typed rate.
+    func testBackFromSalesTaxKeepsTheTypedRate() {
+        let app = launchApp(fixture: "empty")
+        openSettings(app, "settings-tax")
+        element(app, "tax-switch").switches.firstMatch.tap()
+        type(app, "tax-rate", "7.25", replacing: true)
+        closeSettings(app)
+        openSettings(app, "settings-tax")
+        XCTAssertEqual(element(app, "tax-rate").value as? String, "7.25%")
     }
 }

@@ -72,7 +72,7 @@ private struct PickerRows: View {
     private var isSearching: Bool { !Search.fold(query).isEmpty }
 
     var body: some View {
-        let placed = DocumentQueries.primaryMatchesFirst(estimates, query: query).map {
+        let placed = DocumentQueries.matching(estimates, query: query).map {
             Placed(document: $0, placement: $0.pickerPlacement)
         }
         let main = placed.filter { $0.placement.group == .main }

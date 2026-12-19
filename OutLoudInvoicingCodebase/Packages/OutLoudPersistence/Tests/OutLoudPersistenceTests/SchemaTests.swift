@@ -62,7 +62,11 @@ struct SchemaTests {
         let document: Set<String> = [
             "id", "kindRaw", "issuedTermRaw", "stateRaw", "stateBeforeDeletionRaw", "numberPrefix", "numberValue",
             "version", "duplicateNumberFlag", "customerName", "jobName", "address", "customerPhone", "customerEmail",
-            "notes", "searchText", "primarySearchText", "createdAt", "modifiedAt", "lastActivityAt", "issueDate",
+            "notes", "searchText", "primarySearchText", "createdAt", "modifiedAt", "lastActivityAt",
+            "issueDayRaw", "dueDayRaw", "validUntilDayRaw", "paidDayRaw", "acceptedDayRaw", "declinedDayRaw",
+            "sourceTaxSettled",
+            // Retired December 18, kept until the schema review before release (`LegacyDates`).
+            "issueDate",
             "dueDate", "validUntil", "termsData", "endDatePickedByUser", "finalizedAt", "paidAt", "acceptedAt",
             "declinedAt", "voidedAt", "deletedAt", "currencyCode", "paperSizeRaw", "templateID", "taxRate", "taxLabel",
             "taxFromOriginal", "reissuedAs", "companySnapshotData", "subtotalAmount", "taxAmount", "totalAmount",
@@ -78,8 +82,8 @@ struct SchemaTests {
             "idNumber2", "paymentInstructions", "logoData", "logoShapeRaw", "templateID", "paperSizeRaw",
             "currencyCode", "invoiceTermsData", "estimateValidityData", "taxSettingsData", "estimatePrefix",
             "estimatePrefixIsDefault", "documentTermRaw", "invoicePrefix", "laborWordRaw", "remindMissingCustomer",
-            "nextEstimateNumber", "nextInvoiceNumber", "highestEstimateNumberUsed", "highestInvoiceNumberUsed",
-            "editedAt",
+            "nextEstimateNumber", "nextInvoiceNumber", "nextEstimateNumberEditedAt", "nextInvoiceNumberEditedAt",
+            "retiredNumbersData", "editedAt",
         ]
         #expect(try names("Document") == document)
         #expect(try names("LineItem") == lineItem)

@@ -30,7 +30,7 @@ struct ProfileTests {
     }
 
     @Test(
-        "Two profiles from two devices merge into one: latest edit wins, empty fields are filled, numbers take the maximum"
+        "Two profiles from two devices merge into one: latest edit wins, empty fields are filled, each Next Number is the later change"
     )
     func merge() throws {
         let h = try Harness()
@@ -39,14 +39,20 @@ struct ProfileTests {
         older.name = "Brindle Falls Woodworks"
         older.phone = "(515) 555-0163"
         older.email = "old@brindlefalls.example"
-        older.highestInvoiceNumberUsed = 42
         older.nextInvoiceNumber = 43
+        older.nextInvoiceNumberEditedAt = day(2026, 12, 7)
+        older.nextEstimateNumber = 30
+        older.nextEstimateNumberEditedAt = day(2026, 11, 20)
+        older.retiredNumbers = [RetiredNumber(kind: .estimate, prefix: "EST", value: 12)]
         older.editedAt = day(2026, 12, 1)
         let newer = CompanyProfile()
         newer.name = "Brindle Falls Woodworks LLC"
         newer.email = "hello@brindlefalls.example"
-        newer.highestInvoiceNumberUsed = 37
-        newer.highestEstimateNumberUsed = 19
+        newer.nextInvoiceNumber = 500
+        newer.nextInvoiceNumberEditedAt = day(2026, 12, 2)
+        newer.nextEstimateNumber = 19
+        newer.nextEstimateNumberEditedAt = day(2026, 12, 6)
+        newer.retiredNumbers = [RetiredNumber(kind: .invoice, prefix: "INV", value: 7)]
         newer.editedAt = day(2026, 12, 8)
         context.insert(older)
         context.insert(newer)
@@ -56,9 +62,35 @@ struct ProfileTests {
         #expect(merged.name == "Brindle Falls Woodworks LLC")
         #expect(merged.email == "hello@brindlefalls.example")
         #expect(merged.phone == "(515) 555-0163")
-        #expect(merged.highestInvoiceNumberUsed == 42 && merged.highestEstimateNumberUsed == 19)
-        #expect(merged.nextInvoiceNumber == 43)
+        // The lowered invoice number was the later change, so it is kept over the higher one (NUM-06).
+        #expect(merged.nextInvoiceNumber == 43 && merged.nextInvoiceNumberEditedAt == day(2026, 12, 7))
+        #expect(merged.nextEstimateNumber == 19)
+        #expect(
+            merged.retiredNumbers == [
+                RetiredNumber(kind: .estimate, prefix: "EST", value: 12),
+                RetiredNumber(kind: .invoice, prefix: "INV", value: 7),
+            ])
         #expect(try h.context().fetchCount(FetchDescriptor<CompanyProfile>()) == 1)
+    }
+
+    @Test("NUM-06: the merge gives the same Next Numbers whichever record a device holds as the winner")
+    func mergeIsSymmetric() throws {
+        func profile(next: Int, at date: Date?) -> CompanyProfile {
+            let profile = CompanyProfile()
+            profile.nextInvoiceNumber = next
+            profile.nextInvoiceNumberEditedAt = date
+            return profile
+        }
+        for (a, b, expected) in [
+            ((500, day(2026, 12, 1)), (43, day(2026, 12, 7)), 43),
+            ((43, day(2026, 12, 7)), (500, day(2026, 12, 1)), 43),
+            ((500, nil), (43, day(2026, 12, 7)), 43),
+            ((43, day(2026, 12, 7)), (500, nil), 43),
+        ] as [((Int, Date?), (Int, Date?), Int)] {
+            let winner = profile(next: a.0, at: a.1)
+            ProfileStore.merge(profile(next: b.0, at: b.1), into: winner)
+            #expect(winner.nextInvoiceNumber == expected)
+        }
     }
 
     @Test("The default estimate prefix follows Estimate or Quote; a prefix the user set does not")
@@ -101,7 +133,7 @@ struct SearchTests {
         }
         let found = try h.list(.all, query: "screws")
         #expect(found.map(\.customerName) == ["Rosa Kettering", "Pat Lindqvist"])
-        let ordered = DocumentQueries.primaryMatchesFirst(found, query: "screws")
+        let ordered = DocumentQueries.matching(found, query: "screws")
         #expect(ordered.map(\.customerName) == ["Pat Lindqvist", "Rosa Kettering"])
         #expect(ordered[0].matchHint(for: "screws") == nil)
         #expect(ordered[1].matchHint(for: "screws") == .line("Exterior screws and hardware"))
@@ -114,7 +146,7 @@ struct SearchTests {
         let estimate = try await h.seedFinalized(.estimate, customer: "Dana Whitfield", on: day(2026, 12, 1))
         let invoice = try await h.seedFinalized(.invoice, customer: "Pat Lindqvist", on: day(2026, 12, 2))
         let voided = try await h.seedFinalized(.invoice, customer: "Ray Okafor", on: day(2026, 12, 3))
-        try await h.store.transition(voided, .void, now: day(2026, 12, 3))
+        try await h.store.transition(voided, .void, now: day(2026, 12, 3), calendar: chicago)
         let draft = try h.seedDraft(.estimate, customer: "José Ortega", created: day(2026, 12, 4))
         let deleted = try h.seedDraft(.invoice, customer: "Lena Park", created: day(2026, 12, 5))
         try await h.store.softDelete(deleted, now: day(2026, 12, 5))
@@ -141,7 +173,7 @@ struct SearchTests {
         let later = try await h.seedFinalized(.invoice, customer: "Rosa Kettering", on: day(2026, 12, 3))
         let earlier = try await h.seedFinalized(.invoice, customer: "Pat Lindqvist", on: day(2026, 11, 6))
         let paid = try await h.seedFinalized(.invoice, customer: "Hollis Property", on: day(2026, 11, 20))
-        try await h.store.transition(paid, .markPaid, now: day(2026, 12, 1))
+        try await h.store.transition(paid, .markPaid, now: day(2026, 12, 1), calendar: chicago)
         _ = try await h.seedFinalized(.estimate, customer: "Dana Whitfield")
         _ = try h.seedDraft(.invoice, customer: "Lena Park")
         #expect(try h.context().fetch(DocumentQueries.owed()).map(\.id) == [earlier, later])

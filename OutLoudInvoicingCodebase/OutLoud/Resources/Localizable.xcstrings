@@ -4,6 +4,52 @@
     "" : {
 
     },
+    "%@ has a newer version, v%lld." : {
+      "comment" : "Sentence-style. On an invoice draft whose estimate was replaced: EST-0019 has a newer version, v2.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has a newer version, v%2$lld."
+          }
+        }
+      }
+    },
+    "%@ is already used. The next free number is %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ is already used. The next free number is %2$@."
+          }
+        }
+      }
+    },
+    "%@ was %@ with %@ (%@)." : {
+      "comment" : "Sentence-style. EST-0019 was $820.00 with Sales tax (6%).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was %2$@ with %3$@ (%4$@)."
+          }
+        }
+      }
+    },
+    "%@ was %@ with no tax." : {
+      "comment" : "Sentence-style. EST-0019 was $820.00 with no tax.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ was %2$@ with no tax."
+          }
+        }
+      }
+    },
+    "%@ was finalized." : {
+      "comment" : "Sentence-style message when an open draft was finalized elsewhere."
+    },
     "%@ · %@" : {
       "localizations" : {
         "en" : {
@@ -70,16 +116,6 @@
     },
     "%@ finalized and accepted" : {
 
-    },
-    "%@ is already used. The next %@ can't be lower than %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ is already used. The next %2$@ can't be lower than %3$@."
-          }
-        }
-      }
     },
     "%@ is in Recently Deleted too. Restore %@ first." : {
 
@@ -196,6 +232,16 @@
     },
     "%@ was voided, so it can't have a new version." : {
 
+    },
+    "%@ · Owed %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ · Owed %2$@"
+          }
+        }
+      }
     },
     "%@, %@" : {
       "localizations" : {
@@ -369,13 +415,16 @@
     "A made-up job, so you can see how your switches work." : {
       "comment" : "Footer under the Sales Tax example (TAX-07)."
     },
-    "A prefix can have up to %lld letters and numbers." : {
+    "A number can have up to %lld digits." : {
 
     },
-    "A prefix can use letters and numbers only." : {
+    "A prefix can't be DRAFT, VOID or PAID." : {
 
     },
     "A prefix needs at least one letter or number." : {
+
+    },
+    "A prefix of only numbers can have up to %lld digits." : {
 
     },
     "a quantity" : {
@@ -673,6 +722,12 @@
     "Discard" : {
       "comment" : "Title-style button."
     },
+    "Discard Changes" : {
+      "comment" : "Title-style button."
+    },
+    "Discard Changes?" : {
+      "comment" : "Title-style question."
+    },
     "Documents" : {
       "comment" : "Title-style screen title. Title of the first screen, the list of estimates and invoices."
     },
@@ -778,11 +833,30 @@
     "Enter square feet greater than 0" : {
 
     },
+    "Erase 1 document on this %@?" : {
+
+    },
+    "Erase all %lld documents on this %@?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Erase all %1$lld documents on this %2$@?"
+          }
+        }
+      }
+    },
+    "Erase Documents" : {
+      "comment" : "Title-style button. Tester builds only."
+    },
     "Estimate" : {
 
     },
     "Estimate draft" : {
 
+    },
+    "Estimate Numbering" : {
+      "comment" : "Title-style sheet title."
     },
     "Estimate or Quote" : {
       "comment" : "Title-style settings row."
@@ -791,6 +865,9 @@
 
     },
     "Estimates" : {
+
+    },
+    "Estimates already used %@, so invoices can't." : {
 
     },
     "Estimates and invoices you start but don't finish appear here." : {
@@ -934,10 +1011,19 @@
     "Invoice from an Estimate" : {
       "comment" : "Title-style button."
     },
+    "Invoice Numbering" : {
+      "comment" : "Title-style sheet title."
+    },
     "Invoice total" : {
 
     },
     "Invoices" : {
+
+    },
+    "Invoices already used %@, so estimates can't." : {
+
+    },
+    "Invoices already used %@, so quotes can't." : {
 
     },
     "Invoices appear here." : {
@@ -975,6 +1061,9 @@
     },
     "Keep %@ and Finalize" : {
       "comment" : "Title-style alert button."
+    },
+    "Keep Editing" : {
+      "comment" : "Title-style button."
     },
     "Label" : {
 
@@ -1016,6 +1105,9 @@
 
     },
     "Logo, address, ID numbers, payment" : {
+
+    },
+    "Lower than %@, which keeps its number." : {
 
     },
     "Make a quote first, or start an invoice from scratch." : {
@@ -1152,18 +1244,17 @@
     "Next" : {
       "comment" : "Title-style button."
     },
-    "Next %@ will be %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Next %1$@ will be %2$@."
-          }
-        }
-      }
-    },
     "Next Estimate" : {
       "comment" : "Title-style settings row."
+    },
+    "Next estimate" : {
+
+    },
+    "Next estimate is %@." : {
+
+    },
+    "Next estimate, unchanged" : {
+
     },
     "Next field" : {
       "comment" : "Sentence-style. VoiceOver label of the keyboard bar's Next (LINE-02)."
@@ -1171,11 +1262,29 @@
     "Next Invoice" : {
       "comment" : "Title-style settings row."
     },
+    "Next invoice" : {
+
+    },
+    "Next invoice is %@." : {
+
+    },
+    "Next invoice, unchanged" : {
+
+    },
     "Next Number" : {
       "comment" : "Title-style field label."
     },
     "Next Quote" : {
       "comment" : "Title-style settings row."
+    },
+    "Next quote" : {
+
+    },
+    "Next quote is %@." : {
+
+    },
+    "Next quote, unchanged" : {
+
     },
     "No customer yet" : {
 
@@ -1216,6 +1325,9 @@
     "No quotes yet" : {
 
     },
+    "No tax, as on %@." : {
+      "comment" : "Sentence-style. An invoice draft that took its estimate's no tax."
+    },
     "No tax, as on the original." : {
 
     },
@@ -1243,7 +1355,10 @@
     "Numbering" : {
       "comment" : "Title-style screen title."
     },
-    "Numbers are given when you finalize, never to drafts. You can start higher, for example to continue from your old system, but not lower than a number you've already used." : {
+    "Numbering starts again at 0001. Your business details and settings stay." : {
+
+    },
+    "Numbers are given when you finalize, never to drafts. A number is never used twice." : {
 
     },
     "Off" : {
@@ -1335,18 +1450,17 @@
     "Owed to you %@" : {
 
     },
-    "Owed to you %@ · %lld overdue" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Owed to you %1$@ · %2$lld overdue"
-          }
-        }
-      }
-    },
     "Paid" : {
 
+    },
+    "Paid date changed" : {
+      "comment" : "Sentence-style message with Undo (LIFE-11)."
+    },
+    "Paid On" : {
+      "comment" : "Title-style sheet title (LIFE-11)."
+    },
+    "Paid On…" : {
+      "comment" : "Title-style menu item on a paid invoice (LIFE-11)."
     },
     "Paper Size" : {
       "comment" : "Title-style settings row."
@@ -1381,6 +1495,9 @@
     "Price per Sq Ft" : {
       "comment" : "Title-style field label."
     },
+    "Prices can't be negative. Discounts aren't supported yet." : {
+
+    },
     "Print" : {
       "comment" : "Title-style menu item and button."
     },
@@ -1389,6 +1506,9 @@
     },
     "Printed under your contact details. Tap a label to change it." : {
 
+    },
+    "Prints your business details as they are now." : {
+      "comment" : "Sentence-style. Added to the version banner when the business details changed since the original."
     },
     "Privacy" : {
 
@@ -1405,10 +1525,16 @@
     "Quote draft" : {
 
     },
+    "Quote Numbering" : {
+      "comment" : "Title-style sheet title."
+    },
     "Quote total" : {
 
     },
     "Quotes" : {
+
+    },
+    "Quotes already used %@, so invoices can't." : {
 
     },
     "Quotes and invoices you start but don't finish appear here." : {
@@ -1467,6 +1593,9 @@
     },
     "Replaced" : {
 
+    },
+    "Reset Test Data" : {
+      "comment" : "Title-style settings row. Tester builds only."
     },
     "Reset to %@" : {
       "comment" : "Title-style button. Calendar footer, when the default has no end date."
@@ -1572,6 +1701,12 @@
     "Shows unpaid invoices" : {
 
     },
+    "Skips %lld numbers." : {
+
+    },
+    "Skips 1 number." : {
+
+    },
     "sq ft" : {
 
     },
@@ -1652,6 +1787,20 @@
     "Tax ID" : {
 
     },
+    "Tax is added to documents once a rate is entered." : {
+
+    },
+    "Tax rate from %@, %@." : {
+      "comment" : "Sentence-style. An invoice draft that took its estimate's tax: EST-0019, 6%.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Tax rate from %1$@, %2$@."
+          }
+        }
+      }
+    },
     "Tax rate from the original, %@." : {
 
     },
@@ -1673,6 +1822,9 @@
     "That file can't be used as a logo" : {
 
     },
+    "That Undo is no longer available." : {
+
+    },
     "The draft %@ will be discarded." : {
 
     },
@@ -1688,14 +1840,57 @@
     "The new invoice copies the customer, job details, lines and notes. The quote stays as it is." : {
 
     },
+    "The next number is 1 or higher." : {
+
+    },
+    "There's no space left on this %@." : {
+
+    },
+    "This %@'s date is %@, which is before %@ (%@)." : {
+      "comment" : "Sentence-style. Added to the finalize question when the device's date is before the newest document's (FinalizePrompt). Device, its date, number, that number's date.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This %1$@'s date is %2$@, which is before %3$@ (%4$@)."
+          }
+        }
+      }
+    },
     "This amount is too large" : {
 
+    },
+    "This document's PDF isn't on this %@ yet." : {
+      "comment" : "Sentence-style. In place of the page of a finished document whose PDF has not arrived; %@ is the device."
+    },
+    "This draft is in %@." : {
+      "comment" : "Sentence-style. Under the total of a draft whose currency is not the setting's: This draft is in MXN."
+    },
+    "This draft was deleted." : {
+      "comment" : "Sentence-style message when an open draft was deleted elsewhere."
     },
     "This estimate totals %@." : {
 
     },
+    "This invoice has no tax." : {
+      "comment" : "Sentence-style."
+    },
     "This invoice totals %@." : {
 
+    },
+    "This invoice uses %@ (%@)." : {
+      "comment" : "Sentence-style. This invoice uses Sales tax (7%).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This invoice uses %1$@ (%2$@)."
+          }
+        }
+      }
+    },
+    "This invoice uses %@." : {
+      "comment" : "Sentence-style. After the estimate's tax: This invoice uses 7%."
     },
     "This is an earlier version. It can be shared, printed or duplicated, but not changed." : {
 
@@ -1786,6 +1981,17 @@
     "Use %@" : {
 
     },
+    "Use %@ (%@)" : {
+      "comment" : "Button on an invoice draft: Use Sales tax (6%), the label as the user typed it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Use %1$@ (%2$@)"
+          }
+        }
+      }
+    },
     "Use %@ and Finalize" : {
       "comment" : "Title-style alert button."
     },
@@ -1860,6 +2066,9 @@
 
     },
     "You can change the due date while editing an invoice." : {
+
+    },
+    "You can change this at any time. Numbers already used are skipped." : {
 
     },
     "Your %lld finished documents keep their numbers and their PDFs." : {

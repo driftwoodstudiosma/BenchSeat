@@ -53,6 +53,10 @@ struct LineFields: View {
             labeled("Description", problem: problem(.description)) {
                 TextField("Description", text: $draft.description, axis: .vertical)
                     .lineLimit(1...5)
+                    .onChange(of: draft.description) { _, new in
+                        let kept = TextRules.limited(new, to: TextLimit.lineDescription)
+                        if kept != new { draft.description = kept }
+                    }
                     .labelsHidden()
                     .focused(focus, equals: .description)
                     .modifier(

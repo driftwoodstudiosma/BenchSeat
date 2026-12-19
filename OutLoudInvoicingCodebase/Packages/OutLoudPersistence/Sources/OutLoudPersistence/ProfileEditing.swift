@@ -61,11 +61,43 @@ public struct ProfileFields: Hashable, Sendable {
         return result
     }
 
-    /// The values as they are saved: trimmed, and with the default labels.
+    /// The values with each field cut to its limit and nothing else changed, for a field that is
+    /// being typed in.
+    public var limitedAsTyped: ProfileFields {
+        var result = self
+        result.name = TextRules.limited(name, to: TextLimit.name)
+        result.address = TextRules.limited(address, to: TextLimit.address)
+        for field in [\ProfileFields.phone, \.email, \.website] {
+            result[keyPath: field] = TextRules.limited(self[keyPath: field], to: TextLimit.contact)
+        }
+        for field in [\ProfileFields.idLabel1, \.idLabel2] {
+            result[keyPath: field] = TextRules.limited(self[keyPath: field], to: TextLimit.idLabel)
+        }
+        for field in [\ProfileFields.idNumber1, \.idNumber2] {
+            result[keyPath: field] = TextRules.limited(self[keyPath: field], to: TextLimit.idNumber)
+        }
+        result.paymentInstructions = TextRules.limited(paymentInstructions, to: TextLimit.paymentInstructions)
+        return result
+    }
+
+    /// The values as they are saved: trimmed, on one line where the field is one line, within
+    /// their limits, and with the default labels.
     public var normalized: ProfileFields {
-        func trimmed(_ text: String) -> String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+        func line(_ text: String, _ limit: Int) -> String {
+            TextRules.oneLine(text.trimmingCharacters(in: .whitespacesAndNewlines), limit: limit)
+                .trimmingCharacters(in: .whitespaces)
+        }
         var result = ProfileFields()
-        for field in Self.all { result[keyPath: field] = trimmed(self[keyPath: field]) }
+        result.name = line(name, TextLimit.name)
+        result.address = TextRules.block(address, limit: TextLimit.address)
+        result.phone = line(phone, TextLimit.contact)
+        result.email = line(email, TextLimit.contact)
+        result.website = line(website, TextLimit.contact)
+        result.idLabel1 = line(idLabel1, TextLimit.idLabel)
+        result.idNumber1 = line(idNumber1, TextLimit.idNumber)
+        result.idLabel2 = line(idLabel2, TextLimit.idLabel)
+        result.idNumber2 = line(idNumber2, TextLimit.idNumber)
+        result.paymentInstructions = TextRules.block(paymentInstructions, limit: TextLimit.paymentInstructions)
         if result.idLabel1.isEmpty { result.idLabel1 = "Lic." }
         if result.idLabel2.isEmpty { result.idLabel2 = "Tax ID" }
         return result
@@ -101,13 +133,6 @@ public enum ProfileChange: Sendable {
     case paperSize(PaperSize)
     case remindMissingCustomer(Bool)
     case tax(TaxSettings)
-}
-
-/// What Settings › Numbering did with a typed Next number (NUM-03).
-public enum NextNumberOutcome: Equatable, Sendable {
-    case saved(Int)
-    /// The typed value was lower than allowed, so the lowest allowed value was kept instead.
-    case raisedToLowest(Int, highestUsed: Int)
 }
 
 /// The logo as stored, kept so Remove Logo can be undone (PROF-05).
@@ -149,14 +174,19 @@ extension DocumentStore {
                 profile.logoData = data
                 profile.logoShapeRaw = isWide ? "wide" : "square"
             case .template(let id): profile.templateID = id
-            case .term(let term): profile.documentTerm = term
+            case .term(let term):
+                profile.setDocumentTerm(
+                    term, invoiceUsed: try NumberingQueries.usedPrefixes(.invoice, profile: profile, in: modelContext))
             case .laborWord(let word): profile.laborWord = word
             case .invoiceTerms(let terms): profile.invoiceTerms = terms
             case .estimateValidity(let period): profile.estimateValidity = period
             case .currency(let currency): profile.currency = currency
             case .paperSize(let size): profile.paperSize = size
             case .remindMissingCustomer(let remind): profile.remindMissingCustomer = remind
-            case .tax(let settings):
+            case .tax(var settings):
+                settings.label = TextRules.oneLine(
+                    settings.label.trimmingCharacters(in: .whitespacesAndNewlines), limit: TextLimit.taxLabel
+                ).trimmingCharacters(in: .whitespaces)
                 profile.taxSettings = settings
                 // Drafts' stored amounts feed the list rows, so they follow the setting at once
                 // (TAX-01, TAX-05). Version drafts on their original's rate are left alone.
@@ -165,45 +195,6 @@ extension DocumentStore {
                 }
             }
             profile.editedAt = now
-        }
-    }
-
-    /// Returns the reason a prefix was refused, or nil when it was saved (NUM-04).
-    public func setPrefix(
-        _ text: String, for kind: DocumentKind, now: Date, profileDefaults: ProfileStore.Defaults
-    ) throws -> PrefixIssue? {
-        try transaction {
-            let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
-            let other: DocumentKind = kind == .estimate ? .invoice : .estimate
-            if let issue = PrefixValidator.issue(for: text, otherKindPrefix: profile.prefix(for: other)) {
-                return issue
-            }
-            let prefix = PrefixValidator.normalized(text)
-            guard prefix != profile.prefix(for: kind) else { return nil }
-            switch kind {
-            case .estimate: profile.setEstimatePrefix(prefix)
-            case .invoice: profile.invoicePrefix = prefix
-            }
-            profile.editedAt = now
-            return nil
-        }
-    }
-
-    /// The next number can be raised freely and never set at or below a number already used (NUM-03, NUM-06).
-    public func setNextNumber(
-        _ value: Int, for kind: DocumentKind, now: Date, profileDefaults: ProfileStore.Defaults
-    ) throws -> NextNumberOutcome {
-        try transaction {
-            let profile = try ProfileStore.current(in: modelContext, defaults: profileDefaults)
-            let highest = profile.highestNumberUsed(for: kind)
-            let lowest = NumberAllocator.lowestAllowedNext(highestUsed: highest)
-            let next = max(value, lowest)
-            switch kind {
-            case .estimate: profile.nextEstimateNumber = next
-            case .invoice: profile.nextInvoiceNumber = next
-            }
-            profile.editedAt = now
-            return value < lowest ? .raisedToLowest(next, highestUsed: highest) : .saved(next)
         }
     }
 

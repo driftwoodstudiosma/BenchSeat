@@ -39,9 +39,10 @@ struct PreviewView: View {
             .unfinishedLines.count
     }
 
-    /// Changes whenever the page would: an edit here or from another device, or a setting it prints.
+    /// Changes whenever the page would: an edit here or from another device, a setting it
+    /// prints, or the day, since the page shows the date it would be finalized with (DATE-01).
     private var stamp: String {
-        "\(found.first?.modifiedAt.timeIntervalSinceReferenceDate ?? 0)|\(profile?.editedAt.timeIntervalSinceReferenceDate ?? 0)"
+        "\(found.first?.modifiedAt.timeIntervalSinceReferenceDate ?? 0)|\(profile?.editedAt.timeIntervalSinceReferenceDate ?? 0)|\(app.today.rawValue)"
     }
 
     var body: some View {

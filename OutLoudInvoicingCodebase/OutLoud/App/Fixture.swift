@@ -147,8 +147,9 @@
                     document.issuedTerm = kind == .estimate ? .estimate : nil
                     document.finalizedAt = issued
                 }
-                document.issueDate = issued
-                document.endDate = end
+                // Days as the device's calendar reads them, the way finalize stores them.
+                document.issueDay = issued.map { CalendarDay($0, calendar: .current) }
+                document.endDay = end.map { CalendarDay($0, calendar: .current) }
                 document.subtotalAmount = amount
                 document.totalAmount = amount
                 configure(document)
@@ -178,7 +179,7 @@
                 issued: day(11, 8), end: day(12, 8), activity: day(11, 8), lines: Fixture.stairLines
             ) {
                 $0.address = "803 Sorrel Ct, Brindle Falls"
-                $0.acceptedAt = day(12, 3)
+                $0.acceptedDay = CalendarDay(day(12, 3), calendar: .current)
             }
             _ = add(
                 .invoice, 42, "Rosa Kettering", "Back stair repair", "820", state: .unpaid, issued: day(12, 3),
@@ -189,9 +190,7 @@
                 $0.sourceEstimateNumberDisplay = "EST-0017"
             }
             guard !allInvoiced else {
-                profile.highestEstimateNumberUsed = 17
                 profile.nextEstimateNumber = 18
-                profile.highestInvoiceNumberUsed = 42
                 profile.nextInvoiceNumber = 43
                 try? context.save()
                 return
@@ -202,11 +201,11 @@
             _ = add(
                 .invoice, 41, "Hollis Property", "Unit 3B drywall", "1265.50", state: .paid, issued: day(11, 20),
                 end: day(12, 5), activity: day(12, 1)
-            ) { $0.paidAt = day(12, 1) }
+            ) { $0.paidDay = CalendarDay(day(12, 1), calendar: .current) }
             _ = add(
                 .invoice, 40, "Ray Okafor", "Water heater swap", "1480", state: .paid, issued: day(11, 12),
                 end: day(11, 27), activity: day(11, 24)
-            ) { $0.paidAt = day(11, 24) }
+            ) { $0.paidDay = CalendarDay(day(11, 24), calendar: .current) }
             _ = add(
                 .invoice, 39, "Pat Lindqvist", "Fence repair, 88 Elder Row", "640", state: .unpaid,
                 issued: day(11, 10), end: day(11, 25), activity: day(11, 10)
@@ -214,11 +213,11 @@
             _ = add(
                 .estimate, 16, "Lena Park", "Porch railing", "1120", state: .declined, issued: day(11, 6),
                 end: day(12, 6), activity: day(11, 9)
-            ) { $0.declinedAt = day(11, 30) }
+            ) { $0.declinedDay = CalendarDay(day(11, 30), calendar: .current) }
             _ = add(
                 .estimate, 15, "Hollis Property", "Unit 3B drywall", "1265.50", state: .accepted,
                 issued: day(11, 4), end: day(12, 4), activity: day(11, 5)
-            ) { $0.acceptedAt = day(11, 18) }
+            ) { $0.acceptedDay = CalendarDay(day(11, 18), calendar: .current) }
 
             if self == .currencies {
                 _ = add(
@@ -226,10 +225,9 @@
                     issued: day(12, 5), end: day(12, 20), activity: day(12, 5)
                 ) { $0.currencyCode = "MXN" }
             }
-            profile.highestEstimateNumberUsed = 18
+            // The documents above are what is used; these are only where counting goes on (NUM-06).
             profile.nextEstimateNumber = 19
-            profile.highestInvoiceNumberUsed = self == .currencies ? 44 : 42
-            profile.nextInvoiceNumber = profile.highestInvoiceNumberUsed + 1
+            profile.nextInvoiceNumber = self == .currencies ? 45 : 43
             try? context.save()
         }
     }

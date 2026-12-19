@@ -60,14 +60,15 @@ struct RowSnapshot: Identifiable, Equatable {
         }
         jobLine = document.jobName.isEmpty ? document.address : document.jobName
         amount = document.totalAmount.formatted(.currency(code: document.currencyCode).locale(locale))
-        displayStatus = StatusCalculator.status(for: document.statusInput, today: today, calendar: calendar)
+        displayStatus = StatusCalculator.status(
+            for: document.statusInput, today: CalendarDay(today, calendar: calendar))
 
         switch document.matchHint(for: query) {
         case .line(let text): status = .match(label: String(localized: "Line:"), text: text)
         case .notes(let text): status = .match(label: String(localized: "Notes:"), text: text)
         case nil:
             status = StatusText(
-                displayStatus, endDate: document.endDate, edited: document.modifiedAt, voidedAt: document.voidedAt,
+                displayStatus, endDate: document.endDay, edited: document.modifiedAt, voidedAt: document.voidedAt,
                 duplicateNumber: document.duplicateNumberFlag, reference: reference, today: today,
                 calendar: calendar, locale: locale)
         }

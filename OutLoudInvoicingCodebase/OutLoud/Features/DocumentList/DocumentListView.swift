@@ -35,7 +35,7 @@ struct DocumentListView: View {
     private var summary: OwedSummary {
         OwedSummary(
             rows: owed.map { invoice in
-                let status = StatusCalculator.status(for: invoice.statusInput, today: app.now, calendar: app.calendar)
+                let status = StatusCalculator.status(for: invoice.statusInput, today: app.today)
                 let isOverdue = if case .overdue = status { true } else { false }
                 return (invoice.currency, invoice.totalAmount, isOverdue)
             },
@@ -240,9 +240,9 @@ private struct DocumentRows: View {
     }
 
     private var visible: [Document] {
-        guard owedOnly else { return DocumentQueries.primaryMatchesFirst(documents, query: query) }
-        let folded = Search.fold(query)
-        return folded.isEmpty ? documents : documents.filter { $0.searchText.contains(folded) }
+        guard owedOnly else { return DocumentQueries.matching(documents, query: query) }
+        let terms = Search.Terms(query)
+        return documents.filter { $0.matches(terms) }
     }
 
     var body: some View {

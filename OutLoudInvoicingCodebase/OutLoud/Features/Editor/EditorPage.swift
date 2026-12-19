@@ -65,7 +65,20 @@ struct EditorPage: View {
             }
             row(closesLine: false) { addLine }
             row(endsEditing: true) { totalRows(totals) }
-            if let offer = model.currentTaxOffer { row(endsEditing: true) { taxOffer(offer.note, offer.action) } }
+            if let note = model.currencyNote(settings: profile?.currency) {
+                row(endsEditing: true) { quietNote(note, id: "currency-note") }
+            }
+            if let offer = model.currentTaxOffer {
+                row(endsEditing: true) {
+                    taxOffer(offer.note, offer.action, id: "use-current-tax") { await model.useCurrentTax() }
+                }
+            }
+            if let offer = model.sourceTaxOffer {
+                let words = model.sourceTaxWords(offer)
+                row(endsEditing: true) {
+                    taxOffer(words.note, words.action, id: "use-source-tax") { await model.useSourceTax() }
+                }
+            }
             row(.bottom) { notes.padding(.bottom, Self.padding) }
         }
         .listRowSeparator(.hidden)
@@ -145,7 +158,7 @@ struct EditorPage: View {
             Text(model.kind.title(term))
                 .font(PaperFont.bold(15, relativeTo: .subheadline))
                 .foregroundStyle(Palette.paperInk)
-            Text(verbatim: "\(model.number?.display ?? String(localized: "Draft")) · \(model.longDate(app.now))")
+            Text(verbatim: "\(model.number?.display ?? String(localized: "Draft")) · \(model.longDate(app.today))")
                 .font(PaperFont.regular(10.5, relativeTo: .caption))
                 .foregroundStyle(Palette.paperSecondary)
             if let source = model.sourceEstimate {
@@ -676,20 +689,32 @@ struct EditorPage: View {
     }
 
     /// Never printed: it is about this draft, not part of the document.
-    private func taxOffer(_ note: String, _ action: String) -> some View {
+    private func taxOffer(
+        _ note: String, _ action: String, id: String, perform: @escaping () async -> Void
+    ) -> some View {
         HStack(spacing: 12) {
-            Text(note).font(.footnote).foregroundStyle(Palette.secondary)
+            Text(note).font(.footnote).foregroundStyle(Palette.secondary).accessibilityIdentifier("\(id)-note")
             Spacer(minLength: 8)
-            Button(action) { Task { await model.useCurrentTax() } }
+            Button(action) { Task { await perform() } }
                 .font(.subheadline.weight(.semibold))
                 .buttonStyle(.borderless)
                 .foregroundStyle(Palette.accent)
                 .frame(minHeight: 44)
-                .accessibilityIdentifier("use-current-tax")
+                .accessibilityIdentifier(id)
         }
         .padding(.horizontal, 12)
         .background(Palette.background, in: .rect(cornerRadius: 10))
         .padding(.top, 8)
+    }
+
+    /// About this draft, never printed.
+    private func quietNote(_ text: String, id: String) -> some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(Palette.secondary)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.top, 6)
+            .accessibilityIdentifier(id)
     }
 
     private func amountRow(_ label: String, _ amount: String) -> some View {

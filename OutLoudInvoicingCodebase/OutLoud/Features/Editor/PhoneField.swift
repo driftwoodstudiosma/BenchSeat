@@ -1,3 +1,4 @@
+import OutLoudDomain
 import SwiftUI
 import UIKit
 
@@ -54,7 +55,7 @@ struct PhoneField: UIViewRepresentable {
 
         @objc func changed(_ field: UITextField) {
             let typed = field.text ?? ""
-            let shaped = parent.format(typed)
+            let shaped = TextRules.limited(parent.format(typed), to: TextLimit.contact)
             // Setting the text puts the cursor at the end, where the next digit belongs.
             if shaped != typed { field.text = shaped }
             parent.text = shaped

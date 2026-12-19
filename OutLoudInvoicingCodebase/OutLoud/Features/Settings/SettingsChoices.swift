@@ -8,6 +8,7 @@ struct EstimateOrQuoteView: View {
     @Environment(AppModel.self) private var app
     let profile: CompanyProfile
     @State private var asking: Question?
+    @State private var numbers: [DocumentTerm: DocumentNumber] = [:]
 
     struct Question: Identifiable {
         let id = UUID()
@@ -31,6 +32,9 @@ struct EstimateOrQuoteView: View {
             }
         }
         .settingsScreen(String(localized: "Estimate or Quote"))
+        .task(id: NextNumbers.stamp(profile, app)) {
+            for term in DocumentTerm.allCases { numbers[term] = await app.nextEstimateNumber(ifTerm: term) }
+        }
         .confirmationDialog(
             asking.map { title($0.term) } ?? "",
             isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
@@ -43,12 +47,9 @@ struct EstimateOrQuoteView: View {
         }
     }
 
-    /// The number the next one would get under each word: the prefix follows the word unless the user set their own.
+    /// The number the next one would get under each word, as the store gives it (NUM-02).
     private func nextNumber(_ term: DocumentTerm) -> String {
-        let prefix = PrefixValidator.estimatePrefix(
-            current: profile.estimatePrefix, isDefault: profile.estimatePrefixIsDefault, term: term,
-            invoicePrefix: profile.invoicePrefix)
-        return DocumentNumber(prefix: prefix, value: profile.nextNumber(for: .estimate)).display
+        numbers[term]?.display ?? ""
     }
 
     private func choose(_ term: DocumentTerm) {
@@ -246,7 +247,7 @@ struct CustomDaysView: View {
                         .focused($focused)
                         .accessibilityIdentifier("custom-days")
                         .onChange(of: text) { _, new in
-                            let digits = String(new.filter { $0.isASCII && $0.isNumber }.prefix(3))
+                            let digits = String(DigitInput.digitsOnly(new).prefix(3))
                             if digits != new { text = digits }
                         }
                 }

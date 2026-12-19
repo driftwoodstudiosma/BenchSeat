@@ -10,6 +10,9 @@ struct IssuedDocumentView: View {
     @Query private var profiles: [CompanyProfile]
     @Query private var found: [Document]
     @State private var pdf: Data?
+    /// The page was asked for and the stored PDF is not here. It is never drawn again from the
+    /// fields: the stored bytes are the record (LIFE-02).
+    @State private var pdfMissing = false
     @AccessibilityFocusState private var cardFocused: Bool
     let id: UUID
 
@@ -34,6 +37,13 @@ struct IssuedDocumentView: View {
                         .padding(.bottom, 4)
                     if let pdf {
                         InlinePDFPage(data: pdf).accessibilityIdentifier("document-page")
+                    } else if pdfMissing {
+                        Text("This document's PDF isn't on this \(DeviceWords.name) yet.")
+                            .font(.subheadline)
+                            .foregroundStyle(Palette.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(20)
+                            .accessibilityIdentifier("pdf-missing")
                     }
                 }
                 .toolbar { toolbar(snapshot) }
@@ -45,6 +55,7 @@ struct IssuedDocumentView: View {
         // The page is drawn again when the status changes: PAID and VOID follow the state (PDF-11).
         .task(id: found.first.map { "\($0.modifiedAt)|\($0.stateRaw)" }) {
             pdf = await app.pagePDF(for: id)
+            pdfMissing = pdf == nil && found.first?.state.isFinalized == true
         }
     }
 
@@ -163,7 +174,7 @@ struct IssuedDocumentView: View {
                 Task { await app.requestInvoice(from: id) }
             }
         case (.invoice, .paid):
-            main("Share", "square.and.arrow.up", id: "share-button", action: share)
+            main("Share", "square.and.arrow.up", id: "share-button", action: share).disabled(pdfMissing)
         case (.invoice, .void):
             DuplicateChoices(snapshot: snapshot, style: .primary)
                 .accessibilityIdentifier("duplicate-button")
@@ -183,6 +194,7 @@ struct IssuedDocumentView: View {
                 Label("Share", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
             }
             .buttonStyle(OutlinedButtonStyle())
+            .disabled(pdfMissing)
             .accessibilityIdentifier("share-button")
         }
     }
@@ -200,11 +212,12 @@ struct IssuedDocumentView: View {
     @ToolbarContentBuilder private func toolbar(_ snapshot: RowSnapshot) -> some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Button("Share", systemImage: "square.and.arrow.up", action: share)
+                .disabled(pdfMissing)
                 .accessibilityIdentifier("toolbar-share")
         }
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
-                DocumentMenu(snapshot: snapshot, place: .screen)
+                DocumentMenu(snapshot: snapshot, place: .screen, pdfMissing: pdfMissing)
             } label: {
                 Label("More", systemImage: "ellipsis")
             }
@@ -228,19 +241,19 @@ struct IssuedStatus {
     var replacedBy: (label: String, date: String)?
 
     init(_ document: Document, status: DisplayStatus, today: Date, calendar: Calendar, locale: Locale) {
-        func full(_ date: Date?) -> String? { date.map { DateWords.full($0, calendar: calendar, locale: locale) } }
-        func short(_ date: Date?) -> String? {
-            date.map { DateWords.short($0, today: today, calendar: calendar, locale: locale) }
+        func full(_ day: CalendarDay?) -> String? { day.map { DateWords.full($0, locale: locale) } }
+        func short(_ day: CalendarDay?) -> String? {
+            day.map { DateWords.short($0, today: today, calendar: calendar, locale: locale) }
         }
         var parts: [String] = []
         word = LifecycleWords.state(document.state)
         switch status {
         case .open:
-            if let date = full(document.endDate) { parts.append(String(localized: "Valid until \(date)")) }
+            if let date = full(document.endDay) { parts.append(String(localized: "Valid until \(date)")) }
         case .expired:
             word = String(localized: "Expired")
             color = Palette.due
-            if let date = full(document.endDate) { parts.append(date) }
+            if let date = full(document.endDay) { parts.append(date) }
         case .accepted(let date):
             color = Palette.paid
             if let date = full(date) { parts.append(date) }
@@ -249,22 +262,24 @@ struct IssuedStatus {
         case .unpaid:
             color = Palette.due
             parts.append(
-                full(document.endDate).map { String(localized: "Due \($0)") } ?? String(localized: "Due on receipt"))
+                full(document.endDay).map { String(localized: "Due \($0)") } ?? String(localized: "Due on receipt"))
         case .overdue(let days):
             word = String(localized: "Overdue")
             color = Palette.overdue
             parts.append(String(localized: "\(days) days"))
-            if let date = short(document.endDate) { parts.append(String(localized: "Was due \(date)")) }
+            if let date = short(document.endDay) { parts.append(String(localized: "Was due \(date)")) }
         case .paid(let date):
             color = Palette.paid
             if let date = full(date) { parts.append(date) }
-            if let date = short(document.endDate) { parts.append(String(localized: "Was due \(date)")) }
+            if let date = short(document.endDay) { parts.append(String(localized: "Was due \(date)")) }
         case .void:
-            if let date = full(document.voidedAt) { parts.append(date) }
+            if let voided = document.voidedAt {
+                parts.append(DateWords.full(voided, calendar: calendar, locale: locale))
+            }
             parts.append(String(localized: "Not counted as owed"))
         case .replaced:
             let next = (document.versions ?? []).first { $0.state.isFinalized }
-            if let next, let date = short(next.issueDate) {
+            if let next, let date = short(next.issueDay) {
                 replacedBy = ("v\(next.version)", date)
             }
         case .draft, .deleted: break

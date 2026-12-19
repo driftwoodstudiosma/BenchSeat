@@ -13,8 +13,7 @@ struct RootView: View {
                     if phase == .active { Task { await app.purgeExpired() } }
                 }
         } else {
-            // The full recovery screen (ERR-06, screen 03b) comes with sync in M9.
-            ContentUnavailableView("Couldn't Open Your Documents", systemImage: "exclamationmark.triangle")
+            StoreFailureView()
         }
     }
 
@@ -50,6 +49,8 @@ struct RootView: View {
             case .chooseEstimate: NewDocumentSheet(startsAtPicker: true)
             case .sample(let kind): SampleDocumentView(kind: kind)
             case .companyProfile: CompanyProfileSheet()
+            case .numbering(let kind): NumberingSheetView(kind: kind)
+            case .paidOn(let id): PaidOnSheet(id: id)
             }
         }
         .background { SharePresenter(app: app, item: app.shareItem) }
@@ -60,6 +61,8 @@ struct RootView: View {
         .alert("Couldn't Save That Change", isPresented: failedBinding, presenting: app.failedAction) { failed in
             Button("Try Again") { Task { await failed.retry() } }
             Button("Cancel", role: .cancel) {}
+        } message: { failed in
+            if let message = failed.message { Text(message) }
         }
     }
 

@@ -23,11 +23,13 @@ extension RenderSource {
         calendar: Calendar, locale: Locale
     ) {
         let isDraft = document.state == .draft
-        let issueDate = plan?.issueDate ?? (isDraft ? now : document.issueDate ?? now)
-        let endDate: Date? =
-            if let plan { plan.endDate } else if isDraft {
-                document.resolvedEndDate(issueDate: issueDate, calendar: calendar)
-            } else { document.endDate }
+        // A draft shows today, the device's day; a finished document shows the day it stored.
+        let today = CalendarDay(now, calendar: calendar)
+        let issueDay = plan?.issueDay ?? (isDraft ? today : document.issueDay ?? today)
+        let endDate: CalendarDay? =
+            if let plan { plan.endDay } else if isDraft {
+                document.resolvedEndDay(issueDay: issueDay)
+            } else { document.endDay }
         let dueLine: DueLine? =
             switch (document.kind, endDate) {
             case (.invoice, let date?): .due(date)
@@ -44,7 +46,7 @@ extension RenderSource {
             term: plan?.issuedTerm ?? document.fixedTerm ?? profile.documentTerm,
             number: plan?.number ?? document.number,
             provisional: provisional,
-            issueDate: issueDate,
+            issueDay: issueDay,
             dueOrValid: dueLine,
             company: company,
             // A finished document's logo is already in its stored PDF; a draft uses today's.
@@ -61,7 +63,6 @@ extension RenderSource {
             notes: document.notes,
             paper: plan?.paperSize ?? (isDraft ? profile.paperSize : document.paperSize),
             locale: locale,
-            timeZone: calendar.timeZone,
             showsCurrencyCode: document.currency != profile.currency)
         template = .named(plan?.templateID ?? (isDraft ? profile.templateID : document.templateID))
     }

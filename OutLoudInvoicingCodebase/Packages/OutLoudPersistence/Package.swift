@@ -24,6 +24,8 @@ let package = Package(
         .testTarget(
             name: "OutLoudPersistenceTests",
             dependencies: ["OutLoudPersistence"],
+            // A store file written by the schema as it stood before its last change (Technical Design 5.5).
+            resources: [.copy("Fixtures")],
             swiftSettings: settings
         ),
     ]

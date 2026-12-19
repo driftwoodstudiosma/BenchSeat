@@ -18,6 +18,8 @@ struct Toast: Identifiable {
 /// A change that could not be saved, kept so Try Again can repeat it (ERR-01).
 struct FailedAction: Identifiable {
     let id = UUID()
+    /// The cause, when the app knows it: no space left (ERR-01).
+    var message: String?
     var retry: @MainActor () async -> Void
 }
 
@@ -25,7 +27,7 @@ struct FailedAction: Identifiable {
 /// that writes, so no business rule lives in a view.
 @Observable
 final class AppModel {
-    let container: ModelContainer?
+    private(set) var container: ModelContainer?
     let router = Router()
     var toast: Toast?
     var failedAction: FailedAction?
@@ -45,14 +47,19 @@ final class AppModel {
 
     @ObservationIgnored let calendar: Calendar
     @ObservationIgnored let locale: Locale
-    @ObservationIgnored let store: DocumentStore?
+    @ObservationIgnored private(set) var store: DocumentStore?
     @ObservationIgnored let profileDefaults: ProfileStore.Defaults
     @ObservationIgnored private let fixedNow: Date?
     @ObservationIgnored private let thumbnails = NSCache<NSString, UIImage>()
     @ObservationIgnored let log = Logger(subsystem: "OutLoudInvoicing", category: "store")
+    /// Why the store did not open, as the error's type and code, for the diagnostics report.
+    @ObservationIgnored private(set) var storeOpenFailure: String?
 
     /// Today for status lines. Fixed only when fixtures are loaded, so screenshots and UI tests do not drift.
     var now: Date { fixedNow ?? Date() }
+
+    /// Today as a day on the device: what statuses are worked out against (DATE-03).
+    var today: CalendarDay { CalendarDay(now, calendar: calendar) }
 
     init() {
         let locale = Locale.autoupdatingCurrent
@@ -70,20 +77,89 @@ final class AppModel {
                 UserDefaults.standard.removeObject(forKey: "listFilter")
                 UserDefaults.standard.removeObject(forKey: LineStatusHint.key)
                 fixedNow = Fixture.today
-                if let container { fixture.seed(container.mainContext, defaults: defaults) }
+                // `-failStoreOpen`: the first try fails, to show the recovery screen (ERR-06).
+                if StoreOpenFailsOnce.take() { container = nil }
+                if let container {
+                    fixture.seed(container.mainContext, defaults: defaults)
+                    // `-withoutPDFs`: finished documents as they arrive before their PDF does.
+                    if ProcessInfo.processInfo.arguments.contains("-withoutPDFs") {
+                        let all = (try? container.mainContext.fetch(FetchDescriptor<Document>())) ?? []
+                        for document in all { document.pdfData = nil }
+                        try? container.mainContext.save()
+                    }
+                }
             }
         #endif
+        var openFailure: String?
+        if container == nil, fixedNow != nil { openFailure = "CocoaError NSCocoaErrorDomain 259" }
         if container == nil, fixedNow == nil {
             // iCloud mode waits for the container name (Steps still to do, round 1).
-            container = try? StoreFactory.make(mode: .deviceOnly)
+            do {
+                container = try StoreFactory.make(mode: .deviceOnly)
+            } catch {
+                // The error's type and code only: documents and customers never go to the log.
+                openFailure = FailureKind.summary(of: error)
+                log.error("Store did not open: \(openFailure ?? "", privacy: .public)")
+            }
         }
+        self.storeOpenFailure = openFailure
+        // About 150 miniatures at three times scale; older ones are drawn again when scrolled to.
+        thumbnails.totalCostLimit = 48 * 1024 * 1024
+        // A copy made for a share that the app did not outlive carries a customer's name (SEND-05).
+        SharePreparer.removeLeftovers()
         if let container {
             _ = try? ProfileStore.current(in: container.mainContext, defaults: defaults)
+            // Before any row is drawn: a store from an earlier test build gets its days (DATE-01).
+            _ = try? LegacyDates.convert(in: container.mainContext, calendar: .autoupdatingCurrent)
         }
         self.container = container
         self.fixedNow = fixedNow
         self.store = container.map { DocumentStore(modelContainer: $0) }
-        Task { [self] in await purgeExpired() }
+        Task { [self] in
+            await purgeExpired()
+            await refreshSearchTextOnce()
+        }
+    }
+
+    private func openStore() throws -> ModelContainer {
+        #if DEBUG
+            if let fixture = Fixture.requested {
+                let container = try StoreFactory.make(mode: .deviceOnly, inMemory: true)
+                fixture.seed(container.mainContext, defaults: profileDefaults)
+                return container
+            }
+        #endif
+        return try StoreFactory.make(mode: .deviceOnly)
+    }
+
+    /// Try Again on the screen shown when the store did not open (ERR-06): the store is made
+    /// again and, when that works, the app carries on with no restart.
+    func retryOpeningStore() {
+        guard container == nil else { return }
+        do {
+            let opened = try openStore()
+            _ = try? ProfileStore.current(in: opened.mainContext, defaults: profileDefaults)
+            _ = try? LegacyDates.convert(in: opened.mainContext, calendar: calendar)
+            store = DocumentStore(modelContainer: opened)
+            storeOpenFailure = nil
+            container = opened
+            Task { [self] in await purgeExpired() }
+        } catch {
+            let summary = FailureKind.summary(of: error)
+            storeOpenFailure = summary
+            log.error("Store did not open: \(summary, privacy: .public)")
+        }
+    }
+
+    /// Documents saved before search learned phone digits, number forms and totals get their
+    /// search text once per device; documents saved since already have it (LIST-07).
+    private func refreshSearchTextOnce() async {
+        let key = "searchTextVersion"
+        guard fixedNow == nil, let store, UserDefaults.standard.integer(forKey: key) < Search.textVersion else {
+            return
+        }
+        guard (try? await store.rebuildSearchText()) != nil else { return }
+        UserDefaults.standard.set(Search.textVersion, forKey: key)
     }
 
     // MARK: Status changes (LIST-05, LIFE-03)
@@ -91,10 +167,10 @@ final class AppModel {
     /// Applies the change at once. `message` is the toast with Undo; nil shows none.
     func apply(_ transition: Transition, to id: UUID, message: String?) async {
         await attempt { [self] store in
-            let receipt = try await store.transition(id, transition, now: now)
+            let receipt = try await store.transition(id, transition, now: now, calendar: calendar)
             guard let message else { return }
             toast = Toast(message: message) { [self] in
-                await attempt { try await $0.undo(receipt) }
+                await attempt(isUndo: true) { try await $0.undo(receipt) }
             }
         }
     }
@@ -111,7 +187,7 @@ final class AppModel {
             if recipient == .newCustomer { router.customerNameFocus = copy }
             toast = Toast(message: message) { [self] in
                 if router.selection == .document(copy) { router.selection = before }
-                await attempt { try await $0.discardDraft(copy) }
+                await attempt(isUndo: true) { try await $0.discardDraft(copy) }
             }
         }
     }
@@ -141,6 +217,10 @@ final class AppModel {
     func saveDraft(id: UUID, kind: DocumentKind, content: DraftContent) async -> DraftSaveOutcome? {
         var outcome: DraftSaveOutcome?
         await attempt { [self] store in
+            #if DEBUG
+                // `-loseDraft`: the draft is deleted behind the editor's back, as sync will do.
+                if DraftLostOnce.take() { try? await store.softDelete(id, now: now) }
+            #endif
             outcome = try await store.saveDraft(
                 id: id, kind: kind, content: content, now: now, profileDefaults: profileDefaults)
         }
@@ -194,7 +274,11 @@ final class AppModel {
                 document: document, profile: profile, provisional: false, now: now, calendar: calendar, locale: locale)
             return ThumbnailService().image(for: DocumentRenderer().pages(source), isDraft: true)
         }
-        if let image { thumbnails.setObject(image, forKey: key as NSString) }
+        if let image {
+            // Costed by its pixels, so the cache stays inside its limit however many rows pass by.
+            let pixels = Int(image.size.width * image.scale * image.size.height * image.scale)
+            thumbnails.setObject(image, forKey: key as NSString, cost: pixels * 4)
+        }
         return image ?? nil
     }
 
@@ -219,16 +303,89 @@ final class AppModel {
         settingsStamp += 1
     }
 
+    func clearThumbnails() {
+        thumbnails.removeAllObjects()
+    }
+
     // MARK: Failure
 
-    func attempt(_ work: @escaping @MainActor (DocumentStore) async throws -> Void) async {
+    /// Runs a change. A failed save asks to try again; a change that no longer applies (the
+    /// document is gone, or in another state) ends quietly, since trying again cannot help, and
+    /// an Undo that no longer applies says so (ERR-01).
+    func attempt(isUndo: Bool = false, _ work: @escaping @MainActor (DocumentStore) async throws -> Void) async {
         guard let store else { return }
         do {
             try await work(store)
         } catch {
-            // The error type only: documents and customers never go to the log.
-            log.error("Store operation failed: \(String(describing: type(of: error)), privacy: .public)")
-            failedAction = FailedAction { [self] in await attempt(work) }
+            // The error's type and code only: documents and customers never go to the log.
+            log.error("Store operation failed: \(FailureKind.summary(of: error), privacy: .public)")
+            switch FailureKind(error) {
+            case .cannotBeRetried:
+                if case StoreError.documentNotFound(let id) = error, router.selection?.documentID == id {
+                    router.close()
+                }
+                if isUndo { toast = Toast(message: String(localized: "That Undo is no longer available.")) }
+            case .canBeRetried(let noSpace):
+                failedAction = FailedAction(
+                    message: noSpace ? String(localized: "There's no space left on this \(DeviceWords.name).") : nil
+                ) { [self] in await attempt(isUndo: isUndo, work) }
+            }
         }
     }
 }
+
+/// The two kinds of failure, sorted in one place (ERR-01).
+enum FailureKind: Equatable {
+    /// The change no longer applies. No alert: asking again would fail the same way.
+    case cannotBeRetried
+    case canBeRetried(noSpace: Bool)
+
+    init(_ error: Error) {
+        switch error {
+        case StoreError.documentNotFound, StoreError.notAllowed, StoreError.undoNoLongerPossible,
+            StoreError.notADuplicateNumber:
+            self = .cannotBeRetried
+        default: self = .canBeRetried(noSpace: Self.isOutOfSpace(error))
+        }
+    }
+
+    /// Lack of space, as Foundation reports it or as SQLite's "disk full" underneath.
+    static func isOutOfSpace(_ error: Error) -> Bool {
+        var next: NSError? = error as NSError
+        var depth = 0
+        while let current = next, depth < 6 {
+            if current.domain == NSCocoaErrorDomain, current.code == NSFileWriteOutOfSpaceError { return true }
+            if current.domain == NSPOSIXErrorDomain, current.code == Int(ENOSPC) { return true }
+            if current.domain == "NSSQLiteErrorDomain", current.code == 13 { return true }
+            next = current.userInfo[NSUnderlyingErrorKey] as? NSError
+            depth += 1
+        }
+        return false
+    }
+
+    /// The type, domain and code, which name the failure without any of the user's data.
+    static func summary(of error: Error) -> String {
+        let bridged = error as NSError
+        return "\(String(describing: type(of: error))) \(bridged.domain) \(bridged.code)"
+    }
+}
+
+#if DEBUG
+    private enum DraftLostOnce {
+        @MainActor private static var armed = ProcessInfo.processInfo.arguments.contains("-loseDraft")
+
+        @MainActor static func take() -> Bool {
+            defer { armed = false }
+            return armed
+        }
+    }
+
+    private enum StoreOpenFailsOnce {
+        @MainActor private static var armed = ProcessInfo.processInfo.arguments.contains("-failStoreOpen")
+
+        @MainActor static func take() -> Bool {
+            defer { armed = false }
+            return armed
+        }
+    }
+#endif

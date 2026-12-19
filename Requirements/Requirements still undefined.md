@@ -63,3 +63,23 @@ These five were settled first, because they affect data or what the customer rec
 6. **Change history numbering.** The December 12 changes were appended to the 1.5 entry in both the Requirements and the Technical Design. They should be a new 1.6 entry. **Fixed:** the earlier December 12 work is now 1.6, and the two gap rounds are 1.7 and 1.8.
 7. **The Word copies are stale.** Every .docx is behind its Markdown file and needs rebuilding. **Later:** rebuild at the end of the round.
 8. **Screen 23 contradicts VOICE-03.** (Since December 13, Describe the job is specified in Requirements 1.24 section 12, and screen 23 is redrawn as `23 Describe the job - missing value`.) Screen 23 (basic reader) shows a line with no price unticked, but VOICE-03 now says every line starts checked, with Needs a price in amber. This one was found after the Claude Doc was written. **Fixed:** VOICE-03 now matches screen 23: a line with a missing value starts unchecked, with the problem in red.
+
+## December 18 update: Numbering
+
+The numbering change (owner, December 18; Numbering; https://claude.ai/artifact/KvUH6P1naUag2AzhsAPL8T; Requirements 1.83) closes no gap or inconsistency in this list. Three points in it were not drawn or said in so many words; they are built as written and wait for the owner's confirmation (`Claude outputs/Out Loud Invoicing items waiting for the owner.md`, section 5):
+
+1. **The sheet's title.** Invoice Numbering, Estimate Numbering and Quote Numbering, where the page drew "Invoices" (NUM-07).
+2. **Note color.** The going-lower and skips notes in ochre; refusals in the error color (NUM-07).
+3. **Reset Test Data's place and words.** A row in Settings › About in tester builds, with its confirmation (VOICE-92).
+
+## December 18 update: App-wide edge cases
+
+The app-wide edge cases round (owner, December 18; App-wide edge cases; https://claude.ai/artifact/AurW68BzL6xjjvkZBRMNUj; Requirements 1.84) closes no gap or inconsistency in the December 12 list, which was already closed. It settles these behaviors, which were undefined until now: a document's dates when the time zone changes (DATE-05); the calendar dates are written in (DATE-06); how long each text field can be (VAL-05); what happens when an action can no longer be done (ERR-01); what a finished document shows when its PDF is not on the device (LIFE-02); what tax switched on with no rate does (TAX-02); and how model changes are handled between tester builds (ENG-07).
+
+One behavior is still undefined:
+
+| # | Area | What is undefined | Suggested default |
+| --- | --- | --- | --- |
+| 26 | Describe the job (VOICE-24, VOICE-27, VOICE-15) | The microphone switched off in iOS Settings in the middle of a description. A refused microphone is covered: the sheet opens in typing with a link to Settings. An interruption by a call, by leaving the app or by another app taking the microphone is covered: listening stops, the words are kept and Check the Lines opens. Access taken away while the sheet is open is not named. | The sheet falls back to Type Instead with one line of explanation, and the words so far are kept (the handover's suggestion; not decided). |
+
+Four points from the round were built as recommended and wait for the owner's confirmation, with file protection (`Claude outputs/Out Loud Invoicing items waiting for the owner.md`, section 6): the name and place of Paid On…, a new version printing today's business details, the text limits' numbers, and a Not saved yet mark on the editor page, which is not built.

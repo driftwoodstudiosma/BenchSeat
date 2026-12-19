@@ -40,6 +40,10 @@ enum SheetRoute: Hashable, Identifiable {
     case companyProfile
     /// New, already on Choose an estimate: where Undo returns after an invoice from a draft (NEW-04).
     case chooseEstimate
+    /// The numbering sheet for one document type (NUM-07).
+    case numbering(DocumentKind)
+    /// Paid On… for one paid invoice (LIFE-11).
+    case paidOn(UUID)
 
     var id: Self { self }
 }

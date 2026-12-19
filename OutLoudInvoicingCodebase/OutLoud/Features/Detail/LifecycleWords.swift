@@ -120,7 +120,7 @@ extension FinalizeQuestion {
 
     var actions: [FinalizePrompt.Action] { prompt.actions }
 
-    private var pickedDate: Date? {
+    private var pickedDate: CalendarDay? {
         for case .pastEndDate(let picked, _) in prompt.notes { return picked }
         return nil
     }
@@ -162,6 +162,13 @@ extension FinalizeQuestion {
                 parts.append("\(passed) \(offer)")
             case .zeroTotal:
                 parts.append(zeroNote(locale: locale))
+            case .deviceDateBefore(let device, let number, let issued):
+                // Whatever the device says is printed for good, so a date that looks wrong is said.
+                parts.append(
+                    String(
+                        localized:
+                            "This \(DeviceWords.name)'s date is \(DateWords.full(device, locale: locale)), which is before \(number) (\(DateWords.full(issued, locale: locale)))."
+                    ))
             }
         }
         return parts.joined(separator: "\n\n")

@@ -17,6 +17,10 @@ enum Samples {
         return calendar
     }
 
+    static func cday(_ year: Int, _ month: Int, _ day: Int) -> CalendarDay {
+        CalendarDay(year: year, month: month, day: day)!
+    }
+
     static func day(_ year: Int, _ month: Int, _ day: Int) -> Date {
         calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12))!
     }
@@ -70,12 +74,12 @@ enum Samples {
         logo: LogoImage? = logo(wide: false), paper: PaperSize = .letter
     ) -> LayoutInput {
         LayoutInput(
-            kind: .invoice, number: DocumentNumber(prefix: "INV", value: number), issueDate: day(2026, 12, 8),
-            dueOrValid: due ?? .due(day(2026, 12, 18)), company: company, logo: logo, customer: customer,
+            kind: .invoice, number: DocumentNumber(prefix: "INV", value: number), issueDay: cday(2026, 12, 8),
+            dueOrValid: due ?? .due(cday(2026, 12, 18)), company: company, logo: logo, customer: customer,
             jobName: job, sourceEstimate: source, lines: lines,
             totals: Totals.compute(lines, currency: .usd, taxRate: taxRate),
             taxLabel: taxRate == nil ? nil : "Sales tax",
-            taxRate: taxRate, notes: notes, paper: paper, locale: locale, timeZone: timeZone)
+            taxRate: taxRate, notes: notes, paper: paper, locale: locale)
     }
 
     static func estimate(
@@ -84,13 +88,13 @@ enum Samples {
     ) -> LayoutInput {
         LayoutInput(
             kind: .estimate, term: term, number: DocumentNumber(prefix: term.defaultPrefix, value: 19),
-            provisional: provisional, issueDate: day(2026, 12, 8), dueOrValid: .validUntil(day(2027, 1, 7)),
+            provisional: provisional, issueDay: cday(2026, 12, 8), dueOrValid: .validUntil(cday(2027, 1, 7)),
             company: company, logo: logo, customer: CustomerBlock(name: "José Ortega", address: "7 Birch Ln"),
             jobName: "Bathroom tile", lines: lines,
             totals: Totals.compute(lines, currency: .usd, taxRate: taxRate),
             taxLabel: taxRate == nil ? nil : "Sales tax",
             taxRate: taxRate, notes: "Price includes haul-away of old materials. 50% deposit to schedule.",
-            locale: locale, timeZone: timeZone)
+            locale: locale)
     }
 
     static func manyLines(_ count: Int) -> [LineValues] {

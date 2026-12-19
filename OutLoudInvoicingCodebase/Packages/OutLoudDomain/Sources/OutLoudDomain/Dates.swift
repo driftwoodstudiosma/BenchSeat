@@ -14,94 +14,84 @@ public enum ValidityPeriod: Hashable, Codable, Sendable {
     public static let initial = ValidityPeriod.days(30)
 }
 
-/// The due or valid-until date while it still follows the document's terms (DATE-02, DATE-04).
-/// Called with today's date on a draft and with the finalize date at finalize, which is why a
-/// draft finalized a week late still gives the customer the full period.
+/// The due or valid-until day while it still follows the document's terms (DATE-02, DATE-04).
+/// Called with today on a draft and with the issue day at finalize, which is why a draft
+/// finalized a week late still gives the customer the full period.
 public enum EndDateResolver {
     /// nil means Due on receipt.
-    public static func dueDate(issueDate: Date, terms: PaymentTerms, calendar: Calendar) -> Date? {
+    public static func dueDay(issueDay: CalendarDay, terms: PaymentTerms) -> CalendarDay? {
         switch terms {
         case .dueOnReceipt: nil
-        case .days(let days): adding(days, to: issueDate, calendar: calendar)
+        case .days(let days): issueDay.adding(days: days)
         }
     }
 
     /// nil means No end date.
-    public static func validUntil(issueDate: Date, period: ValidityPeriod, calendar: Calendar) -> Date? {
+    public static func validUntil(issueDay: CalendarDay, period: ValidityPeriod) -> CalendarDay? {
         switch period {
         case .none: nil
-        case .days(let days): adding(days, to: issueDate, calendar: calendar)
+        case .days(let days): issueDay.adding(days: days)
         }
-    }
-
-    private static func adding(_ days: Int, to date: Date, calendar: Calendar) -> Date? {
-        calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: date))
     }
 }
 
 /// What a row or a document screen shows. Overdue and Expired exist only here: they are worked
-/// out from dates and never stored (DATE-03, DATE-04).
+/// out from days and never stored (DATE-03, DATE-04).
 public enum DisplayStatus: Equatable, Sendable {
     case draft
     case open, expired
-    case accepted(Date?), declined(Date?)
+    case accepted(CalendarDay?), declined(CalendarDay?)
     case unpaid(daysSinceIssue: Int)
     case overdue(daysPastDue: Int)
-    case paid(Date?)
+    case paid(CalendarDay?)
     case void, replaced, deleted
 }
 
 public struct StatusInput: Equatable, Sendable {
     public var state: DocumentState
-    public var issueDate: Date?
-    /// Due date for an invoice (nil: due on receipt); valid-until for an estimate (nil: no end date).
-    public var endDate: Date?
-    public var acceptedAt: Date?
-    public var declinedAt: Date?
-    public var paidAt: Date?
+    public var issueDay: CalendarDay?
+    /// Due day for an invoice (nil: due on receipt); valid-until for an estimate (nil: no end date).
+    public var endDay: CalendarDay?
+    public var acceptedDay: CalendarDay?
+    public var declinedDay: CalendarDay?
+    public var paidDay: CalendarDay?
 
     public init(
-        state: DocumentState, issueDate: Date? = nil, endDate: Date? = nil,
-        acceptedAt: Date? = nil, declinedAt: Date? = nil, paidAt: Date? = nil
+        state: DocumentState, issueDay: CalendarDay? = nil, endDay: CalendarDay? = nil,
+        acceptedDay: CalendarDay? = nil, declinedDay: CalendarDay? = nil, paidDay: CalendarDay? = nil
     ) {
         self.state = state
-        self.issueDate = issueDate
-        self.endDate = endDate
-        self.acceptedAt = acceptedAt
-        self.declinedAt = declinedAt
-        self.paidAt = paidAt
+        self.issueDay = issueDay
+        self.endDay = endDay
+        self.acceptedDay = acceptedDay
+        self.declinedDay = declinedDay
+        self.paidDay = paidDay
     }
 }
 
 public enum StatusCalculator {
-    /// `today` and `calendar` are passed in so tests can move the clock and the time zone, and so
-    /// callers can work the status out again when either changes (DATE-03).
-    public static func status(for input: StatusInput, today: Date, calendar: Calendar) -> DisplayStatus {
+    /// `today` is the device's current day, passed in so tests can move the clock and so callers
+    /// work the status out again when the day or the time zone changes (DATE-03). The document's
+    /// own days never move with the zone.
+    public static func status(for input: StatusInput, today: CalendarDay) -> DisplayStatus {
         switch input.state {
         case .draft: return .draft
-        case .accepted: return .accepted(input.acceptedAt)
-        case .declined: return .declined(input.declinedAt)
-        case .paid: return .paid(input.paidAt)
+        case .accepted: return .accepted(input.acceptedDay)
+        case .declined: return .declined(input.declinedDay)
+        case .paid: return .paid(input.paidDay)
         case .void: return .void
         case .replaced: return .replaced
         case .deleted: return .deleted
         case .open:
-            // Only open estimates expire, from the day after the valid-until date (LIFE-03).
-            guard let validUntil = input.endDate else { return .open }
-            return days(from: validUntil, to: today, calendar: calendar) > 0 ? .expired : .open
+            // Only open estimates expire, from the day after the valid-until day (LIFE-03).
+            guard let validUntil = input.endDay else { return .open }
+            return today > validUntil ? .expired : .open
         case .unpaid:
-            let issue = input.issueDate ?? today
-            // Due on receipt is overdue after the issue date (DATE-03).
-            let pastDue = days(from: input.endDate ?? issue, to: today, calendar: calendar)
+            let issue = input.issueDay ?? today
+            // Due on receipt is overdue after the issue day (DATE-03).
+            let pastDue = (input.endDay ?? issue).days(to: today)
             if pastDue > 0 { return .overdue(daysPastDue: pastDue) }
-            return .unpaid(daysSinceIssue: max(0, days(from: issue, to: today, calendar: calendar)))
+            return .unpaid(daysSinceIssue: max(0, issue.days(to: today)))
         }
-    }
-
-    /// Whole calendar days, so an invoice due March 16 is Unpaid all of March 16 in the user's time zone.
-    public static func days(from start: Date, to end: Date, calendar: Calendar) -> Int {
-        let from = calendar.startOfDay(for: start)
-        let to = calendar.startOfDay(for: end)
-        return calendar.dateComponents([.day], from: from, to: to).day ?? 0
     }
 }

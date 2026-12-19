@@ -10,6 +10,8 @@ struct DocumentMenu: View {
     @Environment(AppModel.self) private var app
     let snapshot: RowSnapshot
     let place: Place
+    /// The stored PDF is not on this device, so there is nothing to print or save.
+    var pdfMissing = false
 
     private var id: UUID { snapshot.id }
     private var number: String { snapshot.number ?? "" }
@@ -81,6 +83,9 @@ struct DocumentMenu: View {
                     act(.markUnpaid, String(localized: "\(number) marked unpaid"))
                 }
             }
+            if snapshot.kind == .invoice, snapshot.state == .paid {
+                Button("Paid On…", systemImage: "calendar") { app.router.sheet = .paidOn(id) }
+            }
             if can(.markAccepted) {
                 Button("Mark Accepted", systemImage: "checkmark") {
                     act(.markAccepted, String(localized: "\(number) marked accepted"))
@@ -105,6 +110,7 @@ struct DocumentMenu: View {
         if app.canPrint, snapshot.state.isFinalized {
             // iOS reads a menu item by its title; the menu itself names the document.
             Button("Print", systemImage: "printer") { Task { await app.printDocument(id) } }
+                .disabled(pdfMissing)
         }
     }
 
@@ -112,6 +118,7 @@ struct DocumentMenu: View {
     @ViewBuilder private var saveButton: some View {
         if snapshot.state.isFinalized {
             Button("Save to Files", systemImage: "folder") { Task { await app.saveToFiles(id) } }
+                .disabled(pdfMissing)
         }
     }
 

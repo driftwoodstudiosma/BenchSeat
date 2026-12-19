@@ -46,6 +46,15 @@ struct SalesTaxView: View {
                             .focused($focus, equals: .label)
                             .submitLabel(.done)
                             .accessibilityIdentifier("tax-label")
+                            .onChange(of: label) { _, new in
+                                let kept = TextRules.limited(new, to: TextLimit.taxLabel)
+                                if kept != new { label = kept }
+                            }
+                    }
+                } footer: {
+                    // On with no rate adds no tax, so the page says why none shows (TAX-02).
+                    if !typed().applies {
+                        Text("Tax is added to documents once a rate is entered.")
                     }
                 }
                 Section {
@@ -113,7 +122,7 @@ struct SalesTaxView: View {
         let separator = locale.decimalSeparator ?? "."
         var whole = ""
         var fraction: String?
-        for character in text {
+        for character in DigitInput.western(text) {
             if character.isASCII, character.isNumber {
                 if fraction == nil {
                     if whole.count < 2 { whole.append(character) }

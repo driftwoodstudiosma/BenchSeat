@@ -18,6 +18,11 @@ func day(_ year: Int, _ month: Int, _ day: Int, hour: Int = 12, in calendar: Cal
     calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour))!
 }
 
+/// A calendar day.
+func cday(_ year: Int, _ month: Int, _ day: Int) -> CalendarDay {
+    CalendarDay(year: year, month: month, day: day)!
+}
+
 func line(
     _ description: String = "Back stair repair", _ category: LineCategory = .labor, _ unit: LineUnit = .hours,
     qty: String? = "1", price: String? = "1", taxable: Bool = false

@@ -28,8 +28,11 @@ public struct FinalizePrompt: Equatable, Sendable {
     public enum Note: Equatable, Sendable {
         /// The date the user picked is before the issue date. `fallback` is the default worked
         /// out from the issue date; nil is No end date or Due on receipt.
-        case pastEndDate(picked: Date, fallback: Date?)
+        case pastEndDate(picked: CalendarDay, fallback: CalendarDay?)
         case zeroTotal
+        /// The device's date is before a document already finalized, so it is probably set
+        /// wrong, and it is about to be printed for good. A date set ahead cannot be told.
+        case deviceDateBefore(today: CalendarDay, number: String, issued: CalendarDay)
     }
 
     public enum Action: Equatable, Sendable {
@@ -52,28 +55,42 @@ public struct FinalizePrompt: Equatable, Sendable {
         /// Nothing in the profile says who sent it: no name, logo, address, phone or email (`SenderIdentity`).
         public var senderIsMissing: Bool
         public var endDatePickedByUser: Bool
-        public var endDate: Date?
-        /// The end date the document's default would give from the issue date.
-        public var defaultEndDate: Date?
-        public var issueDate: Date
+        public var endDay: CalendarDay?
+        /// The end day the document's default would give from the issue day.
+        public var defaultEndDay: CalendarDay?
+        /// Today, which finalize prints as the issue date.
+        public var issueDay: CalendarDay
+        /// The newest finalized document of the same type: its number and issue day.
+        public var newestFinalized: Newest?
         /// The state of the version this draft replaces; nil when it is not a new version.
         public var replacing: DocumentState?
         public var total: Decimal
         /// Lines with no description, price or quantity (VAL-04).
         public var unfinishedLineCount: Int
 
+        public struct Newest: Equatable, Sendable {
+            public var number: String
+            public var issueDay: CalendarDay
+
+            public init(number: String, issueDay: CalendarDay) {
+                self.number = number
+                self.issueDay = issueDay
+            }
+        }
+
         public init(
             customerName: String, remindMissingCustomer: Bool, senderIsMissing: Bool, endDatePickedByUser: Bool,
-            endDate: Date?, defaultEndDate: Date?, issueDate: Date, replacing: DocumentState?, total: Decimal,
-            unfinishedLineCount: Int = 0
+            endDay: CalendarDay?, defaultEndDay: CalendarDay?, issueDay: CalendarDay, replacing: DocumentState?,
+            total: Decimal, unfinishedLineCount: Int = 0, newestFinalized: Newest? = nil
         ) {
             self.customerName = customerName
             self.remindMissingCustomer = remindMissingCustomer
             self.senderIsMissing = senderIsMissing
             self.endDatePickedByUser = endDatePickedByUser
-            self.endDate = endDate
-            self.defaultEndDate = defaultEndDate
-            self.issueDate = issueDate
+            self.endDay = endDay
+            self.defaultEndDay = defaultEndDay
+            self.issueDay = issueDay
+            self.newestFinalized = newestFinalized
             self.replacing = replacing
             self.total = total
             self.unfinishedLineCount = unfinishedLineCount
@@ -94,7 +111,7 @@ public struct FinalizePrompt: Equatable, Sendable {
     /// The confirmation's buttons, in the order shown. Cancel always follows and is not listed.
     public var actions: [Action]
 
-    public init(_ input: Input, calendar: Calendar) {
+    public init(_ input: Input) {
         replacing = input.replacing
         unfinishedLineCount = max(0, input.unfinishedLineCount)
         unfinishedActions = unfinishedLineCount > 0 ? [.finalize, .fixUnfinishedLines] : []
@@ -112,11 +129,12 @@ public struct FinalizePrompt: Equatable, Sendable {
         // A date on the issue date itself is not past. A date that follows the default is
         // worked out again at finalize, so it can never be past.
         var datePassed = false
-        if input.endDatePickedByUser, let picked = input.endDate,
-            StatusCalculator.days(from: picked, to: input.issueDate, calendar: calendar) > 0
-        {
+        if input.endDatePickedByUser, let picked = input.endDay, picked < input.issueDay {
             datePassed = true
-            notes.append(.pastEndDate(picked: picked, fallback: input.defaultEndDate))
+            notes.append(.pastEndDate(picked: picked, fallback: input.defaultEndDay))
+        }
+        if let newest = input.newestFinalized, input.issueDay < newest.issueDay {
+            notes.append(.deviceDateBefore(today: input.issueDay, number: newest.number, issued: newest.issueDay))
         }
         // Unfinished lines are often why the total is 0, and the first question already said so.
         if input.total == 0, unfinishedLineCount == 0 { notes.append(.zeroTotal) }

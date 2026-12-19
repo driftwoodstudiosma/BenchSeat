@@ -64,6 +64,7 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.openURL) private var openURL
     @Query(DocumentQueries.deleted()) private var deleted: [Document]
+    @State private var nextNumbers: [DocumentKind: DocumentNumber] = [:]
     let profile: CompanyProfile
 
     var body: some View {
@@ -151,11 +152,17 @@ struct SettingsView: View {
                 .accessibilityIdentifier("settings-diagnostics")
                 LabeledContent("Version", value: app.versionLabel)
                     .accessibilityIdentifier("settings-version")
+                #if TESTER_TOOLS
+                    // Only on This Device is the one storage mode until M9; with iCloud on, erasing
+                    // here would erase every device, so the row is not offered then.
+                    ResetTestDataRow()
+                #endif
             } header: {
                 Text("About")
             }
         }
         .settingsForm()
+        .task(id: NextNumbers.stamp(profile, app)) { nextNumbers = await app.nextNumbers() }
     }
 
     private var chevron: some View {
@@ -166,13 +173,14 @@ struct SettingsView: View {
     }
 
     private func number(_ profile: CompanyProfile, _ kind: DocumentKind) -> String {
-        DocumentNumber(prefix: profile.prefix(for: kind), value: profile.nextNumber(for: kind)).display
+        nextNumbers[kind]?.display ?? ""
     }
 
     private func row(_ title: LocalizedStringKey, _ value: String, _ route: SettingsRoute, id: String) -> some View {
         NavigationLink(value: route) {
             LabeledContent(title) {
-                Text(value).monospacedDigit()
+                // A long number keeps both ends: the prefix and the last digits.
+                Text(value).monospacedDigit().lineLimit(1).truncationMode(.middle)
             }
         }
         .accessibilityIdentifier(id)
@@ -264,3 +272,34 @@ struct ChoiceRow: View {
         .accessibilityIdentifier("choice-\(title)")
     }
 }
+
+#if TESTER_TOOLS
+    /// Reset Test Data, for testers only: erases every document so numbering starts again at
+    /// 0001. It asks first, with the count and the device. Never in the App Store build.
+    private struct ResetTestDataRow: View {
+        @Environment(AppModel.self) private var app
+        @State private var count: Int?
+
+        var body: some View {
+            Button("Reset Test Data", role: .destructive) {
+                Task { count = await app.documentCount() }
+            }
+            .accessibilityIdentifier("settings-reset-test-data")
+            .confirmationDialog(
+                title, isPresented: Binding(get: { count != nil }, set: { if !$0 { count = nil } }),
+                titleVisibility: .visible
+            ) {
+                Button("Erase Documents", role: .destructive) { Task { await app.resetTestData() } }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Numbering starts again at 0001. Your business details and settings stay.")
+            }
+        }
+
+        private var title: String {
+            count == 1
+                ? String(localized: "Erase 1 document on this \(DeviceWords.name)?")
+                : String(localized: "Erase all \(count ?? 0) documents on this \(DeviceWords.name)?")
+        }
+    }
+#endif

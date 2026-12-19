@@ -337,6 +337,157 @@ The Replace with New Version confirmation is trimmed and the earlier-version not
 - [ ] **31d: redraw** in both modes: the message reads "INV-0041 stays Paid until you finalize v2. v2 then starts as Unpaid. Any copy you've already shared stays as it was." (reworded December 18, Round 21).
 - [ ] **34b: redraw** in both modes: the note reads "This is an earlier version. It can be shared, printed or duplicated, but not changed."
 
+## Round 32 · App-wide edge cases (December 18)
+
+Built with tests (Requirements 1.84, Technical Design 1.75, Styling Guidelines 0.65; owner, December 18; App-wide edge cases; https://claude.ai/artifact/AurW68BzL6xjjvkZBRMNUj). Rounds A and B of the handover: document dates as calendar days, written in the Gregorian calendar (DATE-05, DATE-06); Paid On… (LIFE-11); text limits and clean-up at save (VAL-05); only a failed save offers Try Again, and Undo applies only while the document is as the change left it (ERR-01); a finished document with no PDF (LIFE-02); the small recovery screen (ERR-06); the date note at finalize (SEND-10); the notes on an invoice draft about its estimate's tax and newer version, and a draft in another currency (NEW-05, MONEY-03); the version banner's sentence (LIFE-05); the editor closing when its draft is gone (SYNC-06); tax on with no rate (TAX-02); rates with the decimals typed (EDIT-07); number entry (LINE-10); search (LIST-08); the model rule from the first tester build (ENG-07). Round D is written into the Requirements and the Technical Design.
+
+### Round C results
+
+Each was tested or measured first; only what failed was changed.
+
+| # | Result | What was done |
+| --- | --- | --- |
+| D5 | Passed by the second way: the finalize question plans again when it is asked, so a document finalized after midnight gets the new day. The page on screen kept the old date until something redrew it. | The Preview's redraw key now includes the day (DATE-01). No automated test moves the clock inside one run. |
+| E3 | Passed. Emoji, Chinese, Arabic and Hebrew print as characters: iOS supplies another font per run, so no font was added. | `RoundCTests.glyphs`; picture `classic-other-scripts`, looked at. |
+| E4 | Passed. A 204-character run with no space breaks inside the word in a description and in notes, on all three templates, inside the margins, with nothing lost. | `RoundCTests.unbrokenRuns`. |
+| E8 | Passed. At 5,000 documents customer suggestions took 8 to 10 ms on the test Mac, off the main thread. | `ScaleTests.suggestions`. No wait was added. |
+| C7 | Not measured: automation cannot judge smooth scrolling. | The miniature cache was given a 48 MB cost limit, so its memory is bounded. Scrolling is a hand check (Device checks, below). |
+| C8 | Failed, then fixed. Two words ("rosa stair") took 178 ms at 5,000 documents, because the store narrowed by one word and loaded every row holding it. | The fetch now narrows by up to three words. Narrowed searches take 7 to 27 ms on the test Mac. A word every document holds takes about 190 ms, which is what loading the whole list takes (about 220 ms). C6 (search by total) was kept. `ScaleTests.search`. |
+| P2 | Passed. PAID and VOID are on both pages of a two-page document, on Letter and on A4, inside the page; the stamp is placed from each page's own size. | `RoundCTests.stampOnTwoPages`. |
+| P3 | Passed on the page: MX$999,999,999.99 is on one line in the line's amount and in the total band, on all three templates. A list row at that amount was not checked by automation. | `RoundCTests.largestAmount`; pictures `classic-largest-pesos` and `compact-largest-pesos`, looked at. |
+| P4 | Device check; not done. | Listed below. |
+| S1 | Passed. Back from Sales Tax with the cursor still in the rate keeps the typed rate (7.25%). | UI test `testBackFromSalesTaxKeepsTheTypedRate`. |
+
+- [ ] **P3 on a list row.** A row and the Owed to you header at MX$999,999,999.99: nothing cut off. Check by hand or add a fixture.
+
+### Device checks
+
+- [ ] **P4.** An A4 document printed on Letter, and a Letter document on A4, on a real printer: nothing is cut off.
+- [ ] **A1.** The Undo message with VoiceOver on, and with Switch Control on, on a device: it stays 15 seconds and does not leave while it has focus. Voice Control cannot be detected by an app, so it keeps 5 seconds (A11Y-02, a known limit).
+- [ ] **R1.** The recovery screen on a device with a deliberately damaged store: Couldn't Open Your Documents, Try Again, Share Diagnostics in the More menu, and nothing deleted or replaced (ERR-06).
+- [ ] **D1.** Change the device's time zone with documents on screen: no issue, due, valid-until, paid, accepted or declined date moves, and Overdue follows the local day (DATE-05).
+- [ ] **C7.** 200 drafts in the list, then a change of template: scrolling stays smooth and memory stays bounded. Automation could not measure this. The miniature cache was given a 48 MB cost limit; it needs a check by hand.
+- [ ] **LIST-12.** Search at 5,000 documents on an iPhone 13-class device. The figures in the Requirements are from the test Mac.
+
+### Golden screens that would change
+
+**Owner: the canvas, in a separate design session, not Claude Code.** No golden screen or board was changed. Until they are drawn the requirements win.
+
+- [ ] The finalize question with the date note: "This iPhone's date is Dec 1, 2025, which is before INV-0042 (Dec 18, 2026)." (SEND-10).
+- [ ] The invoice draft with the line about its estimate's tax and its button, and the newer-version line above the page (NEW-05). The handover called the first a banner; it is built as a line under the totals, like a version draft's tax line (screen 14d).
+- [ ] The version banner with its extra sentence, "Prints your business details as they are now." (LIFE-05, screen 31d's editor).
+- [ ] The finished document with no PDF: the message in place of the page, Share, Print and Save to Files disabled (LIFE-02).
+- [ ] The recovery screen with its button (ERR-06, screen 03b).
+- [ ] Sales Tax with the no-rate footer, "Tax is added to documents once a rate is entered." (TAX-02, screen 38).
+- [ ] The paid invoice's menus with Paid On… after Mark Unpaid (screens 31b and 06b), and a new board for the Paid On sheet (LIFE-11).
+- [ ] The editor page with "This draft is in MXN." under the total (MONEY-03). Not in the handover's list; added because the page changes.
+
+### Known gaps
+
+- [ ] **A price with too many decimals** shows "Prices can't be negative. Discounts aren't supported yet.", because both cases are `invalidPrice` (Technical Design 4.5).
+- [ ] **The Settings row for Sales Tax** still reads 0% when tax is on with no rate. The handover did not name the row, so it was left.
+- [ ] **The recovery screen has no line under its title.** ERR-06 words one ("Your documents are still on this iPhone. Nothing has been deleted."); the small screen as built shows the title, Try Again and the More menu only.
+- [ ] **The editor closing after a finalize elsewhere** ("EST-0019 was finalized.") has no automated test. The deleted path has a UI test (`testEditorClosesWhenItsDraftIsDeleted`).
+- [ ] **No UI automation** for: That Undo is no longer available. on screen (L1; the store's refusal is tested), the background task around the save (R5), the shared-PDF folder removed at launch (P1), the log line for a store that did not open (R3), the out-of-space message (R4), and the Undo message's time with assistive technology (A1). Reset Test Data has no UI test either (Round 31).
+- [ ] **No test** for "This draft is in MXN." (M5) or for the version banner's sentence on screen (the store's comparison is tested).
+- [ ] **No UI test** for the newer-version line on screen (C2; the store's lookup is tested) or for the date note in the finalize question on screen (D2; `FinalizePromptTests` and the store's lookup are tested).
+- [ ] **Legacy date columns.** issueDate, dueDate, validUntil, paidAt, acceptedAt and declinedAt stay in SchemaV1 only so a store from an earlier test build converts once when it opens (`LegacyDates.convert`). Remove them, and `LegacyDates`, before the production CloudKit schema is deployed (Technical Design 15.4, 18.4).
+- [ ] **Acceptance boxes.** The new acceptance lines in the Requirements are unticked, like every other line in that document; the tests that cover them are named in Technical Design 14.2.
+
+### For the owner
+
+In `Claude outputs/Out Loud Invoicing items waiting for the owner.md`, section 6.
+
+- [ ] **Owner: Paid On….** The menu's name and its place after Mark Unpaid are the handover's (LIFE-11).
+- [ ] **Owner: a new version prints today's business details,** with a sentence in the banner saying so. The alternative is to keep the original's details, as its tax is kept (LIFE-05).
+- [ ] **Owner: the text limits.** The numbers are a starting point, not measured against real documents (VAL-05).
+- [ ] **Owner: a Not saved yet mark on the editor page.** Not built: it is a visible change to the page. Only the out-of-space message is built (ERR-01, ERR-02).
+- [ ] **Owner: file protection.** The store and the shared PDF copies take the system default. Confirm that is intended (Technical Design 5.1).
+- [ ] **Owner: the microphone switched off in iOS Settings in the middle of a description** is not covered by Requirements section 12 (`Requirements/Requirements still undefined.md`, December 18 update). A refused microphone is covered (VOICE-24, VOICE-15).
+
+### Passages that now disagree, for the owner
+
+The handover did not name these, so they were left as they are.
+
+- [ ] **Owner: VAL-01.** "Only two things block Preview and Finalize: a line whose amount is too large and a total that is too large." A negative price also blocks (`invalidPrice`), and LINE-10 and VAL-02 now give its message.
+- [ ] **Owner: ERR-03.** It says a PDF that cannot be retrieved offers Try Again on its row. LIFE-02 now says a finished document with no PDF shows no retry question on its screen. ERR-03 is about the download, which is not built (M9); the two need one wording then.
+- [ ] **Owner: DATA-03 and the decision log's Production CloudKit schema row.** They say the model is final by the first TestFlight build and later versions only add. ENG-07 allows a change with a stated reset of test data from that build. Both can hold only while a reset also resets the CloudKit data.
+- [ ] **Owner: Technical Design 13.1.** The `AppError` and ErrorCenter sketch is older than the code, which uses `StoreError`, `FailureKind` and `AppModel.attempt`. The as-built paragraph was added under it; the sketch was left.
+- [ ] **Owner: still open from Round 31:** SYNC-06 and Technical Design 6.4 on the skipped number and highestXNumberUsed; the Warn row's "This can't be undone."; VOICE-92 as the ID of a tool that is not a voice feature. This handover names none of them, so they stand as listed there.
+
+### Later
+
+- [ ] **Help.** One line for the support page: documents in Recently Deleted are removed 30 days after they were deleted, counted by the device's date (LIFE-08, SET-04).
+- [ ] **M9, profile merge.** Take the later value field by field (Technical Design 5.6).
+- [ ] **M9, sync test plan.** The same invoice on two devices in different time zones shows the same due day (Technical Design 14.4).
+- [ ] **M9, export.** A range by issue date uses the stored day; the CSV writes rates with the decimals typed (Technical Design 7.8).
+- [ ] **M9, recovery.** The full recovery screen replaces the small one (ERR-06).
+- [ ] **Next model change.** Consider storing each document's currency decimals with it (Technical Design 4.1).
+- [ ] **Check the Lines and the CSV,** when they exist, write rates with `RateFormatter` (EDIT-07).
+
+### Word copies
+
+- [ ] The three `.docx` review copies were not rebuilt.
+
+## Round 31 · Numbering (December 18)
+
+Built with tests (Requirements 1.83, Technical Design 1.74, Styling Guidelines 0.64; owner, December 18; Numbering; https://claude.ai/artifact/KvUH6P1naUag2AzhsAPL8T): the soft floor, the numbering sheet with Cancel and Save, the prefix rules, retired numbers, the merge by later edit, Undo freeing a draft estimate's number, and Reset Test Data in tester builds (NUM-02 to NUM-07, TERM-04, SET-01, NEW-04, VOICE-92).
+
+### Golden screens and canvas boards
+
+**Owner: a separate design session, not Claude Code.** Per the handoff note, new boards are copied from the nearest golden board, never drawn fresh. Until then the requirements win over 39 and 39b.
+
+- [ ] **39 Numbering**: two read-only rows with the full next number, light and dark.
+- [ ] **39b**: now a number already used, in the sheet, with the message and Use 0044, light and dark.
+- [ ] **New boards for the sheet**: at rest, the going-lower note, the skips note.
+- [ ] 39c (Reissue) is unchanged.
+
+### Device checks
+
+- [ ] The sheet at the largest text size: a label sits above its field when they do not fit side by side.
+- [ ] VoiceOver through a refusal and a save: the message is announced when it appears, and Next invoice is INV-0043 after Save.
+- [ ] A hardware keyboard: Return saves when Save is enabled; Escape cancels.
+- [ ] iPad and iPhone Duo presentation of the sheet.
+- [ ] The Settings rows with the longest number, `ABCDEF-9999999`: they truncate in the middle so both ends show.
+
+### Cases checked only by hand, or not yet checked
+
+The other rows of the handover's case list are covered by the Domain, Persistence, UI and Services tests.
+
+- [ ] Swipe down on the sheet with changes keeps it open (`interactiveDismissDisabled`).
+- [ ] The store fails with the sheet open (ERR-01): the sheet stays with the typed values, with Try Again and Cancel.
+- [ ] The app sent to the background and back: the sheet and its edits are still there.
+- [ ] Search for 43, and for a digit prefix, with a year prefix such as 2026.
+- [ ] Speed with thousands of documents: the sheet reads its facts once; finalize makes one lookup by type, prefix and number.
+- [ ] Numbering changed while a draft is in Preview: covered by the existing `numberChanged` path, not tried again by hand.
+
+### Reset Test Data (VOICE-92)
+
+- [ ] **Hand check in a Full test build.** The tester variant compiles (`VARIANT_CONDITIONS=TESTER_TOOLS`), but the row in Settings › About has no UI test, because UI tests run the Core test variant. Check the question's count and device name, Erase Documents, Cancel, and that the first invoice afterwards is INV-0001. The store operation has its own test.
+- [ ] **The Describe the job words file (VOICE-72).** It does not exist in code yet, so Reset Test Data does not clear it. Add that when the file is built in the voice rounds.
+- [ ] **M9:** offer the row only while storage is Only on This Device. Storage is always that until M9, so the row is always shown in tester builds for now.
+
+### Later
+
+- [ ] **CSV.** Open an export holding a year-style number such as `12-0001` in Numbers and Excel and confirm it stays text.
+- [ ] **Help.** One line for the support page: after reinstalling with Only on This Device, numbering starts again at 0001, and Next Number can be set in Settings.
+- [ ] **M9, first fetch.** On a new install with iCloud on, the first finalize waits until the first fetch has finished, so a device does not start again at 0001 before its documents arrive (Technical Design section 16).
+- [ ] **M9, sync test plan.** The two-device numbering cases: the same prefix and number finalized offline on both; Next Number lowered on one device against an older, higher value; different prefixes set offline; a device going lower into numbers it has not received; the same number under two prefixes; a number retired on one device; signing out or changing account (Technical Design 14.4).
+- [ ] **M9, CloudKit.** The retired-numbers storage and the two Next Number edit times have not been tested against CloudKit (Technical Design 18.4).
+- [x] **App-wide round.** `DigitInput` reads digits of any script; today only Next Number uses it. Done in Round 32: quantity, price, tax rate and custom days read them too (LINE-10; DecimalInputTests, "Digits in other scripts read as their values in every number field").
+
+### Passages that now disagree, for the owner
+
+The handover did not name these, so they were left as they are.
+
+- [ ] **Owner: SYNC-06 and Technical Design 6.4.** "the later one is discarded and its number is skipped (NUM-06)", its acceptance line "the next document takes the number after the skipped one", and 6.4's "the other number is skipped (highestXNumberUsed already covers it)". The highest-number fields are gone; under the soft floor no document carries the discarded number, so it is free unless it is remembered some other way.
+- [ ] **Owner: Undo or ask first, the Warn row** (Requirements 9.2, Styling Guidelines 8.1). The handover puts Discard Changes? and Reset Test Data under Warn, whose description says the confirmation has the words This can't be undone. Neither confirmation, as built from the handover's wording, has those words.
+- [ ] **Owner: VOICE-92.** Reset Test Data took the next free ID in the test-builds group, which is a VOICE number although it is not a voice feature.
+
+### Word copies
+
+- [ ] The three `.docx` review copies were not rebuilt (the owner has said not to rebuild them unless asked).
+
 ## Round 30 · Fluid editing, Documents title and search (December 18, second part)
 
 Built with tests (Requirements 1.82, Technical Design 1.73, Styling Guidelines 0.63; canvas https://claude.ai/artifact/YKgXKA5fHSFRTSftaHa2JL): Done on the keyboard bar (LINE-14), the large Documents title and scrolled subtitle (LIST-06, LIST-07), the new-line fade and unfinished lines straight to ochre (EDIT-10, VAL-04), the hard scroll edge under Search and New (LIST-08, VIS-04), Add Your Business Details (SEND-10).
@@ -488,7 +639,7 @@ All five approved changes are built, with tests (Requirements 1.71, Technical De
 - [x] **Owner: confirm the checkmark's second step** (keyboard down closes the sheet). Decided December 17: one tap closes the line, keyboard and all.
 - [ ] **Owner: confirm Add Another Line reads clearly**, or choose one name for both buttons (Add Line Item).
 - [ ] **Owner: look at the rounded rows next to Preview** and decide whether the hairline (the page rule color, 1 pt) is the right weight.
-- [ ] **Owner: decide whether Numbering and Sales Tax in Settings lose their Done bars too.** The company profile has none.
+- [ ] **Owner: decide whether Sales Tax in Settings loses its Done bar too.** The company profile has none. Numbering is settled (December 18, Round 31): its fields moved to the numbering sheet, which has no Done bar (NUM-07).
 - [ ] **Check on a real iPad and iPhone Duo**: the line panel (the inspector) with the status line and checkmark; the content-height sheet does not apply there.
 - [ ] **Listen with VoiceOver on a device**: the status line read with the header, On the estimate said once, the checkmarks read as Done.
 - [ ] **Word copies**: rebuild the .docx review copies with `tools/docx/` on a Mac with pandoc and python-docx; neither is installed on this one (December 17).

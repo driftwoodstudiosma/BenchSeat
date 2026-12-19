@@ -203,8 +203,13 @@ struct CompanyProfileView: View {
                 addressOpensOnNumbers = fields.address.isEmpty
             }
         }
+        .onChange(of: fields) { _, new in
+            // A field stops taking text at its limit, with no message.
+            let kept = new.limitedAsTyped
+            if kept != new { fields = kept }
+        }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { Task { await scheduler.flush() } }
+            if phase != .active { BackgroundSave.run { await scheduler.flush() } }
         }
         .onDisappear { Task { await scheduler.flush() } }
         .photosPicker(isPresented: $choosingPhoto, selection: $photo, matching: .images)

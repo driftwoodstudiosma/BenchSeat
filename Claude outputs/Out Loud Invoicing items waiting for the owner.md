@@ -99,3 +99,47 @@ Each light iPhone change also means regenerating its dark, iPad and iPhone Duo v
 | A11 | A release-candidate round: the App Store build goes to testers for a week, and that exact build is submitted. | VOICE-91; TD 15.5, 15.6 |
 | B5, B7, B18 | Where a screen and the text disagreed on small wording, the text now follows the screen. | LIST-02, LIST-04, LIST-07, EDIT-02, VOICE-03, VOICE-04, section 9.2 |
 | C2 | SEND-11 was used twice. The page on screen is now SEND-12. | All documents |
+
+---
+
+## 5. Added December 18 (Numbering)
+
+From the numbering change (owner, December 18; Numbering; https://claude.ai/artifact/KvUH6P1naUag2AzhsAPL8T; Requirements 1.83). These three follow from what you approved but were not drawn or said in so many words. They are built as written here; say if any should change.
+
+| # | Point | As built |
+| --- | --- | --- |
+| N1 | **The sheet's title.** The page drew "Invoices". | Invoice Numbering, Estimate Numbering and Quote Numbering, because a title names the screen (NUM-07). |
+| N2 | **Note color.** | The going-lower and skips notes are ochre; a value that is not accepted is explained in the rust error color (NUM-07, Styling Guidelines section 4). |
+| N3 | **Reset Test Data's place and words.** | A row in Settings › About in tester builds only: "Erase all 12 documents on this iPhone?" · "Numbering starts again at 0001. Your business details and settings stay." · Erase Documents · Cancel (VOICE-92). |
+
+Settled by the same change: whether Numbering loses its Done bar (it has none now; its fields are in the sheet). Sales Tax's Done bar is still yours to decide.
+
+Left as they are for you, because the handover did not name them (also in Steps still to do, Round 31): SYNC-06's "its number is skipped" and Technical Design 6.4's highestXNumberUsed; the Warn row's "This can't be undone." against the Discard Changes? and Reset Test Data confirmations; and VOICE-92 as the ID for a tool that is not a voice feature.
+
+Screens 39 and 39b need redrawing, with new boards for the sheet (Steps still to do, Round 31).
+
+---
+
+## 6. Added December 18 (App-wide edge cases)
+
+From the app-wide edge cases round (owner, December 18; App-wide edge cases; https://claude.ai/artifact/AurW68BzL6xjjvkZBRMNUj; Requirements 1.84). You approved the page's recommended handling as a whole. These four were recommendations you have not spoken to one by one. They are built as written here; say if any should change.
+
+| # | Point | As built |
+| --- | --- | --- |
+| W1 | **Paid On….** A new menu item and a new requirement. The menu's name and where it sits are the handover's. | Paid On… comes directly after Mark Unpaid in a paid invoice's More menu and its row's menu. It opens a sheet titled Paid On with a calendar from the issue day through today; choosing a day saves it and shows "Paid date changed" with Undo (LIFE-11). |
+| W2 | **A new version after the business details changed.** | A new version prints today's business details, and its banner adds "Prints your business details as they are now." when they differ from the original's. The alternative is to keep the original's details, as it keeps the original's tax (LIFE-05). |
+| W3 | **The text limits.** The numbers are a starting point, not measured against real documents. | Names 100; addresses 250; line description 500; notes 4,000; payment instructions 1,000; phone, email and website 100; ID labels 16; ID numbers 40; tax label 24 (VAL-05). |
+| W4 | **No space left: only half built.** | A save that fails for lack of space says "There's no space left on this iPhone." (ERR-01, ERR-02). The page also suggested a Not saved yet mark on the editor page. That is a visible change to the page, so it is not built and is yours to decide. |
+
+Two more from the same round:
+
+| # | Point | As it stands |
+| --- | --- | --- |
+| W5 | **File protection.** | No file-protection setting exists for the store or for the shared PDF copies, so both take the system default. Confirm that this is intended (Technical Design 5.1). |
+| W6 | **The microphone switched off in the middle of a description.** | A refused microphone is covered (VOICE-24, VOICE-15). Switching it off in iOS Settings during a description is not; the suggested default is in `Requirements/Requirements still undefined.md`. |
+
+Settled by this round: nothing in sections 1 to 5 is closed by it. The "Couldn't open your documents" screen from B1 is now built in a small form, with Try Again and Share Diagnostics; the line under its title is not on it yet (ERR-06).
+
+Left as they are for you, because the handover did not name them (also in Steps still to do, Round 32): VAL-01 says only an amount too large blocks Preview, and a negative price blocks too; ERR-03's Try Again on a row against LIFE-02's no retry question; DATA-03's final model against ENG-07's stated reset; and Technical Design 13.1's older error sketch. The three numbering passages in section 5 are still open.
+
+Screens that would change are listed in Steps still to do, Round 32.

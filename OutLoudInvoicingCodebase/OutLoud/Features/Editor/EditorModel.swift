@@ -22,6 +22,14 @@ final class EditorModel {
     let original: VersionOriginal?
     /// A version draft's word, which a switch in Settings doesn't change (TERM-05).
     let fixedTerm: DocumentTerm?
+    /// The estimate this invoice came from, as accepted, until the draft has chosen its tax.
+    private(set) var sourceFacts: SourceEstimateFacts?
+    /// That estimate's newer finalized version, when it has one.
+    let newerSourceVersion: Int?
+    /// A version draft whose business details differ from the ones its original printed.
+    let businessDetailsChanged: Bool
+    /// True once the store said this is no longer a draft: nothing typed after that is kept.
+    private(set) var isClosed = false
     private(set) var taxFromOriginal: DraftTax?
     private let defaultTerms: DraftTerms
 
@@ -87,6 +95,9 @@ final class EditorModel {
         original = draft.original
         fixedTerm = draft.fixedTerm
         taxFromOriginal = draft.taxFromOriginal
+        sourceFacts = draft.sourceEstimateFacts
+        newerSourceVersion = draft.newerSourceVersion
+        businessDetailsChanged = draft.businessDetailsChanged
         defaultTerms = draft.defaultTerms
         content = draft.content
         lastSaved = draft.content
@@ -103,13 +114,29 @@ final class EditorModel {
 
     private func save() async {
         let snapshot = content
-        guard snapshot != lastSaved else { return }
+        guard !isClosed, snapshot != lastSaved else { return }
         guard let outcome = await app.saveDraft(id: id, kind: kind, content: snapshot) else { return }
         lastSaved = snapshot
+        if outcome == .noLongerDraft {
+            // Finalized or deleted somewhere else: typing on would be written nowhere.
+            isClosed = true
+            lineDraft = nil
+            await app.editorLostItsDraft(id)
+            return
+        }
         if outcome == .created || outcome == .updated {
             isStored = true
             changedThisSession = true
         }
+    }
+
+    /// A field stops taking text at its limit, with no message. Called after the text changed,
+    /// never from the field's own setter, so the field shows the shortened text.
+    func contentChanged(from old: DraftContent) {
+        let kept = content.limitedAsTyped
+        if kept != content { content = kept }
+        if content.customerName != old.customerName { customerNameChanged() }
+        if content.address != old.address { addressChanged() }
     }
 
     private func saveNow() {
@@ -142,7 +169,7 @@ final class EditorModel {
 
     /// A version draft keeps its original's rate; every other draft follows the setting (TAX-01, LIFE-04).
     var taxRate: Decimal? { taxFromOriginal.map(\.rate) ?? taxSettings.rateForDrafts }
-    var taxLabel: String { (taxFromOriginal.map(\.label) ?? taxSettings.label) ?? "" }
+    var taxLabel: String { (taxFromOriginal.map(\.label) ?? taxSettings.labelForDrafts) ?? "" }
     var showsTaxable: Bool { taxRate != nil }
 
     var totals: Totals {
@@ -151,6 +178,12 @@ final class EditorModel {
 
     func money(_ amount: Decimal) -> String {
         amount.formatted(.currency(code: currency.identifier).locale(locale))
+    }
+
+    /// A unit price keeps the decimals it was typed with, so it multiplies out to the amount
+    /// beside it, as the PDF prints it (ENG-03).
+    func rate(_ price: Decimal) -> String {
+        RateFormatter.string(price, currency: currency, locale: locale)
     }
 
     func isNew(_ lineID: UUID) -> Bool { sessionNewLineIDs.contains(lineID) }
@@ -410,26 +443,32 @@ final class EditorModel {
     /// action that moves this draft to the current setting.
     var currentTaxOffer: (note: String, action: String)? {
         guard let original = taxFromOriginal else { return nil }
+        // An invoice that took its estimate's tax names the estimate; a version names the original.
+        let source = self.original == nil ? sourceEstimate : nil
         let current = taxSettings.rateForDrafts
         guard original.rate != current else { return nil }
-        func percent(_ rate: Decimal) -> String {
-            (rate / 100).formatted(.percent.precision(.fractionLength(0...3)).locale(locale))
+        func percent(_ rate: Decimal) -> String { self.percent(rate) }
+        func rateNote(_ was: Decimal) -> String {
+            source.map { String(localized: "Tax rate from \($0), \(percent(was)).") }
+                ?? String(localized: "Tax rate from the original, \(percent(was)).")
         }
         switch (original.rate, current) {
         case (let was?, let now?):
-            return (
-                String(localized: "Tax rate from the original, \(percent(was))."),
-                String(localized: "Use \(percent(now))")
-            )
+            return (rateNote(was), String(localized: "Use \(percent(now))"))
         case (let was?, nil):
-            return (String(localized: "Tax rate from the original, \(percent(was))."), String(localized: "Remove Tax"))
+            return (rateNote(was), String(localized: "Remove Tax"))
         case (nil, let now?):
             return (
-                String(localized: "No tax, as on the original."),
+                source.map { String(localized: "No tax, as on \($0).") }
+                    ?? String(localized: "No tax, as on the original."),
                 String(localized: "Add \(taxSettings.label) (\(percent(now)))")
             )
         case (nil, nil): return nil
         }
+    }
+
+    func percent(_ rate: Decimal) -> String {
+        (rate / 100).formatted(.percent.precision(.fractionLength(0...3)).locale(locale))
     }
 
     func useCurrentTax() async {
@@ -437,27 +476,53 @@ final class EditorModel {
         if await app.useCurrentTax(for: id) { taxFromOriginal = nil }
     }
 
+    // MARK: An invoice's tax against its estimate's
+
+    /// Set while this invoice draft would be taxed differently from the estimate it came from
+    /// and its lines are still the estimate's. Gone once the draft has chosen.
+    var sourceTaxOffer: SourceTaxOffer? {
+        guard let facts = sourceFacts, taxFromOriginal == nil else { return nil }
+        return SourceTaxOffer(
+            estimate: facts, draftLines: content.lines.map(\.values), currentRate: taxSettings.rateForDrafts,
+            currentLabel: taxSettings.labelForDrafts)
+    }
+
+    func useSourceTax() async {
+        await scheduler.flush()
+        guard let tax = await app.useSourceTax(for: id) else { return }
+        taxFromOriginal = tax
+        sourceFacts = nil
+    }
+
     // MARK: The end date (DATE-02, DATE-04)
 
     var followsTerms: Bool { content.endDate == .followsTerms }
 
     /// The due or valid-until date as it would be finalized today. nil is Due on receipt or No end date.
-    var endDate: Date? {
+    var endDate: CalendarDay? {
         switch content.endDate {
-        case .picked(let date): date
-        case .followsTerms: Self.date(for: content.terms, from: app.now, calendar: app.calendar)
+        case .picked(let day): day
+        case .followsTerms: Self.day(for: content.terms, from: app.today)
         }
     }
 
+    /// The calendar the date picker counts in: Gregorian, as dates are written (`DayWords`).
+    var pickerCalendar: Calendar { DayWords.pickerCalendar(zone: app.calendar.timeZone) }
+
     /// Where the calendar opens when the document has no end date.
     var calendarDate: Date {
-        endDate ?? Self.date(for: defaultTerms, from: app.now, calendar: app.calendar) ?? app.now
+        (endDate ?? Self.day(for: defaultTerms, from: app.today) ?? app.today).date(in: pickerCalendar)
+    }
+
+    /// The day tapped in the calendar, read in the calendar that drew it.
+    func pickEndDate(fromPicker date: Date) {
+        pickEndDate(CalendarDay(date, calendar: pickerCalendar))
     }
 
     var termsDays: Int? { content.terms.days }
     var defaultDays: Int? { defaultTerms.days }
 
-    func pickEndDate(_ date: Date?) {
+    func pickEndDate(_ date: CalendarDay?) {
         content.endDate = .picked(date)
     }
 
@@ -466,10 +531,10 @@ final class EditorModel {
         content.endDate = .followsTerms
     }
 
-    private static func date(for terms: DraftTerms, from today: Date, calendar: Calendar) -> Date? {
+    private static func day(for terms: DraftTerms, from today: CalendarDay) -> CalendarDay? {
         switch terms {
-        case .invoice(let terms): EndDateResolver.dueDate(issueDate: today, terms: terms, calendar: calendar)
-        case .estimate(let period): EndDateResolver.validUntil(issueDate: today, period: period, calendar: calendar)
+        case .invoice(let terms): EndDateResolver.dueDay(issueDay: today, terms: terms)
+        case .estimate(let period): EndDateResolver.validUntil(issueDay: today, period: period)
         }
     }
 

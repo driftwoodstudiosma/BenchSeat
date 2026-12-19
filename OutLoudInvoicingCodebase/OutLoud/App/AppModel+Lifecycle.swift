@@ -19,7 +19,7 @@ struct FinalizeQuestion: Identifiable, Equatable {
 /// A question asked before an action on one document.
 struct DocumentQuestion: Identifiable {
     enum Kind {
-        case void(paidOn: Date?, versionDraft: String?)
+        case void(paidOn: CalendarDay?, versionDraft: String?)
         case startFromDeclined
         case startWithInvoice(invoiceID: UUID, invoiceNumber: String?, InvoiceAgainQuestion)
         case newVersion(NewVersionQuestion)
@@ -45,7 +45,7 @@ nonisolated struct DocumentFacts: Sendable {
     var state: DocumentState
     var number: DocumentNumber?
     var term: DocumentTerm
-    var paidAt: Date?
+    var paidDay: CalendarDay?
     var customerName: String
     /// The id and number of the document's open version draft, if it has one.
     var versionDraft: (id: UUID, number: String?)?
@@ -62,14 +62,14 @@ extension AppModel {
         guard
             let plan = try? await store.finalizePlan(for: id, now: now, calendar: calendar, profileDefaults: defaults)
         else { return nil }
+        let kind = try? await store.read(id, profileDefaults: defaults) { document, _ in document.kind }
+        let newest = kind == nil ? nil : try? await store.newestIssued(kind ?? .invoice)
         let read = try? await store.read(id, profileDefaults: defaults) { document, profile in
             let terms = profile.defaultTerms(for: document.kind)
-            let fallback: Date? =
+            let fallback: CalendarDay? =
                 switch terms {
-                case .invoice(let terms):
-                    EndDateResolver.dueDate(issueDate: plan.issueDate, terms: terms, calendar: calendar)
-                case .estimate(let period):
-                    EndDateResolver.validUntil(issueDate: plan.issueDate, period: period, calendar: calendar)
+                case .invoice(let terms): EndDateResolver.dueDay(issueDay: plan.issueDay, terms: terms)
+                case .estimate(let period): EndDateResolver.validUntil(issueDay: plan.issueDay, period: period)
                 }
             let original = document.previousVersion
             let input = FinalizePrompt.Input(
@@ -77,14 +77,16 @@ extension AppModel {
                 senderIsMissing: !SenderIdentity.isIdentified(
                     name: profile.name, hasLogo: profile.logoData != nil, address: profile.address,
                     phone: profile.phone, email: profile.email),
-                endDatePickedByUser: document.endDatePickedByUser, endDate: document.endDate,
-                defaultEndDate: fallback, issueDate: plan.issueDate, replacing: original?.state,
+                endDatePickedByUser: document.endDatePickedByUser, endDay: document.endDay,
+                defaultEndDay: fallback, issueDay: plan.issueDay, replacing: original?.state,
                 total: plan.totals.total.amount,
                 unfinishedLineCount: LineValidator.documentIssues(
                     document.lineValues, currency: document.currency, taxRate: plan.taxRate
-                ).unfinishedLines.count)
+                ).unfinishedLines.count,
+                // A version keeps its original's place in time, so only a first finalize is checked.
+                newestFinalized: original == nil ? newest : nil)
             return (
-                FinalizePrompt(input, calendar: calendar), document.kind, profile.documentTerm, terms,
+                FinalizePrompt(input), document.kind, profile.documentTerm, terms,
                 original?.number?.display
             )
         }
@@ -101,20 +103,30 @@ extension AppModel {
         let id = question.plan.documentID
         do {
             var plan = question.plan
+            var picked: PickedEndDate?
             if action == .useDefaultDateAndFinalize {
-                try await store.resetEndDateToDefault(id, now: plan.issueDate, profileDefaults: profileDefaults)
-                plan = try await store.finalizePlan(
-                    for: id, now: plan.issueDate, calendar: calendar, profileDefaults: profileDefaults)
+                picked = try await store.resetEndDateToDefault(
+                    id, now: plan.issueDate, profileDefaults: profileDefaults)
             }
-            let rendered = try await render(id, plan: plan, with: store)
-            try await store.finalize(
-                plan: plan, rendered: rendered, calendar: calendar, profileDefaults: profileDefaults)
+            do {
+                if picked != nil {
+                    plan = try await store.finalizePlan(
+                        for: id, now: plan.issueDate, calendar: calendar, profileDefaults: profileDefaults)
+                }
+                let rendered = try await render(id, plan: plan, with: store)
+                try await store.finalize(
+                    plan: plan, rendered: rendered, calendar: calendar, profileDefaults: profileDefaults)
+            } catch {
+                // A finalize that fails changes nothing: the draft keeps the date that was picked.
+                if let picked { try? await store.restoreEndDate(picked) }
+                throw error
+            }
             // The editor and the preview close for good (SEND-11), and the finished document shows
             // its card: no sheet and no toast (SEND-09).
             router.showFinalized(id)
             return true
         } catch {
-            log.error("Finalize failed: \(String(describing: type(of: error)), privacy: .public)")
+            log.error("Finalize failed: \(FailureKind.summary(of: error), privacy: .public)")
             return false
         }
     }
@@ -153,7 +165,7 @@ extension AppModel {
         if let url = url ?? nil {
             shareItem = ShareItem(documentID: id, url: url)
         } else {
-            pdfFailure = PDFFailure(documentID: id, action: .share)
+            await pdfNotPrepared(id, .share)
         }
     }
 
@@ -173,7 +185,7 @@ extension AppModel {
         return try? await store.read(id, profileDefaults: profileDefaults) { document, profile in
             DocumentFacts(
                 kind: document.kind, state: document.state, number: document.number,
-                term: document.issuedTerm ?? profile.documentTerm, paidAt: document.paidAt,
+                term: document.issuedTerm ?? profile.documentTerm, paidDay: document.paidDay,
                 customerName: document.customerName,
                 versionDraft: (document.versions ?? []).first { $0.state == .draft }.map {
                     ($0.id, $0.number?.display)
@@ -206,7 +218,7 @@ extension AppModel {
     func requestVoid(_ id: UUID) async {
         guard let facts = await facts(id) else { return }
         ask(
-            .void(paidOn: facts.state == .paid ? facts.paidAt : nil, versionDraft: facts.versionDraft?.number),
+            .void(paidOn: facts.state == .paid ? facts.paidDay : nil, versionDraft: facts.versionDraft?.number),
             about: id, facts)
     }
 
@@ -297,11 +309,10 @@ extension AppModel {
     /// amounts follow the tax setting, which may have changed while it was deleted (TAX-01).
     @discardableResult private func restore(_ id: UUID, keepingPlace: Bool) async -> RestoreRefusal? {
         var refused: RestoreRefusal?
-        await attempt { [self] store in
+        // Undo of a delete keeps the row's place; a restore from Recently Deleted does not.
+        await attempt(isUndo: keepingPlace) { [self] store in
             do {
                 try await store.restore(id, now: now, keepingPlace: keepingPlace)
-            } catch StoreError.documentNotFound, StoreError.notAllowed(.restore, _) {
-                return
             } catch StoreError.cannotRestore(let refusal) {
                 refused = refusal
                 return
@@ -313,19 +324,61 @@ extension AppModel {
 
     /// Gone already, or restored meanwhile, is left as it is: the store never deletes a live document.
     func deleteNow(_ id: UUID) async {
-        await attempt { store in
-            do {
-                try await store.deleteNow(id)
-            } catch StoreError.documentNotFound, StoreError.notAllowed(.delete, _) {
-                return
-            }
-        }
+        await attempt { [self] store in try await store.deleteNow(id, profileDefaults: profileDefaults) }
     }
 
     /// Thirty days after deletion a document is removed for good (LIFE-08).
     func purgeExpired() async {
         guard let store else { return }
-        _ = try? await store.purgeExpired(now: now, calendar: calendar)
+        _ = try? await store.purgeExpired(now: now, calendar: calendar, profileDefaults: profileDefaults)
+    }
+
+    /// An invoice draft takes the tax its estimate was accepted with; nil when nothing changed.
+    func useSourceTax(for id: UUID) async -> DraftTax? {
+        var taken: DraftTax?
+        await attempt { [self] store in
+            taken = try await store.useSourceTax(for: id, now: now, profileDefaults: profileDefaults)
+        }
+        return taken
+    }
+
+    /// The editor's draft was finalized or deleted from somewhere else while it was open. The
+    /// editor has stopped; this says what happened and shows the document as it now is, or the
+    /// list when it is gone. Nothing is said when the user has already left that screen.
+    func editorLostItsDraft(_ id: UUID) async {
+        guard router.selection?.documentID == id, let store else { return }
+        let found = try? await store.read(id, profileDefaults: profileDefaults) { document, _ in
+            (document.state, document.number?.display)
+        }
+        if let found, found.0.isFinalized, let number = found.1 {
+            // The detail screen has already changed to the finished document.
+            router.pushed = nil
+            toast = Toast(message: String(localized: "\(number) was finalized."), undo: nil)
+        } else {
+            router.close()
+            toast = Toast(message: String(localized: "This draft was deleted."), undo: nil)
+        }
+    }
+
+    // MARK: The paid date (LIFE-11)
+
+    /// What Paid On… opens with: the days it can choose between and the one set now.
+    func paidOnFacts(for id: UUID) async -> (issued: CalendarDay, paid: CalendarDay)? {
+        guard let store else { return nil }
+        let today = today
+        let read = try? await store.read(id, profileDefaults: profileDefaults) { document, _ in
+            document.state == .paid ? (document.issueDay ?? today, document.paidDay ?? today) : nil
+        }
+        return read ?? nil
+    }
+
+    func setPaidDay(_ id: UUID, to day: CalendarDay) async {
+        await attempt { [self] store in
+            let receipt = try await store.setPaidDay(id, to: day, today: today, now: now)
+            toast = Toast(message: String(localized: "Paid date changed")) { [self] in
+                await attempt(isUndo: true) { try await $0.undoPaidDay(receipt) }
+            }
+        }
     }
 
     /// Use 7%, Remove tax or Add sales tax on a version draft (LIFE-04).
@@ -366,7 +419,9 @@ extension AppModel {
             guard let undo = result.undo else { return }
             toast = Toast(message: String(localized: "\(plan.number.display) finalized and accepted")) { [self] in
                 if router.selection == .document(result.invoiceID) { router.selection = nil }
-                await attempt { try await $0.undoDraftConversion(undo) }
+                await attempt(isUndo: true) { [self] in
+                    try await $0.undoDraftConversion(undo, profileDefaults: profileDefaults)
+                }
                 router.sheet = .chooseEstimate
             }
         }
@@ -376,8 +431,9 @@ extension AppModel {
 extension InvoiceAgainQuestion {
     init(_ invoice: ExistingInvoice, customerName: String, today: Date, calendar: Calendar) {
         self.init(
-            invoiceState: invoice.state, issueDate: invoice.issueDate, dueDate: invoice.dueDate,
-            paidAt: invoice.paidAt, total: invoice.total, customerName: customerName, today: today, calendar: calendar)
+            invoiceState: invoice.state, issueDay: invoice.issueDay, dueDay: invoice.dueDay,
+            paidDay: invoice.paidDay, total: invoice.total, customerName: customerName,
+            today: CalendarDay(today, calendar: calendar))
     }
 }
 
@@ -386,9 +442,7 @@ nonisolated enum SharePreparer {
     /// Each share gets its own folder, so the file keeps its plain name (SEND-05).
     static func write(_ data: Data, named name: String) throws -> URL {
         try failIfAsked()
-        let folder = FileManager.default.temporaryDirectory
-            .appending(path: "Shared PDFs", directoryHint: .isDirectory)
-            .appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        let folder = sharedFolder.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let url = folder.appending(path: name, directoryHint: .notDirectory)
         try data.write(to: url, options: .atomic)
@@ -400,6 +454,16 @@ nonisolated enum SharePreparer {
         #if DEBUG
             if FailOnce.take() { throw CocoaError(.fileWriteOutOfSpace) }
         #endif
+    }
+
+    private static var sharedFolder: URL {
+        FileManager.default.temporaryDirectory.appending(path: "Shared PDFs", directoryHint: .isDirectory)
+    }
+
+    /// At launch, before anything is shared: a copy left by a run that ended with the share
+    /// sheet open has a customer's name in its file name. Print and Save to Files write no file.
+    static func removeLeftovers() {
+        try? FileManager.default.removeItem(at: sharedFolder)
     }
 
     static func remove(_ url: URL) {

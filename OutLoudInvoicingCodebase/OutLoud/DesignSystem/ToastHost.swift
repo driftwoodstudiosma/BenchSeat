@@ -5,6 +5,7 @@ import SwiftUI
 struct ToastHost: View {
     @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AccessibilityFocusState private var hasAccessibilityFocus: Bool
     /// Where the message is, in its window, so only that spot takes touches; .zero when none shows.
     var onFrame: (CGRect) -> Void = { _ in }
 
@@ -37,15 +38,26 @@ struct ToastHost: View {
                 .padding(.bottom, 76)
                 .transition(reduceMotion ? .identity : .opacity)
                 .accessibilityElement(children: .contain)
+                .accessibilityFocused($hasAccessibilityFocus)
                 .accessibilityIdentifier("toast")
                 .task(id: toast.id) {
                     AccessibilityNotification.Announcement(announcement(for: toast)).post()
-                    try? await Task.sleep(for: .seconds(5))
+                    // Reaching Undo takes longer with an assistive technology, and the message
+                    // never leaves from under its focus.
+                    try? await Task.sleep(for: .seconds(Self.usesAssistiveTechnology ? 15 : 5))
+                    while !Task.isCancelled, hasAccessibilityFocus {
+                        try? await Task.sleep(for: .seconds(1))
+                    }
                     if !Task.isCancelled, app.toast?.id == toast.id { app.toast = nil }
                 }
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: app.toast?.id)
+    }
+
+    /// VoiceOver or Switch Control. iOS gives an app no way to tell that Voice Control is on.
+    private static var usesAssistiveTechnology: Bool {
+        UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning
     }
 
     private func announcement(for toast: Toast) -> String {

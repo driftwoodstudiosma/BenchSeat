@@ -110,16 +110,16 @@ struct DraftEditingTests {
         var content = try await h.store.draftSnapshot(id, profileDefaults: h.defaults).content
         #expect(content.endDate == .followsTerms)
 
-        content.endDate = .picked(day(2027, 1, 7))
+        content.endDate = .picked(cday(2027, 1, 7))
         try await h.store.saveDraft(
             id: id, kind: .estimate, content: content, now: day(2026, 12, 9), profileDefaults: h.defaults)
-        #expect(try h.document(id).validUntil == day(2027, 1, 7) && h.document(id).endDatePickedByUser)
+        #expect(try h.document(id).validUntilDay == cday(2027, 1, 7) && h.document(id).endDatePickedByUser)
 
         content.endDate = .picked(nil)
         try await h.store.saveDraft(
             id: id, kind: .estimate, content: content, now: day(2026, 12, 9), profileDefaults: h.defaults)
-        #expect(try h.document(id).validUntil == nil && h.document(id).endDatePickedByUser)
-        #expect(try h.document(id).resolvedEndDate(issueDate: day(2026, 12, 9), calendar: chicago) == nil)
+        #expect(try h.document(id).validUntilDay == nil && h.document(id).endDatePickedByUser)
+        #expect(try h.document(id).resolvedEndDay(issueDay: cday(2026, 12, 9)) == nil)
 
         content.endDate = .followsTerms
         try await h.store.saveDraft(
@@ -127,8 +127,8 @@ struct DraftEditingTests {
         let reset = try h.document(id)
         #expect(!reset.endDatePickedByUser)
         #expect(
-            reset.resolvedEndDate(issueDate: day(2026, 12, 15), calendar: chicago)
-                == chicago.startOfDay(for: day(2027, 1, 14)))
+            reset.resolvedEndDay(issueDay: cday(2026, 12, 15))
+                == cday(2027, 1, 14))
     }
 
     @Test("A finished document cannot be written through the editor")

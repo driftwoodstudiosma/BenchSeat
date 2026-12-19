@@ -57,6 +57,18 @@ struct TaxTests {
         #expect(Totals.compute(draft, currency: usd, taxRate: current.rateForDrafts).tax?.amount == dec("33.13"))
     }
 
+    @Test("Tax switched on with no rate does not apply: no rate, no label, no 0% row (M2)")
+    func onWithNoRate() {
+        var settings = TaxSettings.initial(label: "Sales tax")
+        settings.isEnabled = true
+        #expect(!settings.applies && settings.rateForDrafts == nil && settings.labelForDrafts == nil)
+        #expect(Totals.compute(sampleJob, currency: usd, taxRate: settings.rateForDrafts).tax == nil)
+        settings.rate = dec("6")
+        #expect(settings.applies && settings.rateForDrafts == 6 && settings.labelForDrafts == "Sales tax")
+        settings.isEnabled = false
+        #expect(!settings.applies && settings.labelForDrafts == nil)
+    }
+
     @Test("A rate change moves a draft; a captured rate does not move")
     func rateChange() {
         let lines = [line("Lumber", .materials, .flat, qty: nil, price: "500", taxable: true)]

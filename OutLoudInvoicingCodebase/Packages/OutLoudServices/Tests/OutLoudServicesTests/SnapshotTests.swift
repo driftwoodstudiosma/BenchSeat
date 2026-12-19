@@ -29,7 +29,40 @@ struct SnapshotTests {
         ("statement-on-receipt", Samples.invoice(due: .onReceipt), .statement),
         ("classic-unfinished", SnapshotTests.unfinished, .classic),
         ("compact-unfinished", SnapshotTests.unfinished, .compact),
+        ("classic-longest-number", SnapshotTests.longestNumber, .classic),
+        ("classic-three-decimal-rate", SnapshotTests.threeDecimalRate, .classic),
+        ("compact-three-decimal-rate", SnapshotTests.threeDecimalRate, .compact),
+        ("classic-buddhist-calendar", SnapshotTests.buddhistCalendar, .classic),
+        ("classic-other-scripts", RoundCTests.otherScripts, .classic),
+        ("classic-largest-pesos", RoundCTests.largestPesos, .classic),
+        ("compact-largest-pesos", RoundCTests.largestPesos, .compact),
     ]
+
+    /// A device set to the Buddhist calendar still prints Dec 8, 2026, never 2569 (D4).
+    static var buddhistCalendar: LayoutInput {
+        var input = Samples.invoice()
+        input.locale = Locale(identifier: "en_US@calendar=buddhist")
+        return input
+    }
+
+    /// A rate keeps the decimals it was typed with, so 100 ft × $0.125 reads beside $12.50.
+    static var threeDecimalRate: LayoutInput {
+        Samples.invoice(
+            lines: [
+                LineValues(
+                    description: "Trim molding", category: .materials, unit: .feet, quantity: 100,
+                    price: Decimal(string: "0.125")),
+                LineValues(description: "Rebuild 3 treads", unit: .hours, quantity: 6, price: 85),
+            ])
+    }
+
+    /// The longest number the rules allow (NUM-03, NUM-04): six letters, seven digits and a
+    /// two-digit version, on the header, the total band and the continuation header.
+    static var longestNumber: LayoutInput {
+        var input = Samples.kitchen(30)
+        input.number = DocumentNumber(prefix: "ABCDEF", value: 9_999_999, version: 12)
+        return input
+    }
 
     /// PDF-04: no price, no quantity, neither, no description, and a typed 0.
     static var unfinished: LayoutInput {

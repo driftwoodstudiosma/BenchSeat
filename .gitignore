@@ -22,3 +22,7 @@ tools/docx/tmp.docx
 
 # Page pictures that did not match, written by the snapshot tests
 *.failed.png
+
+# MobileBuildMCP setup for this Mac
+.mcp.json
+.mobilebuildmcp/
